@@ -54,7 +54,7 @@ def ofyorta_page(request, project_id=None, batch_id=None):
     return render(request, "jobs/ofyorta.html", {
         "crumbs": crumbs, "project": project, "doc": doc, "urls": _urls(kind, project), "back": back,
         "is_folder": kind == "project", "nodes": ofyorta.tree(doc.parts, jobs), "own": own,
-        "count": len(doc.parts), "count_in": len(included),
+        "count": len(doc.parts), "count_in": len(included), "all_jobs": list(jobs.values()),  # жами — {% lk_sum %}
         "sum_in": sum(jobs[p["job"]].sum_total or 0 for p in included if p["job"] in jobs),
         "state": _state(doc), "has_file": doc.status == ProjectOfyorta.Status.READY and bool(doc.file),
     })

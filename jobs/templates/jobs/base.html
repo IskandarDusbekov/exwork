@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">{# frontend/: npm run build #}
   <style>
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* очилмаган смета (billing/lock.py): рақам сохта, хира — ҳақиқийси саҳифада йўқ */
+    .lk-blur, .xs td.xs-lk, tr.xl-lk > td.num, tr.xl-lk > td.xl-cat { filter: blur(4px); user-select: none; }
+    .lk-blur { display: inline-block; }
     /* 5-босқич: смета­чи созламалари (jobs/settings.html) — изоҳ белгилари яширилади; жадваллар ихчам (фақат экранда) */
     html.no-tips .pk-i, html.no-tips .help-q { display: none !important; }
     html.is-dense table.text-sm td, html.is-dense table.text-sm th, html.is-dense .nf-table td, html.is-dense .td-table td, html.is-dense .td-table th { padding-top: .2rem; padding-bottom: .2rem; }

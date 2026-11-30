@@ -1,5 +1,5 @@
 {% extends "jobs/base.html" %}
-{% load narx static %}
+{% load narx static billing_tags %}
 {% block title %}{{ batch.name }} · mhisobot{% endblock %}
 {% block side %}rail{% endblock %}
 {% block main_class %}px-4 lg:px-6 py-5{% endblock %}
@@ -42,7 +42,7 @@
   <section class="rs-hero{% if jobs_fix %} is-fix{% endif %}">
     <div class="rs-total">
       <span>Всего с НДС · {{ jobs|length }} та смета{% if rows_total %} · {{ rows_done|som }} / {{ rows_total|som }} қатор{% endif %}</span>
-      <b class="num">{{ grand_total|som }}</b>
+      <b class="num">{% lk_sum grand_total jobs %}</b>
       <div class="rs-chips">
         <span class="rs-chip is-ok">{% icon "check" "h-4 w-4" "3" %} {{ jobs_ok|length }} тайёр</span>
         {% if jobs_fix %}<span class="rs-chip is-fix">{% icon "alert-circle" "h-4 w-4" %} {{ jobs_fix|length }} тасини тўғирлаш керак{% if not_priced_total %} · {{ not_priced_total }} та қатор{% endif %}</span>{% endif %}
@@ -109,7 +109,7 @@
     <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="bg-slate-900 px-4 py-4 text-white">
         <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Ҳамма қисмлар · Всего с НДС</div>
-        <div class="mt-0.5 text-2xl font-semibold leading-tight num">{{ grand_total|som }}</div>
+        <div class="mt-0.5 text-2xl font-semibold leading-tight num">{% lk_sum grand_total jobs %}</div>
       </div>
       <div class="space-y-3 p-3">
         {% if not_priced_total %}

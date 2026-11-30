@@ -60,12 +60,16 @@ def _text(v) -> str:
     return str(v).strip()
 
 
-def groups(project: Project) -> list:
+def groups(project: Project, user=None) -> list:
     """[{name, unit, code, rows, status, files: [{job, title, rows: [...], near: {қатор: нарх}}], suggest: [...]}] —
     кўп файлда учрагани олдин. ``suggest`` — қаторларнинг яқин ресурс (RES) таклифлари бирлаштирилган: бир хил
-    ном, бирлик ва нарх — битта, нечта қаторда таклиф қилингани билан (кўпи олдин)."""
+    ном, бирлик ва нарх — битта, нечта қаторда таклиф қилингани билан (кўпи олдин).
+    Пулли режимда ``user`` нинг очилмаган сметаси: очиқ қисмдан (бошидаги 25%) кейинги қаторларда таклиф нархи
+    берилмайди (сохтаси ҳам — хато нарх қўйиб юбормасин), billing/lock.py."""
+    from billing import lock
     by_key = {}
     for job in _jobs(project).filter(sum_not_priced__gt=0):
+        hide_after = lock.cut(job.result)[0] if lock.locked(user, job) else None
         for r in open_rows(job).values():
             g = by_key.setdefault(_key(r), {"name": str(r["name"]).strip(), "unit": str(r.get("unit") or "").strip(),
                                             "codes": set(), "files": {}, "status": Counter(), "suggest": {},
@@ -83,6 +87,8 @@ def groups(project: Project) -> list:
                                  "qty": _price(r.get("qty")), "qty_col": qty_col,
                                  "work": r.get("ctx_work") or "", "section": r.get("ctx_section") or ""})
             near = r.get("near") or {}
+            if hide_after is not None and r["row"] > hide_after:
+                near = {}
             price = _price(near.get("price"))
             if price is not None:
                 f["near"][r["row"]] = price

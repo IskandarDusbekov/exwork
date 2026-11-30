@@ -311,10 +311,12 @@ def _values(path: Path, title: str, cells: set) -> dict:
 
 def render(path: Path, sheet: Optional[str] = None, default: Optional[str] = None,
            fallback: Optional[Path] = None, red: frozenset = frozenset(), red_sheet: Optional[str] = None,
-           yellow: frozenset = frozenset(),
+           yellow: frozenset = frozenset(), mask: Optional[dict] = None,
            max_rows: int = MAX_ROWS) -> dict:
     """``sheet`` → ``default`` → faol list. ``fallback`` — natijasi yo'q formulalar qiymati shu fayldan
-    (bir xil list va katak). ``red`` — qizil kataklar (``"G15"``), ``red_sheet`` listida (None — faol list)."""
+    (bir xil list va katak). ``red`` — qizil kataklar (``"G15"``), ``red_sheet`` listida (None — faol list).
+    ``mask`` — ochilmagan smeta (``billing.lock.sheet_mask``): yashiriladigan kataklardagi son va matndagi pul
+    soxtasiga almashadi (``xs-lk`` — xira). Haqiqiy qiymat HTML'ga umuman yozilmaydi."""
     # файл аввал хотирага: openpyxl уни ўқиш давомида (катта сметада ~10 с) очиқ ушлайди ва шу пайт смета­чининг
     # ўзгариши натижа файлини алмаштира олмасди (Windows)
     wb = load_workbook(io.BytesIO(Path(path).read_bytes()), data_only=True, keep_links=False)
@@ -323,6 +325,9 @@ def render(path: Path, sheet: Optional[str] = None, default: Optional[str] = Non
         title = next((t for t in (sheet, default) if t and t in wb.sheetnames), wb.active.title)
         if red_sheet is None:
             red_sheet = wb.active.title
+        if mask is not None:
+            from billing import lock
+            main = title == wb.active.title  # natija qatorlari (``job.result``) faol listda
         ws = wb[title]
         styles = _Styles(wb)
         last_r, last_c = _bounds(ws)
@@ -391,6 +396,12 @@ def render(path: Path, sheet: Optional[str] = None, default: Optional[str] = Non
                     continue
                 r2, c2 = spans.get((r, c), (r, c))
                 v = value(r, c)
+                hidden = False
+                if mask is not None and v is not None:
+                    if isinstance(v, (int, float)) and not isinstance(v, bool) and lock.hides(mask, main, r, c):
+                        v, hidden = lock.fake(mask["seed"], title, r, c, lo=1e3, hi=5e7), True
+                    elif isinstance(v, str) and lock.MONEY_TEXT.search(v) and lock.hides_text(mask, main, r, c):
+                        v, hidden = lock.fake_text(mask["seed"], v, title, r, c), True
                 text = display(v, ws._cells[(r, c)].number_format if (r, c) in ws._cells else "General")
                 # o'ng/past ramka: o'zining yoki qo'shnisining (chap/yuqori) chizig'i
                 right = styles.side(side(r, c2, "right")) or styles.side(side(r, c2 + 1, "left"))
@@ -400,6 +411,8 @@ def render(path: Path, sheet: Optional[str] = None, default: Optional[str] = Non
                 is_red = title == red_sheet and ("yellow" if ref in yellow else ref in red)
                 cls = styles.css(cell, right, bottom, _kind(v), is_red) if cell is not None else (
                     styles.css(ws.cell(r, c), right, bottom, "text", is_red) if (right or bottom or is_red) else "")
+                if hidden:
+                    cls = f"{cls} xs-lk".strip()
                 attrs = f' class="{cls}"' if cls else ""
                 cs = sum(1 for x in range(c, c2 + 1) if x in col_set)
                 rs = sum(1 for x in range(r, min(r2, last_r) + 1) if x in row_set)

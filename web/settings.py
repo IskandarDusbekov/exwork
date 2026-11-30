@@ -150,6 +150,10 @@ BILLING_TOPUP_MAX = int(os.environ.get("BILLING_TOPUP_MAX", "5000000"))
 BILLING_DISC_3 = int(os.environ.get("BILLING_DISC_3", "10"))  # узоқ муддат чегирмаси, %
 BILLING_DISC_6 = int(os.environ.get("BILLING_DISC_6", "15"))
 BILLING_DISC_12 = int(os.environ.get("BILLING_DISC_12", "25"))
+# очилмаган смета: бошидаги шунча фоиз қатор очиқ, қолгани хира (billing/lock.py)
+BILLING_PREVIEW_PCT = int(os.environ.get("BILLING_PREVIEW_PCT", "25"))
+# 30 кунда очилмай турган ишлар чегараси (шундан кейин янгисини юклаш учун биронтасини очиш керак); 0 — чексиз
+BILLING_UNOPENED_MAX = int(os.environ.get("BILLING_UNOPENED_MAX", "5"))
 # Click (SHOP API) — Click берган маълумотлар. Учаласи ёзилса — «Балансни тўлдириш» ишлайди (billing/click.py).
 # Click кабинетида: Prepare URL — https://<сайт>/balance/click/prepare/, Complete URL — .../balance/click/complete/
 CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "")

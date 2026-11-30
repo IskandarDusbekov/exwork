@@ -199,3 +199,22 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.user} · {self.amount} · {self.status}"
+
+
+class Seen(models.Model):
+    """Очилмай ўчирилган иш (пулли режим): бошидаги қисми кўрилган, тўланмаган. «Очилмаган ишлар» чегарасида
+    30 кун саналади — ўчириб, қайта юклаб, ҳар сафар бепул кўришга қарши (billing/lock.py ``unopened``).
+    ``root`` — ``p:<папка>`` | ``b:<объект>`` | ``j:<смета>``."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    root = models.CharField(max_length=60)
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created"]
+        constraints = [models.UniqueConstraint(fields=["user", "root"], name="billing_seen_unique")]
+        verbose_name = "Очилмай ўчирилган иш"
+        verbose_name_plural = "Очилмай ўчирилган ишлар"
+
+    def __str__(self):
+        return f"{self.user} · {self.root}"

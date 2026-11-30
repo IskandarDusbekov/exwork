@@ -182,3 +182,29 @@ class BulkPriceTests(TestCase):
         item = next(it for it in d.context["items"] if it["name"] == "Объект")
         self.assertEqual(item["state"], "working")
         self.assertEqual(item["stop_url"], "")  # қайта ҳисобни тўхтатиш тугмаси йўқ
+
+    def test_locked_smeta_hides_suggestions_after_preview(self):
+        """Пулли режим: очилмаган сметада очиқ қисмдан (бошидаги 25%) кейинги қаторларга таклиф нархи берилмайди."""
+        from django.core.cache import cache
+
+        from billing import lock
+        from billing.models import Tariff
+        job = self.jobs[0]
+        res = dict(job.result)
+        res["rows"] = [dict(r, near={"name": "СУРРОГАТ", "unit": r.get("unit"), "price": 777777, "score": 90})
+                       if r.get("name") else r for r in job.result["rows"]]
+        job.result = res
+        job.save()
+
+        def near_rows():
+            return {int(r) for g in self._groups() for f in g["files"] if f["job"] == str(job.id) for r in f["near"]}
+        with override_settings(BILLING_ON=True):
+            cache.clear()
+            Tariff.objects.create(name="Бепул", price=0, rows=100000, objects_limit=1)
+            last = lock.cut(job.result)[0]
+            with override_settings(BILLING_ON=False):
+                cache.clear()
+                self.assertTrue(any(r > last for r in near_rows()))  # режим ўчиқ — ҳаммаси бор
+            cache.clear()
+            self.assertTrue(lock.locked(self.user, job))
+            self.assertFalse(any(r > last for r in near_rows()))  # очилмаган — очиқ қисмдан кейин йўқ

@@ -148,7 +148,7 @@ def renew(request):
 def need_verify(user) -> bool:
     """Email тасдиқланмаган бўлса — пул тўлаш ва тариф сотиб олиш ёпиқ: парол унутилса ҳисобни (ва пулни)
     email орқали тиклаб бўлмайди. Ходимлар тўламайди — уларга тегишли эмас."""
-    return not getattr(user, "email_verified", False) and not bs.exempt(user)
+    return not bs.verified(user)
 
 
 def _verify_first(request):
@@ -178,6 +178,35 @@ def topup(request):
         return redirect("billing:profile")
     from . import click
     return redirect(click.pay_url(request, amount))
+
+
+@require_POST
+def confirm(request):
+    """Тасдиқлаш саҳифасидаги «Тасдиқлаш» (billing/gate.py): имзоланган ``pay`` даги файллар учун тариф / балансдан
+    ечиб, ``next`` га қайтади — у ерда дарвоза «очилган» деб ўтказади. Нарх шу орада ўзгарган, пул етмаса ёки
+    email тасдиқланмаган бўлса — ечилмайди, ``next`` дарвозаси нима бўлганини ўзи кўрсатади."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    from . import gate
+    nxt = request.POST.get("next") or ""
+    if not url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        nxt = reverse("billing:profile")
+    got = gate.read_token(request.POST.get("pay"), request.user)
+    if got is None:
+        messages.error(request, _("Тасдиқлаш муддати ўтди — қайта уриниб кўринг."))
+        return redirect(nxt)
+    items, amount = got
+    q = bs.quote_items(request.user, items)
+    if q.paid or q.free or not bs.verified(request.user):
+        return redirect(nxt)
+    if q.amount != amount:
+        messages.info(request, _("Нарх ўзгарди — қайта текшириб, тасдиқланг."))
+        return redirect(nxt)
+    try:
+        bs.charge_items(request.user, items)
+    except bs.NotEnough:
+        pass  # ``next`` дарвозаси «пул етмайди» саҳифасини кўрсатади
+    return redirect(nxt)
 
 
 def _click_view(fn):

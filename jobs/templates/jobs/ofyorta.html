@@ -1,4 +1,5 @@
 {% extends "jobs/base.html" %}
+{% load billing_tags %}
 {% load narx %}
 {% block title %}Офёрта — {{ project.name }} — mhisobot{% endblock %}
 {% block content %}
@@ -63,7 +64,7 @@
       <a href="{{ urls.file }}" class="flex items-center gap-3 rounded-lg bg-emerald-600 px-4 py-2.5 text-white shadow-sm hover:bg-emerald-700">
         <span class="grid h-9 w-9 place-items-center rounded-md bg-white/15">{% icon "download" "h-5 w-5" %}</span>
         <span><span class="block text-sm font-semibold">Офёртани юклаб олиш</span>
-          <span class="block text-xs text-emerald-100">{{ doc.built|date:"d.m.Y H:i" }} · {{ doc.total|som }}</span></span></a>
+          <span class="block text-xs text-emerald-100">{{ doc.built|date:"d.m.Y H:i" }} · {% lk_sum doc.total all_jobs %}</span></span></a>
       {% elif state.status == "failed" %}
       <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
         <div class="font-semibold">Офёрта тузилмади</div><div class="mt-1 text-xs">{{ doc.error|msg }}</div></div>

@@ -62,8 +62,8 @@
   {% if job.status == "done" %}
   <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
     <div class="text-right">
-      <div class="flex items-baseline justify-end gap-1.5"><span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">с НДС</span><span id="side-snds" title="Всего с НДС" class="text-lg font-semibold leading-tight num {% if s_nds|is_error %}text-rose-600{% endif %}">{{ s_nds|som }}</span></div>
-      <div class="text-xs text-slate-500">без НДС <span id="side-bez" class="num">{{ bez_nds|som }}</span>{% if job.rows %} · <span title="Сметадаги жами қатор ва шулардан ишлов берилгани (ресурс деб танилиб нархлашдан ўтгани)"><span class="num font-medium text-slate-700">{{ job.rows_done|default:0|som }}</span>/<span class="num">{{ job.rows|som }}</span> қатор</span>{% endif %}</div>
+      <div class="flex items-baseline justify-end gap-1.5"><span class="text-[11px] font-medium uppercase tracking-wide text-slate-400">с НДС</span><span id="side-snds" title="Всего с НДС" class="text-lg font-semibold leading-tight num {% if s_nds|is_error %}text-rose-600{% endif %}{% if lock %} lk-blur{% endif %}">{{ s_nds|som }}</span></div>
+      <div class="text-xs text-slate-500">без НДС <span id="side-bez" class="num{% if lock %} lk-blur{% endif %}">{{ bez_nds|som }}</span>{% if job.rows %} · <span title="Сметадаги жами қатор ва шулардан ишлов берилгани (ресурс деб танилиб нархлашдан ўтгани)"><span class="num font-medium text-slate-700">{{ job.rows_done|default:0|som }}</span>/<span class="num">{{ job.rows|som }}</span> қатор</span>{% endif %}</div>
     </div>
     {% if not_priced %}
     <button type="button" data-filter="NOT_PRICED" data-label="Нархланмади" title="Жадвалда фақат нархланмаганларни кўрсатиш"
@@ -180,6 +180,7 @@
 </details>
 {% else %}
 
+{% if lock %}{% include "billing/_lock_banner.html" with work=job %}{% endif %}
 {# ================= босқичлар (таблар): доим тепада, бир-бирига чизиқ билан уланган; бирини босиш — ўша босқич очилади ================= #}
 <nav id="tabs" class="sticky top-0 z-30 -mx-4 mb-3 border-b border-slate-200 bg-slate-50/95 px-4 py-2 backdrop-blur lg:-mx-6 lg:px-6" aria-label="Босқичлар">
   <div class="tabs-in flex items-center gap-3 overflow-x-auto" role="tablist">
@@ -1519,7 +1520,7 @@
                      data-default="{{ s.default|pct_input }}" title="Стандарт: {{ s.default|pct }}">%</span>
             {% else %}{{ s.pct|pct }}{% endif %}
           </td>
-          <td class="sv-val w-44 px-4 py-1.5 text-right num {% if s.value|is_error %}text-rose-600{% endif %}">{{ s.value|som }}</td>
+          <td class="sv-val w-44 px-4 py-1.5 text-right num {% if s.value|is_error %}text-rose-600{% endif %}"><span{% if lock %} class="lk-blur"{% endif %}>{{ s.value|som }}</span></td>
         </tr>
         {% endfor %}
       </table>
@@ -1535,7 +1536,7 @@
     <aside class="space-y-3 border-t border-slate-100 bg-slate-50/60 p-4 text-sm md:border-l md:border-t-0">
       <div>
         <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Всего с НДС</div>
-        <div id="sv-snds" class="text-2xl font-semibold leading-tight num {% if s_nds|is_error %}text-rose-600{% endif %}">{{ s_nds|som }}</div>
+        <div id="sv-snds" class="text-2xl font-semibold leading-tight num {% if s_nds|is_error %}text-rose-600{% endif %}{% if lock %} lk-blur{% endif %}">{{ s_nds|som }}</div>
       </div>
       {% if result_mode == "smart" %}
       <p class="flex gap-2 text-xs leading-relaxed text-slate-600">{% icon "check-circle" "mt-px h-4 w-4 shrink-0 text-emerald-600" %}
@@ -1564,6 +1565,8 @@
         <b>{{ not_priced }} та қатор нархланмади</b> — сумма тўлиқ эмас. Excel'да G қизил: нарх ёзилса, сводка ўзи ҳисобланади.
       </div>
       {% endif %}
+      {% if lock %}<a href="{{ lock.url }}" class="flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2.5 font-semibold text-white shadow-sm hover:bg-amber-700">
+        {% icon "unlock" "h-5 w-5" %} Сметани очиш · жами ва НДС</a>{% endif %}
       <a href="{% url 'job_download' job.id %}" class="flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2.5 font-semibold text-white shadow-sm hover:bg-emerald-700">
         {% icon "download" "h-5 w-5" %} Юклаб олиш · Excel{% include "billing/_tag.html" with work=job %}</a>
     </aside>
@@ -1607,7 +1610,7 @@
         d.rows.forEach(function (row) {
           var tr = form.querySelector('tr[data-key="' + row.key + '"]');
           if (!tr) return;
-          tr.querySelector(".sv-val").textContent = row.value;
+          (tr.querySelector(".sv-val span") || tr.querySelector(".sv-val")).textContent = row.value;
           var inp = tr.querySelector(".pct-input");
           if (inp && row.pct !== null) {
             if (document.activeElement !== inp) inp.value = row.pct;

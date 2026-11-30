@@ -1,4 +1,4 @@
-{% load narx %}{# папка саҳифасидаги қисм картасининг боши (n — тугун, p — қисм, b — Batch, st — ҳолат); бир нечта смета бўлса — «тахланган» карта: белгида сони, остида сметалар номи #}
+{% load narx billing_tags %}{# папка саҳифасидаги қисм картасининг боши (n — тугун, p — қисм, b — Batch, st — ҳолат); бир нечта смета бўлса — «тахланган» карта: белгида сони, остида сметалар номи #}
 {% with many=p.many %}
 <span class="pp-ic{% if many > 1 %} is-multi{% endif %}">{% if many > 1 %}{% icon "layers" "h-4 w-4" "1.9" %}<i class="num">{{ many }}</i>{% else %}{% icon "file" "h-4 w-4" "1.9" %}{% endif %}</span>
 <div class="pp-tt">
@@ -24,7 +24,7 @@
   {% else %}<span class="pp-chip tone-{{ st.1 }}" data-chip>{% if p.state == "warn" %}{{ p.not_priced }} та қатор нархланмади{% else %}{{ st.0 }}{% endif %}</span>{% endif %}
   {% if b.message and p.state != "done" %}<span class="pk-i is-warn" tabindex="0" role="button" aria-label="Изоҳ">!<span class="pk-i-pop is-right">{{ b.message|msg }}</span></span>{% endif %}
   </div>
-  {% if p.jobs %}<b class="pp-total num" title="Всего с НДС">{{ p.total|som }}</b>{% endif %}
+  {% if p.jobs %}<b class="pp-total num" title="Всего с НДС">{% lk_sum p.total p.jobs %}</b>{% endif %}
   <div class="pp-acts">
     {% if not p.jobs and p.state != "queued" and p.state != "converting" and p.state != "pricing" %}
     <button type="button" class="pp-open{% if p.state == 'review' or p.state == 'failed' or p.left %} is-need{% endif %}">{% icon "chevron-down" "h-4 w-4" "2.5" %}<span>Очиш</span></button>

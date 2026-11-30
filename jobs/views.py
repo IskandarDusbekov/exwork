@@ -21,7 +21,7 @@ from openpyxl.utils import column_index_from_string, get_column_letter
 
 from core.batch import KIND_LABELS
 from web import brand as brandfile
-from billing import gate
+from billing import gate, lock
 from core.pipeline import UNPRICED_STATUSES, extra_columns_of
 from core.svodka import DEFAULT_PERCENTS, PERCENT_LABELS, parse_text_number, percent_text, svodka_layout
 
@@ -136,6 +136,9 @@ def index(request):
         t0, kind = time.monotonic(), "object"
         try:
             check_quota(request.user)  # файллар ўқилишидан олдин
+            blocked = lock.upload_block(request.user)  # пулли режим: очилмаган ишлар чегараси
+            if blocked:
+                raise UploadError(blocked)
             files = request.FILES.getlist("files")
             local = request.FILES.get("local")
             if files and any(is_archive(f.name) for f in files):
@@ -422,14 +425,19 @@ def work_items(user, limit=None):
 def _rows_info(user, items):
     """Ҳар бир ишга: нечта қатор нархланди ва (пулли режимда) ҳаммаси юклаб олинганми — ``work_items`` нинг
     ``_jobs`` идан (қўшимча сўровсиз; тўланганлар — битта сўров)."""
+    from billing import lock
     from billing import services as bs
-    from billing.models import Unlock
     billing = bs.enabled() and not bs.exempt(user)
-    paid = set(Unlock.objects.filter(user=user, kind=Unlock.Kind.ROWS).values_list("key", flat=True)) if billing else set()
+    paid = bs.paid_rows(user) if billing else {}
     for it in items:
         done = [j for j in it.pop("_jobs", []) if j.status == Job.Status.DONE]
         it["rows_done"] = sum(j.rows_done or 0 for j in done)
-        it["paid"] = billing and bool(done) and all(bs.job_key(j.id) in paid for j in done)
+        it["paid"] = billing and bool(done) and all(lock.opened(paid, j) for j in done)
+        # очилмаган (ёки очилгандан кейин катталашган) смета бор — жами сохта, хира (billing/lock.py)
+        it["locked"] = billing and not all(lock.opened(paid, j) for j in done)
+        if it["locked"]:
+            it["fake_total"] = lock.fake_total(",".join(sorted(str(j.id) for j in done)))
+            it["total"] = it["total"] and it["fake_total"]
     return items
 
 
@@ -719,6 +727,7 @@ def project_detail(request, project_id):
         "count_review": states.count("review") + states.count("failed") + count_mark,
         "count_skipped": sum(1 for f in project.files if f["skip"] and is_shown(f["path"])),
         "grand_total": sum(n["part"]["total"] for n in nodes),
+        "all_jobs": [j for n in nodes for j in n["part"]["jobs"]],  # пулли режим: очилмагани бўлса жами хира
         "rows_total": sum(n["part"]["rows"] for n in nodes), "rows_done": sum(n["part"]["rows_done"] for n in nodes),
         "not_priced_total": sum(n["part"]["not_priced"] for n in nodes if n["part"]["state"] == "warn"),
         "can_download": any(s in ("done", "warn", "review") and n["part"]["jobs"] for s, n in zip(states, nodes)),
@@ -787,7 +796,7 @@ def project_unpriced(request, project_id):
         if request.GET.get("pending"):
             recalc.resume(Job.objects.filter(batch__project=project))
             return JsonResponse({"pending": bulk_price.pending(project)})
-        return JsonResponse({"groups": bulk_price.groups(project), "pending": bulk_price.pending(project)})
+        return JsonResponse({"groups": bulk_price.groups(project, request.user), "pending": bulk_price.pending(project)})
     if project.status == Project.Status.PROCESSING:
         return JsonResponse({"ok": False, "error": _("Папка ҳали ишланяпти — тугагач нарх қўйинг")}, status=400)
     try:
@@ -1676,7 +1685,9 @@ def job_detail(request, job_id):
         if extra:
             _apply(job, prices={**(job.prices or {}), **extra})
     if job.status == Job.Status.DONE:
-        res = job.result
+        # пулли режимда очилмаган смета: нусхада қолган нарх ва жамилар сохта (асл ``job.result`` га тегилмайди)
+        locked = lock.locked(request.user, job)
+        res = lock.mask_result(job) if locked else job.result
         totals = res["totals"]
         mode = res.get("mode", "compat")
         labels = column_labels(job) if mode == "smart" else dict(CATEGORY_LABELS)
@@ -1730,6 +1741,7 @@ def job_detail(request, job_id):
             nf=(_add_memo_suggestions(res["rows"], job.owner_id), _not_found_stage(res["rows"]))[1] if mode == "smart" else None,
             lm=lm_early,
         )
+        ctx["lock"] = {**res["_lock"], "url": reverse("job_open", args=[job.id])} if locked else None
         ctx["job_auto"] = job_auto(job)  # L/M карталарида: ким ўтказгани аниқ ёзилади
         ctx["sugg_marks"] = _sugg_marks(res["rows"]) if mode == "smart" else []
         ctx["price_marks"] = _price_marks(res["rows"]) if mode == "smart" else []
@@ -1785,7 +1797,7 @@ def job_grid(request, job_id):
         start = max(0, int(request.GET.get("from") or 0))
     except ValueError:
         return JsonResponse({"error": _("нотўғри сўров")}, status=400)
-    res = job.result
+    res = lock.mask_result(job) if lock.locked(request.user, job) else job.result  # очилмаган — сохта нархлар
     mode = res.get("mode", "compat")
     labels = column_labels(job) if mode == "smart" else dict(CATEGORY_LABELS)
     res_groups = _res_groups(res, labels) if mode == "smart" else []
@@ -2356,12 +2368,13 @@ def job_percents(request, job_id):
     return JsonResponse({"ok": True, "queued": not patched, "patched": patched})
 
 
-def _svodka_payload(job):
-    """Сводка (фоизлар ва суммалар) — фоиз ўзгаргач саҳифа қайта юкланмай янгиланади."""
-    totals = job.result["totals"]
+def _svodka_payload(job, user=None):
+    """Сводка (фоизлар ва суммалар) — фоиз ўзгаргач саҳифа қайта юкланмай янгиланади. Очилмаган сметада — сохта."""
+    res = lock.mask_result(job) if lock.locked(user, job) else job.result
+    totals = res["totals"]
     return {
         "rows": [{"key": s["key"], "value": som(s["value"]), "pct": pct_input(s["pct"]) if s["pct"] is not None else None,
-                  "changed": s["pct"] is not None and s["pct"] != s["default"]} for s in _svodka_rows(job.result, "smart")],
+                  "changed": s["pct"] is not None and s["pct"] != s["default"]} for s in _svodka_rows(res, "smart")],
         "s_nds": som(totals.get("s_nds")), "bez_nds": som(totals.get("bez_nds")),
         "changed": {**DEFAULT_PERCENTS, **(job.percents or {})} != DEFAULT_PERCENTS,
     }
@@ -2377,7 +2390,7 @@ def job_state(request, job_id):
             "running": bool(job.recalc_worker), "duration": job.duration,
             "elapsed": round((timezone.now() - job.recalc_requested).total_seconds()) if job.recalc_requested else None}
     if not job.recalc_pending and job.status == Job.Status.DONE and job.result.get("mode") == "smart":
-        data["svodka"] = _svodka_payload(job)
+        data["svodka"] = _svodka_payload(job, request.user)
     return JsonResponse(data)
 
 
@@ -2440,7 +2453,8 @@ def job_sheet(request, job_id):
     """Excel листи HTML жадвал бўлиб (``f`` — out | local | res, ``s`` — лист номи)."""
     job = _get_work(request, Job, id=job_id)
     try:
-        data = preview.sheet_data(job, request.GET.get("f"), request.GET.get("s") or None)
+        data = preview.sheet_data(job, request.GET.get("f"), request.GET.get("s") or None,
+                                  masked=lock.locked(request.user, job))
     except preview.NotAvailable as e:
         raise Http404(str(e))
     except Exception as e:  # кўриниш бузилса ҳам саҳифа ишласин
@@ -2448,6 +2462,17 @@ def job_sheet(request, job_id):
     if request.GET.get("head"):
         data = preview.head(data)  # аввал боши — дарҳол кўринади, кейин бутун жадвал
     return JsonResponse(data)
+
+
+def job_open(request, job_id):
+    """Очилмаган сметани очиш (пулли режим): юклаб олиш билан бир хил тўлов — кейин Excel ҳам бепул."""
+    job = _get_work(request, Job, id=job_id)
+    if job.status != Job.Status.DONE:
+        raise Http404(_("Натижа ҳали тайёр эмас"))
+    stop = gate.check(request, gate.items_for(job), reverse("job", args=[job.id]), action="open")
+    if stop:
+        return stop
+    return redirect("job", job_id=job.id)
 
 
 def job_download(request, job_id):

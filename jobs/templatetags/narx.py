@@ -223,6 +223,7 @@ _ICONS = {
     "activity": '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
     "database": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
     "lock": '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    "unlock": '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
     "grid": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     "monitor": '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
     "phone": '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -408,6 +409,8 @@ def _xl_row(row: dict, group, smart: bool, grid_columns) -> str:
         cls = ""
     if not name:
         cls += " xl-blank"
+    if row.get("_lk"):
+        cls += " xl-lk"  # очилмаган смета: нарх ва суммалар сохта (billing/lock.py), хира
     out = [f'<tr data-row="{_out(row, "row")}" data-status="{_out(row, "status")}"']
     if group:
         out.append(f' data-group="{e(group.get("id") if hasattr(group, "get") else group.id)}"')

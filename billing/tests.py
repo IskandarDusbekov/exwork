@@ -167,11 +167,14 @@ class PanelTests(BaseCase):
         url = reverse("panel:billing_settings")
         r = self.client.post(url, {"billing_on": "1", "billing_row_price": "4", "billing_object_price": "5000",
                                    "billing_topup_min": "20000", "billing_topup_max": "1000000",
-                                   "billing_disc_3": "5", "billing_disc_6": "15", "billing_disc_12": "30"})
+                                   "billing_disc_3": "5", "billing_disc_6": "15", "billing_disc_12": "30",
+                                   "billing_preview_pct": "30", "billing_unopened_max": "3"})
         self.assertRedirects(r, reverse("panel:billing") + "?tab=settings", fetch_redirect_response=False)
         cache.clear()
         self.assertEqual(bs.topup_limits(), (20000, 1000000))
         self.assertEqual(bs.period_discount(12), 30)
+        from billing import lock
+        self.assertEqual(lock.share(), 30)
         self.assertContains(self.client.get(reverse("panel:billing"), {"tab": "log"}), "Тўлов:")
         # энг кўп < энг кам — сақланмайди
         self.client.post(url, {"billing_topup_min": "50000", "billing_topup_max": "1000", "billing_row_price": "4",
@@ -273,7 +276,7 @@ class ProfileTests(BaseCase):
 
 
 class GateUnitTests(BaseCase):
-    """Дарвоза: бепул / тарифдан — дарров; балансдан — тасдиқлаш (402) ва имзоланган ?pay=; етмаса — 402."""
+    """Дарвоза: режим ўчиқ — дарров; тарифдан ёки балансдан — тасдиқлаш (402) ва имзоланган ?pay=; етмаса — 402."""
 
     def setUp(self):
         super().setUp()
@@ -291,12 +294,37 @@ class GateUnitTests(BaseCase):
     def items(self, rows, key="job:A"):
         return [(key, "rows", "Смета", rows)]
 
-    def test_off_and_quota_pass(self):
+    def pay(self, token):
+        """Тасдиқлаш формаси (POST ``billing:confirm``) → ``/back/``."""
+        self.client.force_login(self.u)
+        return self.client.post(reverse("billing:confirm"), {"pay": token, "next": "/back/"})
+
+    def test_off_pass_quota_confirms(self):
         from billing import gate
-        self.assertIsNone(gate.check(self.req(), self.items(10 ** 6), "/back/"))
+        self.assertIsNone(gate.check(self.req(), self.items(10 ** 6), "/back/"))  # пулли режим ўчиқ — дарров
         with ON:
-            self.assertIsNone(gate.check(self.req(), self.items(1500, "job:B"), "/back/"))  # тарифдан
+            # тарифдан бўлса ҳам — аввал тасдиқлаш: нечта қатор, тарифда қанча қолади, балансдан 0 сўм
+            r = gate.check(self.req(), self.items(1500, "job:B"), "/back/", action="open")
+            self.assertEqual(r.status_code, 402)
+            html = r.content.decode()
+            for text in ("Сметани очиш", "Тарифдан <b>1 500 қатор</b>", "Пул ечилмайди. Тарифда <b>500</b> қатор қолади",
+                         "Тасдиқлаш ва очиш"):
+                self.assertIn(text, html.replace(" ", " "))
+            self.assertFalse(Unlock.objects.filter(key="job:B").exists())  # тасдиқламагунча ечилмайди
+            self.assertEqual(r.status_code, 402)
+            self.pay(gate._token(self.u, self.items(1500, "job:B"), 0))
             self.assertEqual(Unlock.objects.get(key="job:B").quota_rows, 1500)
+            self.assertIsNone(gate.check(self.req(), self.items(1500, "job:B"), "/back/"))  # очилган — дарров
+
+    @ON
+    def test_confirm_shows_quota_and_balance_split(self):
+        from billing import gate
+        bs.post(self.u, 10000, Entry.Kind.TOPUP)
+        r = gate.check(self.req(), self.items(2500), "/back/")  # 2000 тарифдан, 500 × 4 = 2000 сўм балансдан
+        html = r.content.decode().replace(" ", " ")
+        for text in ("Тарифдан <b>2 000 қатор</b>", "балансдан <b>2 000 сўм</b>", "Баланс: 10 000 → <b>8 000</b> сўм",
+                     "500 × 4 сўм = 2 000 сўм", "Тасдиқлаш ва юклаб олиш"):
+            self.assertIn(text, html)
 
     @ON
     def test_confirm_then_pay_and_short(self):
@@ -309,9 +337,11 @@ class GateUnitTests(BaseCase):
         self.assertEqual(r.status_code, 402)  # 1000 қатор × 4 = 4000 — тасдиқлаш
         self.assertIn("4 000".encode(), r.content)
         self.assertFalse(Unlock.objects.exists())
-        token = gate._token(self.u, self.items(3000), 4000)
-        self.assertEqual(gate.check(self.req("?pay=bad"), self.items(3000), "/back/").status_code, 402)
-        self.assertIsNone(gate.check(self.req("?pay=" + token), self.items(3000), "/back/"))
+        self.pay("bad")
+        self.assertEqual(self.bal(), 10000)
+        self.pay(gate._token(self.u, self.items(3000), 3000))  # бошқа сумма (нарх ўзгарган) — ечилмайди
+        self.assertEqual(self.bal(), 10000)
+        self.pay(gate._token(self.u, self.items(3000), 4000))
         self.assertEqual(self.bal(), 6000)
         self.assertIsNone(gate.check(self.req(), self.items(3000), "/back/"))  # қайта — бепул
         self.assertEqual(self.bal(), 6000)
@@ -347,6 +377,7 @@ class GateTexnazorTests(TestCase):
     def test_f2_object_month(self):
         from texnazor.models import Period, SiteObject
         cache.clear()
+        type(self.user).objects.filter(pk=self.user.pk).update(email_verified=True)
         Tariff.objects.all().delete()
         Tariff.objects.create(name="Бепул", price=0, rows=100, objects_limit=0)
         self.client.post(reverse("texnazor:period_add", args=[self.obj.pk]), {"year": 2026, "month": 10})
@@ -358,8 +389,9 @@ class GateTexnazorTests(TestCase):
         r = self.client.get(url)
         self.assertEqual(r.status_code, 402)
         self.assertIn("5 000".encode(), r.content)
-        self.assertIn(b"pay=", r.content)
-        r = self.client.get(r.context["pay_url"])
+        self.assertIn(b'name="pay"', r.content)
+        back = self.client.post(r.context["pay_url"], {"pay": r.context["pay_token"], "next": r.context["next"]})
+        r = self.client.get(back["Location"])
         self.assertEqual(r.status_code, 200)
         self.assertIn("attachment", r["Content-Disposition"])
         self.assertEqual(Account.objects.get(user=self.user).balance, 0)
@@ -694,3 +726,30 @@ class PeriodTests(BaseCase):
         self.assertEqual(self.bal(), before + o.back)  # ортгани балансга қайтди
         self.assertTrue(Entry.objects.filter(kind="refund", ref__endswith=":back").exists())
         self.assertLess(old.price, 10 ** 6)
+
+
+@override_settings(MEDIA_ROOT=tnt.TMP_MEDIA, NARXLASH_TASKS="worker", TEXNAZOR_MY_OFYORTA=True, BILLING_ON=True)
+class MyOfyortaGateTests(TestCase):
+    """«Менинг офёрталарим»: офёрта сметанинг тўлиқ нархини (жами, Excel, техназор объекти) беради — очилмаган
+    смета бўлса, созлаш саҳифаси аввал очишни сўрайди, тузиш ҳам ёпиқ."""
+    setUp = tnt.MyOfyortaTests.setUp
+
+    def test_locked_smetas_must_be_opened_first(self):
+        from texnazor.models import MyOfyorta
+        cache.clear()
+        type(self.user).objects.filter(pk=self.user.pk).update(email_verified=True)
+        Tariff.objects.all().delete()
+        Tariff.objects.create(name="Бепул", price=0, rows=100000, objects_limit=1)
+        url = reverse("texnazor:my_new") + f"?project={self.project.pk}"
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 402)
+        self.assertContains(r, "Офёрта учун сметаларни очиш", status_code=402)
+        self.client.post(reverse("texnazor:my_new"), {"project": self.project.pk, "name": "X",
+                                                      **{f"include_{j.pk}": "1" for j in self.project_jobs()}})
+        self.assertFalse(MyOfyorta.objects.exists())  # тузилмади
+        back = self.client.post(r.context["pay_url"], {"pay": r.context["pay_token"], "next": r.context["next"]})
+        self.assertEqual(self.client.get(back["Location"]).status_code, 200)
+
+    def project_jobs(self):
+        from texnazor import build
+        return build.project_jobs(self.project)

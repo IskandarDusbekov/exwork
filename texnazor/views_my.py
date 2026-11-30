@@ -53,6 +53,10 @@ def _save(request, doc: MyOfyorta, setup: dict) -> MyOfyorta:
         parts.append({"job": p["job"], "title": title, "include": post.get(f"include_{p['job']}") == "1"})
     if not any(p["include"] for p in parts):
         raise ValueError(_("Камида битта локал танланг"))
+    from billing import lock
+    from jobs.models import Job
+    if lock.any_locked(request.user, Job.objects.filter(pk__in=[p["job"] for p in parts if p["include"]])):
+        raise ValueError(_("Танланган сметалардан бири ҳали очилмаган — аввал уни очинг."))
     from jobs.services import UploadError, check_quota
     try:
         check_quota(request.user)
@@ -73,6 +77,15 @@ def _save(request, doc: MyOfyorta, setup: dict) -> MyOfyorta:
 
 
 def _setup_page(request, project, doc=None, error=None):
+    # пулли режим: офёрта нархланган сметаларнинг тўлиқ нархи (жами, Excel, техназор объекти) — аввал очилсин
+    from django.urls import reverse
+
+    from billing import gate, lock
+    jobs = build.project_jobs(project)
+    if lock.any_locked(request.user, jobs):
+        stop = gate.check(request, gate.job_items(jobs), reverse("texnazor:my_list"), action="ofyorta")
+        if stop:
+            return stop
     data = build.setup(project, doc)
     if not data["parts"]:
         raise Http404(_("Лойиҳада нархланган смета йўқ"))

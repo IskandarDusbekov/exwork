@@ -1,4 +1,4 @@
-{% load narx %}{# офёрта тартиби: папка (ичидагилари билан бирга сурилади) ёки смета; папкалар яширилганда — ҳар бир смета алоҳида #}
+{% load narx billing_tags %}{# офёрта тартиби: папка (ичидагилари билан бирга сурилади) ёки смета; папкалар яширилганда — ҳар бир смета алоҳида #}
 <ul class="of-list" data-list>
   {% for n in nodes %}
   {% if n.kind == "folder" %}
@@ -16,7 +16,7 @@
         <input type="hidden" data-title value="{{ n.part.title }}">
         <div class="of-name" title="{{ n.part.title }}">{{ n.part.title }}</div>
         <div class="of-sub">{% icon "sheet" "h-3.5 w-3.5 shrink-0 text-emerald-600" %}<span class="truncate" title="{{ n.where }}">{{ n.where }}</span>
-          {% if n.job.sum_total %}<span class="of-sum">{{ n.job.sum_total|som }}</span>{% endif %}
+          {% if n.job.sum_total %}<span class="of-sum">{% lk_sum n.job.sum_total n.job %}</span>{% endif %}
           {% if n.job.sum_not_priced %}<span class="of-warn" title="Нархланмаган қаторлар бор">{{ n.job.sum_not_priced }} та қатор нархсиз</span>{% endif %}
           <a href="{% url 'job' n.job.id %}" class="of-open" title="Сметани очиш">{% icon "external" "h-3.5 w-3.5" %}</a></div>
       </div>

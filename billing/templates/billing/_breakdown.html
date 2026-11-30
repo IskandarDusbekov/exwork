@@ -1,0 +1,33 @@
+{% load narx %}{% comment %} Тасдиқлаш ва «пул етмайди» саҳифалари (billing/gate.py `_page`): аввал битта оддий жумла — нима
+кетади (тарифдан қатор ва/ёки балансдан пул), остида — кейин нима қолади. Ҳисоб тафсилоти — йиғиқ. {% endcomment %}
+<div class="bg-big{% if need %} is-short{% endif %}">
+  {% if need %}
+    Балансда <b>{{ need|som }} сўм</b> етмайди
+  {% elif q.rows or objs %}
+    {% if q.quota_rows or quota_objs %}Тарифдан <b>{% if q.rows %}{{ q.quota_rows|som }} қатор{% else %}{{ quota_objs }} объект{% endif %}</b>{% endif %}
+    {% if q.amount %}{% if q.quota_rows or quota_objs %} + {% endif %}балансдан <b>{{ q.amount|som }} сўм</b>{% endif %}
+  {% endif %}
+</div>
+<p class="bg-small">
+  {% if need %}Керак {{ q.amount|som }} сўм, балансингизда {{ q.balance|som|default:"0" }} сўм.
+  {% elif q.amount %}Баланс: {{ q.balance|som|default:"0" }} → <b>{{ left|som|default:"0" }}</b> сўм.
+  {% elif q.rows %}Пул ечилмайди. Тарифда <b>{{ rows_after|som|default:"0" }}</b> қатор қолади.
+  {% else %}Пул ечилмайди. Тарифда <b>{{ objs_after }}</b> объект қолади.{% endif %}
+</p>
+
+<details class="bg-more">
+  <summary>Тафсилот</summary>
+  <dl class="bg-dl">
+    {% if q.rows %}
+    <div><dt>{% if new_files > 1 %}{{ new_files }} та сметада қатор{% else %}Сметада қатор{% endif %}</dt><dd>{{ q.rows|som }}</dd></div>
+    <div><dt>Тарифда бор{% if plan.tariff %} («{{ plan.tariff.name }}»){% endif %}</dt><dd>{{ plan.rows_left|som|default:"0" }}</dd></div>
+    {% if paid_rows %}<div><dt>Тарифга сиғмади</dt><dd>{{ paid_rows|som }} × {{ row_price|som }} сўм = {{ rows_cost|som }} сўм</dd></div>{% endif %}
+    {% endif %}
+    {% if objs %}
+    <div><dt>Тарифда объект бор</dt><dd>{{ plan.objects_left|default:"0" }}</dd></div>
+    {% if paid_objs %}<div><dt>Тарифга сиғмади</dt><dd>{{ paid_objs }} × {{ object_price|som }} сўм</dd></div>{% endif %}
+    {% endif %}
+    {% if n > 1 %}{% for f in files %}<div class="{% if f.done %}is-done{% endif %}"><dt class="bg-f-t">{{ f.title }}</dt>
+      <dd>{% if f.done %}очилган ✓{% elif f.object %}объект{% else %}{{ f.rows|som|default:"0" }} қатор{% endif %}</dd></div>{% endfor %}{% endif %}
+  </dl>
+</details>

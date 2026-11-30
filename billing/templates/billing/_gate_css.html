@@ -14,15 +14,31 @@
   .bg-dl .is-need dt, .bg-dl .is-need dd { color: rgb(var(--bad-700)); font-weight: 700; }
   .bg-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
   .bg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 700; }
-  .bg-btn.is-main { background: rgb(var(--ok-600)); color: #fff; } .bg-btn.is-main:hover { background: rgb(var(--ok-700)); }
+  .bg-btn.is-main { background: rgb(var(--ok-600)); color: #fff; border: 0; cursor: pointer; } .bg-btn.is-main:hover { background: rgb(var(--ok-700)); }
+  .bg-btn.is-main:disabled { opacity: .6; cursor: default; }
   .bg-btn.is-line { border: 1px solid rgb(var(--ink-300)); color: rgb(var(--ink-700)); } .bg-btn.is-line:hover { border-color: rgb(var(--ink-500)); }
+  .bg-big { margin-top: 16px; border-radius: 14px; background: rgb(var(--ok-50)); padding: 14px 16px; font-size: 18px; line-height: 1.35; color: rgb(var(--ink-800)); }
+  .bg-big b { font-weight: 800; color: rgb(var(--ink-900)); white-space: nowrap; }
+  .bg-big.is-short { background: rgb(var(--bad-50)); } .bg-big.is-short b { color: rgb(var(--bad-700)); }
+  .bg-small { margin-top: 8px; font-size: 14px; color: rgb(var(--ink-600)); }
+  .bg-small b { color: rgb(var(--ink-900)); }
+  .bg-more { margin-top: 12px; font-size: 13px; }
+  .bg-more summary { cursor: pointer; width: max-content; color: rgb(var(--ink-500)); }
+  .bg-more summary:hover { color: rgb(var(--ink-800)); }
+  .bg-more .bg-dl { margin-top: 6px; }
+  .bg-more .bg-dl div { font-size: 13px; padding: 5px 0; }
+  .bg-dl .is-done dt, .bg-dl .is-done dd { color: rgb(var(--ink-400)); font-weight: 400; }
+  .bg-f-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 480px) { .bg-dl div { flex-direction: column; gap: 2px; } .bg-dl dd { text-align: left; } }
   .bg-foot { margin-top: 14px; font-size: 12.5px; color: rgb(var(--ink-500)); }
   .bg-foot a { font-weight: 600; color: rgb(var(--brand-700)); text-decoration: underline; }
 </style>
 <script>
   // «Тасдиқлаш ва юклаб олиш» — файл юклангач, иш саҳифасига қайтиш (тасдиқлаш саҳифасида қолиб кетмасин)
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest(".bg-btn.is-main[data-then]");
-    if (a) setTimeout(function () { location.href = a.dataset.then; }, 1500);
+  document.addEventListener("submit", function (e) {
+    var f = e.target.closest && e.target.closest("form[data-then]");
+    if (!f) return;
+    f.querySelector("button[type=submit]").disabled = true;  // икки марта босилмасин
+    setTimeout(function () { location.href = f.dataset.then; }, 1500);
   });
 </script>

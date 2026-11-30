@@ -75,4 +75,5 @@ urlpatterns = [
     path("job/<uuid:job_id>/sheet/", views.job_sheet, name="job_sheet"),
     path("job/<uuid:job_id>/grid/", views.job_grid, name="job_grid"),
     path("job/<uuid:job_id>/download/", views.job_download, name="job_download"),
+    path("job/<uuid:job_id>/open/", views.job_open, name="job_open"),
 ]

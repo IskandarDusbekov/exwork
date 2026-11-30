@@ -1,4 +1,4 @@
-{% load narx %}
+{% load narx billing_tags %}
 <div id="project-state" data-working="{% if working or count_recalc %}1{% else %}0{% endif %}" data-finished="{{ finished }}" data-total="{{ nodes|length }}"
      data-opening="{{ count_opening }}" data-pricing="{{ count_pricing }}" data-ready="{{ count_ready }}" data-progress="{{ progress }}"
      data-live="{% if live %}{{ current.name|default:project.name }}: {{ live.what|lower }}{% if live.of %} {{ live.at }}/{{ live.of }} {{ live.unit }}{% endif %}{% if live.rows %}, {% if live.rows_done %}{{ live.rows_done|som }} / {% endif %}{{ live.rows|som }} қатор{% endif %}{% endif %}"
@@ -87,7 +87,7 @@
   <section class="rs-hero{% if unpriced_rows or count_review %} is-fix{% endif %}" data-guide="next">
     <div class="rs-total">
       <span>Всего с НДС · {{ count_smeta }} та смета · {{ nodes|length }} қисм</span>
-      <b class="num">{{ grand_total|som }}</b>
+      <b class="num">{% lk_sum grand_total all_jobs %}</b>
       <div class="rs-chips">
         <button type="button" class="rs-chip is-ok" data-go="#parts">{% icon "check" "h-4 w-4" "3" %} {{ count_done }} қисм тайёр</button>
         {% if rows_done %}<span class="rs-chip is-rows" title="Нархланган ресурс қаторлари (сарлавҳа, бўш ва сводка қаторлари саналмайди){% if rows_total > rows_done %} · сметада жами {{ rows_total|som }}{% endif %}">{% icon "list" "h-4 w-4" "2.5" %} <b class="num">{{ rows_done|som }}</b> қатор нархланди</span>{% endif %}

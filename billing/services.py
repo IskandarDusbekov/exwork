@@ -63,6 +63,12 @@ def exempt(user) -> bool:
     return bool(user.is_staff)
 
 
+def verified(user) -> bool:
+    """Email тасдиқланганми (ходим — доим ҳа). Тасдиқланмаган ҳисоб пулли режимда ҳеч нарса очолмайди: сохта email
+    билан кўп ҳисоб очиб, ҳар бирида бепул тарифни ишлатишга қарши; парол унутилса пулни ҳам тиклаб бўлмасди."""
+    return bool(getattr(user, "email_verified", False)) or exempt(user)
+
+
 # ---------------- ҳисоб ва дафтар ----------------
 def account(user) -> Account:
     acc, _c = Account.objects.get_or_create(user=user)
@@ -455,11 +461,38 @@ def charge(user, key: str, kind: str, title: str = "", rows: int = 0, now=None) 
     return u
 
 
+GROW = "#"  # смета катталашгани учун қўшимча очиш: ``job:<id>#<жами қатор>``
+
+
+def paid_rows(user) -> dict:
+    """Сметалар учун тўланган қатор: ``{"job:<id>": қатор}`` — асл очиш ва катталашгандаги қўшимчалари бирга."""
+    out = {}
+    for key, rows in Unlock.objects.filter(user=user, kind=Unlock.Kind.ROWS).values_list("key", "rows"):
+        base = key.split(GROW, 1)[0]
+        out[base] = out.get(base, 0) + (rows or 0)
+    return out
+
+
+def expand(user, items, paid: Optional[dict] = None) -> list:
+    """Аввал очилган смета ҳозир каттароқ бўлса (лист ёки файл алмашди, қайта нархланди) — фақат фарқи:
+    ``(job:<id>#<қатор>, ROWS, title, қатор − тўлангани)``. Бир марта тўлаб, ичига бошқа (катта) смета солиб
+    бепул олишга қарши. Кичик ёки тенг бўлса — ўзгармайди (аввал очилган)."""
+    paid = paid_rows(user) if paid is None else paid
+    out = []
+    for key, kind, title, rows in items:
+        if kind == Unlock.Kind.ROWS and GROW not in key and key in paid and rows > paid[key]:
+            out.append((f"{key}{GROW}{rows}", kind, title, rows - paid[key]))
+        else:
+            out.append((key, kind, title, rows))
+    return out
+
+
 def quote_items(user, items, now=None) -> Quote:
     """Бир нечта файл бирданига (смета, папка / объект ZIP, офёрта, техназор): ``items`` — [(key, kind, title, rows)].
     Аввал очилганлари саналмайди; қатор ва объектлар тариф ҳисобидан, ошгани — балансдан."""
     if not enabled() or exempt(user):
         return Quote(paid=False, free=True, rows=sum(i[3] for i in items))
+    items = expand(user, items)
     done = set(Unlock.objects.filter(user=user, key__in=[i[0] for i in items]).values_list("key", flat=True))
     todo = [i for i in items if i[0] not in done]
     if not todo:
@@ -482,6 +515,7 @@ def charge_items(user, items, now=None) -> int:
             q = quote_items(user, items, now)
             if not q.ok:
                 raise NotEnough(q.amount, q.balance)
+            items = expand(user, items)
         spent = 0
         for key, kind, title, rows in items:
             spent += charge(user, key, kind, title, rows, now).amount if not Unlock.objects.filter(user=user, key=key).exists() else 0

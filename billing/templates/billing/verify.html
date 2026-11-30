@@ -1,0 +1,21 @@
+{% extends "jobs/base.html" %}
+{% load narx %}
+{% block title %}Email тасдиқланмаган — mhisobot{% endblock %}
+{% block content %}
+{% comment %} Пулли режим: email тасдиқланмаган ҳисоб тарифдан ҳам, балансдан ҳам смета очолмайди (billing/gate.py) —
+сохта email билан кўп ҳисоб очиб, ҳар бирида бепул тарифни ишлатишга қарши. {% endcomment %}
+{% include "billing/_gate_css.html" %}
+<div class="bg-wrap">
+  <div class="bg-card">
+    <span class="bg-ic is-short">{% icon "lock" "h-6 w-6" %}</span>
+    <h1>{{ title }}</h1>
+    <p class="bg-big">Аввал email манзилингизни тасдиқланг</p>
+    <p class="bg-small">Тарифдаги бепул қаторлар ва баланс фақат тасдиқланган ҳисобда ишлайди. Хатдаги кодни ёзсангиз бўлди.</p>
+    <div class="bg-acts">
+      <a href="{{ back }}" class="bg-btn is-line">Орқага</a>
+      <a href="{% url 'verify_email' %}" class="bg-btn is-main">{% icon "mail" "h-4 w-4" %} Email'ни тасдиқлаш</a>
+    </div>
+    <p class="bg-foot">Натижа сақланган — тасдиқлаб қайтсангиз, давом этасиз.</p>
+  </div>
+</div>
+{% endblock %}

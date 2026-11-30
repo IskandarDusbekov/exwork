@@ -18,7 +18,7 @@
       {# summa yo'q bo'lsa — bo'sh joy (ustun tekis tursin), «—» va izoh chiqmaydi #}
       <span class="hidden w-28 shrink-0 text-right sm:block">{% if it.rows_done %}<span class="num block text-sm font-semibold text-slate-800">{{ it.rows_done|som }}</span>
         <span class="block text-[11px] text-slate-400">{% if it.paid %}<span class="font-semibold text-emerald-700" title="Ҳаммаси юклаб олинган — қайта юклаш бепул">✓ тўланган</span> · {% endif %}қатор</span>{% endif %}</span>
-      <span class="hidden w-40 shrink-0 text-right sm:block">{% if it.total %}<span class="num block text-sm font-semibold text-slate-800">{{ it.total|som }}</span>
+      <span class="hidden w-40 shrink-0 text-right sm:block">{% if it.total %}<span class="num block text-sm font-semibold text-slate-800">{% if it.locked %}<span class="lk-blur" title="Очилмаган смета бор — жами очилгандан кейин кўринади">{{ it.fake_total|som }}</span>{% else %}{{ it.total|som }}{% endif %}</span>
         <span class="block text-[11px] text-slate-400">Всего с НДС</span>{% endif %}</span>
       {% endif %}
       <span class="text-slate-300 group-hover:text-slate-500">{% icon "chevron-right" "h-4 w-4" %}</span>
