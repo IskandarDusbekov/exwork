@@ -52,10 +52,11 @@ class FlowTests(LoggedInTestCase):
         self.assertContains(r, 'name="files"')
         self.assertContains(r, "Файл танлаш")
         self.assertContains(r, "Папка танлаш")
-        html = r.content.decode()  # 4-босқич: асосий амал — файл танлаш; усул йиғиқ «Созламалар» ичида, ёпиқ
-        self.assertLess(html.index('id="drop"'), html.index('name="nf_mode"'))
-        self.assertIn('<details class="up-set" id="up-set" data-guide="nf-mode">', html)
-        self.assertContains(r, "Усул: Автоматик")
+        html = r.content.decode()  # созламалар юклашдан олдин, доим очиқ ва ихчам
+        self.assertLess(html.index('name="nf_mode"'), html.index('id="drop"'))
+        self.assertIn('<section class="up-cfg" id="up-set" data-guide="nf-mode">', html)
+        self.assertNotIn('<details class="up-set"', html)
+        self.assertRegex(html, r'up-seg-o is-on"><input type="radio" name="nf_mode" value="auto"')
 
     def test_fresh_visit_opens_dashboard(self):
         """Сайт янгидан очилса (Referer йўқ ёки бошқа сайт) — «Иш столи»; сайт ичидан — юклаш саҳифаси."""

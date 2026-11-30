@@ -40,7 +40,7 @@ from .services import (
     BASE_RES, UploadError, analyze_batch, forget_sheet, remember_sheets, apply_decisions, base_period_of, check_quota, pair_ready, build_combined, confirm_batch, create_batch, create_job, delete_batch, delete_job,
     has_pending, pick_undo_list, pop_pick_undo, push_pick_undo,
     nf_auto_of, batch_auto, job_auto, project_auto, price_memo_of, remember_prices, memo_price, parse_percents, remember_base_period, remember_nf_auto, remember_percents, remembered_percents, unpriced_res,
-    price_source_of, remember_price_source, base_only, batch_original, replace_batch_file, open_suggestions,
+    price_source_of, remember_price_source, base_only, sync_source, batch_original, replace_batch_file, open_suggestions,
     can_undo_file, refresh_file_jobs, undo_batch_file,
 )
 from .templatetags.narx import file_title, pct as pct_text, pct_input, readable, som
@@ -644,7 +644,7 @@ PART_STATES = {
     "pricing": (_l("Нархланяпти"), "sky"),
     "recalc": (_l("Қайта ҳисобланяпти"), "sky"),
     "done": (_l("Тайёр"), "emerald"),
-    "warn": (_l("Нархланмаган қатор бор"), "rose"),
+    "warn": (_l("Нархланмаган қатор бор"), "amber"),
     "review": (_l("Текширинг"), "amber"),
     "empty": (_l("Локал топилмади"), "slate"),
     "failed": (_l("Хато"), "rose"),
@@ -790,7 +790,8 @@ def project_price(request, project_id):
 @require_http_methods(["GET", "HEAD", "POST"])
 def project_unpriced(request, project_id):
     """Папка бўйича бир хил нархланмаганлар. GET — гуруҳлар (ёки ``?pending=1`` — нечта смета ҳисобланяпти);
-    POST JSON ``{"items": [{"price": "4 600 000", "rows": {job_id: [қатор, …]}}], "undo": false}``."""
+    POST JSON ``{"items": [{"price": "4 600 000", "rows": {job_id: [қатор, …]}}], "undo": false}``
+    ёки ``{"action": "clear" | "mark" | "restore", "rows": {job_id: [қатор, …]}}`` — қизил / сариқ белги."""
     project = _get_work(request, Project, id=project_id)
     if request.method == "GET":
         if request.GET.get("pending"):
@@ -801,6 +802,11 @@ def project_unpriced(request, project_id):
         return JsonResponse({"ok": False, "error": _("Папка ҳали ишланяпти — тугагач нарх қўйинг")}, status=400)
     try:
         data = json.loads(request.body or b"{}")
+        if data.get("action") in bulk_price.MARKS:  # нарх ўрнига белги: қизил қолдириш ёки сариқ
+            rows = {str(uuid.UUID(str(j))): [int(r) for r in rs] for j, rs in dict(data["rows"]).items()}
+            if not any(rows.values()):
+                return JsonResponse({"ok": False, "error": _("қатор танланмаган")}, status=400)
+            return JsonResponse({"ok": True, **bulk_price.mark(project, rows, data["action"])})
         items = []
         for it in data["items"]:
             price = _as_price(it["price"])
@@ -1179,6 +1185,8 @@ def _picker_ctx(batch, embed=False) -> dict:
             "pk_pair_rows": pair_rows, "pk_loose": loose,
             "pk_unmarked": [r for r in loose if r["show"] == "none"],
             "pk_idle": [r for r in loose if r["show"] != "none"],
+            # ҳаммаси ишлатилмаган ресурс бўлса — йиғиқ (ҳеч нима қилиш шарт эмас), жуфтсиз локал бўлса — очиқ
+            "pk_idle_res": all(r["show"] == "resource" for r in loose if r["show"] != "none"),
             "pk_resources": len(resources), "pk_base": allow_base, "base_res": BASE_RES,
             "pk_unpriced": unpriced_res(batch), "sheets_js": _sheets_js(batch),
             "nf_auto": auto, "pct_form": _pct_form(batch.owner_id), "pk_left": 0 if auto else manual_left(batch),
@@ -1188,6 +1196,8 @@ def _picker_ctx(batch, embed=False) -> dict:
 
 def batch_detail(request, batch_id):
     batch = _get_work(request, Batch, id=batch_id)
+    if not batch.jobs.exists() and sync_source(batch):  # нарх манбаи юклангандан кейин алмашган
+        batch.save(update_fields=["pairs"])
     if request.GET.get("partial") == "picker":
         return render(request, "jobs/_picker.html", _picker_ctx(batch, embed=request.GET.get("embed") == "1"))
     sheets = batch.sheets

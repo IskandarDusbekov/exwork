@@ -739,7 +739,8 @@ CHECKS = [("unver", "Текширилмаган", "Сиз ҳали кўрмаг�
           ("dup", "Эҳтимол икки нусха", "Номи деярли бир хил, бирлиги ва номидаги рақамлари бир хил ресурслар"),
           ("outlier", "Четда нархлар", "Шу вилоят ва йилдаги бошқа нархлардан 3 баробар фарқ — ҳисобга кирмаяпти"),
           ("cat", "Тоифаси йўқ", "«Бошқа» тоифасидаги ресурслар — тоифасини белгиланг"),
-          ("stale", "Эскирган", f"{services.stale_days()} кундан бери янги нарх келмаган")]
+          ("stale", "Эскирган", "{days} кундан бери янги нарх келмаган")]  # {days} — сўровда (модул юкланганда
+# базага мурожаат бўлмасин: бўш базада ``migrate`` йиқиларди; панелдаги ўзгариш ҳам дарров кўринсин)
 
 
 @staff_required
@@ -809,7 +810,8 @@ def narx_check(request):
     else:
         page = Paginator(services.stale_items(), 50).get_page(request.GET.get("page"))
     return render(request, "panel/narx_check.html", _nctx(
-        request, "check", sec=sec, page=page, checks=[(k, t, d, counts[k]) for k, t, d in CHECKS], **ctx))
+        request, "check", sec=sec, page=page, checks=[(k, t, d.format(days=services.stale_days()) if "{days}" in d else d, counts[k])
+                                             for k, t, d in CHECKS], **ctx))
 
 
 DUP_BANDS = {"100": ("100%", 100, 100), "95": ("95–99%", 95, 99), "90": ("90–94%", 90, 94), "86": ("86–89%", 0, 89)}

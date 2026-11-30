@@ -40,7 +40,8 @@
     <label data-source="file">
       <input type="file" name="ofyorta" accept=".xls,.xlsx,.xlsm"
              class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-white">
-      <span class="mt-1 block text-xs text-slate-500">«ОФЁРТА» листи бўлган файл (бошқа листлар — Ф-2, Ф-3 ва ҳ.к. — бўлса ҳам бўлади).</span>
+      <span class="mt-1 block text-xs text-slate-500" data-file-hint>«ОФЁРТА» листи бўлган файл (бошқа листлар — Ф-2, Ф-3 ва ҳ.к. — бўлса ҳам бўлади).</span>
+      <span class="mt-2 hidden rounded-lg px-3 py-2 text-sm" data-file-info role="status" aria-live="polite"></span>
     </label>
     <script>
       (function () {
@@ -58,28 +59,81 @@
       <input type="text" name="name" value="{{ data.name|default:'' }}" maxlength="300" placeholder="бўш қолса — офёртадаги номи олинади"
              class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
     </label>
-    <label class="block">
-      <span class="text-sm font-medium text-slate-800">Манзил</span>
-      <input type="text" name="address" value="{{ data.address|default:'' }}" maxlength="300" placeholder="масалан: Тошкент ш., Чилонзор т."
-             class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
-    </label>
-    <div class="grid gap-4 sm:grid-cols-2">
-      <label class="block">
-        <span class="text-sm font-medium text-slate-800">Буюртмачи</span>
-        <input type="text" name="customer" value="{{ data.customer|default:'' }}" maxlength="300"
-               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
-      </label>
-      <label class="block">
-        <span class="text-sm font-medium text-slate-800">Пудратчи</span>
-        <input type="text" name="contractor" value="{{ data.contractor|default:'' }}" maxlength="300"
-               class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
-      </label>
-    </div>
-    <label class="block">
-      <span class="text-sm font-medium text-slate-800">Шартнома</span>
-      <input type="text" name="contract" value="{{ data.contract|default:'' }}" maxlength="200" placeholder="масалан: № 43/Q, 14.04.2026"
-             class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
-    </label>
+    <details class="tn-more rounded-lg border border-slate-200"{% if data.address or data.customer or data.contractor or data.contract %} open{% endif %}>
+      <summary class="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-slate-700">Қўшимча маълумот (Ф-3 учун)
+        <span class="text-xs font-normal text-slate-500">— ихтиёрий, кейин ҳам ёзиш мумкин</span><span class="tn-car ml-auto text-xs text-slate-400">▾</span></summary>
+      <div class="space-y-4 border-t border-slate-100 px-3 py-3">
+        <label class="block">
+          <span class="text-sm font-medium text-slate-800">Манзил</span>
+          <input type="text" name="address" value="{{ data.address|default:'' }}" maxlength="300" placeholder="масалан: Тошкент ш., Чилонзор т."
+                 class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+        </label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block">
+            <span class="text-sm font-medium text-slate-800">Буюртмачи</span>
+            <input type="text" name="customer" value="{{ data.customer|default:'' }}" maxlength="300"
+                   class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium text-slate-800">Пудратчи</span>
+            <input type="text" name="contractor" value="{{ data.contractor|default:'' }}" maxlength="300"
+                   class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+          </label>
+        </div>
+        <label class="block">
+          <span class="text-sm font-medium text-slate-800">Шартнома</span>
+          <input type="text" name="contract" value="{{ data.contract|default:'' }}" maxlength="200" placeholder="масалан: № 43/Q, 14.04.2026"
+                 class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+        </label>
+      </div>
+    </details>
+    <script>
+      (function () {  // fayl tanlanganda — nomi va «ОФЁРТА» listi bor-yo'qligi (.xlsx/.xlsm brauzerning o'zida o'qiladi)
+        var inp = document.querySelector('input[name="ofyorta"]'), box = document.querySelector("[data-file-info]");
+        if (!inp || !box) return;
+        var OF = /оф[её]рт|oferta|ofyorta|офферт/i;
+        function say(html, tone) {
+          box.className = "mt-2 block rounded-lg px-3 py-2 text-sm " + ({ok: "bg-emerald-50 text-emerald-800", warn: "bg-amber-50 text-amber-900", info: "bg-slate-50 text-slate-700"}[tone]);
+          box.innerHTML = html;
+        }
+        function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+        function sheets(buf) {  // zip: markaziy katalogdan xl/workbook.xml ni topib ochadi
+          var v = new DataView(buf), n = buf.byteLength, e = -1;
+          for (var i = n - 22; i >= Math.max(0, n - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+          if (e < 0) return Promise.reject();
+          var cnt = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true), dec = new TextDecoder();
+          for (var k = 0; k < cnt; k++) {
+            var meth = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true),
+                xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+            var name = dec.decode(new Uint8Array(buf, p + 46, nl));
+            if (name === "xl/workbook.xml") {
+              var d0 = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = new Uint8Array(buf, d0, csz);
+              var txt = meth === 0 ? Promise.resolve(dec.decode(raw)) : !window.DecompressionStream ? Promise.reject() :
+                new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+              return txt.then(function (x) {
+                var out = [], re = /<(?:\w+:)?sheet\b[^>]*?\bname="([^"]*)"/g, m;
+                while ((m = re.exec(x))) out.push(m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&apos;/g, "'"));
+                return out;
+              });
+            }
+            p += 46 + nl + xl + cl;
+          }
+          return Promise.reject();
+        }
+        inp.addEventListener("change", function () {
+          var f = inp.files && inp.files[0];
+          if (!f) { box.className = "hidden"; return; }
+          var head = "<b>" + esc(f.name) + "</b> · " + (f.size / 1048576).toFixed(1) + " МБ";
+          if (!/\.xls[xm]$/i.test(f.name) || !f.arrayBuffer) { say(head + "<br>Листлар юклангандан кейин кўрсатилади.", "info"); return; }
+          say(head + "<br>Листлар ўқилмоқда…", "info");
+          f.arrayBuffer().then(sheets).then(function (list) {
+            var hit = list.filter(function (x) { return OF.test(x); });
+            if (hit.length) say(head + "<br>✓ «" + esc(hit[0]) + "» листи топилди" + (list.length > 1 ? " · жами " + list.length + " та лист" : ""), "ok");
+            else say(head + "<br>«ОФЁРТА» номли лист топилмади (" + list.map(esc).join(", ") + ") — юклагач, листни ўзингиз танлайсиз.", "warn");
+          }).catch(function () { say(head + "<br>Листлар юклангандан кейин кўрсатилади.", "info"); });
+        });
+      })();
+    </script>
     <button type="submit" class="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">
       <span class="when-idle">Объектни қўшиш</span><span class="when-busy items-center gap-2">Юкланмоқда…</span></button>
   </form>

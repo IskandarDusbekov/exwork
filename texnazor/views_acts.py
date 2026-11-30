@@ -27,9 +27,16 @@ from .views import _obj, audit
 from django.utils.translation import gettext as _
 
 
-def _to(o, view=None):
+def _to(o, view=None, act=None, new=False):
+    """Obyekt sahifasiga qaytish. act — qaysi dalolatnoma ochilsin (JS sessionStorage'dagi eskisidan ustun),
+    new — yangi ochilgani (ustuni ko'rsatilib, yoritiladi)."""
     url = redirect("texnazor:object", obj_id=o.pk).url
-    return redirect(url + (f"?view={view}" if view else ""))
+    q = [f"view={view}"] if view else []
+    if act:
+        q.append(f"act={int(act)}")
+    if new:
+        q.append("new=1")
+    return redirect(url + ("?" + "&".join(q) if q else ""))
 
 
 def choose(request, o: SiteObject):
@@ -248,7 +255,8 @@ def act_add(request, obj_id):
         messages.error(request, str(e))
         return _to(o)
     audit(request, o, f"далолатнома {a.title} очилди")  # i18n: ok
-    return _to(o, request.POST.get("view") if request.POST.get("view") in ("act", "report") else "act")
+    messages.success(request, _("{0} очилди — бажарилган ҳажмларни шу устунга ёзинг").format(a.title))
+    return _to(o, request.POST.get("view") if request.POST.get("view") in ("act", "report") else "act", act=a.number, new=True)
 
 
 @require_POST
@@ -257,6 +265,7 @@ def act_edit(request, obj_id, number):
     o = _obj(request, obj_id)
     a = get_object_or_404(Act, obj=o, number=number)
     what = request.POST.get("do")
+    land = number  # qaytgach shu dalolatnoma ochiq turadi; o'chirilsa — oldingisi (yoki birinchisi)
     try:
         if what == "close":
             a.closed = not a.closed
@@ -268,6 +277,7 @@ def act_edit(request, obj_id, number):
         elif what == "delete":
             title = a.label
             sa.delete_act(a)
+            land = max(1, number - 1) if Act.objects.filter(obj=o).exists() else None
             audit(request, o, f"далолатнома {title} ўчирилди")  # i18n: ok
             messages.success(request, _("Далолатнома {0} ўчирилди").format(title))
         elif what == "name":
@@ -276,7 +286,8 @@ def act_edit(request, obj_id, number):
             audit(request, o, f"далолатнома {old} номи: «{a.name}»")  # i18n: ok
     except TexnazorError as e:
         messages.error(request, str(e))
-    return _to(o, request.POST.get("view"))
+    view = request.POST.get("view") if request.POST.get("view") in ("ofyorta", "act", "report") else None
+    return _to(o, view, act=land)
 
 
 def _xlsx(content: bytes, name: str) -> HttpResponse:

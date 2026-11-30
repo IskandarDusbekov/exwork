@@ -70,16 +70,7 @@
   .up-more details summary::-webkit-details-marker { display: none; }
   .up-rules { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: rgb(var(--ink-50)); border: 1px solid rgb(var(--ink-200)); color: rgb(var(--ink-600)); line-height: 1.55; }
   .up-rules li + li { margin-top: 6px; }
-  .up-opts { margin-top: 18px; display: grid; gap: 14px; padding: 16px; border: 1px solid rgb(var(--ink-200)); border-radius: 16px; background: #fff; }
-  .up-opt-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: rgb(var(--ink-700)); }
   .up-ok { font-size: 12px; font-weight: 500; color: rgb(var(--ok-700)); }
-  .up-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .up-mode-o { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid rgb(var(--ink-200)); border-radius: 12px; background: #fff; cursor: pointer; }
-  .up-mode-o.is-on { border-color: rgb(var(--ok-500)); background: rgb(var(--ok-50)); box-shadow: 0 0 0 1px rgb(var(--ok-500)); }
-  .up-mode-o input { margin-top: 3px; accent-color: rgb(var(--ok-600)); }
-  .up-mode-o b { display: block; font-size: 14px; color: rgb(var(--ink-900)); }
-  .up-mode-o small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: rgb(var(--ink-500)); }
-  @media (max-width: 640px) { .up-mode { grid-template-columns: 1fr; } }
   .up-src { margin-top: -4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgb(var(--ink-50)); font-size: 14px; color: rgb(var(--ink-600)); }
   .up-warn { font-size: 12px; color: rgb(var(--warn-700)); }
   .up-err[hidden], .up-bar[hidden], .up-sel[hidden], .up-src[hidden], .up-warn[hidden] { display: none; }
@@ -117,12 +108,6 @@
   .up-step-h .pk-num { background: rgb(var(--ink-900)); color: #fff; }
   .up-step-h .pk-num.is-ok { background: rgb(var(--ok-600)); font-size: 0; }
   .up-step-h .pk-num.is-ok::after { content: "✓"; font-size: 20px; }
-  .up-modes { margin-top: 12px; }
-  .up-modes .pk-mode { background: #fff; }
-  .up-ml { margin-top: 6px; display: grid; gap: 3px; font-size: 13px; line-height: 1.35; color: rgb(var(--ink-600)); }
-  .up-ml li { position: relative; padding-left: 16px; }
-  .up-ml li::before { content: "✓"; position: absolute; left: 0; font-weight: 800; color: rgb(var(--ok-600)); }
-  .pk-mode:not(.is-on) .up-ml li::before { color: rgb(var(--ink-400)); }
   .up-mode-saved { margin-left: auto; font-size: 13px; font-weight: 600; color: rgb(var(--ok-700)); }
   .up .up-zone { margin-top: 12px; }
   .up-recent { margin-top: 36px; }
@@ -132,35 +117,33 @@
   .up-flow { margin-top: 18px; overflow-x: auto; padding: 4px 2px; }
   .up-pick.is-main { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-900)); color: #fff; }
   .up-pick.is-main:hover { background: rgb(var(--ink-800)); }
-  .up-set { margin-top: 14px; border: 1px solid rgb(var(--ink-200)); border-radius: 14px; background: #fff; }
-  .up-set summary { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none; }
-  .up-set summary::-webkit-details-marker { display: none; }
-  .up-set-ic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: rgb(var(--ink-100)); color: rgb(var(--ink-600)); }
-  .up-set-t { min-width: 0; flex: 1; }
-  .up-set-t b { display: block; font-size: 14px; color: rgb(var(--ink-900)); }
-  .up-set-t small { display: block; font-size: 12.5px; color: rgb(var(--ink-500)); }
-  .up-set-go { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: rgb(var(--brand-700)); white-space: nowrap; }
-  .up-set-go svg { transition: transform .15s; }
-  .up-set[open] .up-set-go svg { transform: rotate(180deg); }
-  .up-set .is-hide, .up-set[open] .is-show { display: none; }
-  .up-set[open] .is-hide { display: inline; }
-  .up-set-b { padding: 4px 14px 14px; border-top: 1px solid rgb(var(--ink-100)); }
-  .up-set-b .up-opt-h { margin-top: 12px; }
-  .up-set-b .up-opts { margin-top: 14px; padding: 0; border: 0; }
-  .up-set .up-mode-saved { margin-left: 0; }
-  .up-set-all { display: inline-block; margin-top: 10px; font-size: 13px; font-weight: 600; color: rgb(var(--brand-700)); }
+  .up-cfg { margin-top: 18px; display: grid; gap: 10px; padding: 12px 14px; border: 1px solid rgb(var(--ink-200)); border-radius: 14px; background: #fff; }
+  .up-cfg-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .up-cfg-l { width: 44px; font-size: 13px; font-weight: 600; color: rgb(var(--ink-500)); }
+  .up-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgb(var(--ink-100)); }
+  .up-seg-o { position: relative; padding: 5px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: rgb(var(--ink-600)); cursor: pointer; white-space: nowrap; }
+  .up-seg-o input { position: absolute; opacity: 0; pointer-events: none; }
+  .up-seg-o:hover { color: rgb(var(--ink-900)); }
+  .up-seg-o.is-on, .up-seg-o.is-on:hover { background: rgb(var(--ink-900)); color: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .2); }
+  .up-seg-o:has(input:focus-visible) { outline: 2px solid rgb(var(--brand-500)); outline-offset: 1px; }
+  .up-cfg-h { font-size: 13px; color: rgb(var(--ink-500)); }
+  .up-cfg-h[hidden], .up-ok[hidden] { display: none; }
+  .up-cfg .up-src { margin: 0; padding: 0; background: none; gap: 6px; }
+  .up-cfg .up-warn { margin-left: 56px; }
+  @media (max-width: 640px) { .up-cfg-l { width: 100%; } .up-cfg .up-warn { margin-left: 0; } }
+  .up-set-all { justify-self: start; font-size: 12.5px; font-weight: 600; color: rgb(var(--brand-700)); }
   .up-set-all:hover { text-decoration: underline; }
 </style>
 
 <div class="up">
   <h1 class="up-h1">Смета юклаш</h1>
-  <p class="up-sub">Excel файлларни (локал ва ресурс) танланг — улар дарҳол очилади ва шу ернинг ўзида листларни белгилайсиз. Бутун объект бўлса — папка ёки архив.</p>
+  <p class="up-sub">Локал ва ресурс Excel файлларини юкланг — тизим нархлаб, тайёр Excel беради.</p>
 
-  {% if resume %}
+  {% if resume.working %}{# фақат ишланаётган бўлса; тугаганлари пастдаги «Охирги ишлар»да #}
   <a href="{{ resume.url }}" class="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-900 hover:border-slate-400">
-    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">{% if resume.working %}{% icon "loader" "h-5 w-5 animate-spin" "2.5" %}{% else %}{% icon "arrow-right" "h-5 w-5" %}{% endif %}</span>
+    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-600">{% icon "loader" "h-5 w-5 animate-spin" "2.5" %}</span>
     <span class="min-w-0 flex-1">
-      <span class="block text-xs text-slate-500">{% if resume.working %}Ишланяпти · {{ resume.progress }}{% else %}Охирги иш — давом эттириш{% endif %}</span>
+      <span class="block text-xs text-slate-500">Ишланяпти · {{ resume.progress }}</span>
       <span class="block truncate font-semibold">{{ resume.name }}</span>
     </span>
     {% icon "chevron-right" "h-5 w-5 shrink-0 text-slate-400" %}
@@ -169,8 +152,37 @@
 
   <div class="up-flow">{% flow 1 %}</div>
 
+  {# созламалар — юклашдан олдин, доим очиқ ва ихчам; ҳаммаси эслаб қолинади #}
+  <section class="up-cfg" id="up-set" data-guide="nf-mode">
+    <div class="up-cfg-r">
+      <span class="up-cfg-l">Усул</span>
+      <form id="nf-mode" class="up-seg">{% csrf_token %}
+        <label class="up-seg-o{% if nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="auto" {% if nf_auto %}checked{% endif %}><span>Автоматик</span></label>
+        <label class="up-seg-o{% if not nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="manual" {% if not nf_auto %}checked{% endif %}><span>Қўлда</span></label>
+      </form>
+      <small class="up-cfg-h" id="mode-hint">{% if nf_auto %}Листларни тизим ўзи ажратади ва жуфтлайди — сиз текширасиз{% else %}Ҳар бир листни ўзингиз белгилайсиз{% endif %}</small>
+      <span class="up-ok" id="nf-saved" hidden>✓ сақланди</span>
+    </div>
+    {% if base_on %}<div class="up-cfg-r" data-guide="price-src">
+      <span class="up-cfg-l">Нарх</span>
+      <form id="price-source" class="up-seg">{% csrf_token %}
+        <label class="up-seg-o{% if price_source != "base" %} is-on{% endif %}"><input type="radio" name="source" value="res" {% if price_source != "base" %}checked{% endif %}><span>RES файлдан</span></label>
+        <label class="up-seg-o{% if price_source == "base" %} is-on{% endif %}"><input type="radio" name="source" value="base" {% if price_source == "base" %}checked{% endif %}><span>Ресурс базасидан</span></label>
+      </form>
+      <small class="up-cfg-h" id="src-hint"{% if price_source == "base" %} hidden{% endif %}>Локал билан бирга RES файлни ҳам юкланг</small>
+      <form id="base-period" class="up-src"{% if price_source != "base" %} hidden{% endif %}>{% csrf_token %}
+        {% include "panel/_base_period.html" with r=base_period.region y=base_period.year q=base_period.quarter %}
+        <span id="base-saved" class="up-ok hidden">✓ сақланди</span>
+      </form>
+      <span id="src-saved" class="up-ok hidden">✓ сақланди</span>
+    </div>
+    <p id="base-warn" class="up-warn"{% if price_source != "base" or base_period.region and base_period.year %} hidden{% endif %}>
+      Вилоят ва йилни танланг — акс ҳолда нарх RES файлдан олинади.</p>{% endif %}
+    <a href="{% url 'user_settings' %}" class="up-set-all">Бошқа созламалар →</a>
+  </section>
+
   <div class="up-step-h"><span class="pk-num" id="step1-n">1</span>
-    <div><h2>Файл ёки папкани танланг</h2><p>Битта смета — файллар; бутун объект — папка ёки архив.</p></div></div>
+    <div><h2>Файл ёки папкани танланг</h2></div></div>
   {# bitta maydon: fayllar, papka yoki arxiv — tizim o'zi qaysi yo'l bilan yuklashni tanlaydi #}
   <div id="drop" class="up-zone" data-guide="drop">
     <span class="up-ic"><i class="up-ring"></i><i class="up-ring is-2"></i>{% icon "upload" "h-7 w-7" "1.75" %}</span>
@@ -184,7 +196,7 @@
         <button type="button" class="up-pick" id="pick-arch" title="Бутун объект: ZIP, RAR ёки 7z архив">{% icon "layers" "h-5 w-5 text-amber-600" %}<span>ZIP / RAR</span></button>
       </span>
     </div>
-    <div class="up-hint">Битта смета — Excel файллар (.xls, .xlsx) · бутун объект — папка ёки архив (ZIP, RAR, 7z)</div>
+    <div class="up-hint">Битта смета — Excel файллар · бутун объект — папка ёки архив</div>
   </div>
   <input type="file" id="folder" webkitdirectory directory multiple class="sr-only">
   <input type="file" id="arch" accept=".zip,.rar,.7z" multiple class="sr-only">
@@ -198,50 +210,6 @@
   {% else %}<div class="up-err" id="ferror" hidden></div>{% endif %}
   <div class="up-bar" id="fprogress" hidden><div><i id="fprogress-bar"></i></div><p><span id="fprogress-text">Юкланяпти…</span><span id="fprogress-pct" class="num">0%</span></p></div>
 
-  {# кам ўзгартириладиган танловлар — йиғиқ; ёпиқ ҳолда ҳам ҳозирги танлов кўриниб туради. Ҳаммаси эслаб қолинади #}
-  <details class="up-set" id="up-set" data-guide="nf-mode"{% if base_on and price_source == "base" and not base_period.year %} open{% endif %}>
-    <summary><span class="up-set-ic">{% icon "sliders" "h-4 w-4" %}</span>
-      <span class="up-set-t"><b>Созламалар</b>
-        <small><span id="set-mode">Усул: {% if nf_auto %}Автоматик{% else %}Қўлда{% endif %}</span>{% if base_on %} · <span id="set-src">Нарх: {% if price_source == "base" %}ресурс базасидан{% else %}RES файлдан{% endif %}</span>{% endif %}</small></span>
-      <span class="up-mode-saved" id="nf-saved" hidden>✓ сақланди</span>
-      <span class="up-set-go"><span class="is-show">Ўзгартириш</span><span class="is-hide">Йиғиш</span>{% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
-    <div class="up-set-b">
-    <a href="{% url 'user_settings' %}" class="up-set-all">Ҳамма созламалар (йўриқнома, изоҳлар, ихчам жадвал) →</a>
-    <div class="up-opt-h">Қандай ишлаймиз? <span class="font-normal text-slate-500">— юклашдан олдин; бутун иш шунга қараб боради</span></div>
-    <form id="nf-mode" class="pk-modes up-modes">{% csrf_token %}
-      <label class="pk-mode{% if nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="auto" {% if nf_auto %}checked{% endif %}>
-        <span class="pk-mode-ic">{% icon "activity" "h-6 w-6" %}</span>
-        <span><b>Автоматик</b><small>Тизим ўзи қилади, сиз текширасиз:</small>
-          <ul class="up-ml"><li>локал ва ресурсни ажратади, жуфтлайди</li><li>ишончли нарх таклифларини (90%+, бирлиги бошқа бўлса ҳам) қабул қилади</li>
-            <li>кабель ва ускунани L / M га ўтказади</li><li>нархсиз бўлим номларини тозалайди</li></ul></span></label>
-      <label class="pk-mode{% if not nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="manual" {% if not nf_auto %}checked{% endif %}>
-        <span class="pk-mode-ic">{% icon "pencil" "h-6 w-6" %}</span>
-        <span><b>Қўлда</b><small>Ҳаммасини ўзингиз ҳал қиласиз:</small>
-          <ul class="up-ml"><li>ҳар бир листни белгилайсиз (Локал / Ресурс / Ўтказиш) — тизим олдиндан ажратиб вақт олмайди; керак бўлса «Автоматик ажратиш» тугмаси бор</li><li>нарх таклифлари ва бирлик фарқини ўзингиз қабул қиласиз</li>
-            <li>кабель / ускунани ўзингиз ажратасиз</li><li>белгиланмаган лист нархланмайди</li></ul></span></label>
-    </form>
-
-  {# нарх манбаи (база ёқилган бўлса) — юклашдан олдин #}
-  {% if base_on %}<section class="up-opts" data-guide="price-src">
-    <form id="price-source" class="up-opt">{% csrf_token %}
-      <div class="up-opt-h">Нарх қаердан олинади <span id="src-saved" class="up-ok hidden">✓ сақланди</span></div>
-      <div class="up-mode">
-        <label class="up-mode-o"><input type="radio" name="source" value="res" {% if price_source != "base" %}checked{% endif %}>
-          <span><b>Юкланган RES файлдан</b><small>Локал ва RES файлини бирга юкланг</small></span></label>
-        <label class="up-mode-o"><input type="radio" name="source" value="base" {% if price_source == "base" %}checked{% endif %}>
-          <span><b>Ресурс базасидан</b><small>Ҳамма нарх базадан. RES юкланса ҳам ишлатилмайди, ўзгармайди</small></span></label>
-      </div>
-    </form>
-    <form id="base-period" class="up-src"{% if price_source != "base" %} hidden{% endif %}>{% csrf_token %}
-      <span>Вилоят ва давр:</span>
-      {% include "panel/_base_period.html" with r=base_period.region y=base_period.year q=base_period.quarter %}
-      <span id="base-saved" class="up-ok hidden">✓ сақланди</span>
-    </form>
-    <p id="base-warn" class="up-warn"{% if price_source != "base" or base_period.region and base_period.year %} hidden{% endif %}>
-      Вилоят ва йилни танланг — акс ҳолда нарх RES файлдан олинади.</p>
-  </section>{% endif %}
-    </div>
-  </details>
 
   <button type="button" id="go" class="up-go" hidden data-guide="go">{% icon "play" "h-6 w-6" %}<span id="go-t">Бошлаш</span></button>
 
@@ -256,17 +224,20 @@
     }
     var src = document.getElementById("price-source"), period = document.getElementById("base-period");
     if (!src) return;
+    // юкланган файл бўлса — листлар ва жуфтликлар янги манбага мос қайта чизилади
+    function changed() { document.dispatchEvent(new Event("narx:source")); }
     function refresh() {
       var base = src.querySelector("input[name=source]:checked").value === "base";
       period.hidden = !base;  // давр фақат «базадан» режимида керак
+      document.getElementById("src-hint").hidden = base;
       var full = Array.prototype.every.call(period.querySelectorAll("select"), function (s) { return s.value; });
       document.getElementById("base-warn").hidden = !base || full;
     }
     src.addEventListener("change", function () {
       refresh();
-      var t = document.getElementById("set-src");
-      if (t) t.textContent = "Нарх: " + (src.querySelector("input[name=source]:checked").value === "base" ? "ресурс базасидан" : "RES файлдан"); post(src, "{% url 'price_source' %}", document.getElementById("src-saved")); });
-    period.addEventListener("change", function () { refresh(); post(period, "{% url 'base_period' %}", document.getElementById("base-saved")); });
+      src.querySelectorAll(".up-seg-o").forEach(function (o) { o.classList.toggle("is-on", o.querySelector("input").checked); });
+      post(src, "{% url 'price_source' %}", document.getElementById("src-saved"), changed); });
+    period.addEventListener("change", function () { refresh(); post(period, "{% url 'base_period' %}", document.getElementById("base-saved"), changed); });
   })();
   </script>
 
@@ -280,7 +251,6 @@
         <li>PDF, расмлар ва олдинги натижалар («…_narxlandi») ўзи ўтказиб юборилади.</li>
       </ul>
     </details>
-    <span>Кейин: жуфтликларни текширасиз → нархланади → Excel'ни юклаб оласиз</span>
   </div>
 
   {% if recent %}
@@ -448,17 +418,19 @@
 
     // танланган вариант ажралиб турсин (:has() ишлатилмайди — эски браузерлар)
     function marks() {
-      document.querySelectorAll(".up-mode-o").forEach(function (o) { o.classList.toggle("is-on", o.querySelector("input").checked); });
+      document.querySelectorAll("#price-source .up-seg-o").forEach(function (o) { o.classList.toggle("is-on", o.querySelector("input").checked); });
     }
     document.querySelectorAll(".up-opts").forEach(function (el) { el.addEventListener("change", marks); });
     marks();
 
     go.addEventListener("click", function () { if (mode === "folder") send(); });
 
+    document.addEventListener("narx:source", function () { if (current && slot.firstElementChild) opened(current); });
     var nf = document.getElementById("nf-mode");
     nf.addEventListener("change", function (e) {
-      nf.querySelectorAll(".pk-mode").forEach(function (m) { m.classList.toggle("is-on", m.querySelector("input").checked); });
-      document.getElementById("set-mode").textContent = "Усул: " + (nf.querySelector("input:checked").value === "auto" ? "Автоматик" : "Қўлда");
+      nf.querySelectorAll(".up-seg-o").forEach(function (m) { m.classList.toggle("is-on", m.querySelector("input").checked); });
+      document.getElementById("mode-hint").textContent = nf.querySelector("input:checked").value === "auto"
+        ? "Листларни тизим ўзи ажратади ва жуфтлайди — сиз текширасиз" : "Ҳар бир листни ўзингиз белгилайсиз";
       fetch("{% url 'nf_mode' %}", {method: "POST", body: new FormData(nf), credentials: "same-origin",
                                     headers: {"X-CSRFToken": nf.csrfmiddlewaretoken.value}}).then(function (r) {
         if (!r.ok) return;

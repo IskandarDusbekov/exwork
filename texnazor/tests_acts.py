@@ -225,8 +225,12 @@ class ActsFlowTests(TestCase):
         b = self.ready()
         w1, w2 = [r["row"] for r in b.rows if r["kind"] == "work"]
         stand = next(r["row"] for r in b.rows if r["kind"] == "free" and "СТОЙКА" in str(r["vals"][2]))
-        self.client.post(reverse("texnazor:act_add", args=[self.obj.pk]), {"date": "2026-10-31"})
-        self.client.post(reverse("texnazor:act_add", args=[self.obj.pk]), {})
+        r = self.client.post(reverse("texnazor:act_add", args=[self.obj.pk]), {"date": "2026-10-31"})
+        self.assertIn("act=1", r.url)
+        r = self.client.post(reverse("texnazor:act_add", args=[self.obj.pk]), {"view": "report"})
+        # янги далолатнома очилади (sessionStorage'даги эски №1 эмас): URL'да рақами ва «янги» белгиси
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.url.endswith("?view=report&act=2&new=1"), r.url)
         a1, a2 = Act.objects.order_by("number")
         self.assertEqual((a1.title, a1.date.isoformat(), a2.title, a2.date), ("№1", "2026-10-31", "№2", None))
         url = reverse("texnazor:qty", args=[self.obj.pk])
@@ -397,7 +401,9 @@ class ActsFlowTests(TestCase):
         a2.refresh_from_db()
         self.assertEqual((a2.name, a2.label), ("Пойдевор ишлари", "№2 · Пойдевор ишлари"))
         self.assertContains(self.client.get(reverse("texnazor:object", args=[self.obj.pk])), "Пойдевор ишлари")
-        edit(2, do="delete", confirm="№2")
+        r = edit(2, do="delete", confirm="№2", view="act")
+        self.assertTrue(r.url.endswith("?view=act&act=1"), r.url)  # ўчирилгач — олдингиси очилади
+        self.assertTrue(edit(2, do="name", name="X").url.endswith("?act=2"))  # амалдан кейин — ўша далолатнома
         self.assertEqual([(a.number, a.pk) for a in self.obj.acts.order_by("number")], [(1, a1.pk), (2, a3.pk)])
         self.assertEqual(sa.qty_of(Act.objects.get(pk=a3.pk)), {w1: 0.5})
         a3.refresh_from_db()

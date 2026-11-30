@@ -434,7 +434,7 @@
 .rs-bill svg { flex: none; margin-top: 2px; color: rgb(var(--ink-400)); } .rs-bill b { color: #fff; font-weight: 700; }
 .rs-bill.is-paid svg, .rs-bill.is-quota svg { color: rgb(var(--ok-300)); }
 .rs-bill.is-short a { font-weight: 700; color: rgb(var(--warn-300)); text-decoration: underline; }
-.rs-chip.is-ok { background: rgba(34, 197, 94, .18); color: rgb(var(--ok-300)); } .rs-chip.is-fix { background: rgba(251, 113, 133, .2); color: rgb(var(--bad-300)); }
+.rs-chip.is-ok { background: rgba(34, 197, 94, .18); color: rgb(var(--ok-300)); } .rs-chip.is-fix { background: rgba(251, 191, 36, .18); color: rgb(var(--warn-300)); }
 .rs-acts { display: grid; gap: 6px; justify-items: stretch; }
 .rs-dl { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px; border-radius: 14px; background: rgb(var(--ok-600)); color: #fff; font-size: 16px; font-weight: 800;
   box-shadow: 0 10px 26px rgba(22, 163, 74, .4); animation: pk-pulse 1.8s ease-in-out infinite; }
@@ -463,12 +463,12 @@ button.rs-chip { cursor: pointer; transition: filter .15s; } button.rs-chip:hove
 .ph-go.is-light { background: #fff; color: rgb(var(--ink-900)); border: 1px solid rgb(var(--ink-300)); }
 .ph-go.is-light:hover { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-50)); }
 .ph-steps li:not(.is-now) .ph-go:not(.is-light) { background: #fff; color: rgb(var(--ink-900)); border: 1px solid rgb(var(--ink-300)); }
-.ph-block { scroll-margin-top: 16px; border-radius: 18px; border: 2px solid rgb(var(--bad-300)); background: #fff; padding: 14px; }
+.ph-block { scroll-margin-top: 16px; }  /* нархсизлар жадвали ўз чегараси билан — устидан иккинчи қизил рамка йўқ */
 .ph-block > h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: rgb(var(--bad-700)); }
 .ph-explain { margin: 8px 0 12px; display: grid; gap: 6px; font-size: 14px; line-height: 1.5; color: rgb(var(--ink-700)); }
 .ph-explain ol { display: grid; gap: 4px; padding-left: 20px; list-style: decimal; }
 .ph-explain .t-near { color: rgb(var(--warn-700)); } .ph-explain .t-none { color: rgb(var(--bad-700)); }
-.ph-block #bulk > div { border-color: rgb(var(--bad-200)); }
+.ph-block #bulk > div { border-color: rgb(var(--warn-300)); }
 #parts { scroll-margin-top: 16px; }
 .pp-list-h h2.is-done { flex-wrap: wrap; color: rgb(var(--ok-700)); font-weight: 800; }
 .pp-list-h h2 small { flex-basis: 100%; font-size: 13px; font-weight: 400; color: rgb(var(--ink-500)); }

@@ -861,7 +861,7 @@ def analyze_batch(batch: "Batch", roles: Optional[dict] = None, columns: Optiona
     keep = {p["local"]: p for p in (prev_pairs or []) if p.get("picked")}
     res_keys = {i.key for i in infos if i.role == "resource" and not i.duplicate_of}
     if base_only(batch.owner_id):
-        batch.pairs = [dict(p.to_dict(), res=None, include=True, base=True) for p in pairs]
+        batch.pairs = [dict(p.to_dict(), res=None, include=True, base=True, res_auto=p.res) for p in pairs]
     else:
         batch.pairs = [dict(p.to_dict(), include=p.res is not None, base=False) for p in pairs]
     for p in batch.pairs:
@@ -1078,6 +1078,27 @@ def unpriced_res(batch: "Batch") -> set:
     return {s["key"] for s in batch.sheets if s.get("role") == "resource" and s.get("prices") == 0}
 
 
+def sync_source(batch: "Batch") -> bool:
+    """Нарх манбаи («RES файлдан» / «ресурс базасидан») файл юклангандан кейин алмаштирилса — смета­чи ўзи
+    танламаган жуфтликлар янги манбага ўтади (акс ҳолда юклаш пайтидаги манба қолиб, «ресурс йўқ» дейилади).
+    RES танлови ``res_auto``да сақланади — қайтиб «RES файлдан»га ўтилса, ўша RES қўйилади. Ўзгардими."""
+    base = base_only(batch.owner_id)
+    resources = [s["key"] for s in batch.sheets if s.get("role") == "resource" and not s.get("duplicate_of")]
+    changed = False
+    for p in batch.pairs:
+        if p.get("picked") or bool(p.get("base")) == base:
+            continue
+        if base:
+            p.update(res_auto=p.get("res"), res=None, include=True, base=True)
+        else:
+            res = p.pop("res_auto", None)
+            if res not in resources:  # папкада ягона ресурс бўлса — ўша (analyze_part'даги қоида)
+                res = resources[0] if len(resources) == 1 else None
+            p.update(res=res, include=res is not None, base=False)
+        changed = True
+    return changed
+
+
 def apply_decisions(batch: "Batch", decisions: dict):
     """Смета­чи танлови (қайси локал нархлансин, қайси RES билан, номи) жуфтликларга ёзилади."""
     resources = {s["key"] for s in batch.sheets if s["role"] == "resource" and not s.get("duplicate_of")}
@@ -1104,6 +1125,7 @@ def confirm_batch(batch: "Batch", decisions: dict) -> list:
     for job in batch.jobs.all():
         shutil.rmtree(job.dir, ignore_errors=True)
         job.delete()
+    sync_source(batch)
     apply_decisions(batch, decisions)
 
     jobs = []

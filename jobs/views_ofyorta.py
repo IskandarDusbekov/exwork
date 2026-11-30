@@ -44,6 +44,23 @@ def _state(doc: ProjectOfyorta) -> dict:
             "since": doc.updated.isoformat() if doc.updated else ""}
 
 
+def _flat_single(nodes: list) -> tuple:
+    """Hamma smetalar bitta papkada bo'lsa — papka sarlavhasi ortiqcha: ichidagilari to'g'ridan-to'g'ri ro'yxat.
+    Smetalarning ``segs`` i ham o'sha papkasiz (JS «Папкаларни кўрсатиш»da daraxtni shundan qayta quradi)."""
+    cut = 0
+    while len(nodes) == 1 and nodes[0]["kind"] == "folder":
+        nodes, cut = nodes[0]["children"], cut + 1
+    if cut:
+        def strip(ns):
+            for n in ns:
+                if n["kind"] == "folder":
+                    strip(n["children"])
+                else:
+                    n["segs"] = n["segs"][cut:]
+        strip(nodes)
+    return nodes, bool(cut)
+
+
 def ofyorta_page(request, project_id=None, batch_id=None):
     project, kind, back, _k = _work(request, project_id, batch_id)
     own = project.owner_id == request.user.pk
@@ -51,9 +68,11 @@ def ofyorta_page(request, project_id=None, batch_id=None):
     jobs = {str(j.pk): j for j in ofyorta.priced_jobs(project)}
     included = [p for p in doc.parts if p["include"]]
     crumbs = (crumbs_for(project=project) if kind == "project" else crumbs_for(batch=project)) + [{"label": _("Офёрта"), "url": "", "icon": "sheet", "color": "text-amber-500"}]
+    nodes, one_folder = _flat_single(ofyorta.tree(doc.parts, jobs))
     return render(request, "jobs/ofyorta.html", {
         "crumbs": crumbs, "project": project, "doc": doc, "urls": _urls(kind, project), "back": back,
-        "is_folder": kind == "project", "nodes": ofyorta.tree(doc.parts, jobs), "own": own,
+        "is_folder": kind == "project", "nodes": nodes, "one_folder": one_folder,
+        "has_folders": any(n["kind"] == "folder" for n in nodes), "own": own,
         "count": len(doc.parts), "count_in": len(included), "all_jobs": list(jobs.values()),  # жами — {% lk_sum %}
         "sum_in": sum(jobs[p["job"]].sum_total or 0 for p in included if p["job"] in jobs),
         "state": _state(doc), "has_file": doc.status == ProjectOfyorta.Status.READY and bool(doc.file),

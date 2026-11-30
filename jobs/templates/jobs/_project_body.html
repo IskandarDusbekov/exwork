@@ -114,8 +114,7 @@
 
   {% if unpriced_rows %}
   <section id="unpriced" class="ph-block is-fix">
-    <h2>{% icon "alert-circle" "h-5 w-5" %} Нархсиз ресурслар — ҳамма сметалар бўйича битта жадвал
-      <span class="pk-i is-warn" tabindex="0" role="button" aria-label="Қандай ишлайди">i<span class="pk-i-pop">Тизим бу ресурсларни RES файлларидан топа олмади — улар <b>{{ unpriced_parts }} та қисмдаги ҳамма сметалардан</b> битта жадвалга йиғилди. <b class="t-near">Таклиф бор</b>: белгиланг ва «Таклифни қабул қилиш». <b class="t-none">Нарх йўқ</b>: нархни ўзингиз ёзинг ва «Нархни қўйиш». Нарх у учраган <b>ҳамма сметага бирданига</b> тушади, сметалар ўзи қайта ҳисобланади.</span></span></h2>
+    {# сарлавҳа ва изоҳ — жадвалнинг ўзида (_bulk_price.html), икки марта ёзилмасин #}
     <div id="bulk-slot"></div>
   </section>
   {% elif done_view %}<div id="bulk-slot"></div>{% endif %}
@@ -166,6 +165,22 @@
          {% if not p.jobs and p.state != "queued" and p.state != "converting" and p.state != "pricing" %}data-picker="{% url 'batch' b.id %}?partial=picker&amp;embed=1"{% endif %}>
       <div class="pp-head">{% include "jobs/_project_part_head.html" %}</div>
       <div class="pp-body" hidden></div>
+      {% if nodes|length == 1 and p.jobs|length > 1 %}{# битта қисм — сметалари картанинг ичида, «очиш»сиз #}
+      <div class="pp-jobs">
+        <div class="pp-jobs-h">{% icon "folder" "h-4 w-4 text-amber-500" %} «{{ n.name|default:project.name }}» ичидаги сметалар <i class="num">{{ p.jobs|length }}</i></div>
+        <div class="pp-jobs-l">{% for j in p.jobs %}{% if j.status != "done" or j.result.stats.NOT_PRICED %}{% include "jobs/_result_row.html" with fix=True %}{% else %}{% include "jobs/_result_row.html" %}{% endif %}{% endfor %}</div>
+      </div>
+      <style>
+        {% include "jobs/_result_row_css.html" %}
+        .pp-jobs { padding: 0 12px 12px 22px; }
+        .pp-jobs-h { display: flex; align-items: center; gap: 6px; padding: 8px 0 6px; font-size: 12.5px; font-weight: 600; color: rgb(var(--ink-500)); }
+        .pp-jobs-h i { font-style: normal; font-weight: 800; color: rgb(var(--ink-400)); }
+        .pp-jobs-l { overflow: hidden; border: 1px solid rgb(var(--ink-200)); border-left: 3px solid rgb(var(--ink-300)); border-radius: 10px; background: rgb(var(--ink-50) / .6); }
+        .pp-jobs .rs-row { cursor: pointer; }
+        .pp-jobs .rs-row:hover { background: #fff; }
+        .pp-part:has(.pp-jobs) .pp-sum { display: none; }  /* номлар пастда рўйхатда бор */
+      </style>
+      {% endif %}
     </div>
     {% endwith %}{% endwith %}
     {% endfor %}
@@ -192,7 +207,7 @@
     <button type="submit" class="pk-go pp-resume">{% icon "play" "h-6 w-6" %}<span>Давом эттириш</span></button>
   </form>
   {% elif done_view %}
-  <button type="button" class="ph-down" data-go="#parts" hidden>{% icon "chevron-down" "h-5 w-5" "2.5" %} Пастда: {{ count_smeta }} та нархланган смета</button>
+  {% if nodes|length > 1 %}<button type="button" class="ph-down" data-go="#parts" hidden>{% icon "chevron-down" "h-5 w-5" "2.5" %} Пастда: {{ count_smeta }} та нархланган смета</button>{% endif %}
   {% elif awaiting %}
   <form method="post" action="{% url 'project_price' project.id %}" class="pp-go" data-guide="price-start">{% csrf_token %}
     <details class="pk-pct">

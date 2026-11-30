@@ -160,7 +160,7 @@ def auto_titles(jobs: Dict[str, Job]) -> Dict[str, str]:
 
 def tree(parts: List[dict], jobs: Dict[str, Job], group: bool = False) -> List[dict]:
     """Тартибланган рўйхатдан папкалар дарахти: папка ``{"kind": "folder", "name", "path", "children"}``,
-    смета ``{"kind": "file", "part", "job", "segs", "where"}`` (``where`` — файл йўли умумий юқори папкаларсиз). Тартиб ўзгармайди: бир папкадаги сметалар орасига
+    смета ``{"kind": "file", "part", "job", "segs", "where", "label", "folder"}`` (``where`` — файл йўли умумий юқори папкаларсиз). Тартиб ўзгармайди: бир папкадаги сметалар орасига
     бошқаси сурилган бўлса, папка икки жойда кўринади. ``group=True`` — папка биринчи учраган жойида
     (ҳамма сметалари ёнма-ён; стандарт тартиб учун)."""
     skip = len(common_root([jobs[p["job"]] for p in parts if p["job"] in jobs]))
@@ -192,8 +192,12 @@ def tree(parts: List[dict], jobs: Dict[str, Job], group: bool = False) -> List[d
                 node["children"].append(child)
                 chain.append((seg, child))
                 node = child
+        title = (p.get("title") or "").strip()
         node["children"].append({"kind": "file", "part": p, "job": job, "segs": segs,
-                                 "where": "/".join(segs[skip:] + [job.local_name])})
+                                 "where": "/".join(segs[skip:] + [job.local_name]),
+                                 # sahifada katta — asl nomi; sarlavha faqat tartib raqami bo'lsa ("1", "2") — ko'rsatilmaydi
+                                 "label": job.local_name if not title or title.rstrip(".").isdigit() else title,
+                                 "folder": "/".join(segs[skip:])})
     return root["children"]
 
 

@@ -32,7 +32,7 @@ from .archives import ArchiveError, extract_excel, is_archive, safe_part
 from .models import Batch, Job, Project
 from .services import (
     ALLOWED_EXT, FileClock, UploadError, _save, analyze_batch, apply_decisions, batch_outputs, confirm_batch,
-    pair_ready, save_timings, sheet_names, unpriced_res,
+    pair_ready, save_timings, sheet_names, sync_source, unpriced_res,
 )
 from web.i18n import ui
 from django.utils.translation import gettext as _, gettext_noop as _noop
@@ -684,6 +684,11 @@ def build_tree(project: Project, parts):
                     f["role"] = "summary"
             continue
         jobs = list(p.jobs.all())
+        if not jobs and p.pairs and sync_source(p):  # нарх манбаи юклангандан кейин алмашган
+            if p.stage in (Batch.Stage.READY, Batch.Stage.REVIEW):
+                _set(p, *ready_stage(p))  # «ресурс топилмади» ҳолати ҳам янгиланади
+            else:
+                p.save(update_fields=["pairs"])
         node["part"] = {"batch": p, "jobs": jobs, "state": part_state(p, jobs),
                         "not_priced": sum(j.result.get("stats", {}).get("NOT_PRICED", 0) for j in jobs),
                         "rows": sum(j.rows or 0 for j in jobs), "rows_done": sum(j.rows_done or 0 for j in jobs),

@@ -29,7 +29,7 @@
       <h1 class="truncate text-base font-semibold leading-tight" title="{{ job.local_name }}">{{ job.local_name }}</h1>
       <div class="truncate text-xs text-slate-500">лист <b class="font-medium text-slate-700">{{ job.local_sheet }}</b>
         · ресурс {{ job.res_name }}{% if job.res_sheet %} / {{ job.res_sheet }}{% endif %}
-        {% if job.status == "done" %}· <span class="rounded bg-slate-100 px-1 font-medium text-slate-600">{{ result_mode }}</span>{% endif %}</div>
+        {% if job.status == "done" and result_mode != "smart" %}· <span class="rounded bg-slate-100 px-1 font-medium text-slate-600">{{ result_mode }}</span>{% endif %}</div>
     </div>
     {% if base_on %}
     <details class="relative shrink-0">
@@ -189,12 +189,12 @@
       <li class="flex items-center">
         <button type="button" role="tab" data-tab-btn="{{ st.n }}" data-state="{{ st.state }}"
                 class="tab-btn step-btn flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm"
-                title="{{ st.n }}-босқич: {{ st.title }}{% if st.state == 'locked' %} — аввалги босқичдан кейин{% endif %}">
+                title="{{ st.n }}-босқич: {{ st.title }} — босиб очинг">
           <span class="step-dot grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold
               {% if st.state == 'done' %}bg-emerald-600 text-white{% elif st.state == 'current' %}bg-slate-900 text-white ring-4 ring-slate-900/10{% else %}bg-white text-slate-400 ring-1 ring-slate-300{% endif %}">
             {% if st.state == 'done' %}{% icon "check" "h-4 w-4" "3" %}{% else %}{{ st.n }}{% endif %}</span>
           <span class="step-text">
-            <span class="flex items-center gap-1 whitespace-nowrap font-semibold">{{ st.title }}{% if st.state == 'locked' %}{% icon "lock" "h-3.5 w-3.5 text-slate-400" %}{% endif %}</span>
+            <span class="flex items-center gap-1 whitespace-nowrap font-semibold">{{ st.title }}</span>
             <span class="hidden whitespace-nowrap text-xs sm:block {% if st.state == 'done' %}text-emerald-700{% elif st.state == 'current' %}text-slate-600{% else %}text-slate-400{% endif %}">{{ st.note }}</span></span>
         </button>
         {% if not forloop.last %}{# уловчи чизиқ: аввалги босқич тугаган бўлса — яшил #}
@@ -207,6 +207,10 @@
       <li><button type="button" role="tab" data-tab-btn="3" class="tab-btn rounded-xl px-3 py-2 text-sm font-semibold">Сводка</button></li>
     {% endfor %}
     </ol>
+    {% if stages %}{# янги фойдаланувчи учун: босқичлар босиладиган экани ва кейингиси қаерда — доим тепада #}
+    <button type="button" id="step-next" class="hidden shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-700">
+      <span>Кейинги қадам</span>{% icon "arrow-right" "h-4 w-4" "2.5" %}</button>
+    {% endif %}
     <span class="inline-flex shrink-0 overflow-hidden rounded-lg border border-slate-300 bg-white text-xs" role="group" aria-label="Кўриниш режими"
           title="Оддий — фақат асосий иш: нархланмаганлар, таклифлар, жадвал. Тўлиқ — ҳамма имконият (файл кўриниши, устун филтрлари, қўшимча устунлар)">
       <button type="button" data-job-mode="simple" class="mode-btn px-2.5 py-1.5">Оддий</button>
@@ -254,7 +258,6 @@
 {% with nf_pending=nf.pending %}
 <section id="stage-nf" class="scroll-mt-20 mb-5 overflow-hidden rounded-xl border {% if nf_pending %}border-rose-300{% else %}border-emerald-200{% endif %} bg-white shadow-sm">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 {% if nf_pending %}bg-rose-50{% else %}bg-emerald-50{% endif %}">
-    <span class="rounded-md {% if nf_pending %}bg-rose-600{% else %}bg-emerald-600{% endif %} px-2 py-0.5 text-xs font-semibold text-white">1-босқич</span>
     <h2 class="font-semibold">Топилмаганлар</h2>{% help "warn" "text-slate-500" %}
     {% if nf_pending %}
     <span class="text-sm text-slate-600"><b class="num text-rose-700">{{ nf_pending }}</b> та ресурс нархланмаган — таклифни қабул қилинг ёки нархни ўзингиз ёзинг.</span>
@@ -743,6 +746,13 @@
 </script>
 {% endwith %}
 {% endif %}
+{% if stages %}
+<div class="mt-4 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3 {% if nf.pending %}border-slate-200 bg-white{% else %}border-emerald-200 bg-emerald-50{% endif %}">
+  {% if nf.pending %}<span class="min-w-0 flex-1 text-sm text-slate-600">Ҳаммасига нарх қўйиш шарт эмас — нархсиз қолганлари Excel'да қизил бўлиб туради, кейин ёзасиз.</span>
+  {% else %}<span class="min-w-0 flex-1 text-sm text-emerald-800">{% icon "check-circle" "inline h-4 w-4" %} Ҳамма қаторга нарх қўйилди.</span>{% endif %}
+  <button type="button" data-goto="2" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Кейинги қадам: 2. Жадвал {% icon "arrow-right" "h-4 w-4" "2.5" %}</button>
+</div>
+{% endif %}
 </div>
 
 {# ---------------- 2-босқич: жадвал (кабель ва ускунани ажратиш — жадвал ичида) ---------------- #}
@@ -777,7 +787,6 @@
   <div id="stage-table" class="scroll-mt-20 border-b {% if job.table_checked %}border-emerald-200{% else %}border-fuchsia-200{% endif %}">
   {# битта ихчам қатор: босқич, усул, L / M ҳолати (кичик белги) ва якунлаш тугмаси; ўтказиладигани бўлса — пастда карта #}
   <div class="st2-bar {% if job.table_checked %}is-done{% endif %}">
-    <span class="st2-badge">2-босқич</span>
     <h2 class="font-semibold">Жадвал</h2>{% help "lm" "text-slate-500" %}
     {% if job.table_checked %}<span class="text-sm text-emerald-800">{% icon "check" "inline h-3.5 w-3.5" %} текширилди</span>{% endif %}
     <span class="st2-mode {% if job_auto %}is-auto{% else %}is-manual{% endif %}" title="Сметани юклашда танланган усул. Автоматикда тизим ишончли кабель/ускунани ўзи ўтказади; Қўлдада — фақат таклиф қилади">Усул: {% if job_auto %}Автоматик{% else %}Қўлда{% endif %}</span>
@@ -1496,7 +1505,6 @@
 <div data-tab="3" class="tab-panel hidden" id="t-3">
 <section id="svodka" class="scroll-mt-20 mb-5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
   <div class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-3">
-    {% if lm %}<span class="rounded-md bg-sky-600 px-2 py-0.5 text-xs font-semibold text-white">3-босқич</span>{% endif %}
     <h2 class="font-semibold">Сводка ва фоизлар</h2>{% help "percents" "text-slate-500" %}
     {% if stages and not job.table_checked %}<button type="button" data-goto="2" class="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 hover:bg-amber-200" title="Жадвални текширгач, сводкага қайтинг">{% icon "alert-circle" "h-3.5 w-3.5" %} 2-босқич тугамаган →</button>{% endif %}
     <span id="pct-status" class="text-xs text-slate-500" aria-live="polite"></span>
@@ -1526,7 +1534,6 @@
       </table>
       {% if result_mode == "smart" %}
       <div class="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">
-        <span class="mr-auto text-xs text-slate-500">Фоизларни ўзгартириб, тугмани босинг (ёки Enter).</span>
         <button type="submit" id="pct-run" class="flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40">
           {% icon "calculator" "h-4 w-4" %} Қайта ҳисоблаш</button>
       </div>
@@ -1540,7 +1547,7 @@
       </div>
       {% if result_mode == "smart" %}
       <p class="flex gap-2 text-xs leading-relaxed text-slate-600">{% icon "check-circle" "mt-px h-4 w-4 shrink-0 text-emerald-600" %}
-        <span>Фоизларни ўзгартириб, <b>«Қайта ҳисоблаш»</b>ни босинг. Танлов <b>эслаб қолинади</b>: кейинги сметалар шу фоизлар билан бошланади.</span></p>
+        <span>Фоизлар <b>эслаб қолинади</b>: кейинги сметалар шу фоизлар билан бошланади.</span></p>
       {% if pct_memory.diff %}
       <div class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
         <div class="mb-1 font-medium text-slate-700">Эслаб қолинган (стандартдан фарқли):</div>
@@ -2151,6 +2158,12 @@
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
       store(TAB_KEY, name);
+      var nx = document.getElementById("step-next");  // «Кейинги қадам» — 1 ва 2-босқичда
+      if (nx) {
+        var to = {"1": "2", "2": "3"}[name], tb = to && document.querySelector('.step-btn[data-tab-btn="' + to + '"] .step-text > span');
+        nx.classList.toggle("hidden", !tb); nx.classList.toggle("inline-flex", !!tb);
+        if (tb) { nx.dataset.to = to; nx.firstElementChild.textContent = "Кейинги: " + tb.textContent.trim(); }
+      }
       if (history.replaceState) history.replaceState(null, "", location.pathname + location.search + "#t-" + name);
       if (scroll) window.scrollTo({top: 0, behavior: "smooth"});
     }
@@ -2169,6 +2182,8 @@
       if (mode === "simple" && more && more.classList.contains("is-active")) showTab(DEFAULT_TAB);
     }
     document.querySelectorAll(".mode-btn").forEach(function (b) { b.addEventListener("click", function () { setMode(b.dataset.jobMode); }); });
+    var nxb = document.getElementById("step-next");
+    if (nxb) nxb.addEventListener("click", function () { showTab(nxb.dataset.to, true); });
     document.querySelectorAll("[data-goto]").forEach(function (b) { b.addEventListener("click", function () { showTab(b.dataset.goto, true); }); });
     document.querySelectorAll('a[href^="#"]').forEach(function (a) {
       a.addEventListener("click", function () { openUp(document.querySelector(a.getAttribute("href"))); });

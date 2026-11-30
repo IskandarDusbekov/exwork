@@ -157,3 +157,34 @@ def apply(project: Project, items: list, undo: bool = False) -> dict:
             changed_files += 1
     skipped += sum(len(v) for v in wanted.values())  # бошқа папканинг ёки нархлаб бўлмайдиган сметаси
     return {"rows": changed_rows, "files": changed_files, "skipped": skipped}
+
+
+MARKS = ("clear", "mark", "restore")
+
+
+def mark(project: Project, rows: dict, action: str) -> dict:
+    """Нарх ўрнига белги — смета саҳифасидаги каби (views.job_not_found), лекин ҳамма сметада бирданига.
+    ``rows``: {job_id: [қатор, …]}. clear — «ТОПИЛМАДИ» сўзи олинади, нарх катаги қизил қолади;
+    mark — сўз олинади, катак сариқ («кўриб чиқилди, нарх кейин»); restore — белгини олиш (қайтариш).
+    Белги фақат ҳали нархланмаган қаторга қўйилади, олиш — фақат белгиланганидан."""
+    from .views import _apply
+    wanted = {str(j): {int(r) for r in rs} for j, rs in rows.items()}
+    changed_rows, changed_files, skipped = 0, 0, 0
+    for job in _jobs(project, list(wanted)):
+        want = wanted.pop(str(job.id))
+        cleared, marked = set(job.cleared or []), set(job.marked or [])
+        ok = want & ((cleared | marked) if action == "restore" else set(open_rows(job)))
+        skipped += len(want - ok)
+        if not ok:
+            continue
+        if action == "clear":
+            cleared, marked = cleared | ok, marked - ok
+        elif action == "mark":
+            cleared, marked = cleared - ok, marked | ok
+        else:
+            cleared, marked = cleared - ok, marked - ok
+        _apply(job, cleared=sorted(cleared), marked=sorted(marked))
+        changed_rows += len(ok)
+        changed_files += 1
+    skipped += sum(len(v) for v in wanted.values())
+    return {"rows": changed_rows, "files": changed_files, "skipped": skipped}

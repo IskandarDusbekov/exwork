@@ -1,0 +1,24 @@
+{# _result_row.html қаторлари учун CSS: объект натижаси (batch.html) ва битта қисмли папка (_project_body.html) #}
+  .rs-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 9px 14px;
+    background: #fff; cursor: pointer; transition: background .15s; }
+  .rs-row + .rs-row { border-top: 1px solid rgb(var(--ink-200)); }
+  .rs-row:hover { background: rgb(var(--ink-50)); }
+  .rs-ic { display: block; width: 8px; height: 8px; border-radius: 999px; background: rgb(var(--ok-500)); }
+  .rs-ic svg { display: none; }
+  .rs-row.is-fix .rs-ic { background: rgb(var(--warn-500)); box-shadow: 0 0 0 3px rgb(var(--warn-100)); }
+  .rs-n b { display: block; font-size: 14px; font-weight: 600; color: rgb(var(--ink-900)); overflow-wrap: anywhere; }
+  .rs-n small { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 1px; font-size: 12px; color: rgb(var(--ink-500)); }
+  .rs-n small i { font-style: normal; font-weight: 700; } .rs-n .t-l, .rs-n .t-r { color: rgb(var(--ink-400)); }
+  .rs-n .rs-bad { color: rgb(var(--bad-700)); font-weight: 600; }
+  .rs-n .rs-np { color: rgb(var(--warn-700)); font-weight: 600; }
+  .rs-n .rs-rows { color: rgb(var(--ink-500)); }
+  .rs-sum { text-align: right; font-size: 14.5px; font-weight: 700; color: rgb(var(--ink-900)); white-space: nowrap; }
+  .rs-btns { display: flex; gap: 4px; }
+  .rs-open { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid rgb(var(--ink-300)); color: rgb(var(--ink-800)); font-size: 13px; font-weight: 600; }
+  .rs-open:hover { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-900)); color: #fff; }
+  .rs-row.is-fix .rs-open { border-color: rgb(var(--warn-300)); color: rgb(var(--warn-800)); background: rgb(var(--warn-50)); }
+  .rs-row.is-fix .rs-open:hover { background: rgb(var(--warn-100)); border-color: rgb(var(--warn-500)); color: rgb(var(--warn-900)); }
+  .rs-get { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgb(var(--ink-200)); color: rgb(var(--ink-600)); }
+  .rs-get:hover { border-color: rgb(var(--ink-900)); }
+  @media (max-width: 640px) { .rs-row { grid-template-columns: auto minmax(0, 1fr); } .rs-sum, .rs-btns { grid-column: 2; justify-self: start; } }
+  .rs-none { padding: 14px; color: rgb(var(--ink-500)); }

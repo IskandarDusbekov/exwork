@@ -180,6 +180,58 @@ def _header(row):
     return cols if {"name", "unit", "price"} <= cols.keys() else None
 
 
+_NET = re.compile(r"без\s*н\.?\s*д\.?\s*с", re.I)
+_FOREIGN = re.compile(r"доллар|\busd\b|\$|у\.\s*е\.|евро|\beur\b", re.I)
+
+
+def _plain_num(v):
+    """Катакдаги сон (матн «1 250,5» ҳам) ёки None."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    t = str(v or "").replace("\xa0", "").replace(" ", "").replace(",", ".")
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
+def _catalog_cols(rows):
+    """Ишлаб чиқарувчилар нархлари каталоги («Отпускная текущая цена»): сарлавҳаси бир неча қатор, нарх устунлари
+    бир неча сана бўйича «с НДС» ва «без НДС». Топилса — ``(номи, бирлиги, [НДС'сиз устунлар])``, бўлмаса None.
+    Смета нархлари НДС'сиз (НДС сводкада қўшилади) — шунинг учун фақат «без НДС» устунлари олинади."""
+    head = net = None
+    for row in rows[:15]:
+        row = list(row)
+        if head is None:
+            head = _header(row)
+        cols = [i for i, v in enumerate(row) if _NET.search(str(v or ""))]
+        if cols and net is None:
+            net = cols
+    if not head or not net:
+        return None
+    return head["name"], head["unit"], net
+
+
+def _catalog_rows(rows, name_col, unit_col, net):
+    """Каталог қаторлари: ``(қатор, номи, бирлиги, нархи)``. Нарх — энг ўнгдаги (охирги сана) тўлдирилган
+    НДС'сиз устун; ишлаб чиқарувчи сарлавҳаси, устун рақамлари («1 2 3») ва нархсиз («-») қаторлар ўтказилади."""
+    out = []
+    for n, row in enumerate(rows, start=1):
+        row = list(row)
+        if max(name_col, unit_col) >= len(row):
+            continue
+        name, unit = str(row[name_col] or "").strip(), str(row[unit_col] or "").strip()
+        if not name or not unit or _plain_num(name) is not None or _plain_num(unit) is not None:
+            continue
+        prices = [_plain_num(row[i]) for i in net if i < len(row)]
+        prices = [p for p in prices if p is not None and p > 0]
+        if prices:
+            out.append((n, name, unit, prices[-1]))
+    return out
+
+
 def _unit_cat(name, unit):
     """Бирлиги / номидан аниқ белги: чел.-ч — иш ҳақи, маш.-ч — машина. Бўлмаса None."""
     from core.classify import MACHINES, WORKERS, row_kind
@@ -241,8 +293,17 @@ def file_rows(xlsx, kind, default_category="K") -> list:
         for ws in wb.worksheets:
             if ws.sheet_state != "visible" or ws.title.upper().startswith("LOG"):
                 continue  # LOG — нархлаш журнали (дастур ёзган), смета эмас
+            if _FOREIGN.search(ws.title):
+                continue  # долларда (ёки бошқа валютада) — сўм нархлари билан аралашмасин
+            rows = list(ws.iter_rows(values_only=True))
+            cat_cols = _catalog_cols(rows)
+            if cat_cols:  # ишлаб чиқарувчилар каталоги: НДС'сиз охирги нарх
+                for r, name, unit, price in _catalog_rows(rows, *cat_cols):
+                    out.append({"sheet": ws.title[:100], "row": r, "name": name, "unit": unit, "price": price,
+                                "qty": None, "category": None, "reason": "", "sure": False})
+                continue
             # «тоифа» устуни бор оддий жадвал — сарлавҳа бўйича; бўлмаса аввал нархли смета деб ўқилади
-            has_cat = any("cat" in (_header(list(r)) or {}) for r in ws.iter_rows(max_row=40, values_only=True))
+            has_cat = any("cat" in (_header(list(r)) or {}) for r in rows[:40])
             got = [] if has_cat else _smeta_sheet(ws)
             if got:
                 for r, name, unit, price, qty in got:
@@ -250,12 +311,14 @@ def file_rows(xlsx, kind, default_category="K") -> list:
                                 "qty": qty, "category": None, "reason": "", "sure": False})
                 continue
             head = None
-            for n, row in enumerate(ws.iter_rows(values_only=True), start=1):
+            for n, row in enumerate(rows, start=1):
                 row = list(row)
                 if head is None:
                     if n <= 40:
                         head = _header(row)
                     continue
+                if _plain_num(row[head["name"]] if head["name"] < len(row) else None) is not None:
+                    continue  # устун рақамлари қатори («1 2 3 4») — ресурс эмас
 
                 def cell(k):
                     return row[head[k]] if k in head and head[k] < len(row) else None

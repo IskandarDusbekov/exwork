@@ -2,10 +2,9 @@
 {% with many=p.many %}
 <span class="pp-ic{% if many > 1 %} is-multi{% endif %}">{% if many > 1 %}{% icon "layers" "h-4 w-4" "1.9" %}<i class="num">{{ many }}</i>{% else %}{% icon "file" "h-4 w-4" "1.9" %}{% endif %}</span>
 <div class="pp-tt">
-  <b>{{ n.name|default:project.name }}</b>
+  <b{% if n.path and n.path != n.name %} title="{{ n.path }}"{% endif %}>{{ n.name|default:project.name }}</b>
   <div class="pp-meta">
-    {% if n.path and n.path != n.name %}<span class="pp-path">{{ n.path }}</span>{% endif %}
-    {% if p.jobs %}<span class="num">{{ p.jobs|length }} смета</span>{% if p.rows %}<span class="num" title="Ишлов берилган / жами қатор">{{ p.rows_done|som }} / {{ p.rows|som }} қатор</span>{% endif %}{% endif %}
+    {% if p.jobs %}{% if p.jobs|length > 1 %}<span class="num">{{ p.jobs|length }} смета</span>{% endif %}{% if p.rows %}<span class="num" title="Ишлов берилган / жами қатор">{{ p.rows_done|som }} / {{ p.rows|som }} қатор</span>{% endif %}{% endif %}
   </div>
   <div class="pp-sum">
     {% if p.pairs|length > 1 %}
@@ -21,7 +20,7 @@
 <div class="pp-side">
   <div class="pp-chips">
   {% if p.left %}<span class="pp-chip tone-amber" data-chip>{{ p.left }} та лист белгиланмаган</span>
-  {% else %}<span class="pp-chip tone-{{ st.1 }}" data-chip>{% if p.state == "warn" %}{{ p.not_priced }} та қатор нархланмади{% else %}{{ st.0 }}{% endif %}</span>{% endif %}
+  {% else %}<span class="pp-chip tone-{{ st.1 }}" data-chip>{% if p.state == "warn" %}{{ p.not_priced }} та қатор нархсиз{% else %}{{ st.0 }}{% endif %}</span>{% endif %}
   {% if b.message and p.state != "done" %}<span class="pk-i is-warn" tabindex="0" role="button" aria-label="Изоҳ">!<span class="pk-i-pop is-right">{{ b.message|msg }}</span></span>{% endif %}
   </div>
   {% if p.jobs %}<b class="pp-total num" title="Всего с НДС">{% lk_sum p.total p.jobs %}</b>{% endif %}

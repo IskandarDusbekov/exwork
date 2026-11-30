@@ -90,6 +90,33 @@ class BulkPriceTests(TestCase):
         job.refresh_from_db()
         self.assertFalse(any(str(x) in job.prices for x in first["rows"]))
 
+    def _mark(self, action, rows):
+        return self.client.post(self.url, json.dumps({"action": action, "rows": rows}), content_type="application/json")
+
+    def test_mark_red_or_yellow_in_all_files_and_undo(self):
+        """Нарх ўрнига белги: қизил (сўз олинади, катак қизил) ёки сариқ — ҳамма сметада бирданига, қайтариш билан."""
+        g = self._groups()[0]
+        rows = {f["job"]: f["rows"] for f in g["files"]}
+        n = sum(len(v) for v in rows.values())
+        self.assertEqual(self._mark("mark", rows).json(), {"ok": True, "rows": n, "files": 2, "skipped": 0})
+        for j in self.jobs:
+            j.refresh_from_db()
+            self.assertTrue(set(rows[str(j.pk)]) <= set(j.marked))
+            self.assertFalse(set(rows[str(j.pk)]) & set(j.cleared or []))
+            got = {r["row"]: r for r in j.result["rows"]}
+            self.assertTrue(all(got[x].get("marked") for x in rows[str(j.pk)]))
+        self.assertNotIn(g["name"], {gg["name"] for gg in self._groups()})  # белгиланган — нархсизлар рўйхатида йўқ
+        self.assertEqual(self._mark("clear", rows).json()["skipped"], n)  # аввал белгиланган — тегилмайди
+
+        self.assertEqual(self._mark("restore", rows).json()["rows"], n)
+        self.assertIn(g["name"], {gg["name"] for gg in self._groups()})
+        self.assertEqual(self._mark("clear", rows).json()["rows"], n)
+        for j in self.jobs:
+            j.refresh_from_db()
+            self.assertTrue(set(rows[str(j.pk)]) <= set(j.cleared))
+            self.assertFalse(set(rows[str(j.pk)]) & set(j.marked or []))
+        self.assertEqual(self._mark("mark", {}).status_code, 400)
+
     def test_recalc_writes_price(self):
         g = self._groups()[0]
         items = [{"price": "1000", "rows": {f["job"]: f["rows"] for f in g["files"]}}]
