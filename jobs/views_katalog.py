@@ -222,7 +222,7 @@ def _filters(ctx, f, res, eds, prev):
     ctx["all_n"] = sum(res["kind_n"].values())
     ctx["kind_all_url"] = _url(f, kind="")
     ctx["kinds"] = [{"k": k, "label": label, "n": res["kind_n"].get(k, 0), "url": _url(f, kind="" if f["kind"] == k else k)}
-                    for k, label, _ in B.KINDS]
+                    for k, label, _icon in B.KINDS]
     ctx["region_all_url"] = _url(f, region="")
     ctx["region_opts"] = [{"k": k, "label": label, "n": res["region_n"].get(k, 0), "url": _url(f, region=k)}
                           for k, label in REGIONS if res["region_n"].get(k)]

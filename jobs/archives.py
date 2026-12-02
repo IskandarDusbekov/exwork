@@ -248,7 +248,7 @@ def extract_excel(archive: Path, staging: Path, base: PurePosixPath = PurePosixP
             continue  # papka yoki o'qilmadi
         budget[0] -= written
         wanted.append((rel, target))
-    prefix = base / _prefix(name or archive.name, [r for r, _ in wanted]) if wanted else base
+    prefix = base / _prefix(name or archive.name, [r for r, _t in wanted]) if wanted else base
     for rel, target in wanted:
         if rel.suffix.lower() in ARCHIVE_EXT:
             try:
