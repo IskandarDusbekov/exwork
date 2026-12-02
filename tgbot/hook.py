@@ -70,6 +70,9 @@ def _message(m: dict) -> None:
         elif state == "other":
             _reply(chat["id"], "Бу ҳавола бошқа Telegram ҳисоби учун очилган.")  # i18n: ok
         return
+    if cmd == "/start" and arg.startswith("r_"):  # гуруҳда улашилган хабардаги «🤖 Ботда очиш» — шу расценка
+        _search(chat["id"], frm["id"], arg[2:])
+        return
     acc = TgAccount.objects.filter(tg_id=frm["id"]).select_related("user").first()
     if cmd == "/stop":
         if acc:

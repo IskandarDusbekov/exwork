@@ -316,6 +316,25 @@ class BotSearch(TgBase):
         self.assertTrue(p["is_personal"])
         self.assertTrue(any("Е1101-011-01" in r["title"] for r in p["results"]))
 
+    def test_inline_share_is_answer_not_ad(self):
+        """Гуруҳда улашиш: биринчиси — рўйхат битта хабарда; манба ва тугмалар бор, реклама шиори йўқ."""
+        self.hook({"inline_query": {"id": "iq2", "from": FROM, "query": "стяжек"}})
+        res = self.api.sent[-1][1]["results"]
+        self.assertIn("битта хабарда", res[0]["title"])
+        text = res[0]["input_message_content"]["message_text"]
+        self.assertTrue(text.startswith("📘 <b>Стяжек</b> — расценкалар"))
+        self.assertNotIn("mhisobot", text.lower())  # сайт номи матнда эмас — тугмада ва «via @бот»да
+        urls = [b["url"] for b in res[0]["reply_markup"]["inline_keyboard"][0]]
+        self.assertIn("utm_source=telegram", urls[0])
+        self.assertEqual(urls[1], "https://t.me/mh_test_bot")
+        one = next(r for r in res if r["title"].startswith("📘 Е1101-011-01"))
+        self.assertIn("смета бўйича йиғилган норма", one["input_message_content"]["message_text"])
+        self.assertIn("https://t.me/mh_test_bot?start=r_E1101-011-01", [b["url"] for b in one["reply_markup"]["inline_keyboard"][0]])
+
+    def test_start_link_from_group_opens_rate(self):
+        t = self.say("/start r_E1101-011-01")
+        self.assertIn("Затраты труда", t)
+
     def test_html_rejected_falls_back_to_plain(self):
         orig = self.api.__call__
 
@@ -341,6 +360,19 @@ class Format(TestCase):
              "st": {"mid": 691964.3, "low": 650000, "high": 720000, "n": 3, "firms": 2}}
         self.assertEqual(Q.price_line(i), "Цемент М400 &lt;A&amp;B&gt;\n    <b>691 964 сўм</b> / тн "
                                           "<i>(650 000 сўм – 720 000 сўм)</i> · Тошкент шаҳри · 2 та завод")
+
+    @override_settings(**TG)
+    def test_share_prices_has_source(self):
+        from types import SimpleNamespace
+
+        from . import search as Q
+        i = {"pk": 7, "name": "Цемент М400", "unit": "тн", "currency": "UZS", "region_label": "Тошкент шаҳри",
+             "st": {"mid": 691964.3, "low": 650000, "high": 720000, "n": 3, "firms": 2}}
+        r = Q.share_prices("цемент", [i], 12, SimpleNamespace(year=2026, quarter=2))
+        text = r["input_message_content"]["message_text"]
+        self.assertTrue(text.startswith("🏷 <b>Цемент</b> — завод нархлари"))
+        self.assertIn("<i>Каталог цен РУз · 2026 йил 2-чорак · ҚҚС'сиз, завод нархи · жами 12 та маҳсулот</i>", text)
+        self.assertEqual(r["description"], "1 та маҳсулот, 691 964 сўм дан")
 
     def test_nice_names(self):
         from . import search as Q

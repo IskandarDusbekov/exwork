@@ -257,26 +257,105 @@ def answer_text(user, q):
     return join(lines), api.buttons(*[r for r in rows if r])
 
 
+# ===================== гуруҳда улашиш (inline) =====================
+# Гуруҳда кимдир «цемент нархи қанча?» ёки «бетон тайёрлаш расценкаси?» деб сўраса — жавоб ``@бот сўз`` билан
+# юборилади. Хабар — фойдали жавобнинг ўзи: маълумот, манба ва тўлиқ жадвалга тугма. Шиор, «бизнинг сайт» каби
+# реклама гаплари йўқ; бот номи Telegram'нинг ўзи кўрсатадиган «via @бот» да, сайт — тугмада.
+SHARE_UTM = {"utm_source": "telegram", "utm_medium": "share"}
+
+
+def tracked(url: str) -> str:
+    """Сайтга улашилган хабардан келганлар статистикада кўринсин (utm)."""
+    return url + ("&" if "?" in url else "?") + urlencode(SHARE_UTM)
+
+
+def bot_url(start: str = "") -> str:
+    from django.conf import settings
+    arg = re.sub(r"[^A-Za-z0-9_-]", "", start)[:64]
+    return f"https://t.me/{settings.TELEGRAM_BOT_NAME}" + (f"?start={arg}" if arg else "")
+
+
+def latin_shifr(shifr: str) -> str:
+    return (shifr or "").replace("Е", "E").replace("е", "e")
+
+
+def _markup(*buttons):
+    return {"inline_keyboard": [[{"text": t, "url": u} for t, u in buttons if u and not u.endswith("t.me/")]]}
+
+
+def cap(q: str) -> str:
+    return q[:1].upper() + q[1:]
+
+
+def _article(id_, title, description, text, markup):
+    return {"type": "article", "id": id_[:64], "title": title[:120], "description": description[:200],
+            "input_message_content": {"message_text": text, "parse_mode": HTML, "link_preview_options": {"is_disabled": True}},
+            "reply_markup": markup}
+
+
+def share_rate(user, r) -> dict:
+    """Битта расценка: таркиби (кўринса) ва манба; тугмалар — тўлиқ жадвал ва ботда очиш."""
+    if can_see(user, r):
+        text = rate_text(user, r) + f"\n\n<i>{r.n_smeta} та смета бўйича йиғилган норма. Расмий норматив (ШНК) билан солиштиринг.</i>"  # i18n: ok
+    else:
+        text = "\n".join(rate_head(r))
+    markup = _markup(("📊 Тўлиқ жадвал", tracked(rate_url(r.shifr))),  # i18n: ok
+                     ("🤖 Ботда очиш", bot_url("r_" + latin_shifr(r.shifr))))  # i18n: ok
+    return _article(f"r{r.pk}", f"📘 {r.shifr} · {unit(r.unit)}", nice(r.name), text, markup)
+
+
+def share_rates(q, rs, rn) -> dict:
+    """Расценкалар рўйхати битта хабарда («қайси расценка?» деган саволга)."""
+    lines = [f"📘 <b>{e(cap(q))}</b> — расценкалар"]  # i18n: ok
+    for n, r in enumerate(rs[:N_RATES], 1):
+        lines.append(f"<b>{n}.</b> <code>{e(r.shifr)}</code> · <i>{e(unit(r.unit))}</i>\n    {e(short(nice(r.name), 150))}")
+    more = f" · жами {rn} та" if rn > N_RATES else ""  # i18n: ok
+    lines += ["", f"<i>Таркиби ва нормалари — жадвалда{more}. Шифрни босса — нусхаланади.</i>"]  # i18n: ok
+    markup = _markup(("📊 Расценкалар жадвали", tracked(rates_url(q))), ("🤖 Ботда очиш", bot_url()))  # i18n: ok
+    first = rs[0]
+    return _article("rl" + str(first.pk), f"📋 «{q}» — {min(len(rs), N_RATES)} та расценка битта хабарда",  # i18n: ok
+                    "; ".join(r.shifr for r in rs[:N_RATES]), join(lines), markup)
+
+
+def _source(ed) -> str:
+    label = edition_label(ed)
+    return f"<i>Каталог цен РУз{' · ' + e(label) if label else ''} · ҚҚС'сиз, завод нархи</i>"  # i18n: ok
+
+
+def share_prices(q, ps, pn, ed) -> dict:
+    """Нархлар рўйхати битта хабарда («нархи қанча?» деган саволга)."""
+    lines = [f"🏷 <b>{e(cap(q))}</b> — завод нархлари"]  # i18n: ok
+    lines += [f"<b>{n}.</b> {price_line(i)}" for n, i in enumerate(ps[:N_PRICES], 1)]
+    more = f" · жами {pn} та маҳсулот" if pn > N_PRICES else ""  # i18n: ok
+    lines += ["", _source(ed)[:-4] + f"{more}</i>"]
+    markup = _markup(("🏷 Ҳамма нархлар", tracked(prices_url(q))), ("🤖 Ботда қидириш", bot_url()))  # i18n: ok
+    cheapest = min((i["st"]["mid"] for i in ps if i["st"]["mid"] is not None), default=None)
+    desc = f"{min(len(ps), N_PRICES)} та маҳсулот" + (f", {money(cheapest)} дан" if cheapest is not None else "")  # i18n: ok
+    return _article("pl" + str(ps[0]["pk"]), f"📋 «{q}» — нархлар битта хабарда", desc, join(lines), markup)  # i18n: ok
+
+
+def share_price(i, ed, k) -> dict:
+    st = i["st"]
+    text = f"🏷 {price_line(i)}\n\n{_source(ed)}"
+    markup = _markup(("🏷 Бошқа заводлар", tracked(prices_url(i["name"][:60]))), ("🤖 Ботда қидириш", bot_url()))  # i18n: ok
+    return _article(f"p{i['pk']}-{k}", f"🏷 {short(i['name'], 90)}",
+                    f"{money(st['mid'], i['currency'])} / {i['unit']} · {i['region_label']} · {st['firms']} та завод",  # i18n: ok
+                    text, markup)
+
+
 def inline_results(user, q) -> list:
-    """Inline (``@бот сўз``) натижалари: расценкалар ва нархлар, ҳар бири чатга қўйиладиган хабар.
+    """Inline (``@бот сўз``): аввал «битта хабарда» рўйхатлар (гуруҳдаги саволга энг қулай жавоб), кейин алоҳидалари.
     Бу хабарларда Mini App тугмаси ишламайди — оддий ҳавола."""
-    out = []
     rate = find_rate(user, q)
-    rs = [rate] if rate is not None else rates(user, q, limit=10)[0]
-    for r in rs:
-        text = rate_text(user, r) if can_see(user, r) else "\n".join(rate_head(r))
-        out.append({"type": "article", "id": f"r{r.pk}", "title": f"📘 {r.shifr} · {unit(r.unit)}",
-                    "description": nice(r.name)[:200],
-                    "input_message_content": {"message_text": text, "parse_mode": HTML,
-                                              "link_preview_options": {"is_disabled": True}},
-                    "reply_markup": {"inline_keyboard": [[{"text": "📊 Жадвал", "url": rate_url(r.shifr)},  # i18n: ok
-                                                          {"text": "⬇️ Excel", "url": excel_url(r.shifr)}]]}})
-    ps, _n, ed = prices(q, limit=10) if rate is None else ([], 0, None)
-    for k, i in enumerate(ps):
-        st = i["st"]
-        out.append({"type": "article", "id": f"p{i['pk']}-{k}", "title": f"🏷 {short(i['name'], 90)}",
-                    "description": f"{money(st['mid'], i['currency'])} / {i['unit']} · {i['region_label']} · {st['firms']} та завод",  # i18n: ok
-                    "input_message_content": {"message_text": f"🏷 {price_line(i)}\n<i>Каталог: {e(edition_label(ed))}</i>",  # i18n: ok
-                                              "parse_mode": HTML, "link_preview_options": {"is_disabled": True}},
-                    "reply_markup": {"inline_keyboard": [[{"text": "🏷 Нархлар жадвали", "url": prices_url(i["name"][:60])}]]}})  # i18n: ok
+    if rate is not None:
+        return [share_rate(user, rate)]
+    rs, rn = rates(user, q, limit=10)
+    ps, pn, ed = prices(q, limit=10)
+    out = []
+    if ps:
+        out.append(share_prices(q, ps, pn, ed))
+    if rs:
+        out.append(share_rates(q, rs, rn))
+    out += [share_rate(user, r) for r in rs[:6]]
+    out += [share_price(i, ed, k) for k, i in enumerate(ps[:8])]
     return out[:20]
