@@ -34,6 +34,26 @@ DUP_WARN = "шу завод шу маҳсулотга"
 CHUNK = 500  # SQLite: битта сўровда «IN (…)» чегараси
 
 
+class BadUpload(ValueError):
+    """Юкланган файл каталог эмас ёки очилмади — фойдаланувчига айтилади, тизим хатоси эмас (логда traceback'сиз)."""
+
+
+# Каталог эмас файллар: номи ёки листидан таниймиз — хабарда «бу нима» деб айтиш учун
+NOT_CATALOG_HINTS = [  # i18n: ok — файл турини таниш
+    (("иш хак", "иш ҳақ", "зарплат", "среднеч", "заработ", "ойлик"), "иш ҳақи жадвали"),
+    (("биржа",), "биржа нархлари"),
+    (("справочник",), "маълумотнома"),
+]
+
+
+def _not_catalog_hint(show: str, titles) -> str:
+    text = " ".join([PurePosixPath(show).name, *titles]).lower().replace("ё", "е")
+    for keys, label in NOT_CATALOG_HINTS:
+        if any(k in text for k in keys):
+            return label
+    return "нарх сарлавҳаси йўқ"
+
+
 def media() -> Path:
     from django.conf import settings
     return Path(settings.MEDIA_ROOT)
@@ -199,12 +219,12 @@ def _read_upload(pk) -> None:
                     got = extract_excel(m / rel, root / "unpack" / str(n), PurePosixPath(show).parent,
                                         name=PurePosixPath(show).name)
                 except ArchiveError as e:
-                    raise ValueError(f"{PurePosixPath(show).name}: {e}") from e
+                    raise BadUpload(f"{PurePosixPath(show).name}: {e}") from e
                 found += [(str(r), p) for r, p in got]
             else:
                 found.append((show, m / rel))
         if not found:
-            raise ValueError("Excel файл топилмади (.xls, .xlsx, .xlsm ёки улар солинган ZIP / RAR / 7z архив).")
+            raise BadUpload("Excel файл топилмади (.xls, .xlsx, .xlsm ёки улар солинган ZIP / RAR / 7z архив).")
         bad, sheets = [], []
         for n, (show, path) in enumerate(found):
             setp(stage="Файл Excel'га тайёрланмоқда", step=2, done=n, total=len(found), file=show)
@@ -223,8 +243,15 @@ def _read_upload(pk) -> None:
                     parsed = {"error": str(e)}
                 sheets.append((show, title, view, parsed))
         if not any("offers" in p and p["offers"] for *_x, p in sheets):
-            raise ValueError("Каталог листи топилмади: «Наименование / Ед. изм / с НДС, без НДС» сарлавҳали лист керак."
-                             + (" " + "; ".join(f"{a} — {b}" for a, b in bad[:5]) if bad else ""))
+            # ҳар файл учун: нима экани (иш ҳақи, биржа…) ёки нега очилмагани
+            seen = {}
+            for show, title, _v, _p in sheets:
+                seen.setdefault(show, []).append(title)
+            why = [f"«{PurePosixPath(a).name}» — {_not_catalog_hint(a, t)}" for a, t in seen.items()]
+            why += [f"«{PurePosixPath(a).name}» — очилмади: {b}" for a, b in bad]
+            more = f" ва яна {len(why) - 6} та" if len(why) > 6 else ""
+            raise BadUpload("Бу файлларда «Каталог цен РУз» нархлари йўқ: " + "; ".join(why[:6]) + more
+                            + ". Каталог листида «Наименование / Ед. изм / с НДС, без НДС» сарлавҳаси бўлади.")
         n_offers = sum(len(p.get("offers", [])) for *_x, p in sheets)
         setp(stage=f"Базага ёзилмоқда: {n_offers} та нарх", step=4, done=0, total=0, file="")
         with transaction.atomic():
@@ -241,7 +268,10 @@ def _read_upload(pk) -> None:
             ed.save(update_fields=["year", "quarter", "progress", "status", "updated"])
         log.info("katalog: «%s» ўқилди — %s лист, %s таклиф", ed.title, len(sheets), ed.offers.count())
     except Exception as e:  # noqa: BLE001
-        log.exception("katalog: юклашни ўқиб бўлмади (%s)", pk)
+        if isinstance(e, BadUpload):  # нотўғри файл — фойдаланувчи хатоси, тизимники эмас
+            log.warning("katalog: юкланган файл каталог эмас (%s): %s", pk, e)  # i18n: ok — лог
+        else:
+            log.exception("katalog: юклашни ўқиб бўлмади (%s)", pk)
         msg = str(e) if isinstance(e, ValueError) else f"Файлни ўқиб бўлмади: {e}"
         Edition.objects.filter(pk=pk, status=Edition.Status.READING).update(
             status=Edition.Status.FAILED, progress={**pr, "error": msg[:500]}, updated=timezone.now())

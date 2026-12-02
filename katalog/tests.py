@@ -229,7 +229,17 @@ class UploadTests(TestCase):
         self._upload("bosh.xlsx", workbook_bytes([("Лист1", [["Вода", "м3", 760]])]))
         ed = Edition.objects.get()
         self.assertEqual(ed.status, Edition.Status.FAILED)
-        self.assertIn("Каталог листи топилмади", ed.progress["error"])
+        self.assertIn("«Каталог цен РУз» нархлари йўқ", ed.progress["error"])
+        self.assertIn("«bosh.xlsx» — нарх сарлавҳаси йўқ", ed.progress["error"])
+
+    def test_wage_file_named_and_logged_without_traceback(self):
+        """Иш ҳақи жадвали каталог эмас: хабарда номи ва тури, логда — огоҳлантириш (traceback'сиз)."""
+        with self.assertLogs("katalog.services", "WARNING") as logs:
+            self._upload("Иш хаки 1-квартал 2026й.xlsx", workbook_bytes([("2026 1 кв", [["Разряд", "Ставка"], [1, 1000]])]))
+        ed = Edition.objects.get()
+        self.assertEqual(ed.status, Edition.Status.FAILED)
+        self.assertIn("«Иш хаки 1-квартал 2026й.xlsx» — иш ҳақи жадвали", ed.progress["error"])
+        self.assertTrue(all(r.levelname == "WARNING" and not r.exc_info for r in logs.records))
 
     def test_staff_cannot_change(self):
         staff = User.objects.create_user("st@test.uz", PASSWORD, first_name="S", last_name="T", is_staff=True)
