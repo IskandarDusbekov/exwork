@@ -104,3 +104,17 @@ class PublicRassenkaTests(TestCase):
         for _ in range(V.RATE_ANON):
             self.client.get(reverse("rassenka_public"), {"q": "стяжк"})
         self.assertEqual(self.client.get(reverse("rassenka_public"), {"q": "стяжк"}).status_code, 429)
+
+    def test_rate_table_copy_and_back(self):
+        r = self.client.get(reverse("rassenka_rate", args=["Е1101-011-01"]))
+        self.assertContains(r, 'id="xt"')
+        self.assertContains(r, "Ҳаммасини нусхалаш")
+        self.assertContains(r, 'data-c="1" data-n="ЗАТРАТЫ ТРУДА РАБОЧИХ-СТРОИТЕЛЕЙ" data-u="ЧЕЛ.-Ч" data-v="39.51"')
+        self.assertContains(r, "data-back")
+
+    def test_app_menu_has_bases(self):
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("dashboard"))
+        self.assertContains(r, 'title="Расценкалар"')
+        self.assertContains(r, 'title="Нархлар каталоги"')
+        self.assertContains(r, '<div class="side-cap">Базалар</div>')

@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <details class="khow" {% if not searched and not book %}open{% endif %}>
+    <details class="khow">
       <summary>Расценка нима ва бу ерда нима бор?</summary>
       <ul>
         <li><b>Расценка (норма):</b> бир иш турининг <b>1 бирлигига</b> қанча меҳнат (киши-соат), машина (маш-час) ва материал кетиши. Пул эмас — миқдор; нарх кейин жорий нархларга кўпайтириб ҳисобланади.</li>
@@ -41,24 +41,21 @@
     </details>
 
     {% if items %}
-    <div class="krows">
-    {% for r in items %}
-      <article class="krow rrow">
-        <div class="kr-main">
-          <div class="nmx"><a class="rsh" href="{% url 'rassenka_rate' r.shifr %}">{{ r.shifr }}</a><button type="button" class="cp" data-copy="{{ r.shifr }}" title="Шифрни нусхалаш" aria-label="Шифрни нусхалаш">{% icon "copy" %}</button></div>
-          <a class="rnm" href="{% url 'rassenka_rate' r.shifr %}">{{ r.name }}</a>
-          <div class="ktags">
-            <span class="ktg">{{ r.unit }}</span>
-            <span class="ktg">{{ r.book }}</span>
-            <span class="ktg {% if r.is_open %}ok{% endif %}" title="{{ r.n_owners }} та ҳар хил смета­чида">{{ r.n_smeta|som }} та сметада</span>
-            {% if not r.is_open %}<span class="ktg warn">текширилмаган</span>{% endif %}
-            {% if r.n_variants %}<span class="ktg" title="Шунча ресурснинг нормаси сметаларда фарқ қилади">{{ r.n_variants }} та норма фарқли</span>{% endif %}
-          </div>
-        </div>
-        <div class="kr-act"><a class="kfb" href="{% url 'rassenka_rate' r.shifr %}">Таркиби {% icon "arrow-right" %}</a></div>
-      </article>
-    {% endfor %}
-    </div>
+    <div class="rlw"><table class="rlist">
+      <thead><tr><th class="sh">Шифр</th><th>Иш номи</th><th class="un">Бирлиги</th><th class="nn" title="Нечта сметада учраган">Сметаларда</th><th class="go"><span class="sr-only">Таркиби</span></th></tr></thead>
+      <tbody>
+      {% for r in items %}
+        <tr>
+          <td class="sh"><a class="rsh" href="{% url 'rassenka_rate' r.shifr %}">{{ r.shifr }}</a><button type="button" class="cp" data-copy="{{ r.shifr }}" title="Шифрни нусхалаш" aria-label="Шифрни нусхалаш">{% icon "copy" %}</button></td>
+          <td class="nm"><a class="rnm" href="{% url 'rassenka_rate' r.shifr %}">{{ r.name }}</a>
+            <span class="rtg"><span class="m">{{ r.unit }} · </span>{{ r.book }}{% if not r.is_open %} · <em class="w">текширилмаган</em>{% endif %}{% if r.n_variants %} · <em title="Шунча ресурснинг нормаси сметаларда фарқ қилади">{{ r.n_variants }} та норма фарқли</em>{% endif %}<span class="m"> · {{ r.n_smeta|som }} та сметада</span></span></td>
+          <td class="un">{{ r.unit }}</td>
+          <td class="nn"><b>{{ r.n_smeta|som }}</b></td>
+          <td class="go"><a class="kfb" href="{% url 'rassenka_rate' r.shifr %}">Таркиби {% icon "arrow-right" %}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
     {% else %}
     <div class="kempty"><h2>Топилмади</h2><p class="knote">Қисқароқ ёзиб кўринг (масалан, «стяжка цементная 20 мм» ўрнига «стяжк»), шифрнинг бошини ёзинг («Е1101») ёки чапдан «Ҳаммаси»ни танланг.{% if not user.is_authenticated %} Баъзи расценкалар ҳали битта смета­чида учраган — улар <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">киргандан</a> кейин кўринади.{% endif %}</p></div>
     {% endif %}

@@ -21,16 +21,17 @@ jobs/views_rassenka.py. Нарх йўқ — фақат норма (миқдор)
 </form>
 
 <div class="kpage"><div class="wrap kbody">
-  {% if note %}<div class="knotice">Ҳозир очиқ рўйхатда <b>{{ kpi.open|som }}</b> та расценка. {% if signup_open %}<a href="{% url 'register' %}">Рўйхатдан ўтсангиз</a>{% else %}Кирсангиз{% endif %} — <b>{{ kpi.all|som }}</b> та, ҳар бирини Excel'га оласиз. <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириш</a></div>{% endif %}
-  <section class="ksum" aria-label="Расценка базаси">
-    <div class="ksum-h"><h2>Расценка базаси</h2><span>нархланган сметалардан йиғилади · ҳар куни тўлиб боради</span></div>
-    <div class="kkpis">
-      <div class="kkpi"><span class="ic c2">{% icon "database" %}</span><div class="min-w-0"><div class="l">Расценка</div><div class="v">{{ kpi.rates|som }}</div><div class="s">{% if user.is_authenticated %}базада ҳаммаси{% else %}сайтда очиқ{% endif %}</div></div></div>
-      <div class="kkpi"><span class="ic c3">{% icon "users" %}</span><div class="min-w-0"><div class="l">Текширилган</div><div class="v">{{ kpi.trusted|som }}</div><div class="s">камида {{ trust }} та ҳар хил манбада бир хил</div></div></div>
-      <div class="kkpi"><span class="ic c1">{% icon "layers" %}</span><div class="min-w-0"><div class="l">Тўплам</div><div class="v">{{ kpi.books|som }}</div><div class="s">иш турлари: ер, бетон, пол, электр…</div></div></div>
-      <div class="kkpi"><span class="ic c4">{% icon "tag" %}</span><div class="min-w-0"><div class="l">Нима бор</div><div class="v">норма</div><div class="s">1 бирликка меҳнат, маш-час, материал</div></div></div>
-    </div>
-  </section>
+  <div class="rstat" aria-label="Расценка базаси">
+    <span class="rs-i">{% icon "database" %}</span>
+    <span><b>{{ kpi.all|som }}</b> та расценка базада</span>
+    <span class="rs-d"></span>
+    <span><b>{{ kpi.open|som }}</b> таси {% if user.is_authenticated %}очиқ рўйхатда{% else %}ҳаммага очиқ{% endif %}</span>
+    <span class="rs-d"></span>
+    <span><b>{{ kpi.books|som }}</b> та тўплам (иш тури)</span>
+    <span class="rs-n">нархланган сметалардан йиғилади · ҳар куни тўлиб боради</span>
+    {% if note %}<span class="rs-cta">{% if signup_open %}<a class="btn btn-p" href="{% url 'register' %}">Рўйхатдан ўтиш</a>{% endif %}<a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириш</a></span>{% endif %}
+  </div>
+  {% if note %}<p class="rs-note">Ҳозир очиқ рўйхатда <b>{{ kpi.open|som }}</b> та. Рўйхатдан ўтсангиз — <b>{{ kpi.all|som }}</b> та, ҳар бирини Excel'га оласиз.</p>{% endif %}
 <div id="kres" aria-live="polite">{% include "jobs/_rassenka_results.html" %}</div>
   <p class="ksrc">Манба: mhisobot'да нархланган сметалар (норма шифри ва унинг остидаги ресурслар). Норма — смета­чилар ишлатган қиймат; сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг. Кимнинг сметасидан олингани кўрсатилмайди.</p>
   {% if not user.is_authenticated %}
