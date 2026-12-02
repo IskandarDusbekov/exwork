@@ -50,5 +50,6 @@ def buttons(*rows) -> dict:
     return {"inline_keyboard": [[{"text": t, **v} for t, v in row] for row in rows]}
 
 
-def send(chat_id: int, text: str, markup: dict = None) -> dict:
-    return call("sendMessage", chat_id=chat_id, text=text, reply_markup=markup, disable_web_page_preview=True)
+def send(chat_id: int, text: str, markup: dict = None, *, html: bool = False) -> dict:
+    return call("sendMessage", chat_id=chat_id, text=text, reply_markup=markup, disable_web_page_preview=True,
+                parse_mode="HTML" if html else None)

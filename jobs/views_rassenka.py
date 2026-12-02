@@ -20,6 +20,7 @@ from rassenka import sitestats as S
 from rassenka.models import Config, Rate
 from resbase.services import book_label
 from web import brand
+from web.framing import telegram_frame
 
 LIMIT_ANON, LIMIT_USER = 30, 80          # битта сўровда кўрсатиладиган расценка
 RATE_WINDOW = 600                        # сония
@@ -43,6 +44,7 @@ def _url(q="", book="") -> str:
 
 @login_not_required
 @require_safe
+@telegram_frame
 def rassenka_public(request):
     g = request.GET
     q = " ".join(g.get("q", "").split())[:100]
@@ -105,6 +107,7 @@ def _rate(request, shifr) -> Rate:
 
 @login_not_required
 @require_safe
+@telegram_frame
 def rassenka_rate(request, shifr):
     rate = _rate(request, shifr)
     if _limited(request):

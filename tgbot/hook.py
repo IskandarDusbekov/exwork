@@ -38,10 +38,19 @@ def handle(body: bytes) -> None:
         log.exception("tgbot: янгиланиш")  # i18n: ok — лог
 
 
-def _reply(chat_id, text, markup=None):
+def _reply(chat_id, text, markup=None, html=False):
     try:
-        api.send(chat_id, text, markup)
+        api.send(chat_id, text, markup, html=html)
     except api.ApiError as e:
+        if html and e.code == 400:  # белгилашни Telegram қабул қилмади — оддий матн бўлиб кетсин
+            import re
+            from html import unescape
+            plain = unescape(re.sub(r"<[^>]+>", "", text))
+            try:
+                api.send(chat_id, plain, markup)
+                return
+            except api.ApiError as e2:
+                e = e2
         log.warning("tgbot: жавоб кетмади: %s", e)  # i18n: ok — лог
 
 
@@ -91,7 +100,7 @@ def _search(chat_id, tg_id, text):
         _reply(chat_id, "Камида 2 ҳарф ёзинг: иш номи, шифр ёки материал.")  # i18n: ok
         return
     body, markup = Q.answer_text(user, q)
-    _reply(chat_id, body, markup)
+    _reply(chat_id, body, markup, html=True)
 
 
 def _rate(q: dict) -> None:
@@ -106,7 +115,7 @@ def _rate(q: dict) -> None:
     except api.ApiError as e:
         log.warning("tgbot: тугма жавоби: %s", e)  # i18n: ok — лог
     if rate is not None:
-        _reply(chat_id, Q.rate_text(user, rate), api.buttons([("Сайтда очиш · Excel", {"url": Q.rate_url(rate.shifr)})]))  # i18n: ok
+        _reply(chat_id, Q.rate_text(user, rate), Q.rate_buttons(rate), html=True)
 
 
 def _inline(iq: dict) -> None:

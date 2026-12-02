@@ -18,6 +18,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 
 from accounts.throttle import client_ip
+from web.framing import telegram_frame
 from katalog import browse as B
 from katalog import services as K
 from katalog import sitestats as S
@@ -142,6 +143,7 @@ def _enrich(ed, items):
 
 @login_not_required
 @require_safe
+@telegram_frame
 def katalog_public(request):
     g = request.GET
     eds = public_editions()

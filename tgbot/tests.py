@@ -284,20 +284,20 @@ class BotSearch(TgBase):
 
     def test_shifr_latin_gives_composition(self):
         t = self.say("e1101-011-01")
-        self.assertIn("ЗАТРАТЫ ТРУДА", t)
+        self.assertIn("Затраты труда", t)
         self.assertIn("Меҳнат", t)
 
     def test_guest_vs_linked(self):
         self.assertIn("🔒", self.say("Е0801-002-01"))  # ёпиқ: борлиги айтилади, таркиби эмас
-        self.assertNotIn("КИРПИЧ КЕРАМИЧЕСКИЙ", self.api.texts()[-1])
+        self.assertNotIn("Кирпич керамический", self.api.texts()[-1])
         u = User.objects.create_user("ali@mail.uz", "x")
         TgAccount.objects.create(user=u, tg_id=FROM["id"])
-        self.assertIn("КИРПИЧ КЕРАМИЧЕСКИЙ", self.say("Е0801-002-01"))
+        self.assertIn("Кирпич керамический", self.say("Е0801-002-01"))
 
     def test_button_shows_composition(self):
         self.hook({"callback_query": {"id": "q9", "from": FROM, "data": "r:Е1101-011-01",
                                       "message": {"message_id": 3, "chat": {"id": FROM["id"]}}}})
-        self.assertIn("ЗАТРАТЫ ТРУДА", self.api.texts()[-1])
+        self.assertIn("Затраты труда", self.api.texts()[-1])
 
     def test_not_found_and_short(self):
         self.assertIn("топилмади", self.say("кровля"))
@@ -316,15 +316,62 @@ class BotSearch(TgBase):
         self.assertTrue(p["is_personal"])
         self.assertTrue(any("Е1101-011-01" in r["title"] for r in p["results"]))
 
+    def test_html_rejected_falls_back_to_plain(self):
+        orig = self.api.__call__
+
+        def picky(method, **p):
+            if p.get("parse_mode"):
+                raise api.ApiError(400, "Bad Request: can't parse entities")
+            return orig(method, **p)
+        with mock.patch.object(api, "call", picky):
+            t = self.say("e1101-011-01")
+        self.assertIn("Затраты труда", t)
+        self.assertNotIn("<b>", t)
+
     def test_groups_still_silent(self):
         n = len(self.api.sent)
         self.hook({"message": {"chat": {"id": -5, "type": "supergroup"}, "from": FROM, "text": "стяжек"}})
         self.assertEqual(len(self.api.sent), n)
 
 
-class PriceText(TestCase):
+class Format(TestCase):
     def test_price_line(self):
         from . import search as Q
-        i = {"name": "Цемент М400", "unit": "тн", "currency": "UZS", "region_label": "Тошкент шаҳри",
+        i = {"name": "Цемент М400 <A&B>", "unit": "тн", "currency": "UZS", "region_label": "Тошкент шаҳри",
              "st": {"mid": 691964.3, "low": 650000, "high": 720000, "n": 3, "firms": 2}}
-        self.assertEqual(Q.price_line(i), "Цемент М400 — 691 964 сўм/тн (650 000 сўм – 720 000 сўм)\n   Тошкент шаҳри · 2 та завод")
+        self.assertEqual(Q.price_line(i), "Цемент М400 &lt;A&amp;B&gt;\n    <b>691 964 сўм</b> / тн "
+                                          "<i>(650 000 сўм – 720 000 сўм)</i> · Тошкент шаҳри · 2 та завод")
+
+    def test_nice_names(self):
+        from . import search as Q
+        cases = {"УСТРОЙСТВО БЕТОННОЙ ПОДГОТОВКИ": "Устройство бетонной подготовки",
+                 "БЕТОН ТЯЖЕЛЫЙ, КЛАСС В 7,5 (М100)": "Бетон тяжелый, класс В 7,5 (М100)",
+                 "ЭМАЛЬ ПФ-115 ПЛЕНКА ПВХ 0,15 ММ": "Эмаль ПФ-115 пленка ПВХ 0,15 мм",
+                 "КРАНЫ БАШЕННЫЕ 8 Т": "Краны башенные 8 т",
+                 "Портландцемент Цем I": "Портландцемент Цем I"}  # аралаш ёзилгани — тегилмайди
+        for a, b in cases.items():
+            self.assertEqual(Q.nice(a), b)
+
+    def test_web_app_only_https(self):
+        from . import search as Q
+        self.assertEqual(Q.app_btn("x", "https://a.uz/r/")[1], {"web_app": {"url": "https://a.uz/r/"}})
+        self.assertEqual(Q.app_btn("x", "http://a.uz/r/")[1], {"url": "http://a.uz/r/"})
+
+    def test_long_text_cut_on_whole_lines(self):
+        from . import search as Q
+        out = Q.join(["<b>" + "я" * 100 + "</b>"] * 100)
+        self.assertLessEqual(len(out), Q.MAX_TEXT + 50)
+        self.assertEqual(out.count("<b>"), out.count("</b>"))
+
+
+class Framing(TestCase):
+    """Mini App: расценка ва каталог саҳифалари фақат Telegram Web рамкасида очилади, бошқа саҳифалар — ҳеч қаерда."""
+
+    def test_public_pages_allow_telegram_only(self):
+        for name in ("rassenka_public", "katalog_public"):
+            r = self.client.get(reverse(name))
+            self.assertIsNone(r.get("X-Frame-Options"))
+            self.assertIn("frame-ancestors https://web.telegram.org", r["Content-Security-Policy"])
+        r = self.client.get(reverse("login"))
+        self.assertEqual(r["X-Frame-Options"], "DENY")
+        self.assertIn("frame-ancestors 'none'", r["Content-Security-Policy"])

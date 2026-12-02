@@ -1,9 +1,14 @@
 """Ботда қидирув (2-босқич): ботга ёзилган матн — расценка ва нархлар каталогидан; шифр ёзилса — таркиби.
 Inline: исталган чатда ``@бот бетон`` — натижани фойдаланувчи ўзи чатга қўяди (бот гуруҳга ўзи ёзмайди).
 
+Кўриниш: Telegram HTML (қалин сарлавҳа, ``<code>`` — шифр бир босишда нусхаланади, йиғиладиган блок —
+алмашадиган материаллар), КАТТА ҲАРФЛИ номлар оддий ёзувга ўтади; «📊 Жадвал» — сайтдаги Excel каби жадвал
+Telegram ичида (Mini App).
+
 Кимга нима — сайтдагидек: Telegram ҳисобга боғланган бўлса — кирган фойдаланувчи (ҳамма расценка),
 бўлмаса — меҳмон (панелдаги «Сайтда кўриниш» бўйича очиқлари)."""
 import re
+from html import escape
 
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
@@ -17,6 +22,10 @@ MAX_TEXT = 3900  # Telegram хабари 4096 белгигача
 N_RATES, N_PRICES = 5, 5
 LIMIT_GUEST, LIMIT_USER, WINDOW = 30, 150, 600  # 10 дақиқада нечта қидирув
 SHIFR = re.compile(r"^\s*[ЕEеe]\s*\d{2}[\s.-]*\d{2}[\s.-]+\d{3}[\s.-]+\d{2}\s*$")
+HTML = "HTML"
+ICONS = {"I": "👷", "J": "🚜", "K": "🧱"}
+VOWELS = set("аеёиоуыэюяіўaeiouy")
+UNITS = {"ММ", "СМ", "ДМ", "М", "М2", "М3", "КМ", "КГ", "Г", "Т", "ТН", "ШТ", "Л", "ГА", "КВТ", "ЧАС", "КВ"}
 
 
 def user_of(tg_id):
@@ -33,6 +42,59 @@ def limited(tg_id, user) -> bool:
 
 def clean(q: str) -> str:
     return " ".join((q or "").split())[:100]
+
+
+# ===================== кўриниш =====================
+def nice(s: str) -> str:
+    """«УСТРОЙСТВО БЕТОННОЙ ПОДГОТОВКИ» → «Устройство бетонной подготовки». Рақамли сўзлар («В7,5», «М-100»,
+    «ПФ-115») ва унлисиз қисқартмалар («ПВХ», «ВВГ») ўзгармайди; бирликлар («ММ», «Т») — кичик. Аралаш ёзилгани — тегилмайди."""
+    s = " ".join((s or "").split())
+    letters = [c for c in s if c.isalpha()]
+    if not letters or sum(c.isupper() for c in letters) < 0.7 * len(letters):
+        return s
+    out, words = [], s.split(" ")
+    for k, w in enumerate(words):
+        core = re.sub(r"[\W_]", "", w)
+        nxt = words[k + 1] if k + 1 < len(words) else ""
+        if core.upper() in UNITS and not (len(core) == 1 and nxt[:1].isdigit()):
+            out.append(w.lower())
+        elif (any(c.isdigit() for c in w) or (2 <= len(core) <= 6 and not any(c.lower() in VOWELS for c in core))
+              or (len(core) == 1 and nxt[:1].isdigit())):  # «класс В 15», «ВВГНГ»
+            out.append(w)
+        else:
+            out.append(w.lower())
+    t = " ".join(out)
+    i = next((k for k, c in enumerate(t) if c.isalpha()), None)
+    return t if i is None else t[:i] + t[i].upper() + t[i + 1:]
+
+
+def unit(u: str) -> str:
+    return " ".join((u or "").lower().split())
+
+
+def e(s) -> str:
+    return escape(str(s or ""), quote=False)
+
+
+def join(lines, more="") -> str:
+    """Қаторлар бутун ҳолда (тег ўртасидан кесилмайди) — 4096 белгидан ошмасин."""
+    out, n = [], 0
+    for ln in lines:
+        if n + len(ln) + 1 > MAX_TEXT:
+            out.append(more or "<i>… давоми жадвалда</i>")  # i18n: ok — бот
+            break
+        out.append(ln)
+        n += len(ln) + 1
+    return "\n".join(out)
+
+
+def is_https(url: str) -> bool:
+    return url.startswith("https://")
+
+
+def app_btn(text, url):
+    """Mini App тугмаси (Telegram ичида очилади) — фақат https манзилда; бўлмаса оддий ҳавола."""
+    return (text, {"web_app": {"url": url}} if is_https(url) else {"url": url})
 
 
 # ===================== расценка =====================
@@ -64,6 +126,10 @@ def rate_url(shifr) -> str:
     return S.site_url() + reverse("rassenka_rate", args=[shifr])
 
 
+def excel_url(shifr) -> str:
+    return S.site_url() + reverse("rassenka_excel", args=[shifr])
+
+
 def rates_url(q) -> str:
     return S.site_url() + reverse("rassenka_public") + "?" + urlencode({"q": q})
 
@@ -73,34 +139,45 @@ def can_see(user, rate) -> bool:
     return user.is_authenticated or B.is_public(rate)
 
 
+def rate_head(rate) -> list:
+    return [f"📘 <code>{e(rate.shifr)}</code>", f"<b>{e(nice(rate.name))}</b>",
+            f"<i>Бирлиги: {e(unit(rate.unit) or '—')} · {rate.n_smeta} та сметада</i>"]  # i18n: ok — бот
+
+
+def _res_line(row) -> str:
+    r = row["r"]
+    code = f"<code>{e(r.code)}</code> " if r.code else ""
+    return f"{code}{e(nice(r.name))} — <b>{e(row['norma'] or '—')}</b> {e(unit(r.unit))}".rstrip()
+
+
 def rate_text(user, rate) -> str:
-    """Таркиби — матн (меҳнат, машиналар, материаллар, нормаси 1 бирлик ишга)."""
+    """Таркиби: гуруҳлар (меҳнат, машиналар, материаллар), ҳар ресурс — код, номи, нормаси 1 бирлик ишга."""
     from rassenka import browse as B
-    head = f"📘 {rate.shifr}\n{rate.name}\nБирлиги: {rate.unit or '—'} · {rate.n_smeta} та сметада"  # i18n: ok — бот
+    lines = rate_head(rate)
     if not can_see(user, rate):
-        return head + "\n\n🔒 Бу расценка таркиби рўйхатдан ўтганларга кўринади. Сайтда «Telegram орқали кириш»ни босинг — 1 дақиқа."  # i18n: ok
+        lines += ["", "🔒 Таркиби рўйхатдан ўтганларга кўринади. Сайтда «Telegram орқали кириш»ни босинг — 1 дақиқа."]  # i18n: ok
+        return "\n".join(lines)
     d = B.detail(rate)
-    lines = [head]
     for g in d["groups"]:
-        lines.append(f"\n{g['label']}:")
+        lines += ["", f"{ICONS.get(g['key'], '•')} <b>{e(g['label'])}</b>"]
         for row in g["rows"]:
-            r = row["r"]
-            code = f"{r.code} " if r.code else ""
-            lines.append(f"• {code}{r.name} — {row['norma'] or '—'} {r.unit}".rstrip())
+            lines.append("• " + _res_line(row))
             alts = row.get("alts") or []
-            for alt in alts[:3]:
-                lines.append(f"   ёки {alt['r'].name} — {alt['norma'] or '—'} {alt['r'].unit}".rstrip())  # i18n: ok
-            if len(alts) > 3:
-                lines.append(f"   … яна {len(alts) - 3} та алмашадиган (сайтда)")  # i18n: ok
+            if alts:
+                body = "\n".join(_res_line(a) for a in alts[:8])
+                if len(alts) > 8:
+                    body += f"\n… яна {len(alts) - 8} та"  # i18n: ok
+                lines.append(f"<blockquote expandable>ўрнига ({len(alts)} та):\n{body}</blockquote>")  # i18n: ok
     if d["n_extras"]:
-        lines.append(f"\nҚўшимча материаллар: {d['n_extras']} та (сайтда)")  # i18n: ok
+        lines += ["", f"➕ <i>Иш ортидан қўшиладиган материаллар: {d['n_extras']} та — жадвалда</i>"]  # i18n: ok
     if not d["groups"]:
-        lines.append("\nТаркиби ҳали йиғилмаган.")  # i18n: ok
-    return _cut("\n".join(lines))
+        lines += ["", "<i>Таркиби ҳали йиғилмаган.</i>"]  # i18n: ok
+    return join(lines)
 
 
-def _cut(text: str) -> str:
-    return text if len(text) <= MAX_TEXT else text[:MAX_TEXT].rsplit("\n", 1)[0] + "\n… (давоми сайтда)"  # i18n: ok
+def rate_buttons(rate):
+    from . import api
+    return api.buttons([app_btn("📊 Жадвал", rate_url(rate.shifr)), ("⬇️ Excel", {"url": excel_url(rate.shifr)})])  # i18n: ok
 
 
 # ===================== нархлар каталоги =====================
@@ -124,12 +201,16 @@ def money(v, cur="UZS") -> str:
     return f"{s} сўм" if cur == "UZS" else f"{s} {cur}"  # i18n: ok
 
 
+def short(name: str, n=110) -> str:
+    return name if len(name) <= n else name[:n - 2].rstrip(" ,.;") + "…"
+
+
 def price_line(i) -> str:
-    st = i["st"]
-    rng = f" ({money(st['low'], i['currency'])} – {money(st['high'], i['currency'])})" if st["n"] > 1 and st["low"] != st["high"] else ""
-    name = i["name"] if len(i["name"]) <= 110 else i["name"][:108].rstrip(" ,.;") + "…"
-    return (f"{name} — {money(st['mid'], i['currency'])}/{i['unit']}{rng}\n"
-            f"   {i['region_label']} · {st['firms']} та завод")  # i18n: ok
+    """Икки қатор: номи; нархи (оралиқ), вилоят, заводлар сони."""
+    st, cur = i["st"], i["currency"]
+    rng = f" <i>({money(st['low'], cur)} – {money(st['high'], cur)})</i>" if st["n"] > 1 and st["low"] != st["high"] else ""
+    return (f"{e(short(i['name']))}\n"
+            f"    <b>{money(st['mid'], cur)}</b> / {e(i['unit'])}{rng} · {e(i['region_label'])} · {st['firms']} та завод")  # i18n: ok
 
 
 def prices_url(q) -> str:
@@ -142,59 +223,60 @@ def edition_label(ed) -> str:
 
 # ===================== жавоблар =====================
 def answer_text(user, q):
-    """Ботга ёзилган матнга жавоб: (матн, тугмалар)."""
+    """Ботга ёзилган матнга жавоб: (HTML матн, тугмалар)."""
     from . import api
     rate = find_rate(user, q)
     if rate is not None:
-        return rate_text(user, rate), api.buttons([("Сайтда очиш · Excel", {"url": rate_url(rate.shifr)})])  # i18n: ok
+        return rate_text(user, rate), rate_buttons(rate)
     rs, rn = rates(user, q)
     ps, pn, ed = prices(q)
     if not rs and not ps:
-        return (f"«{q}» бўйича ҳеч нарса топилмади.\nБошқача ёзиб кўринг: «бетон тайёрлаш», «Е0601-001-01», «цемент М400».",  # i18n: ok
+        return (f"«{e(q)}» бўйича ҳеч нарса топилмади.\n"  # i18n: ok
+                "Бошқача ёзиб кўринг: <code>бетон подготовка</code>, <code>Е0601-001-01</code>, <code>цемент</code>.",  # i18n: ok
                 None)
-    lines, rows = [f"🔎 «{q}»"], []
+    lines, rows = [f"🔎 <b>{e(q)}</b>"], []
     if rs:
-        lines.append(f"\n📘 Расценкалар — {rn} та:")  # i18n: ok
+        lines += ["", f"📘 <b>Расценкалар</b> · {rn} та"]  # i18n: ok
         for n, r in enumerate(rs, 1):
-            lines.append(f"{n}. {r.shifr} — {r.name[:140]} ({r.unit})")
-        rows.append([(f"{n}. {r.shifr}", {"callback_data": f"r:{r.shifr}"}) for n, r in enumerate(rs[:3], 1)])
-        if len(rs) > 3:
-            rows.append([(f"{n}. {r.shifr}", {"callback_data": f"r:{r.shifr}"}) for n, r in enumerate(rs[3:], 4)])
+            lines.append(f"<b>{n}.</b> <code>{e(r.shifr)}</code> · <i>{e(unit(r.unit))}</i>\n    {e(short(nice(r.name), 160))}")
+        nums = [(f"{n}. {r.shifr}", {"callback_data": f"r:{r.shifr}"}) for n, r in enumerate(rs, 1)]
+        rows += [nums[:3], nums[3:]] if len(nums) > 3 else [nums]
     if ps:
-        lines.append(f"\n🏷 Нархлар каталоги ({edition_label(ed)}) — {pn} та:")  # i18n: ok
-        lines += [f"{n}. {price_line(i)}" for n, i in enumerate(ps, 1)]
+        lines += ["", f"🏷 <b>Завод нархлари</b> · {e(edition_label(ed))} · {pn} та"]  # i18n: ok
+        lines += [f"<b>{n}.</b> {price_line(i)}" for n, i in enumerate(ps, 1)]
     if rs:
-        lines.append("\nРасценка таркиби — тугмани босинг.")  # i18n: ok
-    links = []
-    if rn > len(rs):
-        links.append(("Ҳамма расценкалар", {"url": rates_url(q)}))  # i18n: ok
-    if ps:
-        links.append(("Нархлар сайтда", {"url": prices_url(q)}))  # i18n: ok
-    if links:
-        rows.append(links)
+        lines += ["", "<i>Таркиби — шифр тугмасини босинг. Шифрни босиб нусхалаш мумкин.</i>"]  # i18n: ok
     if not user.is_authenticated:
-        lines.append("\nРўйхатдан ўтсангиз — расценкалар тўлиқ кўринади.")  # i18n: ok
-    return _cut("\n".join(lines)), (api.buttons(*rows) if rows else None)
+        lines.append("<i>Рўйхатдан ўтсангиз — расценкалар тўлиқ кўринади.</i>")  # i18n: ok
+    links = []
+    if rs:
+        links.append(app_btn("📊 Расценкалар жадвали", rates_url(q)))  # i18n: ok
+    if ps:
+        links.append(app_btn("🏷 Нархлар жадвали", prices_url(q)))  # i18n: ok
+    rows.append(links)
+    return join(lines), api.buttons(*[r for r in rows if r])
 
 
 def inline_results(user, q) -> list:
-    """Inline (``@бот сўз``) натижалари: расценкалар ва нархлар, ҳар бири чатга қўйиладиган хабар."""
+    """Inline (``@бот сўз``) натижалари: расценкалар ва нархлар, ҳар бири чатга қўйиладиган хабар.
+    Бу хабарларда Mini App тугмаси ишламайди — оддий ҳавола."""
     out = []
     rate = find_rate(user, q)
     rs = [rate] if rate is not None else rates(user, q, limit=10)[0]
     for r in rs:
-        out.append({"type": "article", "id": f"r{r.pk}", "title": f"📘 {r.shifr} · {r.unit}",
-                    "description": r.name[:200],
-                    "input_message_content": {"message_text": rate_text(user, r) if can_see(user, r) else
-                                              f"📘 {r.shifr}\n{r.name}\nБирлиги: {r.unit}",  # i18n: ok
+        text = rate_text(user, r) if can_see(user, r) else "\n".join(rate_head(r))
+        out.append({"type": "article", "id": f"r{r.pk}", "title": f"📘 {r.shifr} · {unit(r.unit)}",
+                    "description": nice(r.name)[:200],
+                    "input_message_content": {"message_text": text, "parse_mode": HTML,
                                               "link_preview_options": {"is_disabled": True}},
-                    "reply_markup": {"inline_keyboard": [[{"text": "Сайтда очиш", "url": rate_url(r.shifr)}]]}})  # i18n: ok
+                    "reply_markup": {"inline_keyboard": [[{"text": "📊 Жадвал", "url": rate_url(r.shifr)},  # i18n: ok
+                                                          {"text": "⬇️ Excel", "url": excel_url(r.shifr)}]]}})
     ps, _n, ed = prices(q, limit=10) if rate is None else ([], 0, None)
     for k, i in enumerate(ps):
         st = i["st"]
-        out.append({"type": "article", "id": f"p{i['pk']}-{k}", "title": f"🏷 {i['name'][:90]}",
-                    "description": f"{money(st['mid'], i['currency'])}/{i['unit']} · {i['region_label']} · {st['firms']} та завод",  # i18n: ok
-                    "input_message_content": {"message_text": f"🏷 {price_line(i)}\nКаталог: {edition_label(ed)}",  # i18n: ok
-                                              "link_preview_options": {"is_disabled": True}},
-                    "reply_markup": {"inline_keyboard": [[{"text": "Нархлар сайтда", "url": prices_url(i["name"][:60])}]]}})  # i18n: ok
+        out.append({"type": "article", "id": f"p{i['pk']}-{k}", "title": f"🏷 {short(i['name'], 90)}",
+                    "description": f"{money(st['mid'], i['currency'])} / {i['unit']} · {i['region_label']} · {st['firms']} та завод",  # i18n: ok
+                    "input_message_content": {"message_text": f"🏷 {price_line(i)}\n<i>Каталог: {e(edition_label(ed))}</i>",  # i18n: ok
+                                              "parse_mode": HTML, "link_preview_options": {"is_disabled": True}},
+                    "reply_markup": {"inline_keyboard": [[{"text": "🏷 Нархлар жадвали", "url": prices_url(i["name"][:60])}]]}})  # i18n: ok
     return out[:20]

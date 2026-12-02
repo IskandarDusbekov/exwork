@@ -2706,36 +2706,36 @@ msgstr "Тендерные таблицы отключены"
 msgid "Созламалар сақланди."
 msgstr "Настройки сохранены."
 
-#: jobs/views_katalog.py:32 texnazor/templates/texnazor/index.html:47
+#: jobs/views_katalog.py:33 texnazor/templates/texnazor/index.html:47
 msgid "Номи бўйича"
 msgstr "По названию"
 
-#: jobs/views_katalog.py:32
+#: jobs/views_katalog.py:33
 msgid "Арзонидан"
 msgstr ""
 
-#: jobs/views_katalog.py:32
+#: jobs/views_katalog.py:33
 msgid "Қимматидан"
 msgstr ""
 
-#: jobs/views_katalog.py:33
+#: jobs/views_katalog.py:34
 msgid "Заводи кўпидан"
 msgstr ""
 
-#: jobs/views_katalog.py:33
+#: jobs/views_katalog.py:34
 msgid "Кўп қимматлаганидан"
 msgstr ""
 
-#: jobs/views_katalog.py:33
+#: jobs/views_katalog.py:34
 msgid "Кўп арзонлаганидан"
 msgstr ""
 
-#: jobs/views_katalog.py:168
+#: jobs/views_katalog.py:170
 msgid ""
 "Каталог цен РУз: қурилиш материаллари, кабель, ускуна нархлари — вилоят ва чорак бўйича бепул қидирув. Ҳар заводнинг нархи, паст / ўрта / юқори."
 msgstr ""
 
-#: jobs/views_katalog.py:231
+#: jobs/views_katalog.py:233
 msgid "Мослиги бўйича"
 msgstr ""
 
@@ -2774,16 +2774,16 @@ msgstr "Оферта ещё не составлена"
 msgid "Офёрта файли топилмади — қайта тузинг"
 msgstr "Файл оферты не найден — составьте заново"
 
-#: jobs/views_rassenka.py:61
+#: jobs/views_rassenka.py:63
 msgid ""
 "Расценкалар: иш тури бўйича меҳнат, машина ва материаллар нормаси — шифр ёки иш номи бўйича бепул қидирув. Нархланган сметалардан йиғилган."
 msgstr ""
 
-#: jobs/views_rassenka.py:121
+#: jobs/views_rassenka.py:124
 msgid "меҳнат, машина ва материаллар нормаси"
 msgstr ""
 
-#: jobs/views_rassenka.py:147 jobs/views_rassenka.py:150
+#: jobs/views_rassenka.py:150 jobs/views_rassenka.py:153
 #: jobs/templates/jobs/_rassenka_results.html:43
 #: jobs/templates/jobs/rassenka_rate.html:49
 #: texnazor/templates/texnazor/choose.html:100
@@ -2791,22 +2791,22 @@ msgstr ""
 msgid "Бирлиги"
 msgstr "Единица"
 
-#: jobs/views_rassenka.py:148
+#: jobs/views_rassenka.py:151
 msgid "Манба"
 msgstr ""
 
-#: jobs/views_rassenka.py:148
+#: jobs/views_rassenka.py:151
 #, python-format
 msgid "%(n)s та нархланган сметадан (mhisobot)"
 msgstr ""
 
-#: jobs/views_rassenka.py:150 accounts/templates/accounts/login_code.html:9
+#: jobs/views_rassenka.py:153 accounts/templates/accounts/login_code.html:9
 #: accounts/templates/accounts/twofa_setup.html:24
 #: jobs/templates/jobs/rassenka_rate.html:49
 msgid "Код"
 msgstr "Код"
 
-#: jobs/views_rassenka.py:150 jobs/templates/jobs/job.html:105
+#: jobs/views_rassenka.py:153 jobs/templates/jobs/job.html:105
 #: jobs/templates/jobs/rassenka_rate.html:49
 #: texnazor/templates/texnazor/_info.html:10
 #: texnazor/templates/texnazor/_info.html:25
@@ -2817,16 +2817,16 @@ msgstr "Код"
 msgid "Номи"
 msgstr "Название"
 
-#: jobs/views_rassenka.py:150
+#: jobs/views_rassenka.py:153
 msgid "Норма (1 бирликка)"
 msgstr ""
 
-#: jobs/views_rassenka.py:150 jobs/templates/jobs/_rassenka_results.html:43
+#: jobs/views_rassenka.py:153 jobs/templates/jobs/_rassenka_results.html:43
 #: jobs/templates/jobs/rassenka_rate.html:53
 msgid "Сметаларда"
 msgstr ""
 
-#: jobs/views_rassenka.py:164
+#: jobs/views_rassenka.py:167
 msgid "Смета­чилар қўшадиган материаллар (нормада йўқ)"
 msgstr ""
 
