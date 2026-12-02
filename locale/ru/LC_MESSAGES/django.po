@@ -2210,9 +2210,8 @@ msgid ""
 msgstr ""
 "Название работы или ресурса (текст). Например: «Щебень фракции 20-40 мм». По этому названию ищется цена в RES."
 
-#: jobs/views.py:867 jobs/templates/jobs/_katalog_results.html:12
-#: jobs/templates/jobs/job.html:302 jobs/templates/jobs/job.html:1687
-#: jobs/templates/jobs/landing.html:250
+#: jobs/views.py:867 jobs/templates/jobs/job.html:302
+#: jobs/templates/jobs/job.html:1687 jobs/templates/jobs/landing.html:250
 #: texnazor/templates/texnazor/_panel.html:43
 #: texnazor/templates/texnazor/_panel.html:53
 msgid "Бирлик"
@@ -2244,9 +2243,9 @@ msgid ""
 msgstr ""
 "Расход на весь объём работы = норма × объём работы (21,4 × 0,84 = 17,98 маш.-ч). Сумма считается от него: всего × цена."
 
-#: jobs/views.py:873 jobs/templates/jobs/calc.html:63
-#: jobs/templates/jobs/index.html:166 jobs/templates/jobs/job.html:105
-#: jobs/templates/jobs/katalog.html:113
+#: jobs/views.py:873 jobs/templates/jobs/_katalog_results.html:18
+#: jobs/templates/jobs/calc.html:63 jobs/templates/jobs/index.html:166
+#: jobs/templates/jobs/job.html:105 jobs/templates/jobs/katalog.html:187
 #: texnazor/templates/texnazor/mark.html:168
 msgid "Нарх"
 msgstr "Цена"
@@ -2707,9 +2706,37 @@ msgstr "Тендерные таблицы отключены"
 msgid "Созламалар сақланди."
 msgstr "Настройки сохранены."
 
-#: jobs/views_katalog.py:158
+#: jobs/views_katalog.py:32 texnazor/templates/texnazor/index.html:47
+msgid "Номи бўйича"
+msgstr "По названию"
+
+#: jobs/views_katalog.py:32
+msgid "Арзонидан"
+msgstr ""
+
+#: jobs/views_katalog.py:32
+msgid "Қимматидан"
+msgstr ""
+
+#: jobs/views_katalog.py:33
+msgid "Заводи кўпидан"
+msgstr ""
+
+#: jobs/views_katalog.py:33
+msgid "Кўп қимматлаганидан"
+msgstr ""
+
+#: jobs/views_katalog.py:33
+msgid "Кўп арзонлаганидан"
+msgstr ""
+
+#: jobs/views_katalog.py:168
 msgid ""
 "Каталог цен РУз: қурилиш материаллари, кабель, ускуна нархлари — вилоят ва чорак бўйича бепул қидирув. Ҳар заводнинг нархи, паст / ўрта / юқори."
+msgstr ""
+
+#: jobs/views_katalog.py:231
+msgid "Мослиги бўйича"
 msgstr ""
 
 #: jobs/views_ofyorta.py:71 texnazor/templates/texnazor/acts.html:138
@@ -5481,7 +5508,10 @@ msgstr "Просматриваются сметы…"
 msgid "Йиғиш"
 msgstr "Свернуть"
 
-#: jobs/templates/jobs/_bulk_price.html:20 jobs/templates/jobs/_picker.html:37
+#: jobs/templates/jobs/_bulk_price.html:20
+#: jobs/templates/jobs/_katalog_results.html:8
+#: jobs/templates/jobs/_katalog_results.html:27
+#: jobs/templates/jobs/_picker.html:37
 #: jobs/templates/jobs/_project_body.html:151 jobs/templates/jobs/blog.html:27
 #: jobs/templates/jobs/dashboard.html:230 jobs/templates/jobs/job.html:280
 #: jobs/templates/jobs/job.html:898 texnazor/templates/texnazor/_panel.html:30
@@ -6299,159 +6329,341 @@ msgid ""
 msgstr ""
 "\" class=\"mt-2 inline-block text-xs font-medium text-violet-700 hover:underline\">Все состояния и предупреждения →</a>"
 
-#: jobs/templates/jobs/_katalog_results.html:2
+#: jobs/templates/jobs/_katalog_results.html:3
 msgid "Жуда кўп қидирув бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг."
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:5
-msgid "«{0}» — {1} та маҳсулот"
+#: jobs/templates/jobs/_katalog_results.html:6
+#: jobs/templates/jobs/dashboard.html:223
+msgid "Тур"
+msgstr "Тип"
+
+#: jobs/templates/jobs/_katalog_results.html:8
+#: jobs/templates/jobs/_katalog_results.html:9
+msgid "маҳсулот"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:5
-#: jobs/templates/jobs/katalog.html:112
+#: jobs/templates/jobs/_katalog_results.html:15
+msgid "Фильтрлар"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:15
 msgid "Ҳамма вилоятлар"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:5
-msgid ": кўп сўраладиган нархлар"
+#: jobs/templates/jobs/_katalog_results.html:15
+msgid "· {0}, {1}-чорак"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:7
-msgid "Ҳамма вилоятлар — ҳар маҳсулотда энг кўп завод берган вилоят"
+#: jobs/templates/jobs/_katalog_results.html:15
+msgid "· НДС билан"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:8
-#: jobs/templates/jobs/katalog.html:107
+#: jobs/templates/jobs/_katalog_results.html:15
+msgid "Чорак"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:17
+#: jobs/templates/jobs/_katalog_results.html:26
+#: texnazor/templates/texnazor/acts.html:90
+msgid "{0} та"
+msgstr "{0} шт."
+
+#: jobs/templates/jobs/_katalog_results.html:18
 msgid "{0} йил, {1}-чорак"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:9
-msgid "{0}.{1} ҳолатига"
+#: jobs/templates/jobs/_katalog_results.html:18
+msgid "янгиси"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:10
-#: jobs/templates/jobs/_katalog_results.html:37
-#: jobs/templates/jobs/katalog.html:118
-msgid "НДС билан"
+#: jobs/templates/jobs/_katalog_results.html:22
+msgid "Сметада шу нарх ёзилади — НДС йиғма сметада охирида қўшилади"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:10
+#: jobs/templates/jobs/_katalog_results.html:22
 #: jobs/templates/jobs/_katalog_results.html:37
-#: jobs/templates/jobs/katalog.html:117
+#: jobs/templates/jobs/_katalog_results.html:49
+#: jobs/templates/jobs/_katalog_results.html:84
 msgid "НДС'сиз"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:10
-msgid ", сўм"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:12
-msgid "Маҳсулот"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:12
-msgid "Паст"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:12
-msgid "Ўрта"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:12
-msgid "Юқори"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:12
-msgid "Заводлар"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:14
-msgid "{0} йил {1}-чоракка нисбатан"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:14
-msgid "Ўзгариш"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:19
-msgid "Номини нусхалаш"
-msgstr ""
-
-#: jobs/templates/jobs/_katalog_results.html:20
-msgid "яна {0} вилоятда бор"
+#: jobs/templates/jobs/_katalog_results.html:22
+msgid "сметага"
 msgstr ""
 
 #: jobs/templates/jobs/_katalog_results.html:23
-msgid "Паст нархни нусхалаш"
+msgid "Завод ҳисоб-фактурасидаги нарх"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:24
-msgid "Ўрта нархни нусхалаш"
+#: jobs/templates/jobs/_katalog_results.html:23
+#: jobs/templates/jobs/_katalog_results.html:37
+#: jobs/templates/jobs/_katalog_results.html:49
+#: jobs/templates/jobs/_katalog_results.html:84
+msgid "НДС билан"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:25
-msgid "Юқори нархни нусхалаш"
+#: jobs/templates/jobs/_katalog_results.html:23
+msgid "Вилоятлар"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:28
-#: jobs/templates/jobs/_katalog_results.html:43
+#: jobs/templates/jobs/_katalog_results.html:29
+msgid "Шу қидирувда вилоят йўқ."
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:36
+msgid "Кўп сўраладиган нархлар"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:37
+msgid "ҳамма вилоятлар"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:37
+msgid "· {0} йил, {1}-чорак"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:37
+msgid "· {0}.{1} ҳолатига"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:37
+msgid ", сўм"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:40
+msgid "{0} та маҳсулот"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:40
+msgid ", {0} таси"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:40
+msgid "{0} та намуна"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:41
+#: texnazor/templates/texnazor/index.html:47
+msgid "Саралаш"
+msgstr "Сортировка"
+
+#: jobs/templates/jobs/_katalog_results.html:42
+msgid "тозалаш"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:46
+msgid "Бу ердаги нарх нима?"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:46
+msgid "Қайси нарх:"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:46
+msgid "заводнинг"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:49
+msgid "нархи (ҳисоб-фактурадаги)"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:49
+msgid "нархи — сметага шу ёзилади, НДС йиғма сметада охирида қўшилади"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:49
+msgid "Қачонги:"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:49
+msgid "каталогда ҳар маҳсулот бир неча ой бўйича берилган"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:50
+msgid ". Бу ерда — завод тўлдирган"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:50
+msgid "охирги ой"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:50
+msgid "Паст / ўрта / юқори:"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:50
+msgid ""
+"шу вилоятда бир неча завод берса — энг арзони, ўртачаси (медиана) ва энг қиммати. Ҳар заводнинг нархи — «Заводлар» тугмасида."
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:50
+msgid "Вилоят:"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:52
+msgid "танланган вилоят нархлари."
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:52
+msgid "вилоят танланмаган — ҳар маҳсулотда энг кўп завод берган вилоят кўрсатилган."
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:53
+msgid "Ўзгариш:"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:53
+msgid "{0} йил {1}-чорак каталогига нисбатан."
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:62
+msgid "Номини нусхалаш"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:65
+msgid "{0} завод"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:66
+msgid "яна {0} вилоятда"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:69
+msgid "{0} · {1}-чорак"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:69
+msgid "{0} нархи"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:70
+msgid "нархи йўқ"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:72
+msgid "{0} завод, бир хил"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:72
+msgid "битта завод"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:72
+#: jobs/templates/jobs/_katalog_results.html:74
+#: jobs/templates/jobs/_plan_chip.html:25 jobs/templates/jobs/calc.html:63
+#: jobs/templates/jobs/tender.html:294 jobs/templates/jobs/tender.html:320
+#: texnazor/templates/texnazor/_panel.html:12
+#: texnazor/templates/texnazor/choose.html:81
+#: billing/templates/billing/profile.html:145
+#: billing/templates/billing/profile.html:199
+#: billing/templates/billing/profile.html:246
+#: billing/templates/billing/profile.html:356
+#: billing/templates/billing/profile.html:359
+msgid "сўм"
+msgstr "сум"
+
+#: jobs/templates/jobs/_katalog_results.html:72
+#: jobs/templates/jobs/_katalog_results.html:90
 msgid "Нархни нусхалаш"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:31
-msgid "Ҳар заводнинг ойлар бўйича нархи"
+#: jobs/templates/jobs/_katalog_results.html:74
+msgid "паст"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:32
+#: jobs/templates/jobs/_katalog_results.html:75
+msgid "Паст нархни нусхалаш"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:75
+#: texnazor/templates/texnazor/acts.html:911
+msgid "ўрта"
+msgstr "средне"
+
+#: jobs/templates/jobs/_katalog_results.html:76
+msgid "Ўрта нархни нусхалаш"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:76
+msgid "юқори"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:77
+msgid "Юқори нархни нусхалаш"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:80
 msgid "Олдин: {0}"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:32
+#: jobs/templates/jobs/_katalog_results.html:80
+msgid "ўзгармаган"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:80
+msgid "{0} · {1}-чоракка"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:80
 msgid "янги"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:35
+#: jobs/templates/jobs/_katalog_results.html:80
+msgid "олдин йўқ эди"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:81
+msgid "Ҳар заводнинг ойлар бўйича нархи"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:81
+msgid "Заводлар {0}"
+msgstr ""
+
+#: jobs/templates/jobs/_katalog_results.html:83
+#: jobs/templates/jobs/katalog.html:188
 msgid "Завод"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:35
+#: jobs/templates/jobs/_katalog_results.html:83
 #: texnazor/templates/texnazor/_f3.html:39
 msgid "НДС"
 msgstr "НДС"
 
-#: jobs/templates/jobs/_katalog_results.html:37
+#: jobs/templates/jobs/_katalog_results.html:84
 msgid "Каталогдаги нарх устуни"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:54
+#: jobs/templates/jobs/_katalog_results.html:100
 msgid "Топилмади"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:54
+#: jobs/templates/jobs/_katalog_results.html:100
 msgid ""
-"Қисқароқ ёзиб кўринг (масалан, «ввгнг 3х2,5» ўрнига «ввгнг») ёки «Ҳамма вилоятлар»ни танланг."
+"Қисқароқ ёзиб кўринг (масалан, «ввгнг 3х2,5» ўрнига «ввгнг»), бошқа турни ёки чапдан «Ҳамма вилоятлар»ни танланг."
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:57
+#: jobs/templates/jobs/_katalog_results.html:103
 msgid ""
 "Биринчи {0} таси кўрсатилди ({1} тадан). Номни аниқроқ ёзинг — масалан, ўлчами билан."
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:58
+#: jobs/templates/jobs/_katalog_results.html:104
 msgid "Ёки"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:58
+#: jobs/templates/jobs/_katalog_results.html:104
 msgid "кириб"
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:58
+#: jobs/templates/jobs/_katalog_results.html:104
 msgid ", {0} тагача кўринг."
 msgstr ""
 
-#: jobs/templates/jobs/_katalog_results.html:59
+#: jobs/templates/jobs/_katalog_results.html:105
 msgid ""
-"Бу — намуна. Керакли маҳсулот номини юқорига ёзинг: каталогда {0} та маҳсулот, {1} та завод, {2} та вилоят бор."
+"Бу — намуна. Керакли маҳсулот номини юқорига ёзинг ёки турни танланг: каталогда {0} та маҳсулот бор."
 msgstr ""
 
 #: jobs/templates/jobs/_lang.html:3
@@ -6603,7 +6815,7 @@ msgstr "Вручную"
 msgid "Қидириш: локал, ресурс ёки файл номи…"
 msgstr "Поиск: локальная, ресурс или имя файла…"
 
-#: jobs/templates/jobs/_picker.html:37 jobs/templates/jobs/katalog.html:101
+#: jobs/templates/jobs/_picker.html:37 jobs/templates/jobs/katalog.html:169
 #: jobs/templates/jobs/landing.html:242
 msgid "Қидириш"
 msgstr "Поиск"
@@ -7077,18 +7289,6 @@ msgstr "Строк осталось мало."
 #: billing/templates/billing/profile.html:140
 msgid "Баланс"
 msgstr "Баланс"
-
-#: jobs/templates/jobs/_plan_chip.html:25 jobs/templates/jobs/calc.html:63
-#: jobs/templates/jobs/tender.html:294 jobs/templates/jobs/tender.html:320
-#: texnazor/templates/texnazor/_panel.html:12
-#: texnazor/templates/texnazor/choose.html:81
-#: billing/templates/billing/profile.html:145
-#: billing/templates/billing/profile.html:199
-#: billing/templates/billing/profile.html:246
-#: billing/templates/billing/profile.html:356
-#: billing/templates/billing/profile.html:359
-msgid "сўм"
-msgstr "сум"
 
 #: jobs/templates/jobs/_plan_chip.html:28
 msgid "Тўлдириш"
@@ -10386,10 +10586,6 @@ msgid "Ном бўйича қидириш"
 msgstr "Поиск по названию"
 
 #: jobs/templates/jobs/dashboard.html:223
-msgid "Тур"
-msgstr "Тип"
-
-#: jobs/templates/jobs/dashboard.html:223
 msgid "Барча турлар"
 msgstr "Все типы"
 
@@ -12641,72 +12837,109 @@ msgid ""
 msgstr ""
 "<ul><li>Статистика</li><li>Список проблемных строк</li><li>Настройки — расценить заново с другим листом или режимом</li></ul>"
 
-#: jobs/templates/jobs/katalog.html:93 jobs/templates/jobs/landing.html:239
+#: jobs/templates/jobs/katalog.html:6
+msgid ""
+"/* ---- юқори: қидирув ---- */ .kf { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--line); background: rgb(251 252 252 / .97); backdrop-filter: blur(6px); } .kf-in { display: grid; gap: 10px; padding-block: 14px 12px; } .ktop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; } .ktop h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; } .ktop span { font-size: 13.5px; color: var(--mute); } .kq { display: flex; gap: 8px; } .kq label { position: relative; flex: 1; min-width: 0; } .kq label svg { position: absolute; left: 16px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--mute); } .kq input { width: 100%; height: 52px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; padding: 0 16px 0 44px; font: 500 16.5px var(--ff); color: var(--ink); outline: none; } .kq input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); } .kq .btn { height: 52px; } .kex { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--mute); } @media (max-width: 640px) { .kex { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; } .kex::-webkit-scrollbar { display: none; } .kex .kchip { flex: none; } } .kchip { display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border: 1px solid var(--line-2); background: #fff; font: 500 13px var(--ff); color: var(--ink); text-decoration: none; cursor: pointer; } .kchip:hover { border-color: var(--ink); } .kbody { padding-block: 18px 64px; } .knote { font-size: 13px; color: var(--mute); } /* ---- нашр картаси ---- */ .ksum { border: 1px solid var(--line); background: #fff; padding: 16px 18px; margin-bottom: 14px; } .ksum-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 12px; } .ksum-h h2 { font-size: 1.15rem; font-weight: 700; } .ksum-h span { font-size: 13px; color: var(--mute); } .kkpis { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); } @media (min-width: 900px) { .kkpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } } .kkpi { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); background: #fbfcfc; padding: 12px 14px; min-width: 0; } .kkpi .ic { display: grid; place-items: center; flex: none; width: 38px; height: 38px; } .kkpi .ic svg { width: 19px; height: 19px; } .kkpi .l { font-size: 12px; color: var(--mute); } .kkpi .v { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; color: var(--ink); } .kkpi .s { font-size: 11.5px; color: var(--mute); line-height: 1.35; } .ic.c1 { background: #e8f0fe; color: #1e40af; } .ic.c2 { background: var(--acc-soft); color: var(--acc-ink); } .ic.c3 { background: #eef7f1; color: #23784a; } .ic.c4 { background: #fdf3e2; color: #a5640a; } @media (max-width: 640px) { .ksum { padding: 12px; } .kkpis { gap: 8px; } .kkpi { padding: 9px 10px; } .kkpi .ic, .kkpi .s { display: none; } .kkpi .v { font-size: 1.15rem; } } /* ---- турлар ---- */ .kcats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(9.5rem, 1fr); gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 2px; } .kcat { display: grid; gap: 2px; border: 1px solid var(--line); background: #fff; padding: 10px 12px; text-decoration: none; color: var(--ink); min-width: 0; } .kcat:hover { border-color: var(--ink); } .kcat .t { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kcat b { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; } .kcat small { font-size: 11.5px; color: var(--mute); } .kcat.on { border-color: var(--acc); background: var(--acc); color: #fff; } .kcat.on small { color: rgb(255 255 255 / .8); } .kcat.zero { opacity: .55; } .kic { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; font: 700 12px var(--ff); font-style: normal; background: #eef1f4; color: var(--ink-2); } .kic svg { width: 14px; height: 14px; } .kic.all { background: #e8f0fe; color: #1e40af; } .kic.k-cable { background: #e7f6ee; color: #1f7a4a; } .kic.k-pipe { background: #e8f0fe; color: #1e40af; } .kic.k-model { background: #eef0fb; color: #4338ca; } .kic.k-mark { background: #fdf3e2; color: #a5640a; } .kic.k-metal { background: #eef1f4; color: #475569; } .kic.k-beton { background: #f3eee8; color: #7c5a3a; } .kic.k-other { background: #fdecec; color: #b42318; } .kcat.on .kic { background: rgb(255 255 255 / .2); color: #fff; } /* ---- икки устун: фильтр + рўйхат ---- */ .klay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; } @media (min-width: 900px) { .klay { grid-template-columns: 15.5rem minmax(0, 1fr); } } .kside { border: 1px solid var(--line); background: #fff; } .kside > summary { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font-weight: 600; cursor: pointer; list-style: none; } .kside > summary::-webkit-details-marker { display: none; } .kside > summary svg { width: 16px; height: 16px; } .kside > summary span { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--mute); text-align: right; } @media (min-width: 900px) { .kside { position: sticky; top: 150px; max-height: calc(100vh - 170px); overflow: auto; } .kside > summary { display: none; } } .kside section { padding: 12px 14px; border-top: 1px solid var(--line); } @media (min-width: 900px) { .kside section:first-of-type { border-top: 0; } } .kside h3 { display: flex; justify-content: space-between; margin-bottom: 6px; font: 600 12px var(--fm); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); } .kside h3 small { font-weight: 500; color: var(--acc-ink); background: var(--acc-soft); padding: 0 6px; letter-spacing: 0; } .kopt { display: flex; align-items: center; gap: 9px; padding: 6px 4px; font-size: 14px; color: var(--ink-2); text-decoration: none; } .kopt:hover { color: var(--ink); background: #f6f8f7; } .kopt .box { flex: none; width: 16px; height: 16px; border: 1.5px solid var(--line-2); border-radius: 50%; background: #fff; } .kopt.on { color: var(--acc-ink); font-weight: 600; } .kopt.on .box { border: 5px solid var(--acc); } .kopt .lbl { flex: 1; min-width: 0; } .kopt em { font-style: normal; font-size: 11px; font-weight: 400; color: var(--mute); } .kopt .pill { font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; } /* ---- рўйхат ---- */ .kbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; } .kbar-t b { display: block; font-size: 1.1rem; font-weight: 700; } .kbar-t span { font-size: 13px; color: var(--ink-2); } .kbar-r { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .ksort { height: 34px; border: 1px solid var(--line-2); background: #fff; padding: 0 8px; font: 500 13.5px var(--ff); color: var(--ink); } .kclr { font-size: 13px; color: var(--mute); } .khow { border: 1px solid #cfe0f5; background: #f4f8fd; margin-bottom: 12px; font-size: 13px; color: var(--ink-2); } .khow summary { padding: 9px 14px; font-weight: 600; color: #1d5fae; cursor: pointer; } .khow ul { display: grid; gap: 4px; padding: 0 14px 12px 32px; list-style: disc; line-height: 1.5; } .krows { border: 1px solid var(--line); background: #fff; } .krow { display: grid; gap: 10px 18px; padding: 14px 16px; border-top: 1px solid var(--line); } .krow:first-child { border-top: 0; } .krow:hover { background: #fcfdfd; } /* устунлар жой етмаса пастга ўтади; ном 16rem дан торайиб кетмайди (уч нархли қаторда эзилмасин) */ @media (min-width: 1100px) { .krow { display: flex; flex-wrap: wrap; align-items: center; } .kr-main { flex: 1 1 16rem; min-width: 16rem; } .kr-where { flex: 0 0 9.5rem; } .kr-chg { flex: 0 0 7.5rem; margin-left: auto; } .kr-act { flex: none; } .kd { flex: 1 0 100%; } } .nmx { display: flex; align-items: flex-start; gap: 8px; } .nmx b { font-weight: 600; line-height: 1.38; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .krow.open .nmx b { -webkit-line-clamp: unset; } .ktags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; } .ktg { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; background: #eef1f4; font-size: 12px; color: var(--ink-2); } .ktg.ok { background: var(--acc-soft); color: var(--acc-ink); } .kr-where { display: grid; font-size: 12.5px; color: var(--mute); line-height: 1.4; } .kr-where b { color: var(--ink); font-size: 13px; } .kdate { color: #1e40af; font-weight: 600; } .kp { display: flex; border: 1px solid var(--line); } .kp > div { min-width: 7.5rem; padding: 7px 12px; text-align: right; } .kp > div + div { border-left: 1px solid var(--line); } .kp small { display: block; font: 600 10.5px var(--fm); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); white-space: nowrap; } .kp .pv { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 2px; } .kp b { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .kp .lo { background: #f2faf6; } .kp .lo b { color: var(--acc-ink); } .kp .hi { background: #fdf5f4; } .kp .hi b { color: var(--bad); } .kp.one > div { min-width: 13rem; } .kp.none { padding: 10px 14px; font-size: 13px; color: var(--mute); } @media (max-width: 640px) { .kp { flex-wrap: wrap; } .kp > div { flex: 1 1 6.5rem; min-width: 0; padding: 7px 8px; } .kp b { font-size: .98rem; } .kp.one > div { min-width: 0; } } /* телефон/планшет: «янги» ва «Заводлар» бир қаторда */ @media (max-width: 1099px) { .krow { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .kr-main, .kr-where, .kp, .kd { grid-column: 1 / -1; } } .kr-chg { display: grid; justify-items: end; font-size: 11.5px; color: var(--mute); text-align: right; } @media (max-width: 1099px) { .kr-chg { justify-items: start; text-align: left; } .kr-chg:empty { display: none; } } .kg { display: inline-flex; height: 22px; align-items: center; padding: 0 8px; font-size: 12px; font-weight: 600; background: #eef1f4; color: var(--ink-2); } .kg.up { background: var(--bad-soft); color: var(--bad); } .kg.down { background: var(--acc-soft); color: var(--acc-ink); } .kg.new { background: #e8f0fe; color: #1e40af; } .kfb { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid var(--line-2); background: #fff; font: 600 13px var(--ff); color: var(--acc-ink); cursor: pointer; white-space: nowrap; } .kfb:hover { border-color: var(--ink); } .kfb svg { width: 14px; height: 14px; transition: transform .15s; } .kfb[aria-expanded=\"true\"] { background: var(--acc-soft); border-color: var(--acc); } .kfb[aria-expanded=\"true\"] svg:last-child { transform: rotate(180deg); } .cp { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); cursor: pointer; } .cp:hover { border-color: var(--ink); color: var(--ink); } .cp svg { width: 13px; height: 13px; } .cp.ok { border-color: var(--acc); background: var(--acc); color: #fff; opacity: 1 !important; } @media (hover: hover) { .krow .cp { opacity: .35; } .krow:hover .cp, .krow .cp:focus-visible { opacity: 1; } } .kd { border: 1px solid var(--line); background: #f7f9f8; } .kfw { overflow-x: auto; } .kft { width: 100%; border-collapse: collapse; font-size: 13.5px; } .kft th { padding: 8px 12px; text-align: right; font: 600 11px var(--fm); letter-spacing: .03em; color: var(--mute); white-space: nowrap; } .kft th:first-child, .kft td:first-child { text-align: left; } .kft td { border-top: 1px solid var(--line); padding: 7px 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .kft td:first-child { white-space: normal; min-width: 14rem; } .kft .cur { font-weight: 700; color: var(--ink); } .kft .old { color: var(--mute); } .kft .cell { display: inline-flex; align-items: center; gap: 6px; } .kmore { margin: 14px 0 0; border: 1px dashed var(--line-2); background: #fff; padding: 12px 16px; font-size: 14px; color: var(--ink-2); } .kmore a { color: var(--acc-ink); font-weight: 600; } .kempty { border: 1px solid var(--line); background: #fff; padding: 28px 22px; } .kempty h2 { font-size: 1.2rem; font-weight: 700; } .ksrc { margin-top: 22px; font-size: 12.5px; color: var(--mute); line-height: 1.6; } .kcta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 26px; border: 1px solid var(--ink); background: var(--ink); color: #fff; padding: 18px 22px; } .kcta p { max-width: 44em; color: rgb(255 255 255 / .82); font-size: 14.5px; line-height: 1.5; } .kcta b { color: #fff; } .kcta .btn { background: #fff; color: var(--ink); } .kwarn { border: 1px solid #f3d29a; background: var(--warn-soft); padding: 14px 18px; color: var(--warn); } #kres[aria-busy=\"true\"] { opacity: .55; transition: opacity .15s; }"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:162 jobs/templates/jobs/landing.html:239
 msgid "Қурилиш материаллари нархлари каталоги"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:93
+#: jobs/templates/jobs/katalog.html:162
 msgid "Каталог тез орада очилади"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:93
+#: jobs/templates/jobs/katalog.html:162
 msgid "Ҳозирча сайтда очиқ нашр йўқ."
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:96 jobs/templates/jobs/landing.html:179
+#: jobs/templates/jobs/katalog.html:165 jobs/templates/jobs/landing.html:179
 msgid "Қурилиш материаллари нархлари"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:96
+#: jobs/templates/jobs/katalog.html:165
 msgid "«Каталог цен РУз» · бепул қидирув"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:100
+#: jobs/templates/jobs/katalog.html:169
 msgid "Маҳсулот номи: цемент, ВВГнг 3х2,5, арматура А500С…"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:100 jobs/templates/jobs/landing.html:242
+#: jobs/templates/jobs/katalog.html:169 jobs/templates/jobs/landing.html:242
 msgid "Маҳсулот номи"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:101
-msgid "Чорак"
-msgstr ""
-
-#: jobs/templates/jobs/katalog.html:107
-msgid "янгиси"
-msgstr ""
-
-#: jobs/templates/jobs/katalog.html:108
-msgid "Вилоят"
-msgstr ""
-
-#: jobs/templates/jobs/katalog.html:117
-msgid "Сметада шу нарх ёзилади — НДС йиғма сметада охирида қўшилади"
-msgstr ""
-
-#: jobs/templates/jobs/katalog.html:118
-msgid "Завод ҳисоб-фактурасидаги нарх"
-msgstr ""
-
-#: jobs/templates/jobs/katalog.html:118
+#: jobs/templates/jobs/katalog.html:176
 msgid "Тез қидирув:"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:126
+#: jobs/templates/jobs/katalog.html:177
+msgid "Каталог нашри"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:183
+msgid "{0} йил · {1}-чорак"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:183
+msgid "«Каталог цен РУз» ·"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:183
+msgid "энг янги нашр"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:183
+msgid "олдинги нашр"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:185
+msgid "Нархлар санаси"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:185
+msgid "файлда ойлар:"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:185
+msgid "— охиргиси кўрсатилади"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:185
+msgid "каталогдаги нарх устуни"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:186
+msgid "Маҳсулот"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:186
+msgid "номи ва бирлиги бўйича ҳар хил"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:187
+msgid "ҳар бири — бир заводнинг бир вилоятдаги нархи"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:188
+msgid "{0} та вилоятда"
+msgstr ""
+
+#: jobs/templates/jobs/katalog.html:191
 msgid ""
 "Манба: «Каталог цен РУз» — Qurilish Iqtisodiyoti Instituti чораклик каталоги. Асосий нарх — НДС'сиз (сметада НДС йиғма сметада охирида қўшилади); «НДС билан» — завод ҳисоб-фактурасидаги нарх. Файлда фақат бири берилган бўлса, иккинчиси заводнинг НДС ставкасидан ҳисобланган. «Заводлар» тугмасини босинг — ҳар заводнинг ойлар бўйича нархи очилади. Сметада ишлатишдан олдин расмий манба билан текширинг."
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:128
+#: jobs/templates/jobs/katalog.html:193
 msgid "Сметангизни шу нархлар билан текширмоқчимисиз?"
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:128
+#: jobs/templates/jobs/katalog.html:193
 msgid "mhisobot сметани ресурс базаси бўйича ўзи нархлайди ва Ф-2, офёрта тузади."
 msgstr ""
 
-#: jobs/templates/jobs/katalog.html:129 jobs/templates/jobs/ofyorta.html:62
+#: jobs/templates/jobs/katalog.html:194 jobs/templates/jobs/ofyorta.html:62
 #: billing/templates/billing/profile.html:229
 msgid "Батафсил"
 msgstr "Подробнее"
@@ -15302,10 +15535,6 @@ msgid "⚠ Офёрта файли бўйича огоҳлантиришлар"
 msgstr "⚠ Предупреждения по файлу оферты"
 
 #: texnazor/templates/texnazor/acts.html:90
-msgid "{0} та"
-msgstr "{0} шт."
-
-#: texnazor/templates/texnazor/acts.html:90
 msgid "✕ Ёпиш"
 msgstr "✕ Закрыть"
 
@@ -16009,10 +16238,6 @@ msgid "секин"
 msgstr "медленно"
 
 #: texnazor/templates/texnazor/acts.html:911
-msgid "ўрта"
-msgstr "средне"
-
-#: texnazor/templates/texnazor/acts.html:911
 msgid "тез"
 msgstr "быстро"
 
@@ -16583,10 +16808,6 @@ msgid "Бошланмаган"
 msgstr "Не начат"
 
 #: texnazor/templates/texnazor/index.html:47
-msgid "Саралаш"
-msgstr "Сортировка"
-
-#: texnazor/templates/texnazor/index.html:47
 msgid "Янгилари биринчи"
 msgstr "Сначала новые"
 
@@ -16601,10 +16822,6 @@ msgstr "Сумма договора"
 #: texnazor/templates/texnazor/index.html:47
 msgid "Қолдиғи кўпи"
 msgstr "Больший остаток"
-
-#: texnazor/templates/texnazor/index.html:47
-msgid "Номи бўйича"
-msgstr "По названию"
 
 #: texnazor/templates/texnazor/index.html:47
 msgid "Бажарилди · қолди"

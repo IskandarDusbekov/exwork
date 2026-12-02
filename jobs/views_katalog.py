@@ -12,6 +12,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.shortcuts import render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
@@ -28,6 +29,8 @@ RATE_WINDOW = 600                        # сония
 RATE_ANON, RATE_USER = 60, 300           # шу ойнада нечта қидирув
 DEFAULT_REGION = "toshkent_sh"             # биринчи кирганда кўрсатиладиган вилоят
 FEATURED_PER, FEATURED_MAX = 3, 24       # бош ҳолатда: ҳар мисолдан нечтадан, жами нечта
+PUBLIC_SORTS = [("", _l("Номи бўйича")), ("cheap", _l("Арзонидан")), ("dear", _l("Қимматидан")),
+                ("firms", _l("Заводи кўпидан")), ("up", _l("Кўп қимматлаганидан")), ("down", _l("Кўп арзонлаганидан"))]
 EXAMPLES = ["Цемент", "ВВГнг 3х2,5", "Арматура А500С", "Плиты 1ПК", "Щебень", "Профнастил", "Гипсокартон"]  # i18n: ok — каталогдаги номлар (рус)
 
 
@@ -82,11 +85,11 @@ def _firms(ed, items) -> dict:
 
 def _kpi(ed) -> dict:
     """Нашрда нечта маҳсулот, завод, вилоят — бош ҳолатда кўрсатиш учун (кешда, нашр ўзгармагунча)."""
-    key = f"katalog:kpi:{ed.pk}:{ed.updated.timestamp()}"
+    key = f"katalog:kpi2:{ed.pk}:{ed.updated.timestamp()}"
     hit = cache.get(key)
     if hit is None:
         live = K.live_offers().filter(edition=ed)
-        hit = {"products": live.values("product_id").distinct().count(),
+        hit = {"products": live.values("product_id").distinct().count(), "offers": live.count(),
                "firms": live.exclude(firm=None).values("firm_id").distinct().count(),
                "regions": live.values("region").distinct().count()}
         cache.set(key, hit, 3600)
@@ -149,11 +152,18 @@ def katalog_public(request):
     region = DEFAULT_REGION if rg is None else (rg if rg in REGION_LABELS else "")
     nds = g.get("nds") == "1"            # нархлар НДС билан (асосийси — НДС'сиз: сметада НДС охирида қўшилади)
     part = g.get("part") == "1"          # жонли қидирув: фақат натижалар қисми
+    kind = g.get("kind", "") if g.get("kind", "") in B.KIND_LABELS else ""
+    sort = g.get("sort", "") if g.get("sort", "") in dict(PUBLIC_SORTS) else ""
     limit = LIMIT_USER if request.user.is_authenticated else LIMIT_ANON
     words = [w for w in K.search_text(q).split() if w][:8]
+    browsing = bool(words or kind or sort)   # бош ҳолат эмас — чекловга ҳисобланади
+    f = {"ed": ed.pk if ed and eds and ed.pk != eds[0].pk else "", "q": q, "region": region, "kind": kind,
+         "sort": sort, "nds": nds}
     ctx = {"eds": eds, "ed": ed, "q": q, "region": region, "region_label": REGION_LABELS.get(region, ""), "nds": nds,
+           "kind": kind, "kind_label": B.KIND_LABELS.get(kind, ""), "sort": sort, "f": f,
            "regions": REGIONS, "examples": EXAMPLES,
-           "items": [], "total": 0, "limit": limit, "limit_user": LIMIT_USER, "blocked": False, "searched": bool(words), "prev": None,
+           "items": [], "total": 0, "limit": limit, "limit_user": LIMIT_USER, "blocked": False, "searched": bool(words),
+           "browsing": browsing, "prev": None,
            "dates": sorted({d for s in (ed.sheets.all() if ed else []) for d in (s.dates or [])}),
            "description": _("Каталог цен РУз: қурилиш материаллари, кабель, ускуна нархлари — вилоят ва чорак "
                             "бўйича бепул қидирув. Ҳар заводнинг нархи, паст / ўрта / юқори.")}
@@ -161,20 +171,25 @@ def katalog_public(request):
         ctx["kpi"] = _kpi(ed)
     status = 200
     prev = None
-    if ed is not None and words:
-        if _limited(request):
-            ctx["blocked"], status = True, 429
-        else:
-            res = B.browse(ed, q=q, region=region, eds=eds)
-            items = sorted(res["items"], key=_relevance(words))
-            ctx["total"] = len(items)
-            ctx["items"], prev = items[:limit], res["prev"]
+    res = None
+    if ed is not None and browsing and _limited(request):
+        ctx["blocked"], status = True, 429
     elif ed is not None:
-        ctx["items"], prev = featured(ed, region, eds)
-        ctx["total"] = len(ctx["items"])
+        res = B.browse(ed, q=q, region=region, kind=kind, sort=sort, eds=eds)
+        prev = res["prev"]
+        if browsing:
+            items = res["items"] if sort or not words else sorted(res["items"], key=_relevance(words))
+            ctx["total"] = len(items)
+            ctx["items"] = items[:limit]
+        else:
+            ctx["items"], prev = featured(ed, region, eds)
+            ctx["total"] = len(ctx["items"])
+    public_prev = prev if prev and prev.public else None
+    if res is not None:
+        _filters(ctx, f, res, eds, public_prev)
     if ctx["items"]:
         _enrich(ed, ctx["items"])
-        ctx["prev"] = prev if prev and prev.public else None
+        ctx["prev"] = public_prev
         if ctx["prev"] is None:
             for i in ctx["items"]:
                 i["growth"] = None
@@ -191,6 +206,31 @@ def katalog_public(request):
     if part:
         resp["X-Robots-Tag"] = "noindex"
     return resp
+
+
+def _url(f, **change) -> str:
+    """Фильтр ҳаволаси. Вилоят доим ёзилади: бўлмаса — биринчи кириш (Тошкент), «all» — ҳамма вилоятлар."""
+    from django.utils.http import urlencode
+    d = {**f, **change}
+    out = {"q": d["q"], "region": d["region"] or "all", "kind": d["kind"], "sort": d["sort"],
+           "nds": "1" if d["nds"] else "", "ed": d["ed"]}
+    return "?" + urlencode({k: v for k, v in out.items() if v})
+
+
+def _filters(ctx, f, res, eds, prev):
+    """Тур плиткалари, вилоятлар (сони билан), чорак, саралаш, НДС — ҳаволалари билан."""
+    ctx["all_n"] = sum(res["kind_n"].values())
+    ctx["kind_all_url"] = _url(f, kind="")
+    ctx["kinds"] = [{"k": k, "label": label, "n": res["kind_n"].get(k, 0), "url": _url(f, kind="" if f["kind"] == k else k)}
+                    for k, label, _ in B.KINDS]
+    ctx["region_all_url"] = _url(f, region="")
+    ctx["region_opts"] = [{"k": k, "label": label, "n": res["region_n"].get(k, 0), "url": _url(f, region=k)}
+                          for k, label in REGIONS if res["region_n"].get(k)]
+    ctx["ed_opts"] = [{"e": e, "url": _url(f, ed="" if e.pk == eds[0].pk else e.pk)} for e in eds]
+    ctx["nds_urls"] = (_url(f, nds=False), _url(f, nds=True))
+    ctx["sort_opts"] = [{"k": k, "label": (_("Мослиги бўйича") if f["q"] and not k else label), "url": _url(f, sort=k)}
+                        for k, label in PUBLIC_SORTS if prev or k not in ("up", "down")]
+    ctx["clear_url"] = _url({"ed": f["ed"], "q": "", "region": f["region"], "kind": "", "sort": "", "nds": f["nds"]})
 
 
 def _with_vat(items):

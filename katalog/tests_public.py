@@ -74,8 +74,11 @@ class PublicKatalogTests(TestCase):
         page = self.client.get(reverse("katalog_public"))
         self.assertEqual(page.status_code, 200)
         html = page.content.decode()
-        self.assertIn("Тошкент шаҳри: кўп сўраладиган нархлар", html)
-        self.assertIn('class="ktab"', html)
+        self.assertIn("Кўп сўраладиган нархлар", html)
+        self.assertIn("Тошкент шаҳри · 2026 йил, 2-чорак", html)
+        self.assertIn('class="krow"', html)
+        self.assertIn('class="kcat on"', html)       # «Ҳаммаси» тури танланган
+        self.assertIn("Нархлар санаси", html)
         self.assertIn("Плиты 1 ПК 63.12-8", html)
         # бош саҳифада ҳам — каталогга ҳавола ва Тошкент нархларидан намуна
         home = self.client.get(reverse("index")).content.decode()
@@ -83,7 +86,26 @@ class PublicKatalogTests(TestCase):
         self.assertIn("Плиты 1 ПК 63.12-8", home)
         # «Ҳамма вилоятлар» танланса — вилоят ном остида кўрсатилади
         page = self.client.get(reverse("katalog_public"), {"q": "плиты", "region": "all"})
-        self.assertContains(page, "Ҳамма вилоятлар — ҳар маҳсулотда")
+        self.assertContains(page, "ҳамма вилоятлар · 2026 йил, 2-чорак")
+
+    def test_kind_filter_and_sort(self):
+        self._open()
+        page = self.client.get(reverse("katalog_public"), {"kind": "cable", "region": "all"})
+        html = page.content.decode()
+        self.assertIn("Кабель ва сим", html)
+        self.assertIn("Кабель ВВГнг(А)-LS 3х2,5", html)
+        self.assertNotIn("Плиты 1 ПК 63.12-8", html)
+        page = self.client.get(reverse("katalog_public"), {"q": "плиты", "region": "all", "sort": "dear"})
+        html = page.content.decode()
+        self.assertLess(html.index("Плиты 1 ПК 59.12-8"), html.index("Плиты 1 ПК 63.12-8"))  # 2000 > 1050
+        # тур ва саралаш ҳам чекловга ҳисобланади
+        from jobs import views_katalog as V
+        V.RATE_ANON, old = 0, V.RATE_ANON
+        try:
+            self.assertEqual(self.client.get(reverse("katalog_public"), {"kind": "cable"}).status_code, 429)
+            self.assertEqual(self.client.get(reverse("katalog_public")).status_code, 200)  # бош ҳолат — чекланмайди
+        finally:
+            V.RATE_ANON = old
 
     def test_vat_switch(self):
         self._open()
@@ -103,7 +125,7 @@ class PublicKatalogTests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r["X-Robots-Tag"], "noindex")
         html = r.content.decode()
-        self.assertIn('class="ktab"', html)
+        self.assertIn('class="krow"', html)
         self.assertNotIn("<html", html)          # фақат натижалар қисми
         self.assertNotIn('id="kform"', html)
         from jobs import views_katalog as V
