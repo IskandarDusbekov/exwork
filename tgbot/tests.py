@@ -1,0 +1,257 @@
+import json
+from datetime import timedelta
+from unittest import mock
+
+from django.core.cache import cache
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import User
+
+from . import api, services as S
+from .models import TgAccount, TgLogin
+
+SECRET = "s3cret-hook"
+TG = dict(TELEGRAM_BOT_NAME="mh_test_bot", TELEGRAM_BOT_TOKEN="123:abc", TELEGRAM_WEBHOOK_SECRET=SECRET,
+          TELEGRAM_SYNC=True, SITE_URL="https://mhisobot.uz", NARXLASH_SIGNUP="open")
+XHR = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
+FROM = {"id": 777001, "first_name": "Ali", "last_name": "Valiyev", "username": "ali_v"}
+
+
+class Calls:
+    """``api.call`` ўрнига: юборилганлар рўйхати, Telegram жавоби ўрнида оддий қиймат."""
+
+    def __init__(self):
+        self.sent = []
+        self.fail = None
+
+    def __call__(self, method, **params):
+        if self.fail:
+            raise self.fail
+        self.sent.append((method, params))
+        return {"message_id": 41} if method == "sendMessage" else {}
+
+    def texts(self):
+        return [p.get("text", "") for m, p in self.sent if m == "sendMessage"]
+
+
+@override_settings(**TG)
+class TgBase(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.api = Calls()
+        p = mock.patch.object(api, "call", self.api)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def hook(self, upd, secret=SECRET):
+        return self.client.post(reverse("tg_hook"), json.dumps(upd), content_type="application/json",
+                                HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret)
+
+    def begin(self):
+        r = self.client.post(reverse("tg_start"), **XHR)
+        self.assertEqual(r.status_code, 200)
+        d = r.json()
+        self.assertTrue(d["url"].startswith("https://t.me/mh_test_bot?start=l"))
+        return d["url"].split("start=")[1]
+
+    def open_bot(self, arg, frm=FROM):
+        self.hook({"message": {"chat": {"id": frm["id"], "type": "private"}, "from": frm, "text": f"/start {arg}"}})
+
+    def press(self, ok=True, frm=FROM):
+        tl = TgLogin.objects.latest("pk")
+        self.hook({"callback_query": {"id": "q1", "from": frm, "data": f"{'ok' if ok else 'no'}:{tl.pk}",
+                                      "message": {"message_id": 41, "chat": {"id": frm["id"]}}}})
+
+    def poll(self):
+        return self.client.get(reverse("tg_poll"), **XHR).json()
+
+
+class LoginFlow(TgBase):
+    def test_new_user_registers_without_password_or_email(self):
+        arg = self.begin()
+        self.assertEqual(self.poll()["state"], "wait")
+        self.open_bot(arg)
+        self.assertIn("кириш сўралди", self.api.texts()[-1])
+        self.assertTrue(self.poll()["asked"])
+        self.press()
+        d = self.poll()
+        self.assertEqual(d, {"state": "done", "url": reverse("tg_new")})
+        r = self.client.get(reverse("tg_new"))
+        self.assertContains(r, 'value="Ali"')
+        r = self.client.post(reverse("tg_new"), {"first_name": "Ali", "last_name": "Valiyev", "agree": "1"})
+        self.assertEqual(r.status_code, 302)
+        u = User.objects.get()
+        self.assertTrue(u.tg_only)
+        self.assertFalse(u.has_usable_password())
+        self.assertEqual(u.tg.tg_id, FROM["id"])
+        self.assertEqual(int(self.client.session["_auth_user_id"]), u.pk)
+        self.assertFalse(S.can_unlink(u))
+        # бир марта: такрор poll — эскирган
+        self.assertEqual(self.poll()["state"], "expired")
+
+    def test_existing_user_logs_in(self):
+        u = User.objects.create_user("ali@mail.uz", "Kuchli-parol-2026", first_name="Ali")
+        TgAccount.objects.create(user=u, tg_id=FROM["id"])
+        self.open_bot(self.begin())
+        self.press()
+        d = self.poll()
+        self.assertEqual(d["state"], "done")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), u.pk)
+        self.assertIsNotNone(TgAccount.objects.get().last_login)
+
+    def test_two_factor_still_asked(self):
+        from accounts import totp
+        from accounts.models import TwoFactor
+        u = User.objects.create_user("boss@mail.uz", "Kuchli-parol-2026", is_staff=True)
+        TwoFactor.objects.create(user=u, secret=totp.new_secret())
+        TgAccount.objects.create(user=u, tg_id=FROM["id"])
+        self.open_bot(self.begin())
+        self.press()
+        self.assertEqual(self.poll(), {"state": "done", "url": reverse("login_code")})
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_denied(self):
+        self.open_bot(self.begin())
+        self.press(ok=False)
+        self.assertEqual(self.poll()["state"], "denied")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_other_telegram_cannot_confirm(self):
+        self.open_bot(self.begin())
+        self.press(frm={**FROM, "id": 999})  # бегона тугма босди
+        self.assertEqual(self.poll()["state"], "wait")
+        self.open_bot(TgLogin.objects.get().token.join(["l", ""]), frm={**FROM, "id": 999})
+        self.assertIn("бошқа Telegram", self.api.texts()[-1])
+
+    def test_confirmation_does_not_leak_to_other_browser(self):
+        """Тасдиқланган сўров фақат уни очган браузер сессиясига киради."""
+        self.open_bot(self.begin())
+        self.press()
+        other = self.client_class()
+        self.assertEqual(other.get(reverse("tg_poll")).json()["state"], "expired")
+        self.assertNotIn("_auth_user_id", other.session)
+
+    def test_expired(self):
+        arg = self.begin()
+        TgLogin.objects.update(created=timezone.now() - timedelta(minutes=6))
+        self.open_bot(arg)
+        self.assertIn("эскирган", self.api.texts()[-1])
+        self.assertEqual(self.poll()["state"], "expired")
+
+    def test_signup_closed(self):
+        with override_settings(NARXLASH_SIGNUP="closed"):
+            cache.clear()
+            self.open_bot(self.begin())
+            self.press()
+            d = self.poll()
+        self.assertEqual(d["state"], "error")
+        self.assertEqual(User.objects.count(), 0)
+
+
+class LinkFlow(TgBase):
+    def setUp(self):
+        super().setUp()
+        self.u = User.objects.create_user("ali@mail.uz", "Kuchli-parol-2026", first_name="Ali", email_verified=True)
+        self.client.force_login(self.u)
+
+    def test_link_and_settings(self):
+        self.open_bot(self.begin())
+        self.assertIn("боғлаш сўралди", self.api.texts()[-1])
+        self.press()
+        self.assertEqual(self.poll()["url"], reverse("user_settings") + "#telegram")
+        acc = TgAccount.objects.get(user=self.u)
+        self.assertEqual(acc.username, "ali_v")
+        r = self.client.get(reverse("user_settings"))
+        self.assertContains(r, "@ali_v")
+        self.client.post(reverse("tg_settings"), {"act": "off"})
+        self.assertFalse(TgAccount.objects.get().notify)
+        self.client.post(reverse("tg_settings"), {"act": "unlink"})
+        self.assertFalse(TgAccount.objects.exists())
+
+    def test_taken_by_other_account(self):
+        other = User.objects.create_user("b@mail.uz", "Kuchli-parol-2026")
+        TgAccount.objects.create(user=other, tg_id=FROM["id"])
+        self.open_bot(self.begin())
+        self.press()
+        self.assertEqual(self.poll()["state"], "error")
+        self.assertEqual(TgAccount.objects.get().user, other)
+
+    def test_tg_only_cannot_unlink(self):
+        u = S.create_user(FROM, "Ali", "V")
+        self.client.force_login(u)
+        self.client.post(reverse("tg_settings"), {"act": "unlink"})
+        self.assertTrue(TgAccount.objects.filter(user=u).exists())
+
+
+class Hook(TgBase):
+    def test_secret_required(self):
+        self.assertEqual(self.hook({"message": {}}, secret="wrong").status_code, 403)
+        self.assertEqual(self.client.post(reverse("tg_hook"), "{}", content_type="application/json").status_code, 403)
+        self.assertEqual(self.hook({"message": {}}).status_code, 200)
+
+    def test_bad_body_is_ok(self):
+        r = self.client.post(reverse("tg_hook"), "not json", content_type="application/json",
+                             HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=SECRET)
+        self.assertEqual(r.status_code, 200)
+
+    def test_stop_on_and_group_silence(self):
+        u = User.objects.create_user("ali@mail.uz", "x")
+        TgAccount.objects.create(user=u, tg_id=FROM["id"])
+        msg = lambda t, typ="private": {"message": {"chat": {"id": 1, "type": typ}, "from": FROM, "text": t}}  # noqa: E731
+        self.hook(msg("/stop"))
+        self.assertFalse(TgAccount.objects.get().notify)
+        self.hook(msg("/on"))
+        self.assertTrue(TgAccount.objects.get().notify)
+        n = len(self.api.sent)
+        self.hook(msg("/start", "group"))
+        self.assertEqual(len(self.api.sent), n)  # гуруҳда жим
+
+    def test_block_unblock(self):
+        u = User.objects.create_user("ali@mail.uz", "x")
+        TgAccount.objects.create(user=u, tg_id=FROM["id"])
+        self.hook({"my_chat_member": {"chat": {"type": "private"}, "from": FROM, "new_chat_member": {"status": "kicked"}}})
+        self.assertTrue(TgAccount.objects.get().blocked)
+        self.hook({"message": {"chat": {"id": 1, "type": "private"}, "from": FROM, "text": "/start"}})
+        self.assertFalse(TgAccount.objects.get().blocked)
+
+    def test_disabled_without_settings(self):
+        with override_settings(TELEGRAM_BOT_TOKEN=""):
+            self.assertEqual(self.hook({}).status_code, 404)
+            self.assertEqual(self.client.post(reverse("tg_start")).status_code, 404)
+            self.assertNotContains(self.client.get(reverse("login")), "Telegram орқали")
+        self.assertContains(self.client.get(reverse("login")), "Telegram орқали кириш")
+
+
+class Notify(TgBase):
+    def setUp(self):
+        super().setUp()
+        self.u = User.objects.create_user("ali@mail.uz", "x")
+        self.acc = TgAccount.objects.create(user=self.u, tg_id=FROM["id"])
+
+    def test_sends_with_button(self):
+        self.assertTrue(S.notify(self.u, "салом", url="/x/", button="Очиш"))
+        m, p = self.api.sent[-1]
+        self.assertEqual(p["chat_id"], FROM["id"])
+        self.assertEqual(p["reply_markup"]["inline_keyboard"][0][0]["url"], "https://mhisobot.uz/x/")
+
+    def test_off_and_blocked(self):
+        TgAccount.objects.update(notify=False)
+        self.assertFalse(S.notify(self.u, "x"))
+        TgAccount.objects.update(notify=True)
+        self.api.fail = api.ApiError(403, "Forbidden: bot was blocked by the user")
+        S.notify(self.u, "x")
+        self.assertTrue(TgAccount.objects.get().blocked)
+        self.assertFalse(S.notify(self.u, "x"))
+
+    def test_safe_never_raises(self):
+        self.api.fail = api.ApiError(500, "boom")
+        self.assertTrue(S.notify_safe(self.u, "x"))
+        with mock.patch.object(S, "notify", side_effect=RuntimeError):
+            self.assertFalse(S.notify_safe(self.u, "x"))
+
+    def test_tg_linked_counts_as_verified(self):
+        from billing.services import verified
+        self.assertTrue(verified(self.u))
+        self.assertFalse(verified(User.objects.create_user("b@mail.uz", "x")))

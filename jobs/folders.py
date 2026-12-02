@@ -363,8 +363,16 @@ def settle(project: Project):
         # shu orada smetachi qismni navbatga qo'ygan bo'lsa («Ҳисоблашни бошлаш») — loyiha navbatda qoladi.
         # Tekshiruv va yozuv bitta UPDATE'da: alohida bo'lsa, oradagi bosish yo'qolib, qism osilib qolardi
         row = row.exclude(parts__stage__in=WORKING)
+    was = Project.objects.filter(id=project.id).values_list("status", flat=True).first()
     if row.update(status=status):
         project.status = status
+        if was == Project.Status.PROCESSING and status != Project.Status.PROCESSING and not project.stop_requested:
+            from django.urls import reverse
+
+            from tgbot.services import notify_safe
+            text = (f"✅ «{project.name}» папкаси нархланди." if status == Project.Status.DONE  # i18n: ok — бот
+                    else f"«{project.name}» папкаси: текширишингиз керак бўлган қисм бор.")  # i18n: ok
+            notify_safe(project.owner_id, text, url=reverse("project", args=[project.id]), button="Папкани очиш")  # i18n: ok
 
 
 def queue_part(part: Batch, decisions: dict):

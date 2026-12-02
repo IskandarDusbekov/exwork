@@ -319,79 +319,79 @@ msgstr "В папке не найден Excel-файл для расценки (
 msgid "ишлов берилмади — қайта юклаб кўринг"
 msgstr "не обработано — попробуйте загрузить заново"
 
-#: jobs/folders.py:394
+#: jobs/folders.py:402
 msgid "нархлаш тўхтатилди — «Давом эттириш» билан давом этади"
 msgstr "расценка остановлена — продолжится по кнопке «Продолжить»"
 
-#: jobs/folders.py:400 jobs/folders.py:612
+#: jobs/folders.py:408 jobs/folders.py:620
 msgid "тўхтатилди — «Давом эттириш» билан қайта бошланади"
 msgstr "остановлено — начнётся заново по кнопке «Продолжить»"
 
-#: jobs/folders.py:458
+#: jobs/folders.py:466
 msgid "Ҳозир ишланяпти — аввал тўхтатинг"
 msgstr "Сейчас идёт обработка — сначала остановите"
 
-#: jobs/folders.py:461
+#: jobs/folders.py:469
 msgid "Тўхтатиляпти — бир неча сониядан кейин қайта ўчиринг"
 msgstr "Останавливается — удалите снова через несколько секунд"
 
-#: jobs/folders.py:511 jobs/folders.py:522
+#: jobs/folders.py:519 jobs/folders.py:530
 msgid "Листлар таҳлил қилиняпти"
 msgstr "Анализируются листы"
 
-#: jobs/folders.py:519 jobs/models.py:89 jobs/views.py:642
+#: jobs/folders.py:527 jobs/models.py:89 jobs/views.py:642
 #: jobs/templates/jobs/_tree_state.html:1
 msgid "Файллар очиляпти"
 msgstr "Открываются файлы"
 
-#: jobs/folders.py:519 jobs/folders.py:522 jobs/templates/jobs/batch.html:161
+#: jobs/folders.py:527 jobs/folders.py:530 jobs/templates/jobs/batch.html:161
 msgid "файл"
 msgstr "файл"
 
-#: jobs/folders.py:527
+#: jobs/folders.py:535
 msgid "Сметалар нархланяпти"
 msgstr "Расцениваются сметы"
 
-#: jobs/folders.py:527 jobs/models.py:379
+#: jobs/folders.py:535 jobs/models.py:379
 #: jobs/templates/jobs/_work_list.html:30 jobs/templates/jobs/tender.html:130
 msgid "смета"
 msgstr "смета"
 
-#: jobs/folders.py:542
+#: jobs/folders.py:550
 msgid ""
 "RES листларида нарх йўқ («ЦЕНА» устуни ҳамма жойда 0) — нархланган RES файлни қўшинг ёки бошқа RES танланг"
 msgstr ""
 "В листах RES нет цен (столбец «ЦЕНА» везде 0) — добавьте расценённый файл RES или выберите другой RES"
 
-#: jobs/folders.py:549
+#: jobs/folders.py:557
 msgid "{0} та локал учун ресурс топилмади — қўлда танланг"
 msgstr "Для {0} локальных смет ресурс не найден — выберите вручную"
 
-#: jobs/folders.py:551
+#: jobs/folders.py:559
 msgid "{0} та локалнинг RES'ида нарх йўқ"
 msgstr "В RES у {0} локальных смет нет цен"
 
-#: jobs/folders.py:554
+#: jobs/folders.py:562
 msgid "локал бор, лекин унга мос ресурс топилмади — қўлда танланг"
 msgstr "Локальная смета есть, но подходящий ресурс не найден — выберите вручную"
 
-#: jobs/folders.py:556
+#: jobs/folders.py:564
 msgid "смета эмас ({0}) — нархланмайди"
 msgstr "не смета ({0}) — не расценивается"
 
-#: jobs/folders.py:556
+#: jobs/folders.py:564
 msgid "умумий ҳисоб ёки бошқа файл"
 msgstr "общий расчёт или другой файл"
 
-#: jobs/folders.py:608
+#: jobs/folders.py:616
 msgid "папкада ягона ресурс"
 msgstr "единственный ресурс в папке"
 
-#: jobs/folders.py:634
+#: jobs/folders.py:642
 msgid "{0} та локал учун ресурс танланмаган"
 msgstr "Для {0} локальных смет ресурс не выбран"
 
-#: jobs/folders.py:802
+#: jobs/folders.py:810
 msgid "Ҳали нархланган қисм йўқ"
 msgstr "Пока нет расценённой части"
 
@@ -1547,7 +1547,7 @@ msgstr "Заголовок контактов"
 msgid "Ташкилотингиз учун савол ёки таклиф бўлса, биз билан боғланинг"
 msgstr "Если у вашей организации есть вопрос или предложение — свяжитесь с нами"
 
-#: jobs/site.py:222
+#: jobs/site.py:224
 msgid "Умумий дарслар"
 msgstr "Общие уроки"
 
@@ -2784,8 +2784,8 @@ msgid "меҳнат, машина ва материаллар нормаси"
 msgstr ""
 
 #: jobs/views_rassenka.py:147 jobs/views_rassenka.py:150
-#: jobs/templates/jobs/rassenka_rate.html:41
-#: jobs/templates/jobs/rassenka_rate.html:65
+#: jobs/templates/jobs/_rassenka_results.html:43
+#: jobs/templates/jobs/rassenka_rate.html:49
 #: texnazor/templates/texnazor/choose.html:100
 #: texnazor/templates/texnazor/mark.html:168
 msgid "Бирлиги"
@@ -2802,14 +2802,12 @@ msgstr ""
 
 #: jobs/views_rassenka.py:150 accounts/templates/accounts/login_code.html:9
 #: accounts/templates/accounts/twofa_setup.html:24
-#: jobs/templates/jobs/rassenka_rate.html:41
-#: jobs/templates/jobs/rassenka_rate.html:65
+#: jobs/templates/jobs/rassenka_rate.html:49
 msgid "Код"
 msgstr "Код"
 
 #: jobs/views_rassenka.py:150 jobs/templates/jobs/job.html:105
-#: jobs/templates/jobs/rassenka_rate.html:41
-#: jobs/templates/jobs/rassenka_rate.html:65
+#: jobs/templates/jobs/rassenka_rate.html:49
 #: texnazor/templates/texnazor/_info.html:10
 #: texnazor/templates/texnazor/_info.html:25
 #: texnazor/templates/texnazor/_info.html:36
@@ -2823,8 +2821,8 @@ msgstr "Название"
 msgid "Норма (1 бирликка)"
 msgstr ""
 
-#: jobs/views_rassenka.py:150 jobs/templates/jobs/rassenka_rate.html:41
-#: jobs/templates/jobs/rassenka_rate.html:65
+#: jobs/views_rassenka.py:150 jobs/templates/jobs/_rassenka_results.html:43
+#: jobs/templates/jobs/rassenka_rate.html:53
 msgid "Сметаларда"
 msgstr ""
 
@@ -4822,44 +4820,44 @@ msgstr ""
 msgid "Балансда пул етмайди: керак {0} сўм, бор {1} сўм"
 msgstr "Недостаточно средств на балансе: нужно {0} сум, есть {1} сум"
 
-#: billing/services.py:113
+#: billing/services.py:117
 msgid "Бу амал аввал ёзилган"
 msgstr "Эта операция уже записана"
 
-#: billing/services.py:326
+#: billing/services.py:330
 msgid "Бу тариф ҳозир ёқиқ — муддати тугагач ўзи янгиланади."
 msgstr "Этот тариф уже подключён — по окончании срока он продлится сам."
 
-#: billing/services.py:346
+#: billing/services.py:350
 msgid "Бепул тарифни сотиб олиш шарт эмас"
 msgstr "Бесплатный тариф покупать не нужно"
 
-#: billing/services.py:348
+#: billing/services.py:352
 msgid "Бу тариф ҳозир сотувда йўқ"
 msgstr "Этот тариф сейчас недоступен"
 
-#: billing/services.py:365
+#: billing/services.py:369
 #, python-format
 msgid "{0} тарифи, {1} ой, {2:%d.%m.%Y} гача"
 msgstr "Тариф {0}, {1} мес., до {2:%d.%m.%Y}"
 
-#: billing/services.py:367
+#: billing/services.py:371
 msgid "чегирма {0}%"
 msgstr "скидка {0}%"
 
-#: billing/services.py:369
+#: billing/services.py:373
 msgid "олдинги тарифнинг ишлатилмаган {0} сўми ҳисобга олинди"
 msgstr "учтены неиспользованные {0} сум прежнего тарифа"
 
-#: billing/services.py:375
+#: billing/services.py:379
 msgid "олдинги тарифдан ортиб қолгани"
 msgstr "остаток от прежнего тарифа"
 
-#: billing/services.py:455
+#: billing/services.py:459
 msgid "{0}: шу ой учун"
 msgstr "{0}: за этот месяц"
 
-#: billing/services.py:458
+#: billing/services.py:462
 msgid "{0}: {1} қатор (тарифдан {2})"
 msgstr "{0}: {1} строк (из тарифа {2})"
 
@@ -5060,11 +5058,11 @@ msgstr "Вход в аккаунт"
 #: accounts/templates/accounts/login.html:3
 #: accounts/templates/accounts/login.html:14
 #: accounts/templates/accounts/login_code.html:9
-#: accounts/templates/accounts/register.html:52
+#: accounts/templates/accounts/register.html:54
 #: jobs/templates/jobs/_site_footer.html:10
 #: jobs/templates/jobs/_site_header.html:21 jobs/templates/jobs/base.html:96
-#: jobs/templates/jobs/rassenka.html:24 jobs/templates/jobs/rassenka.html:37
-#: jobs/templates/jobs/rassenka_rate.html:36
+#: jobs/templates/jobs/rassenka.html:32 jobs/templates/jobs/rassenka.html:38
+#: jobs/templates/jobs/rassenka_rate.html:37
 msgid "Кириш"
 msgstr "Войти"
 
@@ -5073,10 +5071,16 @@ msgid "Email ва паролингизни киритинг."
 msgstr "Введите email и пароль."
 
 #: accounts/templates/accounts/login.html:17
+#: accounts/templates/accounts/twofa_setup.html:13
+#: jobs/templates/jobs/calc.html:46 texnazor/templates/texnazor/acts.html:114
+msgid "ёки"
+msgstr "или"
+
+#: accounts/templates/accounts/login.html:18
 msgid "Ҳисобингиз йўқми?"
 msgstr "Нет аккаунта?"
 
-#: accounts/templates/accounts/login.html:18
+#: accounts/templates/accounts/login.html:19
 msgid "Рўйхатдан ўтинг"
 msgstr "Зарегистрируйтесь"
 
@@ -5115,8 +5119,9 @@ msgid "Янги ҳисоб"
 msgstr "Новый аккаунт"
 
 #: accounts/templates/accounts/register.html:3
-#: accounts/templates/accounts/register.html:32
+#: accounts/templates/accounts/register.html:34
 #: jobs/templates/jobs/_site_footer.html:10 jobs/templates/jobs/base.html:97
+#: jobs/templates/jobs/rassenka.html:32
 msgid "Рўйхатдан ўтиш"
 msgstr "Регистрация"
 
@@ -5138,41 +5143,45 @@ msgstr "Посмотрите систему в {0} коротких видео"
 msgid "{0} та мақола: смета ва нархлар ҳақида"
 msgstr "Статей о сметах и ценах: {0}"
 
-#: accounts/templates/accounts/register.html:29
+#: accounts/templates/accounts/register.html:18
+msgid "ёки почта билан"
+msgstr ""
+
+#: accounts/templates/accounts/register.html:31
 #: jobs/templates/jobs/_site_footer.html:12 jobs/templates/jobs/terms.html:13
 msgid "Фойдаланиш шартлари"
 msgstr "Условия использования"
 
-#: accounts/templates/accounts/register.html:29
-#: accounts/templates/accounts/register.html:34
+#: accounts/templates/accounts/register.html:31
+#: accounts/templates/accounts/register.html:36
 #: jobs/templates/jobs/landing.html:333
 msgid "ва"
 msgstr "и"
 
-#: accounts/templates/accounts/register.html:29
-#: accounts/templates/accounts/register.html:34
+#: accounts/templates/accounts/register.html:31
+#: accounts/templates/accounts/register.html:36
 #: jobs/templates/jobs/terms.html:21
 msgid "махфийлик сиёсати"
 msgstr "политикой конфиденциальности"
 
-#: accounts/templates/accounts/register.html:29
+#: accounts/templates/accounts/register.html:31
 msgid "билан танишдим, уларга розиман"
 msgstr "ознакомлен(а) и согласен(на) с ними"
 
-#: accounts/templates/accounts/register.html:34
+#: accounts/templates/accounts/register.html:36
 msgid "«Рўйхатдан ўтиш» тугмасини босиб, сиз"
 msgstr "Нажимая «Регистрация», вы соглашаетесь с"
 
-#: accounts/templates/accounts/register.html:34
+#: accounts/templates/accounts/register.html:36
 #: jobs/templates/jobs/privacy.html:21
 msgid "фойдаланиш шартлари"
 msgstr "условиями использования"
 
-#: accounts/templates/accounts/register.html:34
+#: accounts/templates/accounts/register.html:36
 msgid "га рози бўласиз."
 msgstr "."
 
-#: accounts/templates/accounts/register.html:51
+#: accounts/templates/accounts/register.html:53
 msgid "Ҳисобингиз борми?"
 msgstr "Уже есть аккаунт?"
 
@@ -5293,11 +5302,6 @@ msgstr ""
 #: accounts/templates/accounts/twofa_setup.html:13
 msgid "Телефонга"
 msgstr "Установите на телефон"
-
-#: accounts/templates/accounts/twofa_setup.html:13
-#: jobs/templates/jobs/calc.html:46 texnazor/templates/texnazor/acts.html:114
-msgid "ёки"
-msgstr "или"
 
 #: accounts/templates/accounts/twofa_setup.html:13
 msgid "иловасини ўрнатинг."
@@ -5434,7 +5438,8 @@ msgid ""
 msgstr ""
 "Форма долго была открыта или сессия обновилась. Обновите страницу (F5) и повторите действие."
 
-#: jobs/templates/403_csrf.html:7 billing/templates/billing/blocked.html:13
+#: jobs/templates/403_csrf.html:7 jobs/templates/jobs/rassenka_rate.html:13
+#: billing/templates/billing/blocked.html:13
 #: billing/templates/billing/verify.html:15
 msgid "Орқага"
 msgstr "Назад"
@@ -5868,6 +5873,7 @@ msgstr "№ п.п."
 
 #: jobs/templates/jobs/_bulk_price.html:77
 #: jobs/templates/jobs/_rassenka_results.html:13
+#: jobs/templates/jobs/_rassenka_results.html:43
 #: texnazor/templates/texnazor/_panel.html:34
 #: texnazor/templates/texnazor/_panel.html:43
 #: texnazor/templates/texnazor/_panel.html:53
@@ -6193,7 +6199,7 @@ msgstr ""
 #: jobs/templates/jobs/blog.html:6 jobs/templates/jobs/blog_category.html:5
 #: jobs/templates/jobs/blog_post.html:5 jobs/templates/jobs/blog_video.html:5
 #: jobs/templates/jobs/guide.html:7 jobs/templates/jobs/privacy.html:10
-#: jobs/templates/jobs/rassenka_rate.html:10 jobs/templates/jobs/terms.html:10
+#: jobs/templates/jobs/rassenka_rate.html:13 jobs/templates/jobs/terms.html:10
 msgid "Йўл"
 msgstr "Путь"
 
@@ -6425,6 +6431,7 @@ msgstr ""
 #: jobs/templates/jobs/_katalog_results.html:17
 #: jobs/templates/jobs/_katalog_results.html:26
 #: jobs/templates/jobs/_rassenka_results.html:10
+#: jobs/templates/jobs/rassenka_rate.html:59
 #: texnazor/templates/texnazor/acts.html:90
 msgid "{0} та"
 msgstr "{0} шт."
@@ -6698,7 +6705,7 @@ msgid "Каталогдаги нарх устуни"
 msgstr ""
 
 #: jobs/templates/jobs/_katalog_results.html:100
-#: jobs/templates/jobs/_rassenka_results.html:62
+#: jobs/templates/jobs/_rassenka_results.html:59
 msgid "Топилмади"
 msgstr ""
 
@@ -7852,6 +7859,22 @@ msgstr "Скачать сметы этой части ({0})"
 msgid "Асосий мазмунга ўтиш"
 msgstr "Перейти к основному содержимому"
 
+#: jobs/templates/jobs/_rassenka_js.html:1
+msgid "Код\tНоми\tБирлиги\tНорма"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_js.html:1
+msgid "Нусхаланди:"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_js.html:1
+msgid "қатор — Excel'га қўйинг (Ctrl+V)"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_js.html:1
+msgid "Нусхалаб бўлмади"
+msgstr ""
+
 #: jobs/templates/jobs/_rassenka_results.html:8
 #: texnazor/templates/texnazor/_panel.html:28
 msgid "Иш тури"
@@ -7863,7 +7886,6 @@ msgid "ҳаммаси"
 msgstr ""
 
 #: jobs/templates/jobs/_rassenka_results.html:8
-#: jobs/templates/jobs/rassenka.html:30
 msgid "Тўплам"
 msgstr ""
 
@@ -7888,37 +7910,37 @@ msgstr ""
 msgid "{0} та расценка"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid "Расценка нима ва бу ерда нима бор?"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid "Расценка (норма):"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid "бир иш турининг"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid "1 бирлигига"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid ""
 "қанча меҳнат (киши-соат), машина (маш-час) ва материал кетиши. Пул эмас — миқдор; нарх кейин жорий нархларга кўпайтириб ҳисобланади."
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid "Манба:"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid ""
 "нархланган сметалар. Кимнинг сметаси экани кўрсатилмайди — фақат нечта сметада учрагани."
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:33
+#: jobs/templates/jobs/_rassenka_results.html:29
 msgid "Ишонч:"
 msgstr ""
 
@@ -7951,54 +7973,58 @@ msgid ""
 "энг кўп сметада учраган қиймат асосий, қолганлари «бошқача» деб сони билан (кўпинча коэффициент, масалан ×1,2)."
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:48
-#: jobs/templates/jobs/rassenka_rate.html:14
-msgid "Шифрни нусхалаш"
+#: jobs/templates/jobs/_rassenka_results.html:43
+msgid "Иш номи"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:53
-msgid "{0} та ҳар хил смета­чида"
+#: jobs/templates/jobs/_rassenka_results.html:43
+msgid "Нечта сметада учраган"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:53
-#: jobs/templates/jobs/rassenka_rate.html:19
-msgid "{0} та сметада"
-msgstr ""
-
+#: jobs/templates/jobs/_rassenka_results.html:43
 #: jobs/templates/jobs/_rassenka_results.html:54
-msgid "текширилмаган"
-msgstr ""
-
-#: jobs/templates/jobs/_rassenka_results.html:55
-msgid "Шунча ресурснинг нормаси сметаларда фарқ қилади"
-msgstr ""
-
-#: jobs/templates/jobs/_rassenka_results.html:55
-msgid "{0} та норма фарқли"
-msgstr ""
-
-#: jobs/templates/jobs/_rassenka_results.html:58
 msgid "Таркиби"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:62
+#: jobs/templates/jobs/_rassenka_results.html:49
+#: jobs/templates/jobs/rassenka_rate.html:15
+msgid "Шифрни нусхалаш"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_results.html:51
+msgid "текширилмаган"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_results.html:51
+msgid "Шунча ресурснинг нормаси сметаларда фарқ қилади"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_results.html:51
+msgid "{0} та норма фарқли"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_results.html:51
+msgid "· {0} та сметада"
+msgstr ""
+
+#: jobs/templates/jobs/_rassenka_results.html:59
 msgid ""
 "Қисқароқ ёзиб кўринг (масалан, «стяжка цементная 20 мм» ўрнига «стяжк»), шифрнинг бошини ёзинг («Е1101») ёки чапдан «Ҳаммаси»ни танланг."
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:63
+#: jobs/templates/jobs/_rassenka_results.html:60
 msgid "Баъзи расценкалар ҳали битта смета­чида учраган — улар"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:63
+#: jobs/templates/jobs/_rassenka_results.html:60
 msgid "киргандан"
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:63
+#: jobs/templates/jobs/_rassenka_results.html:60
 msgid "кейин кўринади."
 msgstr ""
 
-#: jobs/templates/jobs/_rassenka_results.html:65
+#: jobs/templates/jobs/_rassenka_results.html:62
 msgid ""
 "Биринчи {0} таси кўрсатилди ({1} тадан). Иш номини аниқроқ ёзинг ёки тўпламни танланг."
 msgstr ""
@@ -8352,29 +8378,33 @@ msgstr "Разделы"
 msgid "Баланс ва тариф"
 msgstr "Баланс и тариф"
 
-#: jobs/templates/jobs/_side.html:26 texnazor/templates/texnazor/acts.html:110
+#: jobs/templates/jobs/_side.html:26
+msgid "Базалар"
+msgstr ""
+
+#: jobs/templates/jobs/_side.html:29 texnazor/templates/texnazor/acts.html:110
 #: support/templates/support/_widget.html:71
 msgid "Ёрдам"
 msgstr "Помощь"
 
-#: jobs/templates/jobs/_side.html:29 jobs/templates/jobs/_side.html:30
+#: jobs/templates/jobs/_side.html:32 jobs/templates/jobs/_side.html:33
 #: support/templates/support/_widget.html:78
 msgid "Ёрдам хизмати"
 msgstr "Служба поддержки"
 
-#: jobs/templates/jobs/_side.html:30 support/templates/support/_widget.html:72
+#: jobs/templates/jobs/_side.html:33 support/templates/support/_widget.html:72
 msgid "Янги жавоблар"
 msgstr "Новые ответы"
 
-#: jobs/templates/jobs/_side.html:42
+#: jobs/templates/jobs/_side.html:45
 msgid "Чиқиш"
 msgstr "Выйти"
 
-#: jobs/templates/jobs/_side.html:43
+#: jobs/templates/jobs/_side.html:46
 msgid "Менюни йиғиш / ёйиш"
 msgstr "Свернуть / развернуть меню"
 
-#: jobs/templates/jobs/_side.html:46
+#: jobs/templates/jobs/_side.html:49
 msgid "Менюни йиғиш"
 msgstr "Свернуть меню"
 
@@ -8419,7 +8449,7 @@ msgstr ""
 #: jobs/templates/jobs/_site_header.html:9
 #: jobs/templates/jobs/_site_header.html:32
 #: jobs/templates/jobs/rassenka.html:11
-#: jobs/templates/jobs/rassenka_rate.html:13
+#: jobs/templates/jobs/rassenka_rate.html:14
 msgid "Расценкалар"
 msgstr ""
 
@@ -12265,7 +12295,7 @@ msgstr "Исходный порядок сметы — работа с цена�
 msgid "Смета тартиби"
 msgstr "Порядок сметы"
 
-#: jobs/templates/jobs/job.html:866
+#: jobs/templates/jobs/job.html:866 jobs/templates/jobs/rassenka_rate.html:25
 msgid "Excel файл"
 msgstr "Файл Excel"
 
@@ -14085,188 +14115,204 @@ msgstr ""
 msgid "Иш номи ёки шифр"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka.html:24
-msgid "Ҳозир очиқ рўйхатда"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:24
-msgid "та расценка."
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:24
-msgid "Рўйхатдан ўтсангиз"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:24
-msgid "Кирсангиз"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:24
-msgid "та, ҳар бирини Excel'га оласиз."
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:24
+#: jobs/templates/jobs/rassenka.html:19
 msgid "Расценка базаси"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka.html:24
-msgid "нархланган сметалардан йиғилади · ҳар куни тўлиб боради"
+#: jobs/templates/jobs/rassenka.html:26
+msgid "та расценка базада"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka.html:28
-msgid "Расценка"
+msgid "таси"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka.html:28
-msgid "базада ҳаммаси"
+msgid "очиқ рўйхатда"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka.html:28
-msgid "сайтда очиқ"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:29
-msgid "Текширилган"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:29
-msgid "камида {0} та ҳар хил манбада бир хил"
+msgid "ҳаммага очиқ"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka.html:30
-msgid "иш турлари: ер, бетон, пол, электр…"
+msgid "та тўплам (иш тури)"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka.html:31
-msgid "Нима бор"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:31
-msgid "норма"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka.html:31
-msgid "1 бирликка меҳнат, маш-час, материал"
+#: jobs/templates/jobs/rassenka.html:30
+msgid "нархланган сметалардан йиғилади · ҳар куни тўлиб боради"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka.html:34
+msgid "Ҳозир очиқ рўйхатда"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka.html:34
+msgid "та. Рўйхатдан ўтсангиз —"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka.html:34
+msgid "та, ҳар бирини Excel'га оласиз."
+msgstr ""
+
+#: jobs/templates/jobs/rassenka.html:35
 msgid ""
 "Манба: mhisobot'да нархланган сметалар (норма шифри ва унинг остидаги ресурслар). Норма — смета­чилар ишлатган қиймат; сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг. Кимнинг сметасидан олингани кўрсатилмайди."
 msgstr ""
 
-#: jobs/templates/jobs/rassenka.html:36
+#: jobs/templates/jobs/rassenka.html:37
 msgid "Ҳамма расценкалар ва Excel керакми?"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka.html:36
+#: jobs/templates/jobs/rassenka.html:37
 msgid ""
 "Кирсангиз, ҳали битта смета­чида учраганлари ҳам кўринади ва таркибни Excel'га оласиз. mhisobot сметани ўзи нархлайди, Ф-2 ва офёрта тузади."
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:16
+#: jobs/templates/jobs/rassenka_rate.html:17
 msgid "Бошқача ёзилиши:"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:16
+#: jobs/templates/jobs/rassenka_rate.html:17
 msgid "бирлиги:"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:20
-msgid "текширилмаган — сайтда фақат кирганларга"
+msgid "{0} та сметада"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:21
+msgid "текширилмаган — сайтда фақат кирганларга"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:22
 msgid "{0} та ресурс нормаси фарқли"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:24
-msgid "Excel'га олиш"
+#: jobs/templates/jobs/rassenka_rate.html:26
+msgid "Кириб, Excel файл олинг"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:25
-msgid "Кириб, Excel'га олинг"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka_rate.html:30
+#: jobs/templates/jobs/rassenka_rate.html:31
 msgid "Жуда кўп сўров бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг."
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:32
+#: jobs/templates/jobs/rassenka_rate.html:33
 msgid "Бу расценка ҳали текширилмаган"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:32
+#: jobs/templates/jobs/rassenka_rate.html:33
 msgid ""
 "Бу расценка ҳозирча очиқ рўйхатда эмас (кам манбада учраган). Очиқ рўйхатга кўп сметада бир хил чиққанлари киради — битта одамнинг хатоси ҳаммага кўринмасин. Кирсангиз, таркибини кўрасиз."
 msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:41
-msgid "{0} та · 1 {1} учун"
+msgid "Ҳаммасини нусхалаш"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:41
-#: jobs/templates/jobs/rassenka_rate.html:74
+#: jobs/templates/jobs/rassenka_rate.html:42
+msgid "Белгиланганлар"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:42
+msgid "белгини олиш"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:42
+msgid "Excel'да каср қандай ёзилади"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:42
+msgid "Каср:"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:42
+msgid "0,54 (вергул)"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:42
+msgid "0.54 (нуқта)"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:42
+msgid ""
+"Қаторни босинг — белгиланади (Shift — оралиқ). Нусхани Excel'га қўйсангиз, устунларга тушади: код, номи, бирлиги, норма."
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:49
+#: jobs/templates/jobs/rassenka_rate.html:83
 msgid "Норма"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:41
+#: jobs/templates/jobs/rassenka_rate.html:49
+msgid "1 {0} учун"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:53
 msgid "Бу ресурс нечта сметада учраган"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:48
-#: jobs/templates/jobs/rassenka_rate.html:70
-msgid "код {0} ·"
+#: jobs/templates/jobs/rassenka_rate.html:65
+msgid "ёки — смета­чилар алмаштиради, нормаси шу:"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:48
-#: jobs/templates/jobs/rassenka_rate.html:70
-msgid "{0} / {1} сметада"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka_rate.html:49
-msgid "ёки (смета­чилар алмаштиради, нормаси шу)"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka_rate.html:49
-#: jobs/templates/jobs/rassenka_rate.html:53
+#: jobs/templates/jobs/rassenka_rate.html:65
+#: jobs/templates/jobs/rassenka_rate.html:69
 msgid "· {0} та"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:52
-msgid "Нормани нусхалаш"
-msgstr ""
-
-#: jobs/templates/jobs/rassenka_rate.html:53
+#: jobs/templates/jobs/rassenka_rate.html:69
 msgid "Бошқа сметалардаги норма"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:53
+#: jobs/templates/jobs/rassenka_rate.html:69
 msgid "яна {0}"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:61
+#: jobs/templates/jobs/rassenka_rate.html:74
 msgid "Таркиби йўқ"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:65
+#: jobs/templates/jobs/rassenka_rate.html:77
 msgid "Смета­чилар қўшадиган материаллар"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:65
+#: jobs/templates/jobs/rassenka_rate.html:77
 msgid "нормада йўқ, иш ортидан алоҳида ёзилади"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:72
-msgid "Яна {0} таси кам учрайди."
-msgstr ""
-
-#: jobs/templates/jobs/rassenka_rate.html:74
-msgid ""
-"— 1 {0} иш учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг."
-msgstr ""
-
 #: jobs/templates/jobs/rassenka_rate.html:78
-msgid "← Ҳамма расценкалар"
+msgid "· кўп учрайдиган {0} таси"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:83
+msgid ""
+"— 1 {0} иш учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Рангли қаторлар:"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:86
+msgid "меҳнат"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:86
+msgid "машиналар"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:86
+msgid "материаллар"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:86
+msgid ""
+". Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг."
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:89
+msgid "← Орқага"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:89
+msgid "Ҳамма расценкалар"
 msgstr ""
 
 #: jobs/templates/jobs/settings.html:3
@@ -14379,7 +14425,50 @@ msgstr ""
 msgid "Ўзгартирсангиз — «Сақлаш»ни босинг"
 msgstr "Изменили — нажмите «Сохранить»"
 
-#: jobs/templates/jobs/settings.html:92
+#: jobs/templates/jobs/settings.html:104
+msgid "Боғланган:"
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:105
+msgid ""
+"· {0}. Сайтга Telegram орқали кира оласиз; смета нархланса ва ёрдам хизмати жавоб берса — @{1} ботига хабар келади."
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:106
+msgid ""
+"Бот блокланган — хабарлар бормайди. Telegram'да @{0} ни очиб, «/start» ёзинг."
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:109
+msgid "Хабарлар"
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:109
+msgid "Бот орқали хабарлар"
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:109
+msgid "Смета / папка нархланди, ёрдам хизмати жавоби, баланс тўлдирилди."
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:113
+msgid "return confirm('Telegram узилсинми? Кейин қайта боғлаш мумкин.')"
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:113
+msgid "Telegram'ни узиш"
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:117
+msgid "Ҳисобингизга фақат Telegram орқали кирасиз — шунинг учун узиб бўлмайди."
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:120
+msgid ""
+"Telegram'ни боғланг: сайтга парольсиз кирасиз, смета нархланса ва ёрдам хизмати жавоб берса — ботга хабар келади."
+msgstr ""
+
+#: jobs/templates/jobs/settings.html:126
 msgid "Ўзгариш бор — сақлашни унутманг"
 msgstr "Есть изменения — не забудьте сохранить"
 

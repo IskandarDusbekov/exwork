@@ -14,6 +14,7 @@
   {% include "accounts/_field.html" with field=form.password extra_url=reset_url extra_text=_("Паролни унутдингизми?") %}
   <button type="submit" class="btn btn-p">Кириш</button>
 </form>
+{% if TG_ON %}<p class="tgb-or">ёки</p><div style="margin-top:16px">{% include "tgbot/_button.html" %}</div>{% endif %}
 {% if signup_open %}
 <p class="auth-alt">Ҳисобингиз йўқми? <a href="{% url 'register' %}">Рўйхатдан ўтинг</a></p>
 {% endif %}

@@ -96,6 +96,34 @@
   <div class="st-bar"><span id="st-state">Ўзгартирсангиз — «Сақлаш»ни босинг</span>
     <button type="submit" class="st-save">Сақлаш</button></div>
 </form>
+
+{% if TG_ON %}
+<div class="st" style="margin-top:0;padding-bottom:24px">
+  <section class="st-sec" id="telegram">
+    <h2><svg viewBox="0 0 24 24" class="h-5 w-5" style="color:#2aabee" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4Z"/></svg> Telegram</h2>
+    {% if tg_acc %}
+    <p>Боғланган: <b>{{ tg_acc.label }}</b> · {{ tg_acc.linked|date:"d.m.Y" }}. Сайтга Telegram орқали кира оласиз; смета нархланса ва ёрдам хизмати жавоб берса — @{{ tg_bot }} ботига хабар келади.</p>
+    {% if tg_acc.blocked %}<p style="color:#b45309">Бот блокланган — хабарлар бормайди. Telegram'да @{{ tg_bot }} ни очиб, «/start» ёзинг.</p>{% endif %}
+    <form method="post" action="{% url 'tg_settings' %}" class="st-row">{% csrf_token %}
+      <input type="hidden" name="act" value="{% if tg_acc.notify %}off{% else %}on{% endif %}">
+      <span class="st-sw"><input type="checkbox"{% if tg_acc.notify %} checked{% endif %} onchange="this.form.submit()" aria-label="Хабарлар"><i></i></span>
+      <span><b>Бот орқали хабарлар</b><small>Смета / папка нархланди, ёрдам хизмати жавоби, баланс тўлдирилди.</small></span>
+    </form>
+    {% if tg_can_unlink %}
+    <form method="post" action="{% url 'tg_settings' %}" style="margin-top:6px" onsubmit="return confirm('Telegram узилсинми? Кейин қайта боғлаш мумкин.')">{% csrf_token %}
+      <input type="hidden" name="act" value="unlink">
+      <button type="submit" style="font-size:13px;color:rgb(var(--ink-500));text-decoration:underline">Telegram'ни узиш</button>
+    </form>
+    {% else %}
+    <p style="margin-top:6px;font-size:12.5px;color:rgb(var(--ink-500))">Ҳисобингизга фақат Telegram орқали кирасиз — шунинг учун узиб бўлмайди.</p>
+    {% endif %}
+    {% else %}
+    <p>Telegram'ни боғланг: сайтга парольсиз кирасиз, смета нархланса ва ёрдам хизмати жавоб берса — ботга хабар келади.</p>
+    <div style="max-width:320px">{% include "tgbot/_button.html" with label=_("Telegram'ни боғлаш") %}</div>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
 <script>
   (function () {
     var f = document.getElementById("st-form"), state = document.getElementById("st-state"), period = document.getElementById("st-period");

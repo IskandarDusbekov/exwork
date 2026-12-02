@@ -1,0 +1,65 @@
+{% comment %} «Telegram орқали кириш / боғлаш» тугмаси. label — тугма матни. Босилганда: сўров очилади, Telegram янги
+   ойнада очилади, бу саҳифа ҳар 2 сонияда сўрайди ва тасдиқлангач ўзи киради. JS'сиз — тўғридан-тўғри Telegram'га. {% endcomment %}
+<form method="post" action="{% url 'tg_start' %}" class="tgb" data-tg>
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit" class="tgb-btn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.1l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 2.9c.9-.3 1.6.2 1.4 1.4Z"/></svg>
+    <span>{{ label|default:"Telegram орқали кириш" }}</span>
+  </button>
+  <div class="tgb-st" role="status" aria-live="polite" hidden></div>
+</form>
+<style>
+  .tgb { display: grid; gap: 10px; margin: 0; }
+  .tgb-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; padding: 0 16px; border: 0; border-radius: 2px;
+             background: #2aabee; color: #fff; font: 600 15px inherit; font-family: inherit; cursor: pointer; transition: background .15s; }
+  .tgb-btn:hover { background: #1e96d4; }
+  .tgb-btn:disabled { opacity: .6; cursor: progress; }
+  .tgb-btn svg { width: 20px; height: 20px; flex: none; }
+  .tgb-st { padding: 10px 12px; border-left: 3px solid #2aabee; background: #eef8fe; font-size: 14px; line-height: 1.55; color: #0f3d57; }
+  .tgb-st[data-k="err"] { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+  .tgb-st a { font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .tgb-or { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; font-size: 12.5px; color: #8a94a3; }
+  .tgb-or::before, .tgb-or::after { content: ""; flex: 1; height: 1px; background: #e3e7ec; }
+</style>
+<script>
+  (function () {
+    var f = document.currentScript.previousElementSibling.previousElementSibling;
+    if (!f || !f.hasAttribute("data-tg") || !window.fetch) return;
+    var btn = f.querySelector(".tgb-btn"), st = f.querySelector(".tgb-st"), timer = null, link = "";
+    function show(text, kind, withLink) {
+      st.hidden = false; st.setAttribute("data-k", kind || "");
+      st.textContent = text;
+      if (withLink && link) {
+        var a = document.createElement("a"); a.href = link; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "Telegram'ни очиш"; st.appendChild(document.createTextNode(" ")); st.appendChild(a);
+      }
+    }
+    function stop() { if (timer) clearTimeout(timer); timer = null; btn.disabled = false; }
+    function poll(url) {
+      fetch(url, {credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}}).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.state === "done") { show("Тасдиқланди — кирилмоқда…"); location.href = d.url; return; }
+        if (d.state === "wait") {
+          show(d.asked ? "Telegram'да «Ҳа»ни босинг — саҳифа ўзи киради." : "Telegram'да ботни очиб, «Start» (Бошлаш)ни босинг.", "", true);
+          timer = setTimeout(function () { poll(url); }, 2000); return;
+        }
+        stop();
+        if (d.state === "denied") show("Ботда «Йўқ» босилди — кириш бекор қилинди.", "err");
+        else if (d.state === "error") show(d.text, "err");
+        else show("Вақт тугади. Тугмани қайта босинг.", "err");
+      }).catch(function () { timer = setTimeout(function () { poll(url); }, 4000); });
+    }
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      stop(); btn.disabled = true;
+      var w = window.open("", "_blank");  // попап блокланмасин: ойна босишнинг ўзида очилади
+      fetch(f.action, {method: "POST", body: new FormData(f), credentials: "same-origin", headers: {"X-Requested-With": "XMLHttpRequest"}})
+        .then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.url) { if (w) w.close(); stop(); show(d.error || "Хато. Саҳифани янгиланг.", "err"); return; }
+          link = d.url;
+          if (w) w.location = d.url; else show("Telegram очилмади.", "", true);
+          poll(d.poll);
+        }).catch(function () { if (w) w.close(); stop(); show("Сайтга уланиб бўлмади. Қайта уриниб кўринг.", "err"); });
+    });
+  })();
+</script>

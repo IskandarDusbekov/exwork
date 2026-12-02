@@ -66,7 +66,11 @@ def exempt(user) -> bool:
 def verified(user) -> bool:
     """Email тасдиқланганми (ходим — доим ҳа). Тасдиқланмаган ҳисоб пулли режимда ҳеч нарса очолмайди: сохта email
     билан кўп ҳисоб очиб, ҳар бирида бепул тарифни ишлатишга қарши; парол унутилса пулни ҳам тиклаб бўлмасди."""
-    return bool(getattr(user, "email_verified", False)) or exempt(user)
+    if bool(getattr(user, "email_verified", False)) or exempt(user):
+        return True
+    # Telegram боғланган ҳисоб ҳам тасдиқланган: Telegram ҳисоби телефон рақамига боғлиқ — сохтасини кўп очиш қийин
+    from tgbot.models import TgAccount
+    return bool(getattr(user, "pk", None)) and TgAccount.objects.filter(user_id=user.pk).exists()
 
 
 # ---------------- ҳисоб ва дафтар ----------------

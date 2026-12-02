@@ -14,6 +14,8 @@
 </div>
 {% endif %}
 {% if error %}<div class="msg msg-err" role="alert">{{ error }}</div>{% endif %}
+{% for m in messages %}<div class="msg msg-err" role="alert">{{ m }}</div>{% endfor %}
+{% if TG_ON %}<div style="margin-top:24px">{% include "tgbot/_button.html" with label=_("Telegram орқали рўйхатдан ўтиш") %}</div><p class="tgb-or">ёки почта билан</p>{% endif %}
 <form method="post" novalidate>
   {% csrf_token %}
   <div class="row2">

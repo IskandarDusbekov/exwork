@@ -108,7 +108,7 @@
     </div>
   </div>
   {% endwith %}{% endif %}
-  {% if user.is_authenticated and not user.email_verified and not request.viewing_owner %}
+  {% if user.is_authenticated and not user.email_verified and not user.tg_only and not request.viewing_owner %}
   <div class="border-b border-amber-200 bg-amber-50 text-sm text-amber-900" role="status">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
       <span class="inline-flex items-center gap-1.5 font-semibold">{% icon "mail" "h-4 w-4" %} Email тасдиқланмаган</span>

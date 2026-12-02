@@ -133,6 +133,16 @@ def notify_reply(request, conv: Conversation) -> bool:
     from django.core.cache import cache
 
     user = conv.user
+    if user.is_active:
+        try:
+            from django.core.cache import cache as _c
+            from django.urls import reverse as _r
+
+            from tgbot.services import notify_safe
+            if _c.add(f"support:tg:{conv.pk}", 1, int(EMAIL_GAP.total_seconds())):
+                notify_safe(user, "💬 Ёрдам хизмати жавоб берди.", url=_r("support:page"), button="Жавобни ўқиш")  # i18n: ok — бот
+        except Exception:  # noqa: BLE001
+            log.exception("ёрдам хизмати: Telegram хабари")  # i18n: ok
     if not (user.email and user.email_verified and user.is_active):
         return False
     try:

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "narxbaza",
     "katalog",
     "rassenka",
+    "tgbot",
     "texnazor",
     "support",
     "news",
@@ -76,6 +77,7 @@ TEMPLATES = [
             "django.contrib.auth.context_processors.auth",
             "django.contrib.messages.context_processors.messages",
             "accounts.context.signup",
+            "tgbot.context.tg",
             "support.context.support",
             "news.context.news",
             "jobs.context.ui",
@@ -146,6 +148,12 @@ NARXLASH_BRAND = os.environ.get("NARXLASH_BRAND", "1") == "1"
 # тендер жадваллари (ВОР, компонентлар, сводка) тугмалари — панелдан ўчирилиши мумкин
 NARXLASH_TENDER_TABLES = os.environ.get("NARXLASH_TENDER_TABLES", "1") == "1"
 # пулли режим (панел «Созламалар» → «Тўлов»): ўчиқ — ҳамма нарса бепул; нархлар — сўмда
+# Telegram бот: кириш / рўйхатдан ўтиш ва хабарлар (tgbot). Учаласи ёзилса — ёқиқ, бўш бўлса — тугмалар йўқ.
+# TELEGRAM_BOT_NAME — @ сиз (masalan mhisobot_bot); токен — @BotFather дан; SECRET — webhook сири (ўзингиз ўйлаб топасиз)
+TELEGRAM_BOT_NAME = os.environ.get("TELEGRAM_BOT_NAME", "").lstrip("@")
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")  # хабардаги ҳаволалар учун; бўш — ALLOWED_HOSTS дан
 BILLING_ON = os.environ.get("BILLING_ON", "0") == "1"
 BILLING_ROW_PRICE = int(os.environ.get("BILLING_ROW_PRICE", "4"))  # тарифдан ошган ҳар қатор
 BILLING_OBJECT_PRICE = int(os.environ.get("BILLING_OBJECT_PRICE", "5000"))  # тарифдан ошган техназор объекти, ойига

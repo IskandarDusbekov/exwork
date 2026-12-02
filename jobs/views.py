@@ -2614,4 +2614,16 @@ def user_settings(request):
         return redirect("user_settings")
     return render(request, "jobs/settings.html", {
         "nav": "settings", "nf_auto": nf_auto_of(user), "lm_auto": lm_auto_of(user), "price_source": price_source_of(user),
-        "ui_prefs": ui_prefs_of(user), "guide_auto": guide_auto, **_base_ctx(base_period_of(user))})
+        "ui_prefs": ui_prefs_of(user), "guide_auto": guide_auto, **_base_ctx(base_period_of(user)), **_tg_ctx(user)})
+
+
+def _tg_ctx(user) -> dict:
+    """Созламалардаги «Telegram» бўлими: боғланганми, хабарлар, узиш мумкинми."""
+    from django.conf import settings
+
+    from tgbot import api, services as tgs
+    from tgbot.models import TgAccount
+    if not api.enabled():
+        return {}
+    return {"tg_acc": TgAccount.objects.filter(user=user).first(), "tg_can_unlink": tgs.can_unlink(user),
+            "tg_bot": settings.TELEGRAM_BOT_NAME}

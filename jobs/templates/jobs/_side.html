@@ -38,10 +38,10 @@
   </nav>
   <div class="side-nav shrink-0 border-t border-slate-200 p-2.5">
     <div class="side-user">
-      <span class="side-ava" title="{{ user.email }}">{{ user.first_name|first|default:user.email|first|upper }}{{ user.last_name|first|upper }}</span>
+      <span class="side-ava" title="{{ user.email_shown }}">{{ user.first_name|first|default:user.email|first|upper }}{{ user.last_name|first|upper }}</span>
       <span class="side-label min-w-0 flex-1 leading-tight">
         <span class="block truncate text-sm font-semibold text-slate-800">{{ user.get_full_name|default:user.email }}</span>
-        {% if user.get_full_name %}<span class="block truncate text-xs text-slate-400">{{ user.email }}</span>{% endif %}</span>
+        {% if user.get_full_name %}<span class="block truncate text-xs text-slate-400">{{ user.email_shown }}</span>{% endif %}</span>
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}
         <button type="submit" class="side-out" title="Чиқиш" aria-label="Чиқиш">{% icon "logout" "h-5 w-5" %}</button></form>
     </div>
