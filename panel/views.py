@@ -106,11 +106,19 @@ def overview(request):
     top = sorted(counts.items(), key=lambda kv: kv[1]["jobs"], reverse=True)[:5]
     jobs = Job.objects.all()
     live_ = data.live()
+    days = int(request.GET["days"]) if request.GET.get("days") in ("7", "14", "30") else 14
+    active = data.active_users(days)
     return render(request, "panel/overview.html", _ctx(
         request, "overview", live=live_, attention=_attention(live_),
+        days=days, day_choices=(7, 14, 30),
+        auth=data.auth_days(days), auth_sum=data.auth_summary(days),
+        active=active, active_peak=max(d["count"] for d in active),
+        heat=data.activity_heatmap(28), most=data.most_active(days),
+        features=_features(),
         users_total=users.count(),
         users_new=users.filter(date_joined__gte=week).count(),
-        users_online=users.filter(last_login__gte=day).count(),
+        # аниқ: 24 соатда бирор сўров юборган (сессия), ``last_login`` эмас — у фақат паролни киритганда янгиланади
+        users_online=LoginSession.objects.filter(last_seen__gte=day).values("user").distinct().count(),
         users_inactive=users.filter(is_active=False).count(),
         works={k: data.top_level(k).count() for k in data.KINDS},
         tn_total=_tn_count(),
@@ -124,6 +132,46 @@ def overview(request):
         top=[{"user": names.get(uid), **c} for uid, c in top if uid in names and c["jobs"]],
         events=Event.objects.select_related("actor", "target")[:12],
     ))
+
+
+# Бош саҳифадаги «Функциялар»: бир тугма билан ёқиш / ўчириш (panel.conf, bool ёки open/closed танлов)
+FEATURES = (
+    ("tender_tables", "Тендер жадваллари", "ВОР, компонентлар ва сводка тугмаси (смета, объект, папка, офёрта)", "sheet"),
+    ("my_ofyorta", "«Менинг офёрталарим»", "Нархланган сметалардан офёрта тузиш (техназор)", "building"),
+    ("brand", "mhisobot.uz белгиси", "Юклаб олинадиган файл номи ва LOG листида", "tag"),
+    ("signup", "Рўйхатдан ўтиш", "Ёпиқ бўлса — ҳисобни фақат админ очади", "users"),
+)
+
+
+def _feature_on(key) -> bool:
+    from . import conf
+    v = conf.get(key)
+    return v == "open" if conf.BY_KEY[key].kind == "choice" else bool(v)
+
+
+def _features() -> list:
+    from . import conf
+    return [{"key": k, "label": l, "help": h, "icon": i, "on": _feature_on(k),
+             "default": (conf.default(k) == "open") if conf.BY_KEY[k].kind == "choice" else bool(conf.default(k))}
+            for k, l, h, i in FEATURES]
+
+
+@require_POST
+@superuser_required
+def feature_toggle(request, key):
+    """«Функциялар» картасидаги калит: ёқилган бўлса — ўчиради, ўчиқ бўлса — ёқади. Журналга ёзилади."""
+    from . import conf
+    if key not in {k for k, *_r in FEATURES}:
+        raise Http404
+    f = conf.BY_KEY[key]
+    on = not _feature_on(key)
+    value = ("open" if on else "closed") if f.kind == "choice" else on
+    for label, _old, _new in conf.save({key: value}, request.user):
+        audit(request, Event.Kind.ADMIN_SETTINGS, detail=f"{label}: {'ёқилди' if on else 'ўчирилди'}")
+    back = request.POST.get("next") or reverse("panel:overview")
+    if not url_has_allowed_host_and_scheme(back, {request.get_host()}, require_https=request.is_secure()):
+        back = reverse("panel:overview")
+    return redirect(back + "#features")
 
 
 def _usage_summary():

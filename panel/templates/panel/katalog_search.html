@@ -1,0 +1,57 @@
+{% extends "panel/base.html" %}
+{% load narx katalog_tags %}
+{% block title %}Қидирув — Каталог{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_katalog_tabs.html" %}
+<form method="get" class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm">
+  <input type="search" name="q" value="{{ q }}" autofocus placeholder="масалан: ВВГнг 3х2,5 ёки плиты 1ПК 63" class="min-w-[16rem] flex-1 rounded-lg border-slate-300 py-1.5 text-sm">
+  <select name="region" class="rounded-lg border-slate-300 py-1.5 text-sm"><option value="">ҳамма вилоят</option>{% for code, label in regions %}<option value="{{ code }}"{% if region == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="cur" class="rounded-lg border-slate-300 py-1.5 text-sm"><option value="">ҳар валюта</option>{% for code, label in currencies %}<option value="{{ code }}"{% if cur == code %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="ed" class="rounded-lg border-slate-300 py-1.5 text-sm"><option value="">ҳамма нашр</option>{% for e in editions %}<option value="{{ e.pk }}"{% if ed and ed.pk == e.pk %} selected{% endif %}>{{ e.period|default:e.title }}</option>{% endfor %}</select>
+  <button class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-slate-700">{% icon "search" "h-4 w-4 inline" %} Излаш</button>
+  <span class="w-full text-xs text-slate-500">Базада {{ total|som }} та нарх (вилояти маълум листлардан). Ҳамма сўз номда бўлиши керак; нарх — НДС'сиз, охирги тўлдирилган ой.</span>
+</form>
+
+{% if q or region or ed %}
+{% for g in groups %}
+<section class="mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="flex flex-wrap items-start gap-x-4 gap-y-1 border-b border-slate-100 px-4 py-2.5">
+    <div class="min-w-0 flex-1">
+      <div class="break-words font-semibold text-slate-900">{{ g.product.name }} <span class="font-normal text-slate-500">[{{ g.product.unit }}]</span></div>
+      <div class="text-xs text-slate-500">{{ g.region_label }} · {% if g.currency == "UZS" %}сўм{% else %}<b class="text-violet-700">{{ g.currency }}</b>{% endif %} · {{ g.edition.period|default:g.edition.title }} · {{ g.stat.firms }} завод{% if g.stat.date %} · {{ g.stat.date|date:"d.m.Y" }}{% endif %}</div>
+    </div>
+    <div class="flex flex-wrap items-baseline gap-x-4 text-sm">
+      {% if g.stat.n > 1 %}<span class="text-xs text-slate-500">паст <b class="num text-slate-900">{{ g.stat.low|kp }}</b></span>{% endif %}
+      <span class="text-xs text-slate-500">{% if g.stat.n > 1 %}медиана{% else %}нарх{% endif %} <b class="num text-base text-slate-900">{{ g.stat.mid|kp }}</b></span>
+      {% if g.stat.n > 1 %}<span class="text-xs text-slate-500">юқори <b class="num text-slate-900">{{ g.stat.high|kp }}</b></span>{% endif %}
+      {% if g.stat.spread %}<span class="rounded px-1.5 text-xs font-semibold {% if g.stat.spread > 0.3 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Энг қиммати энг арзонидан қанча юқори">фарқ {{ g.stat.spread|signed_pct }}</span>{% endif %}
+      {% if g.base %}<span class="text-xs text-slate-500">1 {{ g.base.0 }} = <b class="num text-slate-900">{{ g.base.1|kp }}</b></span>{% endif %}
+      {% if g.growth is not None %}<span class="rounded px-1.5 text-xs font-semibold {% if g.growth > 0 %}bg-rose-50 text-rose-700{% else %}bg-emerald-50 text-emerald-700{% endif %}" title="Олдинги нашрга ({{ g.prev.edition.period }}) нисбатан, медиана: {{ g.prev.mid|kp }}">{{ g.growth|signed_pct }} чоракда</span>{% endif %}
+      {% if g.stat.calc %}<span class="text-[11px] text-amber-700" title="Баъзи нархлар файлда йўқ — заводнинг НДС ставкасидан ҳисобланган">* ҳисобланган бор</span>{% endif %}
+    </div>
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-xs">
+    <thead class="text-left text-slate-400"><tr><th class="px-4 py-1 font-medium">Завод</th><th class="px-2 py-1 font-medium">НДС</th><th class="px-2 py-1 font-medium">Ойлар (НДС'сиз)</th><th class="px-2 py-1 text-right font-medium">Жорий, НДС билан</th><th class="px-2 py-1 text-right font-medium">Жорий, НДС'сиз</th><th class="px-2 py-1 font-medium">Манба</th></tr></thead>
+    <tbody class="divide-y divide-slate-50">
+      {% for o in g.offers %}
+      <tr class="{% if o.warn %}bg-amber-50{% elif o.dup %}text-slate-400{% endif %}">
+        <td class="max-w-xs px-4 py-1"><span class="break-words">{{ o.firm.name|default:"—" }}</span>{% if o.name != g.product.name %}<div class="break-words text-[11px] text-slate-400">{{ o.name }}</div>{% endif %}{% if o.warn %}<div class="text-[11px] font-medium text-amber-800">{{ o.warn }}</div>{% endif %}{% if o.dup %}<div class="text-[11px]">такрор (статистикага {% if o.warn %}кирди{% else %}кирмади{% endif %})</div>{% endif %}</td>
+        <td class="px-2 py-1">{{ o.nds|nds_pct }}</td>
+        <td class="num whitespace-nowrap px-2 py-1">{% for p in o.prices %}<span class="mr-2"><span class="text-slate-400">{{ p.0|ddmm }}</span> {{ p.2|kp }}{% if p.3 %}<sup class="text-amber-700">*</sup>{% endif %}</span>{% endfor %}</td>
+        <td class="num whitespace-nowrap px-2 py-1 text-right text-slate-500">{{ o.gross|kp }}</td>
+        <td class="num whitespace-nowrap px-2 py-1 text-right font-semibold">{{ o.net|kp }}</td>
+        <td class="whitespace-nowrap px-2 py-1"><a href="{% url 'panel:katalog_edition' o.edition_id %}?s={{ o.sheet_id }}&amp;v=xl&amp;r={{ o.row }}" class="text-sky-700 hover:underline" title="{{ o.sheet.file }}">«{{ o.sheet.sheet|truncatechars:22 }}», {{ o.row }}-қатор</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% empty %}
+<div class="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500">Топилмади.</div>
+{% endfor %}
+{% if groups|length >= 60 %}<div class="text-center text-xs text-slate-500">Биринчи 60 маҳсулот кўрсатилди — сўровни аниқроқ ёзинг.</div>{% endif %}
+{% else %}
+<div class="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">Маҳсулот номини ёзинг ёки вилоят / нашр танланг.</div>
+{% endif %}
+{% endblock %}

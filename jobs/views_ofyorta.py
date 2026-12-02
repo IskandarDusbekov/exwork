@@ -8,6 +8,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
+from panel import conf
 from panel.audit import log as audit
 from web.i18n import ui
 from web import brand as brandfile
@@ -115,6 +116,15 @@ def ofyorta_save(request, project_id=None, batch_id=None):
     doc.parts = ofyorta.sync_parts(project, parts)
     doc.name = " ".join(request.POST.get("name", "").split())[:300] or project.name[:300]
     build = request.POST.get("action") == "build"
+    if request.POST.get("action") == "tender":  # тартиб сақланади, тендер жадваллари шу тартибда юклаб олинади
+        if not any(p["include"] for p in doc.parts):
+            doc.save(update_fields=["parts", "name", "updated"])
+            if request.headers.get("X-Download") == "1":
+                return JsonResponse({"error": _("Камида битта сметани белгиланг.")}, status=400)
+            messages.error(request, _("Камида битта сметани белгиланг."))
+            return redirect(url)
+        doc.save()
+        return redirect(f"{kind}_tender_tables", project.id)
     if build:
         if not any(p["include"] for p in doc.parts):
             doc.save(update_fields=["parts", "name", "updated"])
@@ -156,3 +166,27 @@ def ofyorta_file(request, project_id=None, batch_id=None):
     name = f"Офёрта — {doc.name}.xlsx".replace("/", "-").replace("\\", "-")  # i18n: ok
     _audit_download(request, project, audit_kind, name)
     return FileResponse(open(path, "rb"), as_attachment=True, filename=brandfile.name(name))
+
+
+def tender_tables_file(request, project_id=None, batch_id=None):
+    """Папка / объект бўйича умумий тендер жадваллари (ZIP, учта Excel): офёртадаги тартиб, белгиланган сметалар
+    ва сариқ сарлавҳалар билан. Пулли режимда — киритилган сметалар учун (юклаб олиш шарти билан бир хил)."""
+    from io import BytesIO
+    from . import tender_tables
+    if not conf.get("tender_tables"):
+        raise Http404(_("Тендер жадваллари ўчирилган"))
+    project, kind, back, audit_kind = _work(request, project_id, batch_id)
+    try:
+        tables, jobs = tender_tables.work_tables(project)
+    except tender_tables.TenderTablesError as e:
+        if request.headers.get("X-Download") == "1":  # тугмадаги прогресс (fetch) — хато ойнада кўрсатилади
+            return JsonResponse({"error": str(e)}, status=400)
+        messages.error(request, str(e))
+        return redirect(back)
+    stop = gate.check(request, gate.job_items(jobs), back)
+    if stop:
+        return stop
+    data = tender_tables.zip_bytes(tables)
+    name = tender_tables.work_zip_name(project)
+    _audit_download(request, project, audit_kind, name, what="тендер жадваллари")  # i18n: ok
+    return FileResponse(BytesIO(data), as_attachment=True, filename=brandfile.name(name), content_type="application/zip")

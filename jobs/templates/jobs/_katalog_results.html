@@ -1,0 +1,62 @@
+{% load narx katalog_tags %}{% comment %} /katalog/ натижалари: тўлиқ саҳифада ва жонли қидирувда (?part=1) бир хил. {% endcomment %}
+{% if blocked %}
+  <div class="kwarn">Жуда кўп қидирув бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг.</div>
+{% else %}
+  <h2 class="kres-h">{% if searched %}«{{ q }}» — {{ total }} та маҳсулот{% else %}{% if region %}{{ region_label }}{% else %}Ҳамма вилоятлар{% endif %}: кўп сўраладиган нархлар{% endif %}</h2>
+  <div class="kcap">
+    <span class="reg">{% if region %}{{ region_label }}{% else %}Ҳамма вилоятлар — ҳар маҳсулотда энг кўп завод берган вилоят{% endif %}</span>
+    <span class="per">{{ ed.year }} йил, {{ ed.quarter }}-чорак</span>
+    {% if dates %}<span class="date">{{ dates|last|ddmm }}.{{ ed.year }} ҳолатига</span>{% endif %}
+    <span>{% if nds %}НДС билан{% else %}НДС'сиз{% endif %}, сўм</span>
+  </div>
+  {% if items %}
+  <div class="ktw"><table class="ktab">
+    <thead><tr><th class="no">№</th><th class="l">Маҳсулот</th><th class="l">Бирлик</th><th>Паст</th><th>Ўрта</th><th>Юқори</th><th>Заводлар</th>{% if prev %}<th title="{{ prev.year }} йил {{ prev.quarter }}-чоракка нисбатан">Ўзгариш</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for i in items %}{% with s=i.st %}
+      <tr class="r">
+        <td class="no">{{ forloop.counter }}</td>
+        <td class="l nm"><div class="nmx"><b title="{{ i.name }}">{{ i.name }}</b><button type="button" class="cp" data-copy="{{ i.name }}" title="Номини нусхалаш" aria-label="Номини нусхалаш">{% icon "copy" %}</button></div>
+          {% if not region or i.n_regions > 1 %}<small>{% if not region %}{{ i.region_label }}{% endif %}{% if not region and i.n_regions > 1 %} · {% endif %}{% if i.n_regions > 1 %}яна {{ i.n_regions|add:"-1" }} вилоятда бор{% endif %}</small>{% endif %}</td>
+        <td class="l u">{{ i.unit }}{% if i.currency == "USD" %} · USD{% endif %}</td>
+        {% if s.n > 1 and s.low != s.high %}
+        <td class="lo"><span class="pv"><span>{{ s.low|kp }}</span><button type="button" class="cp" data-copy="{{ s.low|copynum }}" title="Паст нархни нусхалаш" aria-label="Паст нархни нусхалаш">{% icon "copy" %}</button></span></td>
+        <td class="mid"><span class="pv"><span>{{ s.mid|kp }}</span><button type="button" class="cp" data-copy="{{ s.mid|copynum }}" title="Ўрта нархни нусхалаш" aria-label="Ўрта нархни нусхалаш">{% icon "copy" %}</button></span></td>
+        <td class="hi"><span class="pv"><span>{{ s.high|kp }}</span><button type="button" class="cp" data-copy="{{ s.high|copynum }}" title="Юқори нархни нусхалаш" aria-label="Юқори нархни нусхалаш">{% icon "copy" %}</button></span></td>
+        {% else %}
+        <td class="na">—</td>
+        <td class="mid"><span class="pv"><span>{{ s.mid|kp }}</span><button type="button" class="cp" data-copy="{{ s.mid|copynum }}" title="Нархни нусхалаш" aria-label="Нархни нусхалаш">{% icon "copy" %}</button></span></td>
+        <td class="na">—</td>
+        {% endif %}
+        <td>{% if i.firms %}<button type="button" class="kfb" aria-expanded="false" aria-controls="kd-{{ forloop.counter }}" data-toggle title="Ҳар заводнинг ойлар бўйича нархи">{{ i.firms|length }} {% icon "chevron-down" %}</button>{% else %}{{ s.firms }}{% endif %}</td>
+        {% if prev %}<td class="ch">{% if i.growth is not None %}{% if i.growth > 0.005 %}<span class="ch up" title="Олдин: {{ i.prev.mid|kp }}">▲ {{ i.growth|signed_pct }}</span>{% elif i.growth < -0.005 %}<span class="ch down" title="Олдин: {{ i.prev.mid|kp }}">▼ {{ i.growth|signed_pct }}</span>{% else %}<span class="knote">0%</span>{% endif %}{% else %}<span class="knote">янги</span>{% endif %}</td>{% endif %}
+      </tr>
+      {% if i.firms %}
+      <tr class="d" id="kd-{{ forloop.counter }}" hidden><td colspan="{% if prev %}8{% else %}7{% endif %}">
+        <table class="kft">
+          <thead><tr><th>Завод</th><th>НДС</th>{% for d in i.dates %}<th title="Каталогдаги нарх устуни">{{ d|ddmm }}</th>{% endfor %}<th>{% if nds %}НДС'сиз{% else %}НДС билан{% endif %}</th></tr></thead>
+          <tbody>
+            {% for f in i.firms %}{% with cur=f.date|date:"Y-m-d" %}
+            <tr>
+              <td>{{ f.firm }}</td>
+              <td>{{ f.nds|nds_pct }}</td>
+              {% for c in f.cols %}<td class="{% if c and c.0 == cur %}cur{% else %}old{% endif %}">{% if c %}{% if nds %}{% with v=c.1 %}<span class="cell">{{ v|kp }}{% if c.0 == cur %}<button type="button" class="cp" data-copy="{{ v|copynum }}" title="Нархни нусхалаш" aria-label="Нархни нусхалаш">{% icon "copy" %}</button>{% endif %}</span>{% endwith %}{% else %}<span class="cell">{{ c.2|kp }}{% if c.0 == cur %}<button type="button" class="cp" data-copy="{{ c.2|copynum }}" title="Нархни нусхалаш" aria-label="Нархни нусхалаш">{% icon "copy" %}</button>{% endif %}</span>{% endif %}{% else %}—{% endif %}</td>{% endfor %}
+              <td class="old">{% if nds %}{{ f.net|kp }}{% else %}{{ f.gross|kp }}{% endif %}</td>
+            </tr>{% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </td></tr>
+      {% endif %}
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  <div class="kempty"><h2>Топилмади</h2><p class="knote">Қисқароқ ёзиб кўринг (масалан, «ввгнг 3х2,5» ўрнига «ввгнг») ёки «Ҳамма вилоятлар»ни танланг.</p></div>
+  {% endif %}
+  {% if searched and total > items|length %}
+  <div class="kmore">Биринчи {{ items|length }} таси кўрсатилди ({{ total }} тадан). Номни аниқроқ ёзинг — масалан, ўлчами билан.{% if not user.is_authenticated %} Ёки <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">кириб</a>, {{ limit_user }} тагача кўринг.{% endif %}</div>
+  {% elif not searched and kpi %}
+  <p class="kmore">Бу — намуна. Керакли маҳсулот номини юқорига ёзинг: каталогда {{ kpi.products|som }} та маҳсулот, {{ kpi.firms|som }} та завод, {{ kpi.regions }} та вилоят бор.</p>
+  {% endif %}
+{% endif %}

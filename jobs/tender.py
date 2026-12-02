@@ -47,6 +47,9 @@ PARAMS = [
      "солиштирилади.", "та", 2, 1, 100, "Текширувлар"),  # i18n: ok
     ("norm_in_cost", "Норма фарқини харажатга қўшиш", "Ёқилса — ҳажм кам ёзилган ресурсларнинг етишмаган қисми "  # i18n: ok
      "харажатга қўшилади (кўп ёзилгани — айрилади).", "", 0, 0, 1, "Текширувлар"),  # i18n: ok
+    ("katalog", "Завод нархлари каталоги билан солиштириш", "Ёқилса — материал, кабель ва ускуналар нархи «Завод "  # i18n: ok
+     "нархлари каталоги»даги шу вилоят заводлари нархи билан солиштирилади (фақат далил — фойда ҳисобига кирмайди).",  # i18n: ok
+     "", 1, 0, 1, "Текширувлар"),  # i18n: ok
     ("cost_I", "Иш ҳақи — ҳақиқий харажат", "Қурувчи амалда смета (бозор) нархининг неча фоизини сарфлайди.",  # i18n: ok
      "%", 100, 0, 300, "Ҳақиқий харажат"),  # i18n: ok
     ("cost_J", "Машина ва механизмлар — ҳақиқий харажат", "", "%", 100, 0, 300, "Ҳақиқий харажат"),  # i18n: ok
@@ -57,6 +60,7 @@ PARAMS = [
      "неча фоизи амалда харажат бўлади (қолгани — фойда).", "%", 100, 0, 300, "Ҳақиқий харажат"),  # i18n: ok
 ]
 PARAM_KEYS = {p[0]: p for p in PARAMS}
+BOOL_PARAMS = {"norm_in_cost", "katalog"}
 
 
 # ===================== созламалар =====================
@@ -86,7 +90,7 @@ def parse_params(post) -> dict:
     """Панел формасидан: сон (вергул ҳам) ва чегарада. Хато — ValueError (қайси майдон)."""
     out = {}
     for key, label, _h, unit, default, lo, hi, _g in PARAMS:
-        if key == "norm_in_cost":
+        if key in BOOL_PARAMS:
             out[key] = 1 if post.get(key) else 0
             continue
         raw = str(post.get(key, "")).strip().replace(" ", "").replace(",", ".")
@@ -234,6 +238,72 @@ def _periods(data) -> List[str]:
     return sorted({period_label(d["period"]) for d in data if d["mode"] == "res" and d["period"]} - {""})
 
 
+# ===================== завод нархлари каталоги =====================
+FACTORY_CATS = ("K", "L", "M")
+
+
+def _region_of(d) -> str:
+    return ((d["period"] or {}).get("region") or (d["job"].base_period or {}).get("region") or "")
+
+
+def _katalog(data, out_k: float) -> Optional[dict]:
+    """Материал / кабель / ускуна: смета нархи ↔ шу вилоят заводлари нархи (``katalog.match``, параметр бўйича).
+    Фақат аниқ мос («номи бир хил» ёки «параметрлари бир хил») жамга киради; нархи ``out_k`` баравардан кўп фарқ
+    қилгани — кўпинча бирлик хатоси — алоҳида саналади. Фойда ҳисобига қўшилмайди."""
+    from katalog import match as M
+    ed = M.latest_edition()
+    if ed is None:
+        return None
+    from resbase.regions import REGION_LABELS
+    grouped, regions, mat_sum, n_mat = {}, set(), 0.0, 0
+    n_partial = n_susp = 0
+    for d in data:
+        region = _region_of(d)
+        mats = [it for it in d["items"] if it["cat"] in FACTORY_CATS and it["tp"] and it["tp"] > 1 and not it["susp"]]
+        n_mat += len(mats)
+        mat_sum += sum(it["ta"] or 0 for it in mats)
+        if not region or not mats:
+            continue
+        regions.add(region)
+        rep = M.compare_rows([{"row": it["row"], "name": it["name"], "unit": it["unit"], "price": it["tp"],
+                               "qty": it["qty"] or None, "amount": it["ta"]} for it in mats], region=region, edition=ed)
+        for it, x in zip(mats, rep["rows"]):
+            st, m = x.get("stat"), x.get("match")
+            if not st:
+                continue
+            if m["quality"] == "partial":
+                n_partial += 1
+                continue
+            k = max(it["tp"] / st["mid"], st["mid"] / it["tp"])
+            if k > out_k:
+                n_susp += 1
+                continue
+            first = m["used"][0]["offer"]
+            key = (it["name"].upper(), it["unit"].upper(), it["tp"], region)
+            g = grouped.setdefault(key, {
+                "name": it["name"], "unit": it["unit"], "tp": it["tp"], "qty": 0.0, "ta": 0.0, "low": st["low"],
+                "mid": st["mid"], "high": st["high"], "firms": x["firms"], "pos": x["pos"], "pct": x["diff"] * 100,
+                "quality": m["quality"], "product": m["used"][0]["product"].name, "region": REGION_LABELS.get(region, region),
+                "firm": first.firm.name if first.firm_id else "", "date": first.date})
+            g["qty"] += it["qty"] or 0
+            g["ta"] += it["ta"] or 0
+    rows = list(grouped.values())
+    for g in rows:
+        g["fa"] = g["mid"] * g["qty"]
+        g["gap"] = g["ta"] - g["fa"]
+    cheap = sorted((g for g in rows if g["pos"] == "low"), key=lambda g: g["gap"])
+    dear = sorted((g for g in rows if g["pos"] == "high"), key=lambda g: -g["gap"])
+    within = [g for g in rows if g["pos"] == "in"]
+    sure_t = sum(g["ta"] for g in rows)
+    return {"edition": ed.period or ed.title, "regions": sorted(REGION_LABELS.get(r, r) for r in regions),
+            "n_mat": n_mat, "n": len(rows), "n_partial": n_partial, "n_susp": n_susp, "mat_sum": mat_sum,
+            "tender": sure_t, "factory": sum(g["fa"] for g in rows), "gap": sum(g["gap"] for g in rows),
+            "coverage": sure_t / mat_sum * 100 if mat_sum else 0,
+            "cheap": cheap[:15], "dear": dear[:10], "n_cheap": len(cheap), "n_dear": len(dear), "n_within": len(within),
+            "cheap_gap": sum(g["gap"] for g in cheap), "dear_gap": sum(g["gap"] for g in dear),
+            "no_region": any(not _region_of(d) for d in data if d["items"])}
+
+
 # ===================== ҳисоб =====================
 def _svodka(x: Dict[str, float], pct: dict) -> dict:
     """Сметадаги сводка формулалари (core.svodka) — сумма бўйича: тўғри харажат, прочие, суғурта, НДСсиз."""
@@ -311,6 +381,8 @@ def analyse(jobs: List[Job], rise: float = 0) -> dict:
         else:
             grouped[k] = dict(x)
     suspicious = sorted(grouped.values(), key=lambda x: -abs((x["ta"] or 0) - (x["rp"] or 0) * (x["qty"] or 0)))
+
+    factory = _katalog(data, out_k) if p.get("katalog") else None
 
     coef = {c: p[f"cost_{c}"] / 100 * _factor_mult(factors, c) for c in CATS}
     prochie_coef = p["cost_prochie"] / 100 * _factor_mult(factors, "prochie")
@@ -455,6 +527,15 @@ def analyse(jobs: List[Job], rise: float = 0) -> dict:
         bad.append({"title": _("{0} та ресурснинг сметада нархи йўқ").format(missing['n']),
                     "text": _("Уларнинг харажати тўланмайди деб ҳисобланди — ҳужжатдан аниқлаштиринг."),
                     "amount": -missing["amount"]})
+    if factory and factory["cheap"]:
+        bad.append({"title": _("{0} та материал завод нархидан арзон ёзилган").format(factory["n_cheap"]),
+                    "text": _("Сметадаги нарх шу вилоят заводларининг энг паст нархидан ҳам паст (НДС'сиз, «Завод нархлари "
+                              "каталоги»). Материални шу нархга топиш қийин."),
+                    "amount": factory["cheap_gap"]})
+    if factory and factory["dear"]:
+        good.append({"title": _("{0} та материал завод нархидан қиммат ёзилган").format(factory["n_dear"]),
+                     "text": _("Сметадаги нарх шу вилоят заводларининг энг юқори нархидан ҳам юқори — бу қисмда захира бор."),
+                     "amount": factory["dear_gap"]})
     if gain_rows and not good:
         good.append({"title": _("{0} та ресурс бозордан қиммат ёзилган").format(len(gain_rows)),
                      "text": _("Бу ресурсларда фойда бор."), "amount": sum(g["diff"] for g in gain_rows)})
@@ -500,7 +581,7 @@ def analyse(jobs: List[Job], rise: float = 0) -> dict:
         factors_visible=[f for f in factors if f["visible"] and f["user_text"]],
         factors_hidden=any(not f["visible"] for f in factors),
         thresholds={"good": p["good_margin"], "min": p["min_margin"]},
-        modes=sorted({d["mode"] for d in data if d["mode"]}), periods=_periods(data),
+        modes=sorted({d["mode"] for d in data if d["mode"]}), periods=_periods(data), factory=factory,
         js={"rev": revenue, "cost": cost_now, "good": p["good_margin"], "min": p["min_margin"],
             "reserve": reserve, "reserve_min": reserve_min, "weak": weak, "verdicts": texts},
     )

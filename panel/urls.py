@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import (views, views_access, views_help, views_lm, views_mail, views_memo, views_narx,
+from . import (views, views_access, views_help, views_katalog, views_lm, views_mail, views_memo, views_narx,
                views_blog, views_seo, views_site,
                views_settings, views_support, views_tender, views_tn, views_track, views_usage, views_billing, views_news, views_pages, views_tizim)
 
@@ -9,6 +9,7 @@ app_name = "panel"
 urlpatterns = [
     path("", views.overview, name="overview"),
     path("live/", views.live, name="live"),
+    path("feature/<str:key>/", views.feature_toggle, name="feature_toggle"),
     path("stats/", views.stats, name="stats"),
     path("speed/", views.speed, name="speed"),
     path("tizim/", views_tizim.tizim_page, name="tizim"),
@@ -85,6 +86,24 @@ urlpatterns = [
     path("log/", views.log, name="log"),
     path("access/", views_access.access_page, name="access"),
     path("errors/", views.errors, name="errors"),
+    path("katalog/", views_katalog.katalog_list, name="katalog"),
+    path("katalog/upload/", views_katalog.katalog_upload, name="katalog_upload"),
+    path("katalog/narx/", views_katalog.katalog_narx, name="katalog_narx"),
+    path("katalog/p/<int:pk>/", views_katalog.katalog_product, name="katalog_product"),
+    path("katalog/search/", views_katalog.katalog_search, name="katalog_search"),
+    path("katalog/smeta/", views_katalog.katalog_smeta, name="katalog_smeta"),
+    path("katalog/stats/", views_katalog.katalog_stats, name="katalog_stats"),
+    path("katalog/clean/", views_katalog.katalog_clean, name="katalog_clean"),
+    path("katalog/clean/files/", views_katalog.katalog_clean_files, name="katalog_clean_files"),
+    path("katalog/clean/offers/", views_katalog.katalog_clean_offers, name="katalog_clean_offers"),
+    path("katalog/<int:pk>/", views_katalog.katalog_edition, name="katalog_edition"),
+    path("katalog/<int:pk>/status/", views_katalog.katalog_status, name="katalog_status"),
+    path("katalog/<int:pk>/region/", views_katalog.katalog_region, name="katalog_region"),
+    path("katalog/<int:pk>/period/", views_katalog.katalog_period, name="katalog_period"),
+    path("katalog/<int:pk>/public/", views_katalog.katalog_public, name="katalog_public"),
+    path("katalog/<int:pk>/retry/", views_katalog.katalog_retry, name="katalog_retry"),
+    path("katalog/<int:pk>/delete/", views_katalog.katalog_delete, name="katalog_delete"),
+    path("katalog/sheet/<int:pk>/xl/", views_katalog.katalog_sheet_xl, name="katalog_sheet_xl"),
     path("narx/", views_narx.narx_list, name="narx"),
     path("narx/i/<int:pk>/", views_narx.narx_item, name="narx_item"),
     path("narx/i/<int:pk>/edit/", views_narx.narx_item_edit, name="narx_item_edit"),

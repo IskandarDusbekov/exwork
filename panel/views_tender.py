@@ -16,7 +16,7 @@ def _groups(values: dict) -> dict:
     out = {}
     for key, label, help_, unit, default, lo, hi, group in tender.PARAMS:
         out.setdefault(group, []).append({"key": key, "label": label, "help": help_, "unit": unit, "default": default,
-                                          "value": values.get(key, default), "bool": key == "norm_in_cost",
+                                          "value": values.get(key, default), "bool": key in tender.BOOL_PARAMS,
                                           "changed": float(values.get(key, default)) != float(default)})
     return out
 

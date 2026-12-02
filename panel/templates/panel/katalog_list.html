@@ -1,0 +1,125 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Завод нархлари каталоги — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_katalog_tabs.html" %}
+
+<div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Нархлар</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.offers|som }}</div><div class="text-[11px] text-slate-400">қидирувга кирадиганлари</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Маҳсулотлар</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.products|som }}</div><div class="text-[11px] text-slate-400">номи + бирлиги бўйича</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Заводлар</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.firms|som }}</div><div class="text-[11px] text-slate-400">ҳар бирининг НДС ставкаси</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Вилоятлар</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.regions }} <span class="text-base font-normal text-slate-400">/ 14</span></div><div class="text-[11px] text-slate-400">нархи бор</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Нашрлар</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.editions }}</div><div class="text-[11px] text-slate-400">чораклар бўйича</div></div>
+</div>
+
+<div class="mb-4 grid gap-4 lg:grid-cols-5">
+  {% if can_act %}
+  <form id="k-up" method="post" action="{% url 'panel:katalog_upload' %}" enctype="multipart/form-data" class="lg:col-span-3">{% csrf_token %}
+    <label id="k-drop" class="flex h-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white px-6 py-8 text-center shadow-sm transition-colors hover:border-sky-400 hover:bg-sky-50/40">
+      <span class="grid h-12 w-12 place-items-center rounded-full bg-sky-100 text-sky-700">{% icon "upload" "h-6 w-6" %}</span>
+      <span class="text-base font-semibold text-slate-900">Каталог файлини шу ерга ташланг ёки танланг</span>
+      <span class="max-w-lg text-xs text-slate-500">.xls / .xlsx ёки ZIP / RAR / 7z архив (ичма-ич ҳам), бир неча файл бир йўла (энг кўпи {{ max_files }} та). Ҳар файлнинг ҳар листи алоҳида ўқилади, вилоят лист номидан аниқланади — аниқланмаса ўзингиз танлайсиз.</span>
+      <input id="k-file" type="file" name="file" multiple required accept=".xls,.xlsx,.xlsm,.zip,.rar,.7z" class="sr-only">
+      <span id="k-names" class="hidden max-w-lg break-words text-sm font-medium text-slate-700"></span>
+      <span id="k-bar" class="hidden h-2 w-full max-w-md overflow-hidden rounded-full bg-slate-200"><span class="block h-full w-0 rounded-full bg-sky-600 transition-all"></span></span>
+      <span id="k-msg" class="text-xs text-slate-500"></span>
+      <noscript><button class="rounded-lg bg-slate-900 px-3.5 py-1.5 text-sm font-semibold text-white">Юклаш</button></noscript>
+    </label>
+  </form>
+  {% endif %}
+  <section class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm {% if can_act %}lg:col-span-2{% else %}lg:col-span-5{% endif %}">
+    <div class="mb-1 flex items-baseline gap-2"><span class="text-sm font-semibold text-slate-900">Вилоятлар бўйича нархлар</span>
+      {% if ov_ed %}<span class="truncate text-[11px] text-slate-400">{{ ov_ed.period|default:ov_ed.title }}</span>{% endif %}
+      <a href="{% url 'panel:katalog_stats' %}" class="ml-auto shrink-0 text-xs text-sky-700 hover:underline">Статистика →</a></div>
+    {% if ov %}
+    <svg class="k-map h-auto w-full" viewBox="-6 -6 {{ ov.width|add:12 }} {{ ov.height|add:12 }}" role="img" aria-label="Вилоятлар бўйича нархлар">
+      {% for x in ov.regions %}<a href="{% url 'panel:katalog_stats' %}?r={{ x.code }}"><title>{{ x.label }}: {{ x.offers }} та нарх, {{ x.firms }} та завод</title><path d="{{ x.path }}" fill="{{ x.color }}" fill-rule="evenodd"/></a>{% endfor %}
+      {% for x in ov.regions %}{% if not x.small and x.offers %}<text x="{{ x.cx }}" y="{{ x.cy|add:6 }}" text-anchor="middle" font-size="17" font-weight="600" fill="{{ x.ink }}" stroke="{{ x.color }}" stroke-width="3" class="num">{{ x.offers|som }}</text>{% endif %}{% endfor %}
+    </svg>
+    <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+      {% for x in ov.rank|slice:":5" %}<a href="{% url 'panel:katalog_stats' %}?r={{ x.code }}" class="hover:underline">{{ x.short }} <b class="num text-slate-700">{{ x.offers|som }}</b></a>{% endfor %}
+    </div>
+    <style>.k-map path { stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; transition: opacity .12s; } .k-map a:hover path { opacity: .8; } .k-map text { pointer-events: none; paint-order: stroke; }</style>
+    {% else %}<p class="py-6 text-center text-sm text-slate-500">Ҳали нарх йўқ.</p>{% endif %}
+  </section>
+</div>
+
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="border-b border-slate-100 px-4 py-2.5 text-sm font-semibold">Нашрлар</div>
+  {% if editions %}
+  <div class="divide-y divide-slate-100">
+    {% for e in editions %}
+    <a href="{% url 'panel:katalog_edition' e.pk %}" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg {% if e.status == 'ready' %}bg-emerald-100 text-emerald-700{% elif e.status == 'review' %}bg-amber-100 text-amber-700{% elif e.status == 'reading' %}bg-sky-100 text-sky-700{% else %}bg-rose-100 text-rose-700{% endif %}">{% if e.status == 'reading' %}{% icon "loader" "h-5 w-5 animate-spin" %}{% elif e.status == 'failed' %}{% icon "alert" "h-5 w-5" %}{% else %}{% icon "database" "h-5 w-5" %}{% endif %}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block break-words font-medium text-slate-900">{{ e.title }}{% if e.public %} <span class="ml-1 rounded bg-emerald-50 px-1.5 py-0.5 align-middle text-[11px] font-semibold text-emerald-700" title="Сайтдаги /katalog/ қидирувида очиқ">сайтда очиқ</span>{% endif %}</span>
+        <span class="block text-xs text-slate-500">{{ e.period|default:"давр аниқланмаган" }} · {{ e.n_sheets }} лист · {% if e.created_by %}{{ e.created_by.get_full_name|default:e.created_by.email }}, {% endif %}{{ e.created|date:"d.m.Y H:i" }}{% if e.note %} · {{ e.note }}{% endif %}</span>
+        {% if e.regions_set %}<span class="mt-0.5 block truncate text-[11px] text-slate-400">{{ e.regions_set|join:" · " }}</span>{% endif %}
+      </span>
+      <span class="text-right">
+        <span class="num block text-lg font-semibold text-slate-900">{{ e.n_offers|som }}</span>
+        {% if e.status == "ready" %}<span class="text-[11px] font-semibold text-emerald-700">тайёр</span>
+        {% elif e.status == "review" %}<span class="text-[11px] font-semibold text-amber-700">{{ e.n_need }} листга вилоят танланг</span>
+        {% elif e.status == "reading" %}<span class="text-[11px] font-semibold text-sky-700">ўқилмоқда…</span>
+        {% else %}<span class="text-[11px] font-semibold text-rose-700">ўқиб бўлмади</span>{% endif %}
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}<div class="px-4 py-10 text-center text-sm text-slate-500">Ҳали каталог юкланмаган.</div>{% endif %}
+</section>
+
+<details class="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-relaxed text-slate-600 shadow-sm">
+  <summary class="cursor-pointer text-sm font-semibold text-slate-900">Бир неча нарх келса нима бўлади</summary>
+  <ul class="mt-2 list-disc space-y-0.5 pl-4">
+    <li><b>Бир қаторда бир неча ой</b> (01.05 / 01.06 / 01.07) — ҳаммаси сақланади; «жорий» нарх — охирги тўлдирилган ой. «-» — шу ойда нарх йўқ.</li>
+    <li><b>Бир маҳсулотни бир неча завод</b> берса — ҳар бири алоҳида; қидирувда паст / медиана / юқори ва ҳар заводнинг нархи кўринади. Ўртачаланмайди, ўчирилмайди.</li>
+    <li><b>НДС</b> — ҳар заводнинг ўз ставкаси. Бир нархи йўқ бўлса — ставкадан ҳисобланади ва белгиланади; иккаласи бор, лекин мос келмаса — огоҳлантириш.</li>
+    <li><b>Такрор</b>: шу завод шу листда шу маҳсулотни икки марта берса — нархи бир хил бўлса статистикага бир марта, фарқ қилса — «зиддият» белгиси билан иккаласи.</li>
+    <li><b>Валюта</b>: доллардаги листлар сўм нархлари билан аралашмайди. <b>Бирлик</b>: «км» нархи ёнида 1 м нархи.</li>
+    <li><b>Чораклар</b>: ҳар нашр — ўз чораги; қидирувда олдинги чоракка нисбатан ўсиш фоизи.</li>
+  </ul>
+</details>
+
+{% if can_act %}
+<script>
+(function () {
+  var form = document.getElementById("k-up"), drop = document.getElementById("k-drop"), input = document.getElementById("k-file");
+  var names = document.getElementById("k-names"), bar = document.getElementById("k-bar"), msg = document.getElementById("k-msg");
+  var busy = false;
+  function send(files) {
+    if (busy || !files || !files.length) return;
+    busy = true;
+    var fd = new FormData();
+    fd.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
+    var list = [];
+    for (var i = 0; i < files.length; i++) { fd.append("file", files[i]); list.push(files[i].name); }
+    names.textContent = list.join(", "); names.classList.remove("hidden");
+    bar.classList.remove("hidden"); msg.textContent = "Юкланмоқда…"; msg.className = "text-xs text-slate-500";
+    var x = new XMLHttpRequest();
+    x.open("POST", form.action);
+    x.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+    x.upload.onprogress = function (e) {
+      if (!e.lengthComputable) return;
+      var p = Math.round(100 * e.loaded / e.total);
+      bar.firstElementChild.style.width = p + "%";
+      msg.textContent = p < 100 ? "Юкланмоқда: " + p + "%" : "Сақланмоқда…";
+    };
+    x.onload = function () {
+      var d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 200 && d.url) { msg.textContent = "Юкланди — ўқиш бошланди"; location.href = d.url; return; }
+      busy = false; bar.classList.add("hidden");
+      msg.textContent = d.error || "Юклаб бўлмади"; msg.className = "text-xs font-medium text-rose-700";
+    };
+    x.onerror = function () { busy = false; msg.textContent = "Тармоқ хатоси — қайта уриниб кўринг"; msg.className = "text-xs font-medium text-rose-700"; };
+    x.send(fd);
+  }
+  input.addEventListener("change", function () { send(input.files); });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("border-sky-500", "bg-sky-50"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("border-sky-500", "bg-sky-50"); }); });
+  drop.addEventListener("drop", function (e) { send(e.dataTransfer.files); });
+})();
+</script>
+{% endif %}
+{% endblock %}

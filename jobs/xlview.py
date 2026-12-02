@@ -312,11 +312,12 @@ def _values(path: Path, title: str, cells: set) -> dict:
 def render(path: Path, sheet: Optional[str] = None, default: Optional[str] = None,
            fallback: Optional[Path] = None, red: frozenset = frozenset(), red_sheet: Optional[str] = None,
            yellow: frozenset = frozenset(), mask: Optional[dict] = None,
-           max_rows: int = MAX_ROWS) -> dict:
+           max_rows: int = MAX_ROWS, col_attr: bool = False) -> dict:
     """``sheet`` → ``default`` → faol list. ``fallback`` — natijasi yo'q formulalar qiymati shu fayldan
     (bir xil list va katak). ``red`` — qizil kataklar (``"G15"``), ``red_sheet`` listida (None — faol list).
     ``mask`` — ochilmagan smeta (``billing.lock.sheet_mask``): yashiriladigan kataklardagi son va matndagi pul
     soxtasiga almashadi (``xs-lk`` — xira). Haqiqiy qiymat HTML'ga umuman yozilmaydi."""
+    # col_attr: har katakda data-c (Excel ustun raqami) — katalogda o'qilgan ustunlarni bo'yash uchun
     # файл аввал хотирага: openpyxl уни ўқиш давомида (катта сметада ~10 с) очиқ ушлайди ва шу пайт смета­чининг
     # ўзгариши натижа файлини алмаштира олмасди (Windows)
     wb = load_workbook(io.BytesIO(Path(path).read_bytes()), data_only=True, keep_links=False)
@@ -414,6 +415,8 @@ def render(path: Path, sheet: Optional[str] = None, default: Optional[str] = Non
                 if hidden:
                     cls = f"{cls} xs-lk".strip()
                 attrs = f' class="{cls}"' if cls else ""
+                if col_attr:
+                    attrs += f' data-c="{c}"'
                 cs = sum(1 for x in range(c, c2 + 1) if x in col_set)
                 rs = sum(1 for x in range(r, min(r2, last_r) + 1) if x in row_set)
                 if cs > 1:

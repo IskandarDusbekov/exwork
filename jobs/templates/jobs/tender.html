@@ -207,6 +207,49 @@
 </details>
 {% endif %}
 
+{# ---- завод нархлари каталоги ---- #}
+{% if r.factory %}{% with f=r.factory %}
+<details class="td-card td-sum mb-4" {% if f.n_cheap %}open{% endif %}>
+  <summary class="flex flex-wrap items-center gap-2 px-5 py-4">
+    {% icon "database" "h-5 w-5 text-sky-600" %}<h2 class="font-semibold text-slate-900">Завод нархлари билан текширув</h2>
+    <span class="text-sm text-slate-500">— {% if f.n %}{{ f.n }} та материал заводлар нархи билан солиштирилди{% else %}мос материал топилмади{% endif %} · {{ f.edition }}</span>
+    <span class="td-chev ml-auto text-slate-400">{% icon "chevron-down" "h-4 w-4" %}</span></summary>
+  <div class="border-t border-slate-100 px-5 py-4">
+    {% if f.n %}
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div><div class="td-kpi-l">Текширилган улуш</div><div class="td-kpi-v">{{ f.coverage|floatformat:0 }}%</div><div class="text-xs text-slate-500">материаллар суммасидан</div></div>
+      <div><div class="td-kpi-l">Сметада</div><div class="td-kpi-v">{{ f.tender|som0 }}</div><div class="text-xs text-slate-500">шу {{ f.n }} та материал</div></div>
+      <div><div class="td-kpi-l">Заводлар нархида</div><div class="td-kpi-v">{{ f.factory|som0 }}</div><div class="text-xs text-slate-500">медиана, НДС'сиз</div></div>
+      <div><div class="td-kpi-l">Фарқ</div><div class="td-kpi-v {% if f.gap < 0 %}text-rose-600{% else %}text-emerald-700{% endif %}">{% if f.gap > 0 %}+{% endif %}{{ f.gap|som0 }}</div><div class="text-xs text-slate-500">{% if f.gap < 0 %}смета заводлардан арзон{% else %}смета заводлардан қиммат{% endif %}</div></div>
+    </div>
+    <p class="mt-3 text-xs text-slate-500">Заводлар оралиғида: <b>{{ f.n_within }}</b> та · энг паст нархидан ҳам арзон: <b class="text-rose-700">{{ f.n_cheap }}</b> та · энг юқорисидан ҳам қиммат: <b class="text-emerald-700">{{ f.n_dear }}</b> та{% if f.n_partial %} · қисман мос (баъзи белги ёзилмаган, ҳисобга олинмади): {{ f.n_partial }} та{% endif %}{% if f.n_susp %} · нархи бир неча баравар фарқ қилгани (бирлик хатоси бўлиши мумкин): {{ f.n_susp }} та{% endif %}.</p>
+    {% else %}
+    <p class="text-sm text-slate-500">Сметадаги материаллар каталогда тури ва ўлчами (марка, кесим, диаметр …) бўйича аниқ мос топилмади{% if f.no_region %} ёки сметанинг вилояти кўрсатилмаган{% endif %}.</p>
+    {% endif %}
+  </div>
+    {% if f.cheap %}
+  <div class="border-t border-slate-100 px-5 pt-3 text-sm font-semibold text-rose-700">Сметада заводлардан арзон</div>
+  <div class="overflow-x-auto"><table class="td-table">
+    <thead><tr><th class="min-w-[16rem]">Материал</th><th class="r">Миқдор</th><th class="r">Смета нархи</th><th class="r">Заводлар: паст · медиана · юқори</th><th class="r">Фарқ</th><th class="r">Сумма фарқи</th></tr></thead>
+    <tbody>{% for g in f.cheap %}<tr>
+      <td><div class="font-medium text-slate-800">{{ g.name }}</div><div class="text-xs text-slate-400">{{ g.unit }} · {{ g.region }} · {{ g.firms }} та завод{% if g.firm %}, масалан «{{ g.firm|truncatechars:40 }}»{% endif %}{% if g.date %}, {{ g.date|date:"d.m.Y" }}{% endif %}</div></td>
+      <td class="r">{{ g.qty|som }}</td><td class="r">{{ g.tp|som }}</td><td class="r text-slate-600">{{ g.low|som }} · <b class="text-slate-800">{{ g.mid|som }}</b> · {{ g.high|som }}</td>
+      <td class="r text-rose-600">{{ g.pct|floatformat:0 }}%</td><td class="r font-semibold text-rose-600">{{ g.gap|som0 }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  {% if f.dear %}
+  <div class="border-t border-slate-100 px-5 pt-3 text-sm font-semibold text-emerald-700">Сметада заводлардан қиммат</div>
+  <div class="overflow-x-auto"><table class="td-table">
+    <thead><tr><th class="min-w-[16rem]">Материал</th><th class="r">Миқдор</th><th class="r">Смета нархи</th><th class="r">Заводлар: паст · медиана · юқори</th><th class="r">Фарқ</th><th class="r">Сумма фарқи</th></tr></thead>
+    <tbody>{% for g in f.dear %}<tr>
+      <td><div class="font-medium text-slate-800">{{ g.name }}</div><div class="text-xs text-slate-400">{{ g.unit }} · {{ g.region }} · {{ g.firms }} та завод{% if g.date %}, {{ g.date|date:"d.m.Y" }}{% endif %}</div></td>
+      <td class="r">{{ g.qty|som }}</td><td class="r">{{ g.tp|som }}</td><td class="r text-slate-600">{{ g.low|som }} · <b class="text-slate-800">{{ g.mid|som }}</b> · {{ g.high|som }}</td>
+      <td class="r text-emerald-700">+{{ g.pct|floatformat:0 }}%</td><td class="r font-semibold text-emerald-700">+{{ g.gap|som0 }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</details>
+{% endwith %}{% endif %}
+
 {% if r.suspicious %}
 <details class="td-card td-sum mb-4">
   <summary class="flex flex-wrap items-center gap-2 px-5 py-4">
@@ -266,6 +309,7 @@
     {% if "smeta" in r.modes %}<li>Бозор нархлари — смета нархланган ресурс файли (RES) ва ресурс базаси.</li>{% endif %}
     {% if "res" in r.modes %}<li>Смета нархлари — смета нархланган ресурс файли; бозор нархлари — ресурс базаси{% if r.periods %} ({{ r.periods|join:", " }}){% endif %}, бошқа сметалардан йиғилган ўртача (медиана) нархлар.</li>{% endif %}
     <li>Сводка (транспорт, прочие затраты, суғурта) — сметадаги фоизлар билан; НДС ҳисобга кирмайди — у фойда эмас.</li>
+    {% if r.factory %}<li>Завод нархлари — «Каталог цен» ({{ r.factory.edition }}{% if r.factory.regions %}, {{ r.factory.regions|join:", " }}{% endif %}): материал тури ва ўлчами (марка, кесим, диаметр …) бир хил бўлгандагина солиштирилади; бирлиги ўгирилади (км → м). Фақат далил — фойда ҳисобига кирмайди.</li>{% endif %}
     {% if r.norms_checked %}<li>Ҳажм — базадаги бошқа сметаларда шу иш учун энг кўп ишлатилган норма билан солиштирилди.</li>{% endif %}
     {% for f in r.factors_visible %}<li>{{ f.user_text }}</li>{% endfor %}
     {% if r.factors_hidden %}<li>Қурилиш амалиётидаги тажриба омиллари ҳисобга олинган.</li>{% endif %}

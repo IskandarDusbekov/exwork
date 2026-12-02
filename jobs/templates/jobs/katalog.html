@@ -1,0 +1,195 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo katalog_tags %}
+{% comment %} Очиқ «Нархлар каталоги» (/katalog/): қидирув — чорак, вилоят; жадвал: нарх, заводлар, нусхалаш; бошида Тошкент шаҳри.
+jobs/views_katalog.py. Файлни юклаб олиш йўқ — фақат қидирув. {% endcomment %}
+{% block seo %}{% url 'katalog_public' as here %}{% seo_head title=_("Қурилиш материаллари нархлари каталоги — mhisobot") canonical=here description=description %}{% endblock %}
+{% block css %}
+  .kf { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid var(--line); background: rgb(251 252 252 / .97); backdrop-filter: blur(6px); }
+  .kf-in { display: grid; gap: 12px; padding-block: 16px 14px; }
+  .ktop { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .ktop h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; }
+  .ktop span { font-size: 13.5px; color: var(--mute); }
+  .kq { display: flex; gap: 8px; }
+  .kq input { flex: 1; min-width: 0; height: 54px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; padding: 0 16px; font: 500 17px var(--ff); color: var(--ink); outline: none; }
+  .kq input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+  .kq .btn { height: 54px; }
+  .kopts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; font-size: 14px; }
+  .kopt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .kopt > span { font: 600 12px var(--fm); letter-spacing: .05em; text-transform: uppercase; color: var(--mute); margin-right: 2px; }
+  .kchip { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border: 1px solid var(--line-2); background: #fff; font-weight: 500; color: var(--ink); text-decoration: none; cursor: pointer; }
+  .kchip:hover { border-color: var(--ink); }
+  .kchip[aria-current="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .kchip small { margin-left: 6px; font-size: 11px; opacity: .7; }
+  .ksel { height: 36px; min-width: 15rem; border: 1px solid var(--line-2); border-radius: 0; background: #fff; padding: 0 10px; font: 500 14px var(--ff); color: var(--ink); }
+  .knote { font-size: 13px; color: var(--mute); }
+  .kbody { padding-block: 20px 64px; }
+  .kex { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 13.5px; color: var(--mute); }
+  .kex .kchip { height: 32px; font-size: 13.5px; }
+  .kres-h { font-size: 1.2rem; font-weight: 700; margin-bottom: 10px; }
+  .kcap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; font-size: 13px; }
+  .kcap span { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; background: #eef1f4; color: var(--ink-2); }
+  .kcap .reg { background: var(--acc-soft); color: var(--acc-ink); font-weight: 600; }
+  .kcap .per { background: var(--ink); color: #fff; font-weight: 600; }
+  .kcap .date { background: #e8f0fe; color: #1e40af; font-weight: 600; }
+  .kmore { margin: 14px 0 0; border: 1px dashed var(--line-2); background: #fff; padding: 12px 16px; font-size: 14px; color: var(--ink-2); }
+  .kmore a { color: var(--acc-ink); font-weight: 600; }
+  .ktw { overflow-x: auto; border: 1px solid var(--line); background: #fff; }
+  .ktab { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .ktab > thead th { background: #f3f5f7; padding: 10px 12px; text-align: right; font: 600 11.5px var(--fm); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .ktab th.l, .ktab > tbody > tr.r > td.l { text-align: left; }
+  .ktab > tbody > tr.r > td { border-top: 1px solid var(--line); padding: 10px 12px; text-align: right; vertical-align: middle; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ktab > tbody > tr.r:first-child > td { border-top: 0; }
+  .ktab > tbody > tr.r:hover > td { background: #fafbfc; }
+  .ktab td.no { width: 1%; color: var(--mute); font-size: 12.5px; }
+  .ktab > tbody > tr.r > td.nm { white-space: normal; min-width: 13rem; max-width: 30rem; }
+  .nmx b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  tr.r.open .nmx b { -webkit-line-clamp: unset; }
+  .nmx { display: flex; align-items: flex-start; gap: 8px; }
+  .nmx b { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .nm small { display: block; margin-top: 3px; font-size: 12px; color: var(--mute); }
+  .ktab td.u { color: var(--ink-2); }
+  .pv { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  .ktab td.lo .pv span { color: var(--acc-ink); }
+  .ktab td.mid .pv span { font-weight: 700; font-size: 15.5px; color: var(--ink); }
+  .ktab td.hi .pv span { color: var(--bad); }
+  .ktab td.na { color: var(--line-2); }
+  .ktab td.ch { font-size: 13px; font-weight: 600; }
+  .ch.up { color: var(--bad); } .ch.down { color: var(--acc-ink); }
+  .kfb { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border: 1px solid var(--line-2); background: #fff; font: 600 13px var(--ff); color: var(--acc-ink); cursor: pointer; }
+  .kfb:hover { border-color: var(--ink); }
+  .kfb svg { width: 14px; height: 14px; transition: transform .15s; }
+  .kfb[aria-expanded="true"] { background: var(--acc-soft); border-color: var(--acc); }
+  .kfb[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .cp { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); cursor: pointer; }
+  .cp:hover { border-color: var(--ink); color: var(--ink); }
+  .cp svg { width: 13px; height: 13px; }
+  .cp.ok { border-color: var(--acc); background: var(--acc); color: #fff; opacity: 1 !important; }
+  @media (hover: hover) { .ktab .cp { opacity: .3; } .ktab tr:hover .cp, .ktab .cp:focus-visible { opacity: 1; } }
+  .ktab tr.d > td { padding: 0; background: #f7f9f8; border-top: 1px solid var(--line); }
+  .kft { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .kft th { padding: 8px 12px; text-align: right; font: 600 11px var(--fm); letter-spacing: .03em; color: var(--mute); white-space: nowrap; }
+  .kft th:first-child, .kft td:first-child { text-align: left; padding-left: 48px; }
+  .kft td { border-top: 1px solid var(--line); padding: 7px 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kft td:first-child { white-space: normal; min-width: 14rem; }
+  .kft .cur { font-weight: 700; color: var(--ink); }
+  .kft .old { color: var(--mute); }
+  .kft .cell { display: inline-flex; align-items: center; gap: 6px; }
+  .kempty { border: 1px solid var(--line); background: #fff; padding: 28px 22px; }
+  .kempty h2 { font-size: 1.2rem; font-weight: 700; }
+  .ksrc { margin-top: 22px; font-size: 12.5px; color: var(--mute); line-height: 1.6; }
+  .kcta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 26px; border: 1px solid var(--ink); background: var(--ink); color: #fff; padding: 18px 22px; }
+  .kcta p { max-width: 44em; color: rgb(255 255 255 / .82); font-size: 14.5px; line-height: 1.5; }
+  .kcta b { color: #fff; }
+  .kcta .btn { background: #fff; color: var(--ink); }
+  #kres[aria-busy="true"] { opacity: .55; transition: opacity .15s; }
+  .kwarn { border: 1px solid #f3d29a; background: var(--warn-soft); padding: 14px 18px; color: var(--warn); }
+  @media (max-width: 640px) {
+    .ktab td.no, .ktab th.no { display: none; }
+    .ktab > tbody > tr.r > td.nm { min-width: 10rem; }
+    .kopt { width: 100%; } .ksel { min-width: 0; flex: 1; }
+  }
+{% endblock %}
+{% block content %}
+{% if not ed %}
+<div class="wrap kbody"><h1 class="kres-h">Қурилиш материаллари нархлари каталоги</h1><div class="kempty"><h2>Каталог тез орада очилади</h2><p class="knote">Ҳозирча сайтда очиқ нашр йўқ.</p></div></div>
+{% else %}
+<form class="kf" id="kform" method="get" action="{% url 'katalog_public' %}" role="search">
+  <div class="wrap kf-in">
+    <div class="ktop"><h1>Қурилиш материаллари нархлари</h1><span>«Каталог цен РУз» · бепул қидирув</span></div>
+    <div class="kq">
+      <input type="search" name="q" id="kq" value="{{ q }}" placeholder="Маҳсулот номи: цемент, ВВГнг 3х2,5, арматура А500С…" aria-label="Маҳсулот номи" autocomplete="off">
+      <button class="btn btn-p" type="submit">{% icon "search" %}<span class="hide-s">Қидириш</span></button>
+    </div>
+    <div class="kopts">
+      <div class="kopt" role="radiogroup" aria-label="Чорак">
+        <span>Чорак</span>
+        {% for e in eds %}
+        <label class="kchip" {% if e.pk == ed.pk %}aria-current="true"{% endif %}><input type="radio" name="ed" value="{{ e.pk }}" {% if e.pk == ed.pk %}checked{% endif %} hidden onchange="this.form.submit()">{{ e.year }} йил, {{ e.quarter }}-чорак{% if forloop.first %}<small>янгиси</small>{% endif %}</label>
+        {% endfor %}
+      </div>
+      <label class="kopt"><span>Вилоят</span>
+        <select class="ksel" name="region" onchange="this.form.submit()">
+          <option value="all" {% if not region %}selected{% endif %}>Ҳамма вилоятлар</option>
+          {% for code, label in regions %}<option value="{{ code }}" {% if region == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+      <div class="kopt" role="radiogroup" aria-label="Нарх">
+        <span>Нарх</span>
+        <label class="kchip" {% if not nds %}aria-current="true"{% endif %} title="Сметада шу нарх ёзилади — НДС йиғма сметада охирида қўшилади"><input type="radio" name="nds" value="0" {% if not nds %}checked{% endif %} hidden onchange="this.form.submit()">НДС'сиз</label>
+        <label class="kchip" {% if nds %}aria-current="true"{% endif %} title="Завод ҳисоб-фактурасидаги нарх"><input type="radio" name="nds" value="1" {% if nds %}checked{% endif %} hidden onchange="this.form.submit()">НДС билан</label>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="wrap kbody">
+  <div class="kex">Тез қидирув:{% for x in examples %}<a class="kchip" href="?q={{ x|urlencode }}&amp;region={{ region|default:'all' }}{% if ed.pk != eds.0.pk %}&amp;ed={{ ed.pk }}{% endif %}{% if nds %}&amp;nds=1{% endif %}">{{ x }}</a>{% endfor %}</div>
+<div id="kres" aria-live="polite">{% include "jobs/_katalog_results.html" %}</div>
+  <p class="ksrc">Манба: «Каталог цен РУз» — Qurilish Iqtisodiyoti Instituti чораклик каталоги. Асосий нарх — НДС'сиз (сметада НДС йиғма сметада охирида қўшилади); «НДС билан» — завод ҳисоб-фактурасидаги нарх. Файлда фақат бири берилган бўлса, иккинчиси заводнинг НДС ставкасидан ҳисобланган. «Заводлар» тугмасини босинг — ҳар заводнинг ойлар бўйича нархи очилади. Сметада ишлатишдан олдин расмий манба билан текширинг.</p>
+  {% if not user.is_authenticated %}
+  <div class="kcta"><p><b>Сметангизни шу нархлар билан текширмоқчимисиз?</b> mhisobot сметани ресурс базаси бўйича ўзи нархлайди ва Ф-2, офёрта тузади.</p><a class="btn" href="{% url 'landing' %}">Батафсил {% icon "arrow-right" %}</a></div>
+  {% endif %}
+</div>
+{% endif %}
+
+<script>
+(function () {
+  function fallback(text) {
+    var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", "");
+    t.style.position = "fixed"; t.style.top = "0"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; } finally { document.body.removeChild(t); }
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallback(text); });
+    }
+    return fallback(text);
+  }
+  // жонли қидирув: ёзиш тўхтагач 0,45 с, камида 3 ҳарф; эски сўров бекор; ҳар сўров IP чекловига ҳисобланади
+  var form = document.getElementById("kform"), input = document.getElementById("kq"), box = document.getElementById("kres");
+  if (form && input && box && window.fetch && window.URLSearchParams) {
+    var timer = null, ctrl = null, last = input.value.trim();
+    function url(part) {
+      var p = new URLSearchParams(new FormData(form));
+      if (part) p.set("part", "1");
+      return form.getAttribute("action") + "?" + p.toString();
+    }
+    function run() {
+      var v = input.value.trim();
+      if (v === last) return;
+      if (v.length > 0 && v.length < 3) return;
+      last = v;
+      if (ctrl) ctrl.abort();
+      ctrl = window.AbortController ? new AbortController() : null;
+      box.setAttribute("aria-busy", "true");
+      fetch(url(true), { signal: ctrl ? ctrl.signal : undefined, headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          box.innerHTML = html; box.removeAttribute("aria-busy");
+          if (window.history && history.replaceState) history.replaceState(null, "", url(false));
+        })
+        .catch(function () { box.removeAttribute("aria-busy"); });
+    }
+    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 450); });
+    form.addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(timer); last = null; run(); });
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target.closest("[data-toggle]");
+    if (t) {
+      var row = document.getElementById(t.getAttribute("aria-controls")), open = t.getAttribute("aria-expanded") !== "true";
+      t.setAttribute("aria-expanded", open ? "true" : "false");
+      if (row) row.hidden = !open;
+      var tr = t.closest("tr"); if (tr) tr.classList.toggle("open", open);
+      return;
+    }
+    var b = ev.target.closest("[data-copy]"); if (!b) return;
+    ev.preventDefault();
+    copy(b.getAttribute("data-copy")).then(function () {
+      b.classList.add("ok"); setTimeout(function () { b.classList.remove("ok"); }, 1400);
+    });
+  });
+})();
+</script>
+{% endblock %}

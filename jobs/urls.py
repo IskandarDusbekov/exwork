@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_ofyorta, views_site, views_tender
+from . import views, views_katalog, views_ofyorta, views_site, views_tender
 
 urlpatterns = [
     path("", views.index, name="index"),
@@ -11,6 +11,7 @@ urlpatterns = [
     path("maxfiylik/", views_site.privacy_page, name="privacy"),
     path("img/<path:name>", views_site.site_img, name="site_img"),
     path("qollanma/", views_site.guide_page, name="guide"),
+    path("katalog/", views_katalog.katalog_public, name="katalog_public"),
     path("blog/", views_site.blog_index, name="blog"),
     path("blog/video/<str:video_id>/", views_site.blog_video, name="blog_video"),
     path("blog/c/<slug:slug>/", views_site.blog_category, name="blog_category"),
@@ -38,11 +39,13 @@ urlpatterns = [
     path("folder/<uuid:project_id>/ofyorta/save/", views_ofyorta.ofyorta_save, name="project_ofyorta_save"),
     path("folder/<uuid:project_id>/ofyorta/state/", views_ofyorta.ofyorta_state, name="project_ofyorta_state"),
     path("folder/<uuid:project_id>/ofyorta/file/", views_ofyorta.ofyorta_file, name="project_ofyorta_file"),
+    path("folder/<uuid:project_id>/tender-tables/", views_ofyorta.tender_tables_file, name="project_tender_tables"),
     # алоҳида юкланган файллар (объект) — худди шу офёрта
     path("object/<uuid:batch_id>/ofyorta/", views_ofyorta.ofyorta_page, name="batch_ofyorta"),
     path("object/<uuid:batch_id>/ofyorta/save/", views_ofyorta.ofyorta_save, name="batch_ofyorta_save"),
     path("object/<uuid:batch_id>/ofyorta/state/", views_ofyorta.ofyorta_state, name="batch_ofyorta_state"),
     path("object/<uuid:batch_id>/ofyorta/file/", views_ofyorta.ofyorta_file, name="batch_ofyorta_file"),
+    path("object/<uuid:batch_id>/tender-tables/", views_ofyorta.tender_tables_file, name="batch_tender_tables"),
     path("object/<uuid:batch_id>/", views.batch_detail, name="batch"),
     path("object/<uuid:batch_id>/sheet/", views.batch_sheet, name="batch_sheet"),
     path("object/<uuid:batch_id>/pair-preview/", views.batch_pair_preview, name="batch_pair_preview"),
@@ -75,5 +78,6 @@ urlpatterns = [
     path("job/<uuid:job_id>/sheet/", views.job_sheet, name="job_sheet"),
     path("job/<uuid:job_id>/grid/", views.job_grid, name="job_grid"),
     path("job/<uuid:job_id>/download/", views.job_download, name="job_download"),
+    path("job/<uuid:job_id>/tender-tables/", views.job_tender_tables, name="job_tender_tables"),
     path("job/<uuid:job_id>/open/", views.job_open, name="job_open"),
 ]

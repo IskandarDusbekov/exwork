@@ -1,0 +1,91 @@
+{% extends "panel/base.html" %}
+{% load narx katalog_tags %}
+{% block title %}{{ p.name|truncatechars:60 }} — Каталог{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_base_ui.html" %}
+{% include "panel/_katalog_ui.html" %}
+{% include "panel/_katalog_tabs.html" %}
+<a href="{% if back %}{{ back }}{% else %}{% url 'panel:katalog_narx' %}{% endif %}" class="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">{% icon "arrow-left" %} Нархлар</a>
+
+<section class="nx-summary">
+  <div class="text-xs font-medium uppercase tracking-wide text-slate-400">Маҳсулот паспорти · {{ kind_label }}</div>
+  <h2 class="mt-1 break-words text-lg font-semibold text-slate-900">{{ p.name }}</h2>
+  <div class="ui-tags mt-2">
+    <span class="ui-tag">{{ p.unit }}</span>
+    {% if p.sig.label %}<span class="ui-tag book" title="Номдан ўқилган тури ва ўлчами">{{ p.sig.label }}</span>{% endif %}
+    <span class="ui-tag">{{ data.editions|length }} нашрда</span>
+  </div>
+  {% if data.regions|length > 1 %}
+  <div class="mt-3 flex flex-wrap gap-1.5 text-sm">
+    <a href="?{% if back %}back={{ back|urlencode }}{% endif %}" class="rounded-lg border px-2.5 py-1 {% if not region %}border-blue-600 bg-blue-600 font-semibold text-white{% else %}border-slate-200 hover:bg-slate-50{% endif %}">Ҳамма вилоят</a>
+    {% for code, n in data.regions %}
+    <a href="?region={{ code }}{% if back %}&amp;back={{ back|urlencode }}{% endif %}" class="rounded-lg border px-2.5 py-1 {% if region == code %}border-blue-600 bg-blue-600 font-semibold text-white{% else %}border-slate-200 hover:bg-slate-50{% endif %}">{{ region_labels|get_item:code }} <span class="text-xs opacity-70">{{ n }}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+{% if data.trend %}
+<section class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white">
+  <h3 class="border-b border-slate-100 px-4 py-2.5 text-sm font-semibold">Нашрлар бўйича ўзгариш <span class="font-normal text-slate-500">— медиана, НДС'сиз</span></h3>
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <tbody class="divide-y divide-slate-100">
+      {% for t in data.trend %}
+      <tr><td class="w-56 px-4 py-2 font-medium">{{ region_labels|get_item:t.region }}{% if t.currency != "UZS" %} <b class="text-violet-700">{{ t.currency }}</b>{% endif %}</td>
+        <td class="num px-3 py-2">{% for e, mid in t.seq %}{% if not forloop.first %}<span class="mx-2 text-slate-300">→</span>{% endif %}<span class="text-xs text-slate-400">{{ e.period|default:e.title }}</span> <b>{{ mid|kp }}</b>{% endfor %}
+          {% if t.chg is not None %}<span class="kt-g ml-3 {% if t.chg > 0.005 %}up{% elif t.chg < -0.005 %}down{% endif %}">{{ t.chg|signed_pct }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% for e in data.editions %}
+<h3 class="mb-2 mt-5 flex flex-wrap items-baseline gap-x-2 px-1 text-base font-bold text-slate-900">{{ e.edition.period|default:e.edition.title }}
+  <a href="{% url 'panel:katalog_edition' e.edition.pk %}" class="text-xs font-normal text-slate-500 hover:underline">{{ e.edition.title }}</a></h3>
+{% for g in e.groups %}
+<section class="mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-100 px-4 py-3">
+    <div class="min-w-0 flex-1">
+      <div class="font-semibold text-slate-900">{{ g.region_label }}{% if g.currency != "UZS" %} · <b class="text-violet-700">{{ g.currency }}</b>{% endif %}</div>
+      <div class="text-xs text-slate-500">{{ g.stat.firms }} завод · жорий нарх {% if g.stat.date %}<span class="kt-date">{{ g.stat.date|date:"d.m.Y" }}</span>{% else %}—{% endif %}{% if g.base %} · 1 {{ g.base.0 }} = <b class="num text-slate-800">{{ g.base.1|kp }}</b>{% endif %}</div>
+    </div>
+    {% with s=g.stat %}
+    {% if s.n > 1 and s.low != s.high %}
+    <div class="nx-three" title="{% if g.currency == 'USD' %}USD{% else %}сўм{% endif %} / {{ p.unit }}, НДС'сиз">
+      <div class="lo"><small>паст</small><b>{{ s.low|kp }}</b></div><div class="mi"><small>медиана</small><b>{{ s.mid|kp }}</b></div><div class="hi"><small>юқори</small><b>{{ s.high|kp }}</b></div>
+    </div>
+    {% elif s.mid is not None %}<div class="nx-three one"><div class="mi"><small>{% if g.currency == "USD" %}USD{% else %}сўм{% endif %} / {{ p.unit }}, НДС'сиз</small><b>{{ s.mid|kp }}</b></div></div>
+    {% endif %}{% endwith %}
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr>
+      <th class="px-4 py-2 font-medium">Завод</th><th class="px-2 py-2 font-medium">НДС</th>
+      {% for d in g.dates %}<th class="px-2 py-2 text-right font-medium" title="Файлдаги нарх устуни санаси, НДС'сиз">{{ d|ddmm }}</th>{% endfor %}
+      <th class="px-2 py-2 text-right font-medium">Жорий, НДС билан</th><th class="px-2 py-2 text-right font-medium">Жорий, НДС'сиз</th><th class="px-3 py-2 font-medium">Файлда</th>
+    </tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for o in g.offers %}{% with cur=o.date|date:"Y-m-d" %}
+      <tr class="{% if o.warn %}bg-amber-50{% elif o.dup %}text-slate-400{% endif %}">
+        <td class="max-w-sm px-4 py-2"><span class="break-words font-medium">{{ o.firm.name|default:"—" }}</span>
+          {% if o.name != p.name %}<div class="break-words text-[11px] text-slate-400">файлда: {{ o.name }}</div>{% endif %}
+          {% if o.warn %}<div class="text-[11px] font-medium text-amber-800">{{ o.warn }}</div>{% endif %}
+          {% if o.dup %}<div class="text-[11px]">такрор қатор{% if not o.warn %} — ҳисобга кирмади{% endif %}</div>{% endif %}</td>
+        <td class="px-2 py-2 text-xs">{{ o.nds|nds_pct }}</td>
+        {% for c in o.cols %}<td class="num whitespace-nowrap px-2 py-2 text-right {% if c and c.0 == cur %}font-semibold text-slate-900{% else %}text-slate-500{% endif %}">{% if c %}{{ c.2|kp }}{% if c.3 %}<sup class="text-amber-700" title="Файлда йўқ — НДС ставкасидан ҳисобланган">*</sup>{% endif %}{% else %}<span class="text-slate-300">—</span>{% endif %}</td>{% endfor %}
+        <td class="num whitespace-nowrap px-2 py-2 text-right text-slate-500">{{ o.gross|kp }}</td>
+        <td class="num whitespace-nowrap px-2 py-2 text-right font-semibold">{{ o.net|kp }}</td>
+        <td class="whitespace-nowrap px-3 py-2 text-xs"><a href="{% url 'panel:katalog_edition' o.edition_id %}?s={{ o.sheet_id }}&amp;v=xl&amp;r={{ o.row }}" class="text-sky-700 hover:underline" title="{{ o.sheet.file }}">«{{ o.sheet.sheet|truncatechars:22 }}», {{ o.row }}-қатор</a></td>
+      </tr>{% endwith %}
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endfor %}
+{% empty %}
+<div class="ui-empty">Бу маҳсулотнинг ҳисобдаги нархи йўқ{% if region %} (шу вилоятда){% endif %}.</div>
+{% endfor %}
+<p class="mt-3 px-1 text-xs text-slate-500">Қалин — заводнинг жорий (охирги тўлдирилган ой) нархи. <sup class="text-amber-700">*</sup> — файлда йўқ, заводнинг НДС ставкасидан ҳисобланган. Сариқ — огоҳлантириш; кулранг — такрор қатор.</p>
+{% endblock %}

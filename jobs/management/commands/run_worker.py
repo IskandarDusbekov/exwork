@@ -24,6 +24,7 @@ from django.utils import timezone
 from jobs import folders, preview, pricing, recalc
 from jobs.models import Worker
 from narxbaza import intake as narx_intake
+from katalog import services as katalog
 from texnazor import tasks as tn_tasks
 
 log = logging.getLogger("jobs.worker")
@@ -119,6 +120,15 @@ class Command(BaseCommand):
                         self._count(busy=F("busy") + 1)
                         try:
                             narx_intake.read_upload(iid, me)
+                        finally:
+                            self._count(busy=F("busy") - 1, done=F("done") + 1)
+                        continue
+                    kid = katalog.claim_next(me)  # завод нархлари каталоги: юкланган файлни ўқиш
+                    if kid is not None:
+                        self.idle[i] = False
+                        self._count(busy=F("busy") + 1)
+                        try:
+                            katalog.read_upload(kid, me)
                         finally:
                             self._count(busy=F("busy") - 1, done=F("done") + 1)
                         continue

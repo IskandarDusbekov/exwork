@@ -177,3 +177,52 @@ class PanelTenderTests(TestCase):
         user = User.objects.create_user("s@test.uz", "Kuchli-parol-2026")
         self.client.force_login(user)
         self.assertEqual(self.client.get(reverse("panel:tender")).status_code, 404)
+
+
+class FactoryCatalogTests(TestCase):
+    """Завод нархлари каталоги: материал тури ва ўлчами бир хил бўлса — смета нархи заводлар нархи билан."""
+
+    def setUp(self):
+        import datetime
+
+        from core.normalize import name_unit_key
+        from katalog import params as P
+        from katalog import services as K
+        from katalog.models import Edition, Firm, Offer, Product, Sheet
+        cache.clear()
+        ed = Edition.objects.create(title="k", year=2026, quarter=3, status=Edition.Status.READY)
+        sh = Sheet.objects.create(edition=ed, order=0, file="a.xls", sheet="Тошкент", region="toshkent_sh")
+        name = "Кабели силовые ВВГнг(А)LS 3х2,5 на напряжение до 0,66 кв"
+        sg = P.signature(name)
+        prod = Product.objects.create(key=name_unit_key(name, "км"), name=name, unit="км", search=K.search_text(name),
+                                      sig_key=sg["key"], sig=sg)
+        for n, price in enumerate((10_000_000, 12_000_000, 14_000_000)):
+            f = Firm.objects.create(key=str(n), name=f"Завод {n}")
+            Offer.objects.create(edition=ed, sheet=sh, product=prod, firm=f, region="toshkent_sh", row=n + 1, name=name,
+                                 net=price, gross=price * 1.12, date=datetime.date(2026, 7, 1))
+        self.user = User.objects.create_user("f@test.uz", "Kuchli-parol-2026")
+        rows = [_row(10, "КАБЕЛЬ ВВГНГ(А)-LS 3Х2,5", "м", 100, 8000, 9000, cat="L"),  # заводларнинг энг пастидан арзон
+                _row(11, "ЦЕМЕНТ", "т", 20, 600000, 600000)]
+        self.job = Job.objects.create(owner=self.user, status=Job.Status.DONE, local_name="t.xlsx", res_name="r.xlsx",
+                                      local_path="", res_path="r.xlsx", result={"rows": rows, "percents": ZERO_PCT},
+                                      base_period={"region": "toshkent_sh", "year": 2026, "quarter": 3})
+
+    def test_factory_block(self):
+        r = tender.analyse([self.job])
+        f = r["factory"]
+        self.assertEqual((f["n"], f["n_cheap"], f["n_dear"]), (1, 1, 0))
+        g = f["cheap"][0]
+        self.assertAlmostEqual(g["mid"], 12_000)  # 1 км → 1 м
+        self.assertAlmostEqual(g["gap"], (8000 - 12_000) * 100)
+        self.assertTrue(any("завод нархидан арзон" in b["title"] for b in r["bad"]))
+        self.assertAlmostEqual(r["cost"], 900_000 + 12_000_000)  # фойда ҳисоби ўзгармайди — фақат далил
+
+    def test_switch_off_and_page(self):
+        TenderSettings.objects.create(pk=1, enabled=True, params={"katalog": 0})
+        tender.forget_config()
+        self.assertIsNone(tender.analyse([self.job])["factory"])
+        TenderSettings.objects.filter(pk=1).update(params={})
+        tender.forget_config()
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse("job_tender", args=[self.job.pk]))
+        self.assertContains(resp, "Завод нархлари билан текширув")

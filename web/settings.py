@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "panel",
     "resbase",
     "narxbaza",
+    "katalog",
     "texnazor",
     "support",
     "news",
@@ -141,6 +142,8 @@ NARXLASH_STAFF_2FA = os.environ.get("NARXLASH_STAFF_2FA", "1") == "1"
 TEXNAZOR_MY_OFYORTA = os.environ.get("TEXNAZOR_MY_OFYORTA", "0") == "1"
 # тайёр файлларда mhisobot.uz белгиси: файл номи ва LOG листидаги ёзув (файл хусусиятларидагиси — доим)
 NARXLASH_BRAND = os.environ.get("NARXLASH_BRAND", "1") == "1"
+# тендер жадваллари (ВОР, компонентлар, сводка) тугмалари — панелдан ўчирилиши мумкин
+NARXLASH_TENDER_TABLES = os.environ.get("NARXLASH_TENDER_TABLES", "1") == "1"
 # пулли режим (панел «Созламалар» → «Тўлов»): ўчиқ — ҳамма нарса бепул; нархлар — сўмда
 BILLING_ON = os.environ.get("BILLING_ON", "0") == "1"
 BILLING_ROW_PRICE = int(os.environ.get("BILLING_ROW_PRICE", "4"))  # тарифдан ошган ҳар қатор

@@ -146,6 +146,9 @@
       <span class="ml-auto flex flex-wrap gap-2">
         <button type="submit" name="action" value="save" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                 {% if state.status == "building" %}disabled{% endif %}>Тартибни сақлаш</button>
+        {% feature "tender_tables" as tt_on %}{% if tt_on %}<button type="submit" name="action" value="tender" data-dl data-dl-est="10" title="Ведомость объемов работ, Ведомость компонентов, Сводная таблица — белгиланган сметалар шу тартибда, сариқ сарлавҳалари билан (ZIP)"
+                class="inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
+                {% if state.status == "building" %}disabled{% endif %}>{% icon "download" "h-4 w-4" %} Тендер жадваллари · 3 та</button>{% endif %}
         <button type="submit" name="action" value="build" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-sky-600"
                 {% if state.status == "building" %}disabled>{% icon "loader" "h-4 w-4 animate-spin" %} Тузиляпти…{% else %}>{% icon "sheet" "h-4 w-4" %} Офёрта тузиш{% endif %}</button></span>
     </div>

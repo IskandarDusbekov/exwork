@@ -25,6 +25,7 @@ from billing import gate, lock
 from core.pipeline import UNPRICED_STATUSES, extra_columns_of
 from core.svodka import DEFAULT_PERCENTS, PERCENT_LABELS, parse_text_number, percent_text, svodka_layout
 
+from panel import conf
 from panel.audit import log as audit
 from panel.models import Event
 
@@ -835,6 +836,12 @@ def project_download(request, project_id):
 
 
 # ===================== tizim haqida (landing) =====================
+def _katalog_teaser():
+    """Бош саҳифадаги «Нархлар каталоги» блоки: энг янги очиқ нашр ва Тошкент шаҳридан бир нечта нарх (ёки None)."""
+    from .views_katalog import teaser
+    return teaser()
+
+
 @login_not_required
 def landing(request):
     """Тизим ҳақида: нима қилади, ким учун, қандай ишлайди, хавфсизлик. Матнлар — ``jobs.site`` (панелдан ўзгаради)."""
@@ -847,7 +854,7 @@ def landing(request):
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in content["faq"]["rows"]]}
     return render(request, "jobs/landing.html", {
-        "L": content, "videos": videos, "ld": [faq_ld],
+        "L": content, "videos": videos, "ld": [faq_ld], "katalog": _katalog_teaser(),
         "contact": {"email": v["org_email"], "phone": v["org_phone"], "telegram": v["telegram"]}})
 
 
@@ -1758,7 +1765,22 @@ def job_detail(request, job_id):
         ctx["stages"] = _stages(job, ctx["nf"], ctx["lm"]) if mode == "smart" else []
         # саҳифа қайси босқичда очилади: биринчи тугамагани (compat — жадвал)
         ctx["default_tab"] = next((st["n"] for st in ctx["stages"] if st["state"] == "current"), 3 if ctx["stages"] else 2)
+        ctx["tender_tables_url"] = _tender_tables_url(job) if conf.get("tender_tables") else ""
+        ctx["tender_tables_all"] = ctx["tender_tables_url"] != reverse("job_tender_tables", args=[job.id])
     return render(request, "jobs/job.html", ctx)
+
+
+def _tender_tables_url(job) -> str:
+    """Тендер жадваллари тугмаси: смета ёлғиз бўлса — ўзиники; папка ёки объектда бошқа нархланган сметалар
+    ҳам бўлса — умумийси (офёрта тартибида), чунки тендерга битта объект киритилади."""
+    b = job.batch
+    if b is None:
+        return reverse("job_tender_tables", args=[job.id])
+    if b.project_id:
+        many = Job.objects.filter(batch__project_id=b.project_id, status=Job.Status.DONE).exclude(output_path="")[:2].count() > 1
+        return reverse("project_tender_tables", args=[b.project_id]) if many else reverse("job_tender_tables", args=[job.id])
+    many = b.jobs.filter(status=Job.Status.DONE).exclude(output_path="")[:2].count() > 1
+    return reverse("batch_tender_tables", args=[b.id]) if many else reverse("job_tender_tables", args=[job.id])
 
 
 GRID_FIRST = 300  # саҳифа билан бирга келадиган қаторлар (тез очилсин)
@@ -2497,6 +2519,31 @@ def job_download(request, job_id):
         return stop
     _audit_download(request, job, "smeta", job.download_name)
     return FileResponse(open(path, "rb"), as_attachment=True, filename=brandfile.name(job.download_name))
+
+
+def job_tender_tables(request, job_id):
+    """Тендерга киритиладиган 3 жадвал (ZIP) — нархланган сметадан, бир тугма билан. Нархлар тўлиқ кўринади,
+    шунинг учун тўлов шарти — сметани юклаб олиш билан бир хил."""
+    from io import BytesIO
+    from . import tender_tables
+    if not conf.get("tender_tables"):
+        raise Http404(_("Тендер жадваллари ўчирилган"))
+    job = _get_work(request, Job, id=job_id)
+    if job.status != Job.Status.DONE or not job.output_path:
+        raise Http404(_("Натижа ҳали тайёр эмас"))
+    stop = gate.check(request, gate.items_for(job), reverse("job", args=[job.id]))
+    if stop:
+        return stop
+    try:
+        data, _tables = tender_tables.build_zip(job)
+    except tender_tables.TenderTablesError as e:
+        if request.headers.get("X-Download") == "1":  # тугмадаги прогресс (fetch) — хато ойнада кўрсатилади
+            return JsonResponse({"error": str(e)}, status=400)
+        raise Http404(str(e))
+    name = tender_tables.zip_name(job)
+    _audit_download(request, job, "smeta", name, what="тендер жадваллари")  # i18n: ok
+    return FileResponse(BytesIO(data), as_attachment=True, filename=brandfile.name(name),
+                        content_type="application/zip")
 
 
 # ===================== калькулятор =====================
