@@ -356,7 +356,7 @@ Fiskal chek (IKPU / OFD) hali ulanmagan — Click talab qilsa, alohida qilinadi.
 
 1. Telegram'da **@BotFather** → `/newbot` → nom va `..._bot` bilan tugaydigan username → **token** beradi.
    Tokenni hech kimga yubormang (chatga ham) — faqat serverdagi `.env` ga.
-2. `/srv/narxlash/app/.env` ga yozing (`.env.example` dagi «Telegram бот» bo'limi): `TELEGRAM_BOT_NAME` (@ siz),
+2. `/srv/narxlash/.env` ga yozing (`.env.example` dagi «Telegram бот» bo'limi): `TELEGRAM_BOT_NAME` (@ siz),
    `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (`openssl rand -hex 32`), `SITE_URL=https://mhisobot.uz`.
 3. `sudo /srv/narxlash/app/deploy/update.sh` (migrate va qayta ishga tushirish).
 4. Botni saytga ulash (bir marta): `sudo -u narxlash /srv/narxlash/app/deploy/manage.sh tg_webhook`.
