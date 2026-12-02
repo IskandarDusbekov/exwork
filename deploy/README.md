@@ -361,6 +361,12 @@ Fiskal chek (IKPU / OFD) hali ulanmagan — Click talab qilsa, alohida qilinadi.
 3. `sudo /srv/narxlash/app/deploy/update.sh` (migrate va qayta ishga tushirish).
 4. Botni saytga ulash (bir marta): `sudo -u narxlash /srv/narxlash/app/deploy/manage.sh tg_webhook`.
    Holatini ko'rish: `... tg_webhook --info`, uzish: `... tg_webhook --delete`.
+5. Inline qidiruv (istalgan chatda `@bot сўз`): @BotFather → `/setinline` → botni tanlang → yordamchi matn
+   (masalan «расценка ёки материал…»). Yangi versiyadan keyin `tg_webhook` ni **qayta** ishga tushiring —
+   bot `inline_query` larni ham olsin.
+
+Botda qidiruv: botga иш номи, шифр ёки материал yozilsa — расценкалар (таркиби тугма bilan) va завод нархлари
+keladi. Telegram'и bog'langan foydalanuvchi — hamma расценка, bog'lanmagan — saytdagidek faqat ochiqlari.
 
 Shundan keyin kirish va ro'yxatdan o'tish sahifasida «Telegram орқали кириш» tugmasi chiqadi, Созламалар → «Telegram»
 bo'limida bog'lash / xabarlarni o'chirish bor. Uchala qiymatdan biri bo'sh bo'lsa — tugma ko'rinmaydi, hammasi avvalgidek.

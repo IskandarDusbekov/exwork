@@ -255,3 +255,76 @@ class Notify(TgBase):
         from billing.services import verified
         self.assertTrue(verified(self.u))
         self.assertFalse(verified(User.objects.create_user("b@mail.uz", "x")))
+
+
+class BotSearch(TgBase):
+    """2-босқич: ботда қидирув ва inline — кўринадиганлари сайтдагидек (боғланган = кирган)."""
+
+    def setUp(self):
+        super().setUp()
+        from rassenka import harvest as h
+        from rassenka.tests import job, screed
+        from rassenka.tests_public import brick
+        h.harvest_job(job(screed(), owner=1))
+        h.harvest_job(job(screed(mortar=("12104", "РАСТВОР ГОТОВЫЙ КЛАДОЧНЫЙ ТЯЖЕЛЫЙ ЦЕМЕНТНЫЙ")), owner=2))
+        h.harvest_job(brick(owner=1))  # битта смета­чида — меҳмонга ёпиқ
+        p = mock.patch("tgbot.search.prices", return_value=([], 0, None))
+        p.start()
+        self.addCleanup(p.stop)
+
+    def say(self, text, frm=FROM):
+        self.hook({"message": {"chat": {"id": frm["id"], "type": "private"}, "from": frm, "text": text}})
+        return self.api.texts()[-1]
+
+    def test_name_search_with_buttons(self):
+        t = self.say("стяжек цементных")
+        self.assertIn("Е1101-011-01", t)
+        kb = self.api.sent[-1][1]["reply_markup"]["inline_keyboard"]
+        self.assertEqual(kb[0][0]["callback_data"], "r:Е1101-011-01")
+
+    def test_shifr_latin_gives_composition(self):
+        t = self.say("e1101-011-01")
+        self.assertIn("ЗАТРАТЫ ТРУДА", t)
+        self.assertIn("Меҳнат", t)
+
+    def test_guest_vs_linked(self):
+        self.assertIn("🔒", self.say("Е0801-002-01"))  # ёпиқ: борлиги айтилади, таркиби эмас
+        self.assertNotIn("КИРПИЧ КЕРАМИЧЕСКИЙ", self.api.texts()[-1])
+        u = User.objects.create_user("ali@mail.uz", "x")
+        TgAccount.objects.create(user=u, tg_id=FROM["id"])
+        self.assertIn("КИРПИЧ КЕРАМИЧЕСКИЙ", self.say("Е0801-002-01"))
+
+    def test_button_shows_composition(self):
+        self.hook({"callback_query": {"id": "q9", "from": FROM, "data": "r:Е1101-011-01",
+                                      "message": {"message_id": 3, "chat": {"id": FROM["id"]}}}})
+        self.assertIn("ЗАТРАТЫ ТРУДА", self.api.texts()[-1])
+
+    def test_not_found_and_short(self):
+        self.assertIn("топилмади", self.say("кровля"))
+        self.assertIn("Камида 2", self.say("а"))
+
+    def test_rate_limit(self):
+        from . import search as Q
+        for _ in range(Q.LIMIT_GUEST):
+            self.say("стяжек")
+        self.assertIn("Жуда кўп", self.say("стяжек"))
+
+    def test_inline(self):
+        self.hook({"inline_query": {"id": "iq1", "from": FROM, "query": "стяжек"}})
+        m, p = self.api.sent[-1]
+        self.assertEqual(m, "answerInlineQuery")
+        self.assertTrue(p["is_personal"])
+        self.assertTrue(any("Е1101-011-01" in r["title"] for r in p["results"]))
+
+    def test_groups_still_silent(self):
+        n = len(self.api.sent)
+        self.hook({"message": {"chat": {"id": -5, "type": "supergroup"}, "from": FROM, "text": "стяжек"}})
+        self.assertEqual(len(self.api.sent), n)
+
+
+class PriceText(TestCase):
+    def test_price_line(self):
+        from . import search as Q
+        i = {"name": "Цемент М400", "unit": "тн", "currency": "UZS", "region_label": "Тошкент шаҳри",
+             "st": {"mid": 691964.3, "low": 650000, "high": 720000, "n": 3, "firms": 2}}
+        self.assertEqual(Q.price_line(i), "Цемент М400 — 691 964 сўм/тн (650 000 сўм – 720 000 сўм)\n   Тошкент шаҳри · 2 та завод")

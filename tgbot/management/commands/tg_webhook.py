@@ -36,7 +36,7 @@ class Command(BaseCommand):
                 if not url.startswith("https://"):
                     raise CommandError(f"Telegram фақат https манзилга юборади: {url} (SITE_URL ни ёзинг)")  # i18n: ok
                 api.call("setWebhook", url=url, secret_token=settings.TELEGRAM_WEBHOOK_SECRET,
-                         allowed_updates=["message", "callback_query", "my_chat_member"], drop_pending_updates=True)
+                         allowed_updates=["message", "callback_query", "inline_query", "my_chat_member"], drop_pending_updates=True)
                 api.call("setMyCommands", commands=COMMANDS)
                 self.stdout.write(f"Webhook уланди: {url}")  # i18n: ok
             me = api.call("getMe")

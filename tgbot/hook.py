@@ -3,12 +3,17 @@
 import json
 import logging
 
+from django.conf import settings
+
 from . import api, services as S
 from .models import TgAccount, TgLogin
 
 log = logging.getLogger(__name__)
 
 HELLO = ("Салом! Бу — mhisobot.uz боти.\n\n"  # i18n: ok — бот матни
+         "• Қидирув: иш номи, шифр ёки материал ёзинг — «бетон тайёрлаш», «Е0601-001-01», «цемент». "  # i18n: ok
+         "Расценка таркиби ва завод нархлари келади.\n"  # i18n: ok
+         "• Исталган чатда: @{bot} ва сўз — натижани ўша чатга юборасиз.\n"  # i18n: ok
          "• Сайтга кириш: сайтда «Telegram орқали кириш»ни босинг.\n"  # i18n: ok
          "• Хабарлар: смета нархланса, ёрдам хизмати жавоб берса — шу ерга келади.\n\n"  # i18n: ok
          "/stop — хабарларни ўчириш, /on — қайта ёқиш.")  # i18n: ok
@@ -25,6 +30,8 @@ def handle(body: bytes) -> None:
             _callback(upd["callback_query"])
         elif "message" in upd:
             _message(upd["message"])
+        elif "inline_query" in upd:
+            _inline(upd["inline_query"])
         elif "my_chat_member" in upd:
             _member(upd["my_chat_member"])
     except Exception:  # noqa: BLE001
@@ -63,13 +70,67 @@ def _message(m: dict) -> None:
         if acc:
             TgAccount.objects.filter(pk=acc.pk).update(notify=True)
         _reply(chat["id"], "Хабарлар ёқилди." if acc else NOT_LINKED)  # i18n: ok
+    elif text and not text.startswith("/"):
+        _search(chat["id"], frm["id"], text)
     else:
         tail = f"\n\nҲисобингиз: {acc.user.get_full_name() or acc.label}" if acc else ""  # i18n: ok
-        _reply(chat["id"], HELLO + tail, api.buttons([("mhisobot.uz", {"url": S.site_url() + "/"})]))
+        _reply(chat["id"], HELLO.format(bot=settings.TELEGRAM_BOT_NAME) + tail, api.buttons([("mhisobot.uz", {"url": S.site_url() + "/"})]))
+
+
+BUSY = "Жуда кўп сўров. 10 дақиқадан кейин қайта ёзинг."  # i18n: ok
+
+
+def _search(chat_id, tg_id, text):
+    from . import search as Q
+    user = Q.user_of(tg_id)
+    if Q.limited(tg_id, user):
+        _reply(chat_id, BUSY)
+        return
+    q = Q.clean(text)
+    if len(q) < 2:
+        _reply(chat_id, "Камида 2 ҳарф ёзинг: иш номи, шифр ёки материал.")  # i18n: ok
+        return
+    body, markup = Q.answer_text(user, q)
+    _reply(chat_id, body, markup)
+
+
+def _rate(q: dict) -> None:
+    """«Е0601-001-01» тугмаси — таркиби янги хабарда."""
+    from . import search as Q
+    frm, shifr = q.get("from") or {}, (q.get("data") or "")[2:]
+    user = Q.user_of(frm.get("id"))
+    chat_id = ((q.get("message") or {}).get("chat") or {}).get("id") or frm.get("id")
+    rate = Q.find_rate(user, shifr) if not Q.limited(frm.get("id"), user) else None
+    try:
+        api.call("answerCallbackQuery", callback_query_id=q.get("id"), text="" if rate else BUSY)
+    except api.ApiError as e:
+        log.warning("tgbot: тугма жавоби: %s", e)  # i18n: ok — лог
+    if rate is not None:
+        _reply(chat_id, Q.rate_text(user, rate), api.buttons([("Сайтда очиш · Excel", {"url": Q.rate_url(rate.shifr)})]))  # i18n: ok
+
+
+def _inline(iq: dict) -> None:
+    from . import search as Q
+    frm = iq.get("from") or {}
+    q = Q.clean(iq.get("query"))
+    user = Q.user_of(frm.get("id"))
+    if len(q) < 2:
+        results = []
+    elif Q.limited(frm.get("id"), user):
+        results = []
+    else:
+        results = Q.inline_results(user, q)
+    try:
+        api.call("answerInlineQuery", inline_query_id=iq.get("id"), results=results, cache_time=300, is_personal=True)
+    except api.ApiError as e:
+        log.warning("tgbot: inline: %s", e)  # i18n: ok — лог
 
 
 def _callback(q: dict) -> None:
     data, frm = q.get("data") or "", q.get("from") or {}
+    if data.startswith("r:"):
+        _rate(q)
+        return
     act, _sp, pk = data.partition(":")
     result = S.answer(int(pk), act == "ok", frm) if act in ("ok", "no") and pk.isdigit() else "bad"
     note = {"ok": "Тасдиқланди — браузерга қайтинг", "no": "Бекор қилинди",  # i18n: ok
