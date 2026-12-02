@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "resbase",
     "narxbaza",
     "katalog",
+    "rassenka",
     "texnazor",
     "support",
     "news",

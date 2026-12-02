@@ -1,0 +1,48 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Статистика — Расценка базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_rassenka_tabs.html" %}
+{% include "panel/_ks_css.html" %}
+
+<div class="ks-kpis">
+  <div class="ks-card"><div class="ks-k">Расценкалар</div><div class="ks-v">{{ total|som }}</div><div class="ks-s">{{ books|length }} та тўпламда</div></div>
+  <div class="ks-card"><div class="ks-k">Сайтда очиқ</div><div class="ks-v">{{ open|som }}</div><div class="ks-s">{{ mode_label }}</div></div>
+  <div class="ks-card"><div class="ks-k">Нархланган сметалар</div><div class="ks-v">{{ src.smeta|som }}</div><div class="ks-s">{{ src.owners|som }} та смета­чидан</div></div>
+  <div class="ks-card"><div class="ks-k">Юкланган файллар</div><div class="ks-v">{{ src.upload|som }}</div><div class="ks-s">панелдан, ҳар бири — алоҳида манба</div></div>
+  <div class="ks-card"><div class="ks-k">30 кунда янгиланди</div><div class="ks-v">{{ month|som }}</div><div class="ks-s">янги ёки таркиби ўзгарган</div></div>
+</div>
+
+<div class="ks-grid">
+  <section class="ks-card">
+    <h2>Нечта ҳар хил манбада учрайди <small>кўп манба — ишончли</small></h2>
+    {% for x in owners %}<div class="ks-row"><span>{{ x.label }} та манба</span><div class="tr"><div style="width:{{ x.w }}%"></div></div><span class="x">{{ x.n|som }}</span></div>{% endfor %}
+    <p class="ks-note" style="margin-top:8px">Манба — битта смета­чи (унинг ҳамма сметалари бир) ёки панелдан юкланган битта файл.</p>
+  </section>
+  <section class="ks-card">
+    <h2>Энг кўп ишлатиладиган 20 та</h2>
+    <table class="ks-t">{% for t in top %}<tr><td class="n">{{ forloop.counter }}</td><td><a href="{% url 'panel:rassenka_rate' t.shifr %}" class="num font-semibold text-emerald-700 hover:underline">{{ t.shifr }}</a> {{ t.name|truncatechars:60 }}</td><td class="c">{{ t.n_smeta|som }}</td></tr>{% empty %}<tr><td class="ks-empty">База бўш</td></tr>{% endfor %}</table>
+  </section>
+</div>
+
+<section class="ks-card">
+  <h2>Тўпламлар (иш турлари) бўйича <small>босинг — шу тўплам расценкалари очилади</small></h2>
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead class="text-left text-xs text-slate-500"><tr><th class="py-2 pr-3 font-medium">Тўплам</th><th class="py-2 pr-3 font-medium">Расценка (тўқ — сайтда очиқ)</th><th class="py-2 pr-3 text-right font-medium">Жами</th><th class="py-2 pr-3 text-right font-medium">Очиқ</th><th class="py-2 pr-3 text-right font-medium" title="Камида битта ресурс нормаси сметаларда фарқли">Фарқли</th><th class="py-2 pr-3 text-right font-medium" title="Юкланган файлларда учраганлари">Юклашдан</th><th class="py-2 text-right font-medium" title="Ҳамма сметаларда неча марта ишлатилган">Ишлатилган</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    {% for b in books %}
+      <tr class="hover:bg-slate-50">
+        <td class="whitespace-nowrap py-1.5 pr-3"><a href="{% url 'panel:rassenka' %}?book={{ b.book }}" class="num font-semibold text-slate-900 hover:underline">{{ b.book }}</a>{% if b.name %} <span class="text-xs text-slate-500">{{ b.name|truncatechars:40 }}</span>{% endif %}</td>
+        <td class="w-1/3 min-w-[8rem] py-1.5 pr-3"><div class="relative h-2.5 overflow-hidden rounded-full bg-slate-100"><div class="absolute inset-y-0 left-0 rounded-full bg-sky-200" style="width:{{ b.w }}%"></div><div class="absolute inset-y-0 left-0 rounded-full bg-sky-600" style="width:{{ b.wo }}%"></div></div></td>
+        <td class="num py-1.5 pr-3 text-right font-semibold">{{ b.n|som }}</td>
+        <td class="num py-1.5 pr-3 text-right text-emerald-700">{{ b.open|som }}</td>
+        <td class="num py-1.5 pr-3 text-right text-violet-700">{{ b.var|default:"—" }}</td>
+        <td class="num py-1.5 pr-3 text-right text-sky-700">{{ b.up|default:"—" }}</td>
+        <td class="num py-1.5 text-right text-slate-500">{{ b.uses|som }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="ks-empty">База бўш</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

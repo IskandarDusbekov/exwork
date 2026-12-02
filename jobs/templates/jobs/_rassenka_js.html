@@ -1,0 +1,55 @@
+{% comment %} «Расценкалар»: нусхалаш, телефонда фильтр йиғиқ, жонли қидирув (?part=1). {% endcomment %}
+<script>
+(function () {
+  function fallback(text) {
+    var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", "");
+    t.style.position = "fixed"; t.style.top = "0"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; } finally { document.body.removeChild(t); }
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallback(text); });
+    }
+    return fallback(text);
+  }
+  function fold() { var d = document.querySelector(".kside"); if (d && window.matchMedia("(max-width: 899px)").matches) d.removeAttribute("open"); }
+  fold();
+  var form = document.getElementById("kform"), input = document.getElementById("kq"), box = document.getElementById("kres");
+  if (form && input && box && window.fetch && window.URLSearchParams) {
+    var timer = null, ctrl = null, last = input.value.trim();
+    function url(part) {
+      var p = new URLSearchParams(new FormData(form));
+      if (part) p.set("part", "1");
+      return form.getAttribute("action") + "?" + p.toString();
+    }
+    function run() {
+      var v = input.value.trim();
+      if (v === last) return;
+      if (v.length > 0 && v.length < 3) return;
+      last = v;
+      if (ctrl) ctrl.abort();
+      ctrl = window.AbortController ? new AbortController() : null;
+      box.setAttribute("aria-busy", "true");
+      fetch(url(true), { signal: ctrl ? ctrl.signal : undefined, headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          box.innerHTML = html; box.removeAttribute("aria-busy"); fold();
+          if (window.history && history.replaceState) history.replaceState(null, "", url(false));
+        })
+        .catch(function () { box.removeAttribute("aria-busy"); });
+    }
+    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 450); });
+    form.addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(timer); last = null; run(); });
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-copy]"); if (!b) return;
+    ev.preventDefault();
+    copy(b.getAttribute("data-copy")).then(function () {
+      b.classList.add("ok"); setTimeout(function () { b.classList.remove("ok"); }, 1400);
+    });
+  });
+})();
+</script>

@@ -6,10 +6,11 @@
       <a href="{% url 'landing' %}#how">Қандай ишлайди</a>
       <a href="{% url 'landing' %}#modules">Имкониятлар</a>
       <a href="{% url 'katalog_public' %}"{% if request.resolver_match.url_name == "katalog_public" %} aria-current="page"{% endif %}>Нархлар каталоги</a>
+      <a href="{% url 'rassenka_public' %}"{% if request.resolver_match.url_name == "rassenka_public" or request.resolver_match.url_name == "rassenka_rate" %} aria-current="page"{% endif %}>Расценкалар</a>
       <a href="{% url 'guide' %}"{% if request.resolver_match.url_name == "guide" or request.resolver_match.url_name == "blog_video" %} aria-current="page"{% endif %}>Видео қўлланма</a>
       <a href="{% url 'blog' %}"{% if request.resolver_match.url_name == "blog" or request.resolver_match.url_name == "blog_post" or request.resolver_match.url_name == "blog_category" %} aria-current="page"{% endif %}>Блог</a>
-      <a href="{% url 'landing' %}#faq">Саволлар</a>
-      <a href="{% url 'about_us' %}"{% if request.resolver_match.url_name == "about_us" %} aria-current="page"{% endif %}>Биз ҳақимизда</a>
+      <a class="nav-x" href="{% url 'landing' %}#faq">Саволлар</a>
+      <a class="nav-x" href="{% url 'about_us' %}"{% if request.resolver_match.url_name == "about_us" %} aria-current="page"{% endif %}>Биз ҳақимизда</a>
     </nav>
     <div class="site-act">
       {% include "jobs/_lang.html" %}
@@ -28,6 +29,7 @@
           <a href="{% url 'landing' %}#modules">Имкониятлар</a>
           <a href="{% url 'landing' %}#security">Хавфсизлик</a>
           <a href="{% url 'katalog_public' %}">Нархлар каталоги</a>
+          <a href="{% url 'rassenka_public' %}">Расценкалар</a>
           <a href="{% url 'guide' %}">Видео қўлланма</a>
           <a href="{% url 'blog' %}">Блог</a>
           <a href="{% url 'landing' %}#faq">Саволлар</a>

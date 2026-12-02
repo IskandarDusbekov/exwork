@@ -1,0 +1,64 @@
+{% comment %} «Расценкалар» саҳифалари — _kat_css.html устига: шифр, таркиб жадвали, вариантлар. {% endcomment %}
+  .rsh { font: 600 15px var(--fm); color: var(--acc-ink); text-decoration: none; letter-spacing: -.01em; }
+  .rsh:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rnm { display: block; margin-top: 4px; font-weight: 500; line-height: 1.4; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .rnm:hover { color: var(--acc-ink); }
+  .ktg.warn { background: var(--warn-soft); color: var(--warn); }
+  @media (min-width: 1100px) { .rrow .kr-main { flex: 1 1 20rem; } }
+  @media (max-width: 1099px) { .rrow .kr-act { grid-column: 1 / -1; } }
+
+  /* ---- битта расценка ---- */
+  .rhead { display: grid; gap: 10px; }
+  .rhead .crumbs { margin-bottom: 2px; }
+  .rhead h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font: 700 1.5rem var(--fm); letter-spacing: -.015em; }
+  .rhead .rname { font-size: 1.12rem; font-weight: 600; line-height: 1.45; max-width: 60em; }
+  .rhead .ralt { font-size: 13px; color: var(--mute); }
+  .racts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .rgrp { margin-top: 16px; }
+  .rgrp:first-child { margin-top: 0; }
+  .rgrp h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 1.02rem; font-weight: 700; }
+  .rgrp h2 small { font-size: 12px; font-weight: 500; color: var(--mute); }
+  .rtw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .rt { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rt th { padding: 8px 12px; text-align: left; font: 600 11px var(--fm); letter-spacing: .03em; text-transform: uppercase; color: var(--mute); background: #f7f9f8; white-space: nowrap; }
+  .rt td { border-top: 1px solid var(--line); padding: 9px 12px; vertical-align: top; }
+  .rt .c { font: 500 13px var(--fm); color: var(--ink-2); white-space: nowrap; }
+  .rt .u { white-space: nowrap; color: var(--ink-2); }
+  .rt .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rt th.n { text-align: right; }
+  .rt .n b { font-size: 1.02rem; }
+  .rt .s { text-align: right; white-space: nowrap; font-size: 12.5px; color: var(--mute); }
+  .rt .nm { min-width: 15rem; line-height: 1.4; }
+  .rvar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-top: 4px; }
+  .rvar span { display: inline-flex; height: 20px; align-items: center; padding: 0 7px; border-radius: 999px; background: #fdf3e2; color: #8a5208; font-size: 11.5px; white-space: nowrap; }
+  .ralts { margin-top: 6px; display: grid; gap: 3px; font-size: 12.5px; color: var(--ink-2); }
+  .ralts > b { font: 600 10.5px var(--fm); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
+  .ralts span { display: flex; gap: 8px; }
+  .ralts code { font: 500 12px var(--fm); color: var(--mute); }
+  .rnote { margin-top: 14px; font-size: 13px; color: var(--mute); line-height: 1.55; }
+  .rlock { display: grid; gap: 10px; justify-items: start; padding: 22px; }
+  .rlock h2 { font-size: 1.15rem; font-weight: 700; }
+  .rt .cp { opacity: .4; } .rt tr:hover .cp { opacity: 1; }
+  @media (max-width: 640px) { .rhead h1 { font-size: 1.2rem; } .rt { font-size: 13px; } .rt td, .rt th { padding: 7px 8px; } .rt .nm { min-width: 11rem; } }
+  .kmain.rbody { padding-bottom: 18px; }
+  .rt .mc { display: none; }
+  @media (max-width: 640px) {
+    .rt .c, .rt .s { display: none; }  /* телефонда: код ва сони ном остида — норма кўриниб турсин */
+    .rt .mc { display: block; margin-top: 3px; font-size: 11.5px; color: var(--mute); }
+    .rt .nm { min-width: 0; }
+    .rvar { justify-content: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .rt .n { white-space: normal; max-width: 7.5rem; }
+    .rt .n b { white-space: nowrap; }
+    .rvar span { height: auto; padding: 1px 6px; white-space: normal; }
+  }
+  @media (max-width: 640px) {
+    .rt { table-layout: fixed; }
+    .rt .u { width: 4.6rem; white-space: normal; overflow-wrap: anywhere; }
+    .rt .n { width: 7.4rem; max-width: none; }
+    .rt .nm { overflow-wrap: anywhere; }
+    .rt th { white-space: normal; }
+  }
+  .knotice { margin-bottom: 14px; border: 1px solid #cfe0f5; border-radius: 14px; background: #f4f8fd; padding: 12px 16px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  .knotice a { color: #1d5fae; font-weight: 600; }

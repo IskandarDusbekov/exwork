@@ -1,0 +1,137 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}{{ up.title }} — Расценка юклаш — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_rassenka_tabs.html" %}
+<nav class="mb-2 text-sm text-slate-500"><a href="{% url 'panel:rassenka_uploads' %}" class="hover:underline">Юклашлар</a> / {{ up.title }}</nav>
+
+<section class="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+  <div class="flex flex-wrap items-start gap-3">
+    <div class="min-w-0 flex-1">
+      <h2 class="break-words text-lg font-semibold text-slate-900">{{ up.title }}</h2>
+      <p class="text-xs text-slate-500">{{ up.get_status_display }} · {% if up.created_by %}{{ up.created_by.get_full_name|default:up.created_by.email }}, {% endif %}{{ up.created|date:"d.m.Y H:i" }}{% if up.committed %} · базага йиғилди: {{ up.committed|date:"d.m.Y H:i" }}{% endif %}</p>
+    </div>
+    {% if can_act %}
+    <div class="flex flex-wrap gap-2">
+      {% if up.status == "review" %}
+      <form method="post" action="{% url 'panel:rassenka_upload_act' up.pk %}">{% csrf_token %}<input type="hidden" name="act" value="commit">
+        <button class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700" {% if not sm.ok %}disabled title="«Олинади» файл йўқ"{% endif %}>{% icon "database" "h-4 w-4" %} Базага йиғиш{% if sm.ok %} ({{ sm.ok }} файл){% endif %}</button></form>
+      {% elif up.status == "done" %}
+      <form method="post" action="{% url 'panel:rassenka_upload_act' up.pk %}" onsubmit="return confirm('Бу юклашдан базага кирган ишлар олиб ташланади. Давом этилсинми?')">{% csrf_token %}<input type="hidden" name="act" value="withdraw">
+        <button class="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm text-amber-800 hover:bg-amber-100">{% icon "undo" "h-4 w-4" %} Базадан олиш</button></form>
+      {% endif %}
+      {% if up.status == "failed" or stuck %}
+      <form method="post" action="{% url 'panel:rassenka_upload_act' up.pk %}">{% csrf_token %}<input type="hidden" name="act" value="requeue">
+        <button class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">{% icon "undo" "h-4 w-4" %} Қайта ўқиш</button></form>
+      {% endif %}
+      {% if up.status != "reading" or stuck %}
+      <form method="post" action="{% url 'panel:rassenka_upload_act' up.pk %}" onsubmit="return confirm('Юклаш ва файллари ўчирилади{% if up.status == "done" %}, базадан ҳам олинади{% endif %}. Давом этилсинми?')">{% csrf_token %}<input type="hidden" name="act" value="delete">
+        <button class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-sm text-rose-700 hover:bg-rose-50">{% icon "trash" "h-4 w-4" %} Ўчириш</button></form>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if up.status == "reading" %}
+  <div id="r-prog" class="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-3 text-sm text-sky-900" data-url="{% url 'panel:rassenka_upload_status' up.pk %}" data-step="{{ up.progress.step|default:0 }}">
+    <ol class="grid gap-1.5 sm:grid-cols-3">
+      {% for n, label in steps %}<li class="r-step flex items-center gap-2 rounded-md bg-white/60 px-2 py-1.5 text-xs text-slate-400" data-n="{{ n }}"><span class="r-dot num grid h-5 w-5 shrink-0 place-items-center rounded-full bg-white text-[11px] font-semibold ring-1 ring-slate-200">{{ n }}</span>{{ label }}</li>{% endfor %}
+    </ol>
+    <div class="mt-2 h-2 overflow-hidden rounded-full bg-sky-100"><div id="r-pbar" class="h-full w-0 rounded-full bg-sky-600 transition-all"></div></div>
+    <div class="mt-1.5"><span class="inline-block h-2 w-2 animate-pulse rounded-full bg-sky-500"></span> <b id="r-stage">{{ up.progress.stage|default:"Навбатда" }}</b> <span id="r-file" class="text-xs text-sky-700">{{ up.progress.file }}</span></div>
+    {% if stuck %}<p class="mt-2 text-xs font-medium text-amber-800">Узоқ вақт ўзгармади — «Қайта ўқиш»ни босинг.</p>{% endif %}
+  </div>
+  {% elif up.status == "failed" %}
+  <div class="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{{ up.progress.error|default:"Ўқиб бўлмади" }}</div>
+  {% endif %}
+
+  {% if sm %}
+  <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+    <div class="rounded-lg bg-slate-50 px-3 py-2"><div class="text-[11px] text-slate-500">Excel файллар</div><div class="num text-lg font-semibold">{{ sm.files|som }}</div></div>
+    <div class="rounded-lg bg-emerald-50 px-3 py-2"><div class="text-[11px] text-emerald-800">Расценкаси бор</div><div class="num text-lg font-semibold text-emerald-800">{{ sm.with_works|som }}</div></div>
+    <div class="rounded-lg bg-sky-50 px-3 py-2"><div class="text-[11px] text-sky-800">Олинади → иш</div><div class="num text-lg font-semibold text-sky-800">{{ sm.ok|som }} <span class="text-sm font-normal">→ {{ sm.works|som }}</span></div></div>
+    <div class="rounded-lg bg-violet-50 px-3 py-2" title="Базада ҳали йўқ шифрлар («олинади» файллардан)"><div class="text-[11px] text-violet-800">Янги шифр</div><div class="num text-lg font-semibold text-violet-800">{{ sm.new|som }}</div></div>
+    <div class="rounded-lg bg-amber-50 px-3 py-2"><div class="text-[11px] text-amber-800">Такрор / иши йўқ</div><div class="num text-lg font-semibold text-amber-800">{{ sm.dup|som }} <span class="text-sm font-normal">/ {{ sm.empty|som }}</span></div></div>
+  </div>
+  {% endif %}
+  {% if bad %}<div class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><b>Очилмаган архивлар:</b> {% for n, why in bad %}{{ n }} — {{ why }}{% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+</section>
+
+{% if up.status != "reading" and up.status != "failed" %}
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2.5">
+    <span class="text-sm font-semibold">Файллар</span>
+    {% for k, label, n in filters %}<a href="?f={{ k }}" class="rounded-full border px-2.5 py-0.5 text-xs {% if fk == k %}border-slate-900 bg-slate-900 text-white{% else %}border-slate-300 text-slate-700 hover:bg-slate-50{% endif %}">{{ label }} <span class="num {% if fk == k %}text-slate-300{% else %}text-slate-400{% endif %}">{{ n }}</span></a>{% endfor %}
+  </div>
+  {% if page.object_list %}
+  <form method="post" action="{% url 'panel:rassenka_upload_act' up.pk %}">{% csrf_token %}<input type="hidden" name="f" value="{{ fk }}">
+    {% if can_act and up.status == "review" %}
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2 text-sm">
+      <span class="text-xs text-slate-500">Белгиланганлар:</span>
+      <button name="act" value="ok" class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-medium text-emerald-800 hover:bg-emerald-50">олинади</button>
+      <button name="act" value="skip" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">олинмайди</button>
+      <label class="ml-2 inline-flex items-center gap-1.5 text-xs text-slate-600"><input type="checkbox" name="all" value="1" class="rounded border-slate-300"> шу фильтрдаги ҳаммаси ({{ page.paginator.count }} та)</label>
+    </div>
+    {% endif %}
+    <div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr>
+        {% if can_act and up.status == "review" %}<th class="w-8 px-4 py-2"><input type="checkbox" aria-label="Ҳаммасини белгилаш" class="rounded border-slate-300" onclick="this.closest('table').querySelectorAll('input[name=ids]').forEach(function(c){c.checked=this.checked}.bind(this))"></th>{% endif %}
+        <th class="px-4 py-2 font-medium">Файл</th><th class="px-3 py-2 text-right font-medium">Иш</th><th class="px-3 py-2 text-right font-medium" title="Базада ҳали йўқ шифр">Янги</th><th class="px-3 py-2 font-medium">Ҳолати</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+      {% for f in page %}
+        <tr class="align-top hover:bg-slate-50">
+          {% if can_act and up.status == "review" %}<td class="px-4 py-2">{% if f.n_works %}<input type="checkbox" name="ids" value="{{ f.pk }}" class="rounded border-slate-300" aria-label="{{ f.name }}">{% endif %}</td>{% endif %}
+          <td class="max-w-xl px-4 py-2">
+            {% if f.n_works %}<a href="{% url 'panel:rassenka_upload_file' up.pk f.pk %}" class="break-words font-medium text-slate-900 hover:underline">{{ f.name }}</a>{% else %}<span class="break-words text-slate-600">{{ f.name }}</span>{% endif %}
+            {% if f.sheets %}<div class="text-[11px] text-slate-400">лист: {{ f.sheets|join:", "|truncatechars:80 }}</div>{% endif %}
+            {% if f.error %}<div class="text-xs text-slate-500">{{ f.error }}</div>{% endif %}
+            {% if f.dup %}<div class="text-xs text-amber-700">{{ f.dup }}</div>{% endif %}
+          </td>
+          <td class="num whitespace-nowrap px-3 py-2 text-right">{{ f.n_works|default:"—" }}</td>
+          <td class="num whitespace-nowrap px-3 py-2 text-right {% if f.n_new %}font-semibold text-violet-700{% else %}text-slate-400{% endif %}">{{ f.n_new|default:"—" }}</td>
+          <td class="whitespace-nowrap px-3 py-2">
+            {% if not f.n_works %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">расценка йўқ</span>
+            {% elif f.state == "ok" %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">олинади</span>
+            {% else %}<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">олинмайди</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </form>
+  <div class="px-4 pb-4">{% include "panel/_pager.html" with page=page %}</div>
+  {% else %}<p class="px-4 py-10 text-center text-sm text-slate-500">Бу фильтрда файл йўқ.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if up.status == "reading" %}
+<script>
+(function () {
+  var prog = document.getElementById("r-prog");
+  var paint = function (d) {
+    var st = +d.step || 0;
+    prog.querySelectorAll(".r-step").forEach(function (li) {
+      var n = +li.dataset.n;
+      li.className = "r-step flex items-center gap-2 rounded-md px-2 py-1.5 text-xs " +
+        (n < st ? "bg-emerald-50 text-emerald-700" : n === st ? "bg-white font-semibold text-sky-800 ring-1 ring-sky-300" : "bg-white/60 text-slate-400");
+      li.querySelector(".r-dot").textContent = n < st ? "✓" : n;
+    });
+    var part = d.total ? Math.min(1, (d.done || 0) / d.total) : 0;
+    document.getElementById("r-pbar").style.width = (st ? Math.round(100 * (st - 1 + part) / 3) : 2) + "%";
+  };
+  paint({step: +prog.dataset.step});
+  var tick = function () {
+    fetch(prog.dataset.url).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.status !== "reading") { location.reload(); return; }
+      paint(d);
+      document.getElementById("r-stage").textContent = d.stage || "";
+      document.getElementById("r-file").textContent = (d.total ? (d.done || 0) + " / " + d.total + " · " : "") + (d.file || "");
+      setTimeout(tick, 2000);
+    }).catch(function () { setTimeout(tick, 5000); });
+  };
+  setTimeout(tick, 1500);
+})();
+</script>
+{% endif %}
+{% endblock %}

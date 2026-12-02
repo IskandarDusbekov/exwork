@@ -1,0 +1,128 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Юклаш — Расценка базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_rassenka_tabs.html" %}
+
+<div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Юклашлар</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.uploads|som }}</div><div class="text-[11px] text-slate-400">файл, архив ёки папка</div></div>
+  <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 shadow-sm"><div class="text-xs text-amber-800">Тасдиқ кутмоқда</div><div class="num text-2xl font-semibold text-amber-800">{{ tiles.review|som }}</div><div class="text-[11px] text-amber-700/70">кўриб, «Базага йиғиш»ни босинг</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Базадаги файллар</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.files|som }}</div><div class="text-[11px] text-slate-400">ҳар файл — алоҳида манба</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Улардан расценка</div><div class="num text-2xl font-semibold text-slate-900">{{ tiles.rates|som }}</div><div class="text-[11px] text-slate-400">камида битта юкланган файлда</div></div>
+</div>
+
+{% if can_act %}
+<form id="r-up" method="post" action="{% url 'panel:rassenka_upload' %}" enctype="multipart/form-data" class="mb-4">{% csrf_token %}
+  <label id="r-drop" class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white px-6 py-8 text-center shadow-sm transition-colors hover:border-sky-400 hover:bg-sky-50/40">
+    <span class="grid h-12 w-12 place-items-center rounded-full bg-sky-100 text-sky-700">{% icon "upload" "h-6 w-6" %}</span>
+    <span class="text-base font-semibold text-slate-900">Сметаларни шу ерга ташланг ёки танланг</span>
+    <span class="max-w-2xl text-xs text-slate-500">.xls / .xlsx, ZIP / RAR / 7z архив (ичма-ич ҳам) ёки бутун папка. Тизим ўзи очади, ҳар Excel файлдан <b>локал смета</b>ни (норма шифри ва остидаги ресурслар) ажратади.
+      Расценкаси йўқ файллар (RES, каталог, акт…) ва базада аллақачон борлари — «олинмайди». Сиз кўриб тасдиқлагандан кейингина базага киради.</span>
+    <input id="r-file" type="file" name="file" multiple accept=".xls,.xlsx,.xlsm,.zip,.rar,.7z" class="sr-only">
+    <span id="r-names" class="hidden max-w-lg break-words text-sm font-medium text-slate-700"></span>
+    <span id="r-bar" class="hidden h-2 w-full max-w-md overflow-hidden rounded-full bg-slate-200"><span class="block h-full w-0 rounded-full bg-sky-600 transition-all"></span></span>
+    <span id="r-msg" class="text-xs text-slate-500"></span>
+    <noscript><button class="rounded-lg bg-slate-900 px-3.5 py-1.5 text-sm font-semibold text-white">Юклаш</button></noscript>
+  </label>
+  <div class="mt-2 flex flex-wrap items-center justify-center gap-2 text-sm">
+    <button type="button" id="r-pick" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">{% icon "upload" "h-4 w-4" %} Файл ёки архив</button>
+    <button type="button" id="r-dir-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">{% icon "database" "h-4 w-4" %} Папка танлаш</button>
+    <input id="r-dir" type="file" multiple webkitdirectory directory class="sr-only">
+    <span class="text-xs text-slate-400">папкада энг кўпи {{ max_files }} та файл; Excel бўлмаганлари ўтказиб юборилади</span>
+  </div>
+</form>
+{% endif %}
+
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="border-b border-slate-100 px-4 py-2.5 text-sm font-semibold">Юклашлар</div>
+  {% if uploads %}
+  <div class="divide-y divide-slate-100">
+    {% for u in uploads %}
+    <a href="{% url 'panel:rassenka_upload_view' u.pk %}" class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50">
+      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg {% if u.status == 'done' %}bg-emerald-100 text-emerald-700{% elif u.status == 'review' %}bg-amber-100 text-amber-700{% elif u.status == 'reading' %}bg-sky-100 text-sky-700{% else %}bg-rose-100 text-rose-700{% endif %}">{% if u.status == 'reading' %}{% icon "loader" "h-5 w-5 animate-spin" %}{% elif u.status == 'failed' %}{% icon "alert" "h-5 w-5" %}{% else %}{% icon "database" "h-5 w-5" %}{% endif %}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block break-words font-medium text-slate-900">{{ u.title }}</span>
+        <span class="block text-xs text-slate-500">{{ u.get_status_display }} · {% if u.created_by %}{{ u.created_by.get_full_name|default:u.created_by.email }}, {% endif %}{{ u.created|date:"d.m.Y H:i" }}{% if u.committed %} · базага: {{ u.committed|date:"d.m.Y H:i" }}{% endif %}</span>
+      </span>
+      <span class="text-right text-xs text-slate-500">
+        {% if u.n_files %}<span class="num block text-sm font-semibold text-slate-800">{{ u.n_ok|som }} / {{ u.n_files|som }} файл</span><span class="block">олинади · {{ u.works|default:0|som }} иш</span>{% elif u.status == 'failed' %}<span class="text-rose-700">{{ u.progress.error|truncatechars:80 }}</span>{% endif %}
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="px-4 py-10 text-center text-sm text-slate-500">Ҳали юклаш йўқ.{% if can_act %} Юқорига смета файли, архив ёки папкани ташланг.{% endif %}</p>
+  {% endif %}
+</section>
+
+{% if can_act %}
+<script>
+(function () {
+  var form = document.getElementById("r-up"), drop = document.getElementById("r-drop"), input = document.getElementById("r-file");
+  var dir = document.getElementById("r-dir"), names = document.getElementById("r-names"), bar = document.getElementById("r-bar"), msg = document.getElementById("r-msg");
+  var busy = false, OK = /\.(xls|xlsx|xlsm|zip|rar|7z)$/i;
+  function send(files, folder) {
+    if (busy || !files || !files.length) return;
+    var fd = new FormData(), list = [];
+    fd.append("csrfmiddlewaretoken", form.querySelector("[name=csrfmiddlewaretoken]").value);
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i], path = f.webkitRelativePath || f.name;
+      if (!OK.test(f.name) || f.name.indexOf("~$") === 0) continue;  // папкадаги PDF, расм, вақтинчалик файллар
+      fd.append("file", f, path); list.push(path);
+    }
+    if (!list.length) { msg.textContent = "Excel файл ёки архив топилмади"; msg.className = "text-xs font-medium text-rose-700"; return; }
+    if (folder) fd.append("folder", folder);
+    busy = true;
+    names.textContent = folder ? folder + " — " + list.length + " та файл" : list.slice(0, 6).join(", ") + (list.length > 6 ? " … (" + list.length + " та)" : "");
+    names.classList.remove("hidden");
+    bar.classList.remove("hidden"); msg.textContent = "Юкланмоқда…"; msg.className = "text-xs text-slate-500";
+    var x = new XMLHttpRequest();
+    x.open("POST", form.action);
+    x.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+    x.upload.onprogress = function (e) {
+      if (!e.lengthComputable) return;
+      var p = Math.round(100 * e.loaded / e.total);
+      bar.firstElementChild.style.width = p + "%";
+      msg.textContent = p < 100 ? "Юкланмоқда: " + p + "%" : "Сақланмоқда…";
+    };
+    x.onload = function () {
+      var d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 200 && d.url) { msg.textContent = "Юкланди — очиш бошланди"; location.href = d.url; return; }
+      busy = false; bar.classList.add("hidden");
+      msg.textContent = d.error || "Юклаб бўлмади"; msg.className = "text-xs font-medium text-rose-700";
+    };
+    x.onerror = function () { busy = false; msg.textContent = "Тармоқ хатоси — қайта уриниб кўринг"; msg.className = "text-xs font-medium text-rose-700"; };
+    x.send(fd);
+  }
+  function folderOf(files) { var p = files.length && files[0].webkitRelativePath; return p ? p.split("/")[0] : ""; }
+  input.addEventListener("change", function () { send(input.files); });
+  dir.addEventListener("change", function () { send(dir.files, folderOf(dir.files)); });
+  document.getElementById("r-pick").addEventListener("click", function () { input.click(); });
+  document.getElementById("r-dir-btn").addEventListener("click", function () { dir.click(); });
+  ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("border-sky-500", "bg-sky-50"); }); });
+  ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("border-sky-500", "bg-sky-50"); }); });
+  // ташланган папка: ичидаги файлларни йиғиш (Chrome, Edge, Firefox)
+  function walk(entry, path, out) {
+    return new Promise(function (done) {
+      if (entry.isFile) { entry.file(function (f) { out.push(new File([f], f.name, {type: f.type})); out[out.length - 1].rel = path + f.name; done(); }, done); return; }
+      var r = entry.createReader(), all = [];
+      (function more() { r.readEntries(function (es) { if (!es.length) { Promise.all(all).then(done); return; }
+        es.forEach(function (e) { all.push(walk(e, path + entry.name + "/", out)); }); more(); }, done); })();
+    });
+  }
+  drop.addEventListener("drop", function (e) {
+    var items = e.dataTransfer.items, entries = [];
+    for (var i = 0; items && i < items.length; i++) { var en = items[i].webkitGetAsEntry && items[i].webkitGetAsEntry(); if (en) entries.push(en); }
+    if (!entries.some(function (x) { return x.isDirectory; })) { send(e.dataTransfer.files); return; }
+    var out = [];
+    msg.textContent = "Папка ўқилмоқда…";
+    Promise.all(entries.map(function (en) { return walk(en, "", out); })).then(function () {
+      out.forEach(function (f) { Object.defineProperty(f, "webkitRelativePath", {value: f.rel}); });
+      send(out, entries.length === 1 && entries[0].isDirectory ? entries[0].name : "");
+    });
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,175 @@
+"""Сайтдаги «Расценкалар» (/rassenka/): норма шифри бўйича иш таркиби — меҳнат, машиналар, материаллар (нархсиз).
+
+Ким кўради: ҳамма — камида 2 та ҳар хил смета­чида учраган расценкалар; кирган — ҳаммаси ва Excel'га олиш.
+Кимнинг сметасидан йиғилгани, объект номи, нархлар — чиқмайди (фақат «N та сметада» сони).
+Хавфсизлик: фақат GET; битта сўровда чекланган натижа; IP бўйича сўров чеклови (базани кўчириб олишга қарши)."""
+from io import BytesIO
+from urllib.parse import quote
+
+from django.contrib.auth.decorators import login_not_required
+from django.core.cache import cache
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils.http import urlencode
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_safe
+
+from accounts.throttle import client_ip
+from rassenka import browse as B
+from rassenka import sitestats as S
+from rassenka.models import Config, Rate
+from resbase.services import book_label
+from web import brand
+
+LIMIT_ANON, LIMIT_USER = 30, 80          # битта сўровда кўрсатиладиган расценка
+RATE_WINDOW = 600                        # сония
+RATE_ANON, RATE_USER = 80, 400           # шу ойнада нечта қидирув ёки расценка саҳифаси
+EXAMPLES = ["Стяжка", "Бетонная подготовка", "Кладка кирпич", "Штукатурка", "Кабель", "Разработка грунта",  # i18n: ok — сметадаги номлар (рус)
+            "Е1101"]  # i18n: ok
+
+
+def _limited(request) -> bool:
+    ip = client_ip(request) or "?"
+    key = f"rassenka:rate:{ip}"
+    n = cache.get(key, 0) + 1
+    cache.set(key, n, RATE_WINDOW)
+    return n > (RATE_USER if request.user.is_authenticated else RATE_ANON)
+
+
+def _url(q="", book="") -> str:
+    out = {"q": q, "book": book}
+    return "?" + urlencode({k: v for k, v in out.items() if v})
+
+
+@login_not_required
+@require_safe
+def rassenka_public(request):
+    g = request.GET
+    q = " ".join(g.get("q", "").split())[:100]
+    book = g.get("book", "")[:6]
+    part = g.get("part") == "1"
+    user = request.user
+    limit = LIMIT_USER if user.is_authenticated else LIMIT_ANON
+    cfg = Config.get()
+    n_all, n_open = Rate.objects.count(), B.public_qs(cfg).count()
+    ctx = {"q": q, "book": book, "examples": EXAMPLES, "items": [], "total": 0, "books": [], "blocked": False,
+           "limit": limit, "searched": bool(q), "trust": cfg.trust, "cfg": cfg,
+           "note": cfg.note and not user.is_authenticated and n_open < n_all,
+           "kpi": {"rates": B.visible(user).count(), "all": n_all, "open": n_open,
+                   "books": B.visible(user).values("book").distinct().count(),
+                   "trusted": Rate.objects.filter(n_owners__gte=cfg.trust).count()},
+           "description": _("Расценкалар: иш тури бўйича меҳнат, машина ва материаллар нормаси — шифр ёки иш номи "
+                            "бўйича бепул қидирув. Нархланган сметалардан йиғилган.")}
+    status = 200
+    browsing = bool(q or book)
+    if browsing and _limited(request):
+        ctx["blocked"], status = True, 429
+    else:
+        res = B.search(user, q=q, book=book, limit=limit)
+        ctx.update(items=res["items"], total=res["total"])
+        _mark_open(ctx["items"], cfg)
+        if book and book not in dict(res["books"]):
+            res["books"].append((book, 0))
+        ctx["books"] = [{"k": k, "n": n, "label": book_label(k), "url": _url(q, "" if k == book else k)}
+                        for k, n in res["books"]]
+        ctx["book_all_url"] = _url(q, "")
+        ctx["all_n"] = sum(n for _k, n in res["books"])
+    ctx["clear_url"] = _url()
+    ctx["book_label"] = book_label(book) if book else ""
+    try:  # статистика — саҳифани ҳеч қачон бузмайди
+        if not part:
+            S.add(request, "views", book=book)
+        if q and not ctx["blocked"]:
+            S.searched(request, q, ctx["total"])
+    except Exception:  # noqa: BLE001
+        S.log.exception("rassenka: статистика")  # i18n: ok — лог
+    resp = render(request, "jobs/_rassenka_results.html" if part else "jobs/rassenka.html", ctx, status=status)
+    if part:
+        resp["X-Robots-Tag"] = "noindex"
+    return resp
+
+
+def _mark_open(items, cfg):
+    """Ҳар қаторга ``is_open`` — кирмаганларга ҳам кўринадими (кирганга «текширилмаган» белгиси учун)."""
+    ids = set(B.public_qs(cfg).filter(id__in=[r.id for r in items]).values_list("id", flat=True))
+    for r in items:
+        r.is_open = r.id in ids
+
+
+def _rate(request, shifr) -> Rate:
+    rate = get_object_or_404(Rate, shifr=shifr)
+    if not rate.n_smeta and not rate.from_norm:
+        raise Http404
+    return rate
+
+
+@login_not_required
+@require_safe
+def rassenka_rate(request, shifr):
+    rate = _rate(request, shifr)
+    if _limited(request):
+        return render(request, "jobs/rassenka_rate.html", {"blocked": True, "rate": rate}, status=429)
+    cfg = Config.get()
+    public = B.is_public(rate, cfg)
+    hidden = not public and not request.user.is_authenticated
+    try:
+        S.add(request, "locked" if hidden else "rate_views", rate=rate.shifr)
+    except Exception:  # noqa: BLE001
+        S.log.exception("rassenka: статистика")  # i18n: ok — лог
+    ctx = {"rate": rate, "hidden": hidden, "public": public, "book_label": book_label(rate.book), "trust": cfg.trust,
+           "book_url": "?" + urlencode({"book": rate.book}),
+           "description": f"{rate.shifr} — {rate.name[:120]} ({rate.unit}): " + _("меҳнат, машина ва материаллар нормаси")}
+    if not hidden:
+        ctx.update(B.detail(rate))
+    resp = render(request, "jobs/rassenka_rate.html", ctx)
+    if not public:
+        resp["X-Robots-Tag"] = "noindex"
+    return resp
+
+
+@require_safe
+def rassenka_excel(request, shifr):
+    """Кирган фойдаланувчи: расценка таркиби Excel'да (нархсиз)."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+    rate = _rate(request, shifr)
+    if _limited(request):
+        return HttpResponse(status=429)
+    d = B.detail(rate)
+    try:
+        S.add(request, "excel", rate=rate.shifr)
+    except Exception:  # noqa: BLE001
+        S.log.exception("rassenka: статистика")  # i18n: ok — лог
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Расценка"  # i18n: ok — лист номи
+    ws.append([rate.shifr, rate.name])
+    ws.append([_("Бирлиги"), rate.unit])
+    ws.append([_("Манба"), _("%(n)s та нархланган сметадан (mhisobot)") % {"n": rate.n_smeta}])
+    ws.append([])
+    ws.append([_("Код"), _("Номи"), _("Бирлиги"), _("Норма (1 бирликка)"), _("Сметаларда")])
+    for c in ws[5]:
+        c.font = Font(bold=True)
+    ws["A1"].font = Font(bold=True, size=12)
+    for g in d["groups"]:
+        ws.append([g["label"]])
+        ws.cell(ws.max_row, 1).font = Font(bold=True)
+        for row in g["rows"]:
+            for x in [row, *row.get("alts", [])]:
+                r = x["r"]
+                ws.append([r.code, r.name, r.unit, float(r.norma) if r.norma is not None else None,
+                           f"{r.n_seen} / {rate.n_smeta}"])
+    if d["extras"]:
+        ws.append([])
+        ws.append([_("Смета­чилар қўшадиган материаллар (нормада йўқ)")])
+        ws.cell(ws.max_row, 1).font = Font(bold=True)
+        for r in d["extras"]:
+            ws.append([r.code, r.name, r.unit, None, f"{r.n_seen} / {rate.n_smeta}"])
+    for col, w in zip("ABCDE", (12, 70, 12, 18, 12)):
+        ws.column_dimensions[col].width = w
+    buf = BytesIO()
+    wb.save(buf)
+    name = brand.name(f"{rate.shifr}.xlsx")
+    resp = HttpResponse(brand.xlsx(buf.getvalue()), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    resp["Content-Disposition"] = f"attachment; filename*=utf-8''{quote(name)}"
+    return resp

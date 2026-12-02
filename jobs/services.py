@@ -449,6 +449,8 @@ def recompute(job: Job) -> Job:
             return recompute(job)
     from resbase.lm import harvest_safe
     harvest_safe(job)  # ускуна ва кабель базаси шу сметадан ўрганади (RES бўлимлари, смета­чи танлови)
+    from rassenka.harvest import harvest_safe as rates_safe
+    rates_safe(job)  # расценка базаси: ишлар ва нормалари (ўзгармаган бўлса — ҳеч нарса)
     return job
 
 

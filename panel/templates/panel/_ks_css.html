@@ -1,0 +1,42 @@
+{# Сайт статистикаси саҳифалари (каталог, расценка) учун умумий кўриниш #}
+<style>
+  .ks-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; font-size: 13px; color: rgb(var(--ink-500)); }
+  .ks-chip { border: 1px solid rgb(var(--ink-300)); border-radius: 9999px; padding: .25rem .8rem; font-size: .8125rem; color: rgb(var(--ink-700)); background: #fff; white-space: nowrap; }
+  .ks-chip:hover { background: rgb(var(--ink-50)); }
+  .ks-chip.on { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-900)); color: #fff; }
+  .ks-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  @media (min-width: 1024px) { .ks-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .ks-card { border: 1px solid rgb(226 232 240); border-radius: .75rem; background: #fff; padding: 12px 16px; box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
+  .ks-card h2 { font-size: .875rem; font-weight: 600; color: rgb(15 23 42); margin-bottom: 10px; }
+  .ks-card h2 small { font-weight: 400; color: rgb(100 116 139); margin-left: 6px; }
+  .ks-k { font-size: 12px; color: rgb(100 116 139); }
+  .ks-v { font-size: 1.6rem; font-weight: 600; color: rgb(15 23 42); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .ks-s { font-size: 11.5px; color: rgb(148 163 184); }
+  .ks-grid { display: grid; gap: 12px; margin-bottom: 16px; }
+  @media (min-width: 1024px) { .ks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ks-chart { display: flex; align-items: flex-end; gap: 2px; height: 150px; border-bottom: 1px solid rgb(226 232 240); padding-top: 6px; }
+  .ks-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+  .ks-col i { position: absolute; bottom: 0; left: 0; right: 0; background: #b9d3f3; border-radius: 2px 2px 0 0; min-height: 1px; }
+  .ks-col b { position: absolute; bottom: 0; left: 22%; right: 22%; background: #2a78d6; border-radius: 2px 2px 0 0; }
+  .ks-col:hover i { background: #9cc0ec; }
+  .ks-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: rgb(148 163 184); }
+  .ks-leg { display: flex; gap: 14px; font-size: 12px; color: rgb(71 85 105); margin-bottom: 6px; }
+  .ks-leg span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: #b9d3f3; }
+  .ks-leg span.v::before { background: #2a78d6; }
+  .ks-t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .ks-t td { padding: 6px 0; border-top: 1px solid rgb(241 245 249); vertical-align: middle; }
+  .ks-t tr:first-child td { border-top: 0; }
+  .ks-t td.n { width: 1%; padding-right: 10px; color: rgb(148 163 184); font-size: 12px; }
+  .ks-t td.c { width: 1%; padding-left: 12px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ks-t td.e { width: 1%; padding-left: 10px; text-align: right; font-size: 12px; color: rgb(185 28 28); white-space: nowrap; }
+  .ks-w { position: relative; padding: 2px 6px; }
+  .ks-w::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: #eaf2fc; border-radius: 3px; z-index: 0; }
+  .ks-w span { position: relative; z-index: 1; }
+  .ks-row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4.5rem; align-items: center; gap: 10px; padding: 5px 0; font-size: 13.5px; }
+  .ks-row .tr { height: 8px; border-radius: 9999px; background: rgb(241 245 249); overflow: hidden; }
+  .ks-row .tr div { height: 100%; background: #2a78d6; border-radius: 9999px; }
+  .ks-row .x { text-align: right; font-variant-numeric: tabular-nums; color: rgb(71 85 105); }
+  .ks-empty { padding: 18px 0; text-align: center; font-size: 13px; color: rgb(148 163 184); }
+  .ks-note { font-size: 12px; color: rgb(100 116 139); line-height: 1.55; }
+  .ks-note a { color: #1d5fae; text-decoration: underline; text-underline-offset: 2px; }
+</style>

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import (views, views_access, views_help, views_katalog, views_lm, views_mail, views_memo, views_narx,
+from . import (views, views_access, views_help, views_katalog, views_lm, views_mail, views_memo, views_narx, views_rassenka,
                views_blog, views_seo, views_site,
                views_settings, views_support, views_tender, views_tn, views_track, views_usage, views_billing, views_news, views_pages, views_tizim)
 
@@ -162,6 +162,19 @@ urlpatterns = [
     path("tender/save/", views_tender.tender_save, name="tender_save"),
     path("tender/factor/", views_tender.tender_factor, name="tender_factor_add"),
     path("tender/factor/<int:pk>/", views_tender.tender_factor, name="tender_factor"),
+    path("rassenka/", views_rassenka.rassenka_page, name="rassenka"),
+    path("rassenka/books/", views_rassenka.rassenka_books, name="rassenka_books"),
+    path("rassenka/harvest/", views_rassenka.rassenka_harvest, name="rassenka_harvest"),
+    path("rassenka/r/<str:shifr>/", views_rassenka.rassenka_rate, name="rassenka_rate"),
+    path("rassenka/uploads/", views_rassenka.rassenka_uploads, name="rassenka_uploads"),
+    path("rassenka/uploads/new/", views_rassenka.rassenka_upload, name="rassenka_upload"),
+    path("rassenka/uploads/<int:pk>/", views_rassenka.rassenka_upload_view, name="rassenka_upload_view"),
+    path("rassenka/uploads/<int:pk>/status/", views_rassenka.rassenka_upload_status, name="rassenka_upload_status"),
+    path("rassenka/uploads/<int:pk>/act/", views_rassenka.rassenka_upload_act, name="rassenka_upload_act"),
+    path("rassenka/uploads/<int:pk>/f/<int:fid>/", views_rassenka.rassenka_upload_file, name="rassenka_upload_file"),
+    path("rassenka/stats/", views_rassenka.rassenka_stats, name="rassenka_stats"),
+    path("rassenka/site/", views_rassenka.rassenka_site, name="rassenka_site"),
+    path("rassenka/config/", views_rassenka.rassenka_config, name="rassenka_config"),
     path("lm/", views_lm.lm_page, name="lm"),
     path("lm/teach/", views_lm.lm_teach, name="lm_teach"),
     path("lm/upload/", views_lm.lm_upload, name="lm_upload"),

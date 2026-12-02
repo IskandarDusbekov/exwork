@@ -1,0 +1,87 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Расценка базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_rassenka_tabs.html" %}
+<div class="mb-4 flex flex-wrap items-end gap-3">
+  <p class="min-w-0 flex-1 max-w-3xl text-sm text-slate-600">Норма шифри бўйича иш таркиби: меҳнат, машиналар, материаллар — 1 бирликка норма (нархсиз).
+    Ҳар нархланган сметадан <b>ўзи йиғилади</b>, «Юклаш»дан — сиз тасдиқлаганингизда. Сайтда кирмаганларга: <b>{{ mode_label }}</b> (<a href="{% url 'panel:rassenka_config' %}" class="text-sky-700 hover:underline">ўзгартириш</a>).</p>
+  {% if can_act %}
+  <form method="post" action="{% url 'panel:rassenka_harvest' %}">{% csrf_token %}
+    <button class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50"
+            title="Ҳамма нархланган сметаларни кўриб чиқади: янги ва ўзгарганлари қўшилади, ўчирилган сметаларники олиб ташланади">
+      {% icon "undo" "h-4 w-4" %} Ҳамма сметалардан йиғиш</button></form>
+  {% endif %}
+</div>
+{% if harvest.running %}<div class="mb-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-800">Йиғиляпти: {{ harvest.n }} / {{ harvest.total|default:"…" }} смета. Саҳифани бир оздан кейин янгиланг.</div>
+{% elif harvest.error %}<div class="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">Йиғишда хато: {{ harvest.error }}</div>
+{% elif harvest.jobs %}<div class="mb-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">Охирги йиғиш: {{ harvest.jobs }} та смета кўрилди, {{ harvest.changed }} таси янгиланди, {{ harvest.dropped }} та ўчирилган смета олиб ташланди · жами {{ harvest.rates }} та расценка.</div>{% endif %}
+
+{# ---- рақамлар (фильтр ҳам) ---- #}
+<div class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+  <a href="?" class="rounded-xl border px-3 py-2.5 {% if not f.t %}border-slate-900 ring-1 ring-slate-900{% else %}border-slate-200 hover:border-slate-400{% endif %} bg-white">
+    <div class="text-xs text-slate-500">Ҳаммаси</div><div class="num text-xl font-semibold">{{ kpi.total|som }}</div></a>
+  <a href="?t=open" class="rounded-xl border px-3 py-2.5 {% if f.t == 'open' %}border-emerald-600 ring-1 ring-emerald-600{% else %}border-emerald-200 hover:border-emerald-400{% endif %} bg-emerald-50" title="Кирмаганларга ҳам кўринади ({{ mode_label }})">
+    <div class="text-xs text-emerald-800">Сайтда очиқ</div><div class="num text-xl font-semibold text-emerald-800">{{ kpi.open|som }}</div></a>
+  <a href="?t=hidden" class="rounded-xl border px-3 py-2.5 {% if f.t == 'hidden' %}border-amber-600 ring-1 ring-amber-600{% else %}border-amber-200 hover:border-amber-400{% endif %} bg-amber-50" title="Фақат кирганларга, «текширилмаган» белгиси билан">
+    <div class="text-xs text-amber-800">Текширилмаган</div><div class="num text-xl font-semibold text-amber-800">{{ kpi.hidden|som }}</div></a>
+  <a href="?t=var" class="rounded-xl border px-3 py-2.5 {% if f.t == 'var' %}border-violet-600 ring-1 ring-violet-600{% else %}border-violet-200 hover:border-violet-400{% endif %} bg-violet-50" title="Камида битта ресурснинг нормаси сметаларда фарқ қилади (кўпинча коэффициент)">
+    <div class="text-xs text-violet-800">Нормаси фарқли</div><div class="num text-xl font-semibold text-violet-800">{{ kpi.var|som }}</div></a>
+  <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5" title="Нечта нархланган сметадан ишлар олинган">
+    <div class="text-xs text-slate-500">Манба</div><div class="num text-xl font-semibold">{{ kpi.jobs|som }} <span class="text-sm font-normal text-slate-500">смета · {{ kpi.files|som }} файл · {{ kpi.books }} тўплам</span></div></div>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
+  {# ---- тўпламлар ---- #}
+  <aside class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-4 lg:max-h-[80vh] lg:overflow-y-auto">
+    <div class="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Тўплам (иш тури)</div>
+    <a href="{{ book_all }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm {% if not f.book %}bg-slate-900 text-white{% else %}hover:bg-slate-50{% endif %}"><span class="flex-1">Ҳаммаси</span></a>
+    {% for k, label, n, url in book_opts %}
+    <a href="{{ url }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm {% if f.book == k %}bg-slate-900 text-white{% else %}hover:bg-slate-50{% endif %}"{% if label %} title="{{ label }}"{% endif %}>
+      <span class="num font-medium">{{ k }}</span><span class="min-w-0 flex-1 truncate text-xs {% if f.book == k %}text-slate-300{% else %}text-slate-500{% endif %}">{{ label }}</span><span class="num text-xs {% if f.book == k %}text-slate-300{% else %}text-slate-400{% endif %}">{{ n }}</span></a>
+    {% empty %}<p class="px-2 py-2 text-xs text-slate-500">Йўқ.</p>{% endfor %}
+  </aside>
+
+  {# ---- рўйхат ---- #}
+  <section class="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <form method="get" class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
+      {% if f.book %}<input type="hidden" name="book" value="{{ f.book }}">{% endif %}
+      <input type="search" name="q" value="{{ f.q }}" placeholder="Иш номи ёки шифр (Е1101, стяжк…)" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:max-w-sm">
+      <select name="t" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" onchange="this.form.submit()">
+        {% for k, label, url in trust_opts %}<option value="{{ k }}" {% if f.t == k %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Қидириш</button>
+      {% if f.q or f.book or f.t %}<a href="{{ clear_url }}" class="text-sm text-slate-500 hover:underline">тозалаш</a>{% endif %}
+      <span class="ml-auto text-xs text-slate-500">{{ page.paginator.count|som }} та{% if f.book %} · {{ f.book }}{% if book_label %} {{ book_label }}{% endif %}{% endif %}</span>
+    </form>
+    {% if page.object_list %}
+    <div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs text-slate-500">
+        <tr><th class="px-4 py-2 font-medium">Шифр ва иш</th><th class="px-3 py-2 font-medium">Бирлиги</th><th class="px-3 py-2 text-right font-medium" title="Нечта сметада / нечта ҳар хил манбада (смета­чи ёки юкланган файл)">Смета / манба</th><th class="px-3 py-2 font-medium">Ҳолати</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for r in page %}
+        <tr class="align-top hover:bg-slate-50">
+          <td class="max-w-xl px-4 py-2.5">
+            <a href="{% url 'panel:rassenka_rate' r.shifr %}" class="num font-semibold text-emerald-700 hover:underline">{{ r.shifr }}</a>
+            <div class="mt-0.5 break-words text-slate-800">{{ r.name }}</div>
+          </td>
+          <td class="whitespace-nowrap px-3 py-2.5 text-slate-600">{{ r.unit }}</td>
+          <td class="num whitespace-nowrap px-3 py-2.5 text-right">{{ r.n_smeta }} <span class="text-slate-400">/ {{ r.n_owners }}</span></td>
+          <td class="whitespace-nowrap px-3 py-2.5">
+            {% if r.is_open %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">очиқ</span>
+            {% else %}<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">текширилмаган</span>{% endif %}
+            {% if r.n_variants %}<span class="ml-1 rounded-full bg-violet-100 px-2 py-0.5 text-xs font-semibold text-violet-800" title="Шунча ресурснинг нормаси фарқ қилади">{{ r.n_variants }} фарқ</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    <div class="px-4 pb-4">{% include "panel/_pager.html" with page=page %}</div>
+    {% else %}
+    <div class="px-4 py-10 text-center text-sm text-slate-500">{% if f.q or f.book or f.t %}Бундай расценка йўқ.{% else %}База ҳали бўш. «Ҳамма сметалардан йиғиш» тугмасини босинг.{% endif %}</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

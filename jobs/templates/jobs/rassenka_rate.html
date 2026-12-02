@@ -1,0 +1,81 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Битта расценка (/rassenka/<шифр>/): номи, бирлиги, таркиби — меҳнат, машиналар, материаллар (алмашадиганлари
+бир қаторда), бошқача нормалар, смета­чилар қўшадиган материаллар. jobs/views_rassenka.py. {% endcomment %}
+{% block seo %}{% url 'rassenka_rate' rate.shifr as here %}{% seo_head title=rate.shifr|add:" — "|add:rate.name|truncatechars:90 canonical=here description=description %}{% endblock %}
+{% block css %}
+{% include "jobs/_kat_css.html" %}
+{% include "jobs/_rassenka_css.html" %}
+{% endblock %}
+{% block content %}
+<div class="kpage"><div class="wrap kbody">
+  <section class="ksum rhead">
+    <nav class="crumbs" aria-label="Йўл"><a href="{% url 'rassenka_public' %}">Расценкалар</a><span aria-hidden="true">/</span><a href="{% url 'rassenka_public' %}{{ book_url }}">{{ rate.book }}{% if book_label %} · {{ book_label }}{% endif %}</a><span aria-hidden="true">/</span><span>{{ rate.shifr }}</span></nav>
+    <h1>{{ rate.shifr }}<button type="button" class="cp" data-copy="{{ rate.shifr }}" title="Шифрни нусхалаш" aria-label="Шифрни нусхалаш">{% icon "copy" %}</button></h1>
+    <p class="rname">{{ rate.name }}</p>
+    {% if rate.names and not hidden %}<p class="ralt">Бошқача ёзилиши: {% for n in rate.names|slice:":3" %}«{{ n }}»{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+    <div class="ktags">
+      <span class="ktg">бирлиги: <b>&nbsp;{{ rate.unit }}</b></span>
+      <span class="ktg {% if public %}ok{% endif %}">{{ rate.n_smeta|som }} та сметада</span>
+      {% if not public %}<span class="ktg warn">текширилмаган — сайтда фақат кирганларга</span>{% endif %}
+      {% if n_variants %}<span class="ktg">{{ n_variants }} та ресурс нормаси фарқли</span>{% endif %}
+    </div>
+    {% if not hidden and not blocked %}<div class="racts">
+      {% if user.is_authenticated %}<a class="btn btn-p" href="{% url 'rassenka_excel' rate.shifr %}">{% icon "download" %} Excel'га олиш</a>
+      {% else %}<a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириб, Excel'га олинг</a>{% endif %}
+    </div>{% endif %}
+  </section>
+
+  <div class="kmain rbody">
+  {% if blocked %}
+    <div class="kwarn">Жуда кўп сўров бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг.</div>
+  {% elif hidden %}
+    <div class="rlock">
+      <h2>Бу расценка ҳали текширилмаган</h2>
+      <p class="knote">Бу расценка ҳозирча очиқ рўйхатда эмас (кам манбада учраган). Очиқ рўйхатга кўп сметада бир хил чиққанлари киради — битта одамнинг хатоси ҳаммага кўринмасин. Кирсангиз, таркибини кўрасиз.</p>
+      <a class="btn btn-p" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириш {% icon "arrow-right" %}</a>
+    </div>
+  {% else %}
+    {% for g in groups %}
+    <section class="rgrp">
+      <h2>{{ g.label }} <small>{{ g.rows|length }} та · 1 {{ rate.unit }} учун</small></h2>
+      <div class="rtw"><table class="rt">
+        <thead><tr><th class="c">Код</th><th class="nm">Номи</th><th class="u">Бирлиги</th><th class="n">Норма</th><th class="n s" title="Бу ресурс нечта сметада учраган">Сметаларда</th></tr></thead>
+        <tbody>
+        {% for x in g.rows %}{% with r=x.r %}
+          <tr>
+            <td class="c">{{ r.code|default:"—" }}</td>
+            <td class="nm">{{ r.name }}<small class="mc">{% if r.code %}код {{ r.code }} · {% endif %}{{ r.n_seen }} / {{ rate.n_smeta }} сметада</small>
+              {% if x.alts %}<div class="ralts"><b>ёки (смета­чилар алмаштиради, нормаси шу)</b>{% for a in x.alts %}<span><code>{{ a.r.code|default:"—" }}</code>{{ a.r.name }} <em class="knote">· {{ a.r.n_seen }} та</em></span>{% endfor %}</div>{% endif %}
+            </td>
+            <td class="u">{{ r.unit }}</td>
+            <td class="n"><b>{{ x.norma }}</b> <button type="button" class="cp" data-copy="{{ x.norma }}" title="Нормани нусхалаш" aria-label="Нормани нусхалаш">{% icon "copy" %}</button>
+              {% if x.variants %}<div class="rvar" title="Бошқа сметалардаги норма">{% for v in x.variants %}<span>{{ v.norma }}{% if v.k %} ({{ v.k }}){% endif %} · {{ v.n }} та</span>{% endfor %}{% if x.more %}<span>яна {{ x.more }}</span>{% endif %}</div>{% endif %}
+            </td>
+            <td class="s">{{ r.n_seen }} / {{ rate.n_smeta }}</td>
+          </tr>
+        {% endwith %}{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+    {% empty %}
+    <div class="kempty"><h2>Таркиби йўқ</h2></div>
+    {% endfor %}
+
+    {% if extras %}
+    <section class="rgrp">
+      <h2>Смета­чилар қўшадиган материаллар <small>нормада йўқ, иш ортидан алоҳида ёзилади</small></h2>
+      <div class="rtw"><table class="rt">
+        <thead><tr><th class="c">Код</th><th class="nm">Номи</th><th class="u">Бирлиги</th><th class="n s">Сметаларда</th></tr></thead>
+        <tbody>{% for r in extras %}<tr><td class="c">{{ r.code|default:"—" }}</td><td class="nm">{{ r.name }}<small class="mc">{% if r.code %}код {{ r.code }} · {% endif %}{{ r.n_seen }} / {{ rate.n_smeta }} сметада</small></td><td class="u">{{ r.unit }}</td><td class="s">{{ r.n_seen }} / {{ rate.n_smeta }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% if n_extras > extras|length %}<p class="rnote">Яна {{ n_extras|add:"-30" }} таси кам учрайди.</p>{% endif %}
+    </section>
+    {% endif %}
+    <p class="rnote"><b>Норма</b> — 1 {{ rate.unit }} иш учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг.</p>
+  {% endif %}
+  </div>
+  <p class="ksrc"><a href="{% url 'rassenka_public' %}">← Ҳамма расценкалар</a></p>
+</div></div>
+{% include "jobs/_rassenka_js.html" %}
+{% endblock %}

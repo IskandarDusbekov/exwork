@@ -30,6 +30,12 @@ def public_pages():
     from jobs.views_katalog import public_editions
     if public_editions():
         pages.append((reverse("katalog_public"), "0.9"))
+    from rassenka.browse import public_qs
+    pub = public_qs()
+    if pub.exists():  # расценкалар: рўйхат ва сайтда очиқлари (панел «Сайтда кўриниш» бўйича)
+        pages.append((reverse("rassenka_public"), "0.9"))
+        pages += [(reverse("rassenka_rate", args=[s]), "0.5") for s in
+                  pub.order_by("-n_smeta").values_list("shifr", flat=True)[:5000]]
     pages += [(reverse("guide"), "0.8"), (reverse("blog"), "0.8"), (reverse("about_us"), "0.6"), (reverse("terms"), "0.3"), (reverse("privacy"), "0.3")]
     for sec in site.video_sections():
         pages += [(reverse("blog_video", args=[v["id"]]), "0.6", v.get("added") or "") for v in sec["videos"]]
