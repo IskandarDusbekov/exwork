@@ -1,0 +1,100 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Сайтда — Завод нархлари каталоги{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_katalog_tabs.html" %}
+{# Сайтдаги очиқ каталог (/katalog/) статистикаси: panel/views_katalog.katalog_site, katalog/sitestats.report #}
+<style>
+  .ks-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; font-size: 13px; color: rgb(var(--ink-500)); }
+  .ks-chip { border: 1px solid rgb(var(--ink-300)); border-radius: 9999px; padding: .25rem .8rem; font-size: .8125rem; color: rgb(var(--ink-700)); background: #fff; white-space: nowrap; }
+  .ks-chip:hover { background: rgb(var(--ink-50)); }
+  .ks-chip.on { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-900)); color: #fff; }
+  .ks-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  @media (min-width: 1024px) { .ks-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .ks-card { border: 1px solid rgb(226 232 240); border-radius: .75rem; background: #fff; padding: 12px 16px; box-shadow: 0 1px 2px rgb(15 23 42 / .04); }
+  .ks-card h2 { font-size: .875rem; font-weight: 600; color: rgb(15 23 42); margin-bottom: 10px; }
+  .ks-card h2 small { font-weight: 400; color: rgb(100 116 139); margin-left: 6px; }
+  .ks-k { font-size: 12px; color: rgb(100 116 139); }
+  .ks-v { font-size: 1.6rem; font-weight: 600; color: rgb(15 23 42); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .ks-s { font-size: 11.5px; color: rgb(148 163 184); }
+  .ks-grid { display: grid; gap: 12px; margin-bottom: 16px; }
+  @media (min-width: 1024px) { .ks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ks-chart { display: flex; align-items: flex-end; gap: 2px; height: 150px; border-bottom: 1px solid rgb(226 232 240); padding-top: 6px; }
+  .ks-col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; }
+  .ks-col i { position: absolute; bottom: 0; left: 0; right: 0; background: #b9d3f3; border-radius: 2px 2px 0 0; min-height: 1px; }
+  .ks-col b { position: absolute; bottom: 0; left: 22%; right: 22%; background: #2a78d6; border-radius: 2px 2px 0 0; }
+  .ks-col:hover i { background: #9cc0ec; }
+  .ks-axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: rgb(148 163 184); }
+  .ks-leg { display: flex; gap: 14px; font-size: 12px; color: rgb(71 85 105); margin-bottom: 6px; }
+  .ks-leg span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; background: #b9d3f3; }
+  .ks-leg span.v::before { background: #2a78d6; }
+  .ks-t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .ks-t td { padding: 6px 0; border-top: 1px solid rgb(241 245 249); vertical-align: middle; }
+  .ks-t tr:first-child td { border-top: 0; }
+  .ks-t td.n { width: 1%; padding-right: 10px; color: rgb(148 163 184); font-size: 12px; }
+  .ks-t td.c { width: 1%; padding-left: 12px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ks-t td.e { width: 1%; padding-left: 10px; text-align: right; font-size: 12px; color: rgb(185 28 28); white-space: nowrap; }
+  .ks-w { position: relative; padding: 2px 6px; }
+  .ks-w::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: #eaf2fc; border-radius: 3px; z-index: 0; }
+  .ks-w span { position: relative; z-index: 1; }
+  .ks-row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 4.5rem; align-items: center; gap: 10px; padding: 5px 0; font-size: 13.5px; }
+  .ks-row .tr { height: 8px; border-radius: 9999px; background: rgb(241 245 249); overflow: hidden; }
+  .ks-row .tr div { height: 100%; background: #2a78d6; border-radius: 9999px; }
+  .ks-row .x { text-align: right; font-variant-numeric: tabular-nums; color: rgb(71 85 105); }
+  .ks-empty { padding: 18px 0; text-align: center; font-size: 13px; color: rgb(148 163 184); }
+  .ks-note { font-size: 12px; color: rgb(100 116 139); line-height: 1.55; }
+  .ks-note a { color: #1d5fae; text-decoration: underline; text-underline-offset: 2px; }
+</style>
+
+<div class="ks-bar">
+  <div role="group" aria-label="Давр" style="display:flex;gap:6px">{% for d, t in day_opts %}<a href="?d={{ d }}" class="ks-chip {% if d == r.days %}on{% endif %}">{{ t }}</a>{% endfor %}</div>
+  <span>{{ r.since|date:"d.m.Y" }} — {{ r.today|date:"d.m.Y" }} · <a href="{% url 'katalog_public' %}" target="_blank" rel="noopener" style="color:#1d5fae">сайтдаги саҳифа ↗</a></span>
+</div>
+
+<div class="ks-kpis">
+  <div class="ks-card"><div class="ks-k">Одамлар</div><div class="ks-v">{{ r.tot.visitors|som }}</div><div class="ks-s">ҳар кун алоҳида санаган, ботсиз</div></div>
+  <div class="ks-card"><div class="ks-k">Саҳифа очилди</div><div class="ks-v">{{ r.tot.views|som }}</div><div class="ks-s">шу жумладан қайта очишлар</div></div>
+  <div class="ks-card"><div class="ks-k">Қидирувлар</div><div class="ks-v">{{ r.tot.searches|som }}</div><div class="ks-s">{% if r.per_visitor is not None %}бир одамга {{ r.per_visitor }}{% else %}—{% endif %}{% if r.empty_pct is not None %} · {{ r.empty_pct }}% топилмади{% endif %}</div></div>
+  <div class="ks-card"><div class="ks-k">Саҳифада ўртача</div><div class="ks-v">{% if r.avg_dwell is not None %}{% if r.avg_dwell >= 60 %}{% widthratio r.avg_dwell 60 1 %} дақ{% else %}{{ r.avg_dwell }} с{% endif %}{% else %}—{% endif %}</div><div class="ks-s">кўриниб турган вақт</div></div>
+  <div class="ks-card"><div class="ks-k">Нусхалади / «Заводлар»</div><div class="ks-v">{{ r.tot.copies|som }} <span style="font-size:1rem;color:rgb(148 163 184)">/ {{ r.tot.expands|som }}</span></div><div class="ks-s">нарх ёки номни олиб кетди</div></div>
+</div>
+
+<section class="ks-card" style="margin-bottom:16px">
+  <h2>Кунлар бўйича <small>устунга олиб боринг — сон чиқади</small></h2>
+  <div class="ks-leg"><span>саҳифа очилди</span><span class="v">одамлар</span></div>
+  <div class="ks-chart">
+    {% for s in r.series %}<div class="ks-col" title="{{ s.day|date:'d.m' }}: {{ s.visitors }} одам, {{ s.views }} очилди, {{ s.searches }} қидирув"><i style="height:{{ s.h }}%"></i><b style="height:{{ s.hv }}%"></b></div>{% endfor %}
+  </div>
+  <div class="ks-axis"><span>{{ r.since|date:"d.m" }}</span><span>{{ r.today|date:"d.m" }}</span></div>
+</section>
+
+<div class="ks-grid">
+  <section class="ks-card">
+    <h2>Энг кўп қидирилган 10 та</h2>
+    {% if r.top %}<table class="ks-t">{% for t in r.top %}<tr><td class="n">{{ forloop.counter }}</td><td><div class="ks-w" style="--w:{{ t.w }}%"><span>{{ t.text }}</span></div></td><td class="c">{{ t.n|som }}</td>{% if t.empty %}<td class="e" title="Шунчаси ҳеч нарса топмади">{{ t.empty }} топилмади</td>{% else %}<td class="e"></td>{% endif %}</tr>{% endfor %}</table>
+    {% else %}<p class="ks-empty">Ҳали қидирув йўқ</p>{% endif %}
+  </section>
+  <section class="ks-card">
+    <h2>Қидирди, лекин топмади <small>каталогга нима етишмайди ёки қандай ёзишади</small></h2>
+    {% if r.missed %}<table class="ks-t">{% for t in r.missed %}<tr><td class="n">{{ forloop.counter }}</td><td>{{ t.text }}</td><td class="c">{{ t.empty|som }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="ks-empty">Топилмаган қидирув йўқ</p>{% endif %}
+  </section>
+</div>
+
+<div class="ks-grid">
+  <section class="ks-card">
+    <h2>Қаердан келди</h2>
+    {% for x in r.src %}<div class="ks-row"><span>{{ x.label }}</span><div class="tr"><div style="width:{{ x.pct }}%"></div></div><span class="x">{{ x.n|som }} · {{ x.pct }}%</span></div>{% empty %}<p class="ks-empty">Маълумот йўқ</p>{% endfor %}
+    <p class="ks-note" style="margin-top:8px">Telegram'га ташланган ҳаволанинг охирига <b>?from=tg</b> қўшинг — шунда аниқ санайди (баъзи иловалар қаердан келганини айтмайди).</p>
+  </section>
+  <section class="ks-card">
+    <h2>Саҳифада қанча қолди</h2>
+    {% for x in r.dwell %}<div class="ks-row"><span>{{ x.label }}</span><div class="tr"><div style="width:{{ x.pct }}%"></div></div><span class="x">{{ x.n|som }} · {{ x.pct }}%</span></div>{% endfor %}
+    <h2 style="margin-top:16px">Қайси вилоят танланди</h2>
+    {% for x in r.region %}<div class="ks-row"><span>{{ x.label }}</span><div class="tr"><div style="width:{{ x.pct }}%"></div></div><span class="x">{{ x.n|som }} · {{ x.pct }}%</span></div>{% empty %}<p class="ks-empty">Маълумот йўқ</p>{% endfor %}
+  </section>
+</div>
+
+<p class="ks-note">Қандай саналади: ҳар кириш базага алоҳида ёзилмайди — сонлар хотирада йиғилиб, дақиқада бир марта кунлик жамланмага қўшилади. IP сақланмайди. Ботлар ва панел ходимлари ҳисобга кирмайди. Жонли қидирувда одам ёзишни тугатиб натижага қараб қолгандагина саналади («арм», «армату», «арматура» — бир марта). Вақт — саҳифа кўриниб турган вақт (бошқа вкладкага ўтса тўхтайди), 30 дақиқадан ортиғи ҳисобга олинмайди.</p>
+{% endblock %}

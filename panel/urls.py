@@ -93,6 +93,7 @@ urlpatterns = [
     path("katalog/search/", views_katalog.katalog_search, name="katalog_search"),
     path("katalog/smeta/", views_katalog.katalog_smeta, name="katalog_smeta"),
     path("katalog/stats/", views_katalog.katalog_stats, name="katalog_stats"),
+    path("katalog/site/", views_katalog.katalog_site, name="katalog_site"),
     path("katalog/clean/", views_katalog.katalog_clean, name="katalog_clean"),
     path("katalog/clean/files/", views_katalog.katalog_clean_files, name="katalog_clean_files"),
     path("katalog/clean/offers/", views_katalog.katalog_clean_offers, name="katalog_clean_offers"),

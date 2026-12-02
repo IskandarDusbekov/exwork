@@ -12,6 +12,7 @@ urlpatterns = [
     path("img/<path:name>", views_site.site_img, name="site_img"),
     path("qollanma/", views_site.guide_page, name="guide"),
     path("katalog/", views_katalog.katalog_public, name="katalog_public"),
+    path("katalog/ping/", views_katalog.katalog_ping, name="katalog_ping"),
     path("blog/", views_site.blog_index, name="blog"),
     path("blog/video/<str:video_id>/", views_site.blog_video, name="blog_video"),
     path("blog/c/<slug:slug>/", views_site.blog_category, name="blog_category"),

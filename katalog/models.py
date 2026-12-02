@@ -141,3 +141,41 @@ class Offer(models.Model):
 
     def __str__(self):
         return self.name
+
+
+# ===================== сайтдаги очиқ каталог статистикаси (katalog/sitestats.py) =====================
+class SiteDay(models.Model):
+    """Бир кунлик жамланма: ҳар кириш алоҳида ёзилмайди — хотирада йиғилиб, дақиқада бир марта қўшилади.
+    IP ва бошқа шахсий маълумот сақланмайди — фақат сонлар."""
+    day = models.DateField(unique=True)
+    views = models.PositiveIntegerField(default=0)       # саҳифа очилди
+    visitors = models.PositiveIntegerField(default=0)    # шу куни ноёб одамлар (тахминан: IP + браузер)
+    searches = models.PositiveIntegerField(default=0)    # якунланган қидирувлар
+    empty = models.PositiveIntegerField(default=0)       # шулардан — ҳеч нарса топилмади
+    live = models.PositiveIntegerField(default=0)        # жонли қидирув сўровлари (ёзиш пайтида)
+    copies = models.PositiveIntegerField(default=0)      # ном / нарх нусхаланди
+    expands = models.PositiveIntegerField(default=0)     # «Заводлар» очилди
+    dwell_sec = models.PositiveIntegerField(default=0)   # саҳифада ўтказилган вақт (кўриниб турган), жами
+    dwell_n = models.PositiveIntegerField(default=0)     # шу вақт келган ташрифлар сони
+    extra = models.JSONField(default=dict)  # {"src": {манба: n}, "dwell": {оралиқ: n}, "region": {вилоят: n}}
+
+    class Meta:
+        ordering = ["-day"]
+
+    def __str__(self):
+        return str(self.day)
+
+
+class SiteQuery(models.Model):
+    """Кун бўйича қидирилган матн (кичик ҳарф, бўшлиқлар йиғилган) ва неча марта; ``empty`` — топилмаганлари."""
+    day = models.DateField()
+    text = models.CharField(max_length=60)
+    n = models.PositiveIntegerField(default=0)
+    empty = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["day", "text"], name="katalog_sitequery_day_text")]
+        indexes = [models.Index(fields=["day"])]
+
+    def __str__(self):
+        return f"{self.day} {self.text}"

@@ -12,11 +12,14 @@ from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.shortcuts import render
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_safe
+from django.http import HttpResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST, require_safe
 
 from accounts.throttle import client_ip
 from katalog import browse as B
 from katalog import services as K
+from katalog import sitestats as S
 from katalog.models import Edition
 from resbase.regions import REGION_LABELS, REGIONS
 
@@ -177,6 +180,13 @@ def katalog_public(request):
                 i["growth"] = None
         if nds:
             _with_vat(ctx["items"])
+    try:  # статистика (хотирада йиғилади, дақиқада бир марта базага) — саҳифани ҳеч қачон бузмайди
+        if not part and ed is not None:
+            S.page_view(request, region=region)
+        if words and not ctx["blocked"] and ed is not None:
+            S.searched(request, q, ctx["total"], live=part)
+    except Exception:  # noqa: BLE001
+        S.log.exception("katalog: статистика")  # i18n: ok — лог
     resp = render(request, "jobs/_katalog_results.html" if part else "jobs/katalog.html", ctx, status=status)
     if part:
         resp["X-Robots-Tag"] = "noindex"
@@ -195,3 +205,14 @@ def _with_vat(items):
         if gs:
             i["st"] = dict(i["st"], low=min(gs), mid=rnd(K._median(gs)), high=max(gs), n=len(gs))
         # ўзгариш фоизи НДС'сиз нархдан қолади — НДС ставкаси ўзгармаса, фоиз бир хил
+
+
+@login_not_required
+@csrf_exempt  # navigator.sendBeacon токенсиз; фақат ҳисоблагич, текширилади (katalog/sitestats.py)
+@require_POST
+def katalog_ping(request):
+    try:
+        S.ping(request)
+    except Exception:  # noqa: BLE001
+        S.log.exception("katalog: ping")
+    return HttpResponse(status=204)

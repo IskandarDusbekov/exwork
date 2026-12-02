@@ -147,6 +147,21 @@ jobs/views_katalog.py. Файлни юклаб олиш йўқ — фақат қ
     }
     return fallback(text);
   }
+  // статистика (katalog/sitestats.py): кўриниб турган вақт, нусхалаш ва «Заводлар» сони, якунланган қидирув.
+  // IP ёки бошқа маълумот юборилмайди — фақат шу сонлар
+  var PING = "{% url 'katalog_ping' %}", shown = 0, copies = 0, expands = 0, ended = false, settle = null, sentQ = {};
+  var since = document.visibilityState === "visible" ? Date.now() : null;
+  function beacon(data) {
+    if (!navigator.sendBeacon) return;
+    var f = new FormData(); for (var k in data) f.append(k, data[k]);
+    try { navigator.sendBeacon(PING, f); } catch (e) { /* статистика — саҳифани бузмасин */ }
+  }
+  function pause() { if (since) { shown += Date.now() - since; since = null; } }
+  function end() { pause(); if (ended) return; ended = true; beacon({ e: "end", s: Math.round(shown / 1000), c: copies, x: expands }); }
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { since = Date.now(); } else { end(); } });
+  window.addEventListener("pagehide", end);
+  function sendQ(v) { clearTimeout(settle); settle = null; if (!v || sentQ[v]) return; sentQ[v] = 1; beacon({ e: "q", q: v }); }
+
   // жонли қидирув: ёзиш тўхтагач 0,45 с, камида 3 ҳарф; эски сўров бекор; ҳар сўров IP чекловига ҳисобланади
   var form = document.getElementById("kform"), input = document.getElementById("kq"), box = document.getElementById("kres");
   if (form && input && box && window.fetch && window.URLSearchParams) {
@@ -168,11 +183,13 @@ jobs/views_katalog.py. Файлни юклаб олиш йўқ — фақат қ
         .then(function (r) { return r.text(); })
         .then(function (html) {
           box.innerHTML = html; box.removeAttribute("aria-busy");
+          // одам ёзишни тугатиб, натижага 2,5 с қараб қолса — шу қидирув ҳисобланади
+          clearTimeout(settle); if (v) settle = setTimeout(function () { sendQ(v); }, 2500);
           if (window.history && history.replaceState) history.replaceState(null, "", url(false));
         })
         .catch(function () { box.removeAttribute("aria-busy"); });
     }
-    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 450); });
+    input.addEventListener("input", function () { clearTimeout(timer); clearTimeout(settle); timer = setTimeout(run, 450); });
     form.addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(timer); last = null; run(); });
   }
   document.addEventListener("click", function (ev) {
@@ -180,12 +197,14 @@ jobs/views_katalog.py. Файлни юклаб олиш йўқ — фақат қ
     if (t) {
       var row = document.getElementById(t.getAttribute("aria-controls")), open = t.getAttribute("aria-expanded") !== "true";
       t.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { expands++; if (settle) sendQ(last); }
       if (row) row.hidden = !open;
       var tr = t.closest("tr"); if (tr) tr.classList.toggle("open", open);
       return;
     }
     var b = ev.target.closest("[data-copy]"); if (!b) return;
     ev.preventDefault();
+    copies++; if (settle) sendQ(last);
     copy(b.getAttribute("data-copy")).then(function () {
       b.classList.add("ok"); setTimeout(function () { b.classList.remove("ok"); }, 1400);
     });

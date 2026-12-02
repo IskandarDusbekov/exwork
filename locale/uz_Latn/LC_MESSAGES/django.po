@@ -2713,7 +2713,7 @@ msgstr "Tender jadvallari oʻchirilgan"
 msgid "Созламалар сақланди."
 msgstr "Sozlamalar saqlandi."
 
-#: jobs/views_katalog.py:155
+#: jobs/views_katalog.py:158
 msgid ""
 "Каталог цен РУз: қурилиш материаллари, кабель, ускуна нархлари — вилоят ва чорак бўйича бепул қидирув. Ҳар заводнинг нархи, паст / ўрта / юқори."
 msgstr ""

@@ -420,6 +420,18 @@ def katalog_stats(request):
         metric_opts=[(k, t, d, url(m=k if k != "offers" else "")) for k, t, d in S.METRICS], clear_region=url(r="")))
 
 
+# ===================== сайтдаги очиқ каталог: ким келди, нимани қидирди =====================
+@staff_required
+def katalog_site(request):
+    """/katalog/ статистикаси (кунлик жамланма, katalog/sitestats.py): ташрифлар, манбалар, энг кўп қидирилган ва
+    топилмаган 10 та, саҳифада қанча вақт қолди."""
+    from katalog import sitestats as S
+    d = request.GET.get("d", "")
+    days = int(d) if d in ("7", "30", "90") else 30
+    return render(request, "panel/katalog_site.html", _kctx(
+        request, "site", r=S.report(days), day_opts=[(7, "7 кун"), (30, "30 кун"), (90, "90 кун")]))
+
+
 # ===================== тозалаш ва кўриб чиқиш =====================
 @staff_required
 def katalog_clean(request):
