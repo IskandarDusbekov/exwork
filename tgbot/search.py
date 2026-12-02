@@ -239,13 +239,13 @@ def answer_text(user, q):
         lines += ["", f"📘 <b>Расценкалар</b> · {rn} та"]  # i18n: ok
         for n, r in enumerate(rs, 1):
             lines.append(f"<b>{n}.</b> <code>{e(r.shifr)}</code> · <i>{e(unit(r.unit))}</i>\n    {e(short(nice(r.name), 160))}")
-        nums = [(f"{n}. {r.shifr}", {"callback_data": f"r:{r.shifr}"}) for n, r in enumerate(rs, 1)]
-        rows += [nums[:3], nums[3:]] if len(nums) > 3 else [nums]
+        # тугмада фақат рақам (рўйхатдаги рақам билан бир хил) — тор экранда шифр қирқилиб қолмасин
+        rows.append([(f"📘 {n}", {"callback_data": f"r:{r.shifr}"}) for n, r in enumerate(rs, 1)])
     if ps:
         lines += ["", f"🏷 <b>Завод нархлари</b> · {e(edition_label(ed))} · {pn} та"]  # i18n: ok
         lines += [f"<b>{n}.</b> {price_line(i)}" for n, i in enumerate(ps, 1)]
     if rs:
-        lines += ["", "<i>Таркиби — шифр тугмасини босинг. Шифрни босиб нусхалаш мумкин.</i>"]  # i18n: ok
+        lines += ["", "<i>Таркиби — пастдаги 📘 рақамни босинг. Шифрни босса — нусхаланади.</i>"]  # i18n: ok
     if not user.is_authenticated:
         lines.append("<i>Рўйхатдан ўтсангиз — расценкалар тўлиқ кўринади.</i>")  # i18n: ok
     links = []

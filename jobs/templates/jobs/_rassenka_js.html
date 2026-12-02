@@ -49,11 +49,36 @@
   var xt = document.getElementById("xt");
   if (xt) {
     var rows = Array.prototype.slice.call(xt.querySelectorAll("tr[data-x]"));
-    rows.forEach(function (tr, i) { var c = tr.querySelector("td.i"); if (c) c.textContent = i + 1; });
+    // «1.1, 1.2 …» — сметадаги тартиб рақами (иш — 1, ресурслари — 1.N)
+    Array.prototype.forEach.call(xt.querySelectorAll("td[data-pp]"), function (c, i) { c.textContent = "1." + (i + 1); });
+    // чапдаги қатор рақамлари (Excel каби) — кўринган қаторлар бўйича; сарлавҳа: ҳарфлар + 2 қатор
+    function gutter() {
+      var n = 2;
+      Array.prototype.forEach.call(xt.tBodies[0].rows, function (tr) { var g = tr.querySelector("td.g"); if (g && !tr.hidden) g.textContent = ++n; });
+      Array.prototype.forEach.call(xt.tHead.rows, function (tr, i) { var g = tr.querySelector(".xg0"); if (g && i) g.textContent = i; });
+    }
+    gutter();
     var bar = document.getElementById("xbar"), selBtn = bar.querySelector('[data-xcopy="sel"]'), clr = bar.querySelector("[data-xclear]");
     var msg = document.getElementById("xmsg"), dec = document.getElementById("xdec"), lastI = null;
     try { var saved = localStorage.getItem("rs-dec"); if (saved === "." || saved === ",") dec.value = saved; } catch (e) {}
-    dec.addEventListener("change", function () { try { localStorage.setItem("rs-dec", dec.value); } catch (e) {} });
+    // норма кўриниши ҳам танланган касрда (Excel'даги каби «0,54»)
+    function nums() {
+      Array.prototype.forEach.call(xt.querySelectorAll("td[data-num]"), function (td) {
+        var t = td.querySelector("b") || td, v = td.getAttribute("data-num");
+        if (v) t.firstChild.nodeValue = dec.value === "," ? v.replace(".", ",") : v;
+      });
+    }
+    nums();
+    dec.addEventListener("change", function () { try { localStorage.setItem("rs-dec", dec.value); } catch (e) {} nums(); });
+    xt.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-alt-toggle]"); if (!b) return;
+      ev.stopPropagation();
+      var open = b.getAttribute("aria-expanded") !== "true", tr = b.closest("tr").nextElementSibling;
+      while (tr && tr.classList.contains("xalt")) { tr.hidden = !open; if (!open) tr.classList.remove("on"); tr = tr.nextElementSibling; }
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      b.textContent = b.textContent.replace(open ? "▾" : "▴", open ? "▴" : "▾");
+      gutter(); sync();
+    }, true);
     function sync() {
       var n = xt.querySelectorAll("tr.on").length;
       selBtn.disabled = !n; selBtn.querySelector(".xn").textContent = n; clr.hidden = !n;
@@ -63,7 +88,7 @@
       var i = rows.indexOf(tr);
       if (ev.shiftKey && lastI !== null) {
         var on = !tr.classList.contains("on"), a = Math.min(i, lastI), b = Math.max(i, lastI);
-        for (var k = a; k <= b; k++) rows[k].classList.toggle("on", on);
+        for (var k = a; k <= b; k++) if (!rows[k].hidden) rows[k].classList.toggle("on", on);
         if (window.getSelection) window.getSelection().removeAllRanges();
       } else { tr.classList.toggle("on"); }
       lastI = i; sync();
@@ -81,7 +106,9 @@
     function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ""; }, 2500); }
     bar.addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-xcopy]"); if (!b || b.disabled) return;
-      var list = b.dataset.xcopy === "all" ? rows : rows.filter(function (r) { return r.classList.contains("on"); });
+      // «ҳаммаси» — асосий таркиб (алмашадиганлар фақат белгиланса)
+      var list = b.dataset.xcopy === "all" ? rows.filter(function (r) { return !r.hasAttribute("data-alt"); })
+                                          : rows.filter(function (r) { return r.classList.contains("on"); });
       copy(tsv(list)).then(function () { say("Нусхаланди: " + list.length + " қатор — Excel'га қўйинг (Ctrl+V)"); },
                           function () { say("Нусхалаб бўлмади"); });
     });

@@ -77,46 +77,73 @@
   .xdec select { height: 30px; border: 1px solid var(--line-2); border-radius: 7px; background: #fff; padding: 0 6px; font-size: 12.5px; color: var(--ink); }
   .xmsg { font-size: 13px; font-weight: 600; color: var(--acc-ink); }
   .xhint { margin-bottom: 10px; font-size: 12.5px; color: var(--mute); }
-  .xw { overflow-x: auto; border: 1px solid #c6ccd3; border-radius: 4px; background: #fff; }
-  .xt { width: 100%; min-width: 720px; border-collapse: collapse; font: 13.5px/1.35 Calibri, "Segoe UI", Arial, sans-serif; color: #1b1f24; }
-  .xt col.xc-i { width: 42px; } .xt col.xc-c { width: 128px; } .xt col.xc-u { width: 96px; } .xt col.xc-n { width: 150px; } .xt col.xc-s { width: 104px; }
-  .xt th, .xt td { border: 1px solid #d4d9de; padding: 5px 8px; vertical-align: top; }
-  .xt thead th { position: sticky; top: 0; z-index: 1; }
-  .xt .xcol th { padding: 2px 8px; background: #eef0f2; color: #5c6670; font: 500 11.5px Calibri, "Segoe UI", sans-serif; text-align: center; }
-  .xt .xhd th { top: 21px; background: #f6f7f8; color: #2f3740; font-weight: 700; text-align: left; white-space: nowrap; }
-  .xt .xhd th small { font-weight: 400; color: #6b7686; }
-  .xt th.n, .xt td.n, .xt td.s { text-align: right; }
-  .xt td.i { background: #eef0f2; color: #6b7480; font-size: 11.5px; text-align: center; user-select: none; }
-  .xt td.c { font-family: var(--fm); font-size: 12.5px; white-space: nowrap; color: #36404a; }
-  .xt td.u { color: #36404a; }
-  .xt td.n b { font-size: 14.5px; font-variant-numeric: tabular-nums; }
-  .xt td.s { color: #6b7686; font-size: 12px; white-space: nowrap; }
+  /* смета варағи каби (jobs/_xs_css.html билан бир оила): ҳарфли устунлар, чапда қатор рақами, мовий сарлавҳа ва
+     устун рақамлари, тор катаклар, ресурс тури — ёзув рангида (меҳнат — бинафша, машина — тўқ кўк, материал — кўк) */
+  .xw { overflow-x: auto; border: 1px solid #c0c0c0; background: #fff; }
+  .xt { width: 100%; min-width: 760px; table-layout: fixed; border-collapse: separate; border-spacing: 0;
+        font: 13px/1.25 Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #000; }
+  .xt col.xc-g { width: 38px; } .xt col.xc-i { width: 46px; } .xt col.xc-c { width: 112px; } .xt col.xc-u { width: 86px; }
+  .xt col.xc-n { width: 118px; } .xt col.xc-s { width: 84px; }
+  .xt th, .xt td { border-right: 1px solid #d9d9d9; border-bottom: 1px solid #d9d9d9; padding: 2px 4px; vertical-align: middle; }
+  .xt .g, .xt .xg0 { position: sticky; left: 0; z-index: 1; background: #f3f3f3; color: #666; font: 11px "Segoe UI", Arial, sans-serif;
+                     text-align: center; border-right: 1px solid #c0c0c0; user-select: none; }
+  .xt .xcol th { height: 20px; padding: 0; background: #f3f3f3; color: #555; font: 500 11px "Segoe UI", Arial, sans-serif; text-align: center; border-bottom: 1px solid #c0c0c0; }
+  .xt .xhd th { padding: 4px; background: #ccf3f9; color: #000; font: 600 11.5px/1.2 Calibri, Carlito, Arial, sans-serif; text-align: center;
+                border-right-color: #8fd3df; border-bottom-color: #8fd3df; }
+  .xt .xhd th small { font-weight: 400; color: #333; }
+  .xt .xnum th { padding: 1px 4px; background: #33c6dc; color: #003845; font: 700 11px Calibri, Arial, sans-serif; text-align: center;
+                 border-right-color: #1aa6bb; border-bottom: 1px solid #1aa6bb; }
+  .xt .xhd .xg0, .xt .xnum .xg0 { background: #f3f3f3; border-color: #c0c0c0; }
+  .xt td.i { text-align: center; font-size: 12px; white-space: nowrap; }
+  .xt td.c { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xt td.nm { overflow-wrap: anywhere; }
+  .xt td.u { text-align: center; font-size: 12px; }
+  .xt td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .xt td.n b { font-weight: 400; }
+  .xt td.s { text-align: right; font-size: 11.5px; color: #7a7a7a; white-space: nowrap; }
   .xt tr[data-x] { cursor: pointer; }
-  .xt tr[data-x]:hover td:not(.i) { background-color: #f4f8fd; }
-  .xt .xwork td { background: #fffbe6; font-weight: 700; }
-  .xt .xg td { padding: 4px 8px; font-weight: 700; font-size: 12.5px; letter-spacing: .01em; }
-  .xt .xg td small { margin-left: 6px; font-weight: 400; opacity: .75; }
-  .xt .xg-I td:not(.i) { background: #dbe9f8; color: #12467e; }
-  .xt .xg-J td:not(.i) { background: #fbe7cf; color: #7a3e05; }
-  .xt .xg-K td:not(.i) { background: #dcefdf; color: #165c2b; }
-  .xt .xg-X td:not(.i) { background: #eceef1; color: #4a535d; }
-  .xt .xr-I td.c { box-shadow: inset 3px 0 0 #5b9be0; }
-  .xt .xr-J td.c { box-shadow: inset 3px 0 0 #e59a3c; }
-  .xt .xr-K td.c { box-shadow: inset 3px 0 0 #4fae68; }
-  .xt .xr-X td:not(.i) { color: #59626c; }
-  .xt tr.on td:not(.i) { background-color: #cfe3fb !important; }
-  .xt tr.on td.i { background: #2f6fc9; color: #fff; }
-  .xt .rvar { justify-content: flex-end; }
-  .xalts { margin-top: 4px; display: grid; gap: 2px; font-size: 12px; color: #4a535d; }
-  .xalts b { font-weight: 600; font-size: 11.5px; color: #6b7686; }
-  .xalts code { font: 500 11.5px var(--fm); color: #6b7686; }
-  .xalts em { font-style: normal; color: #8a939d; }
+  .xt tbody tr[data-x]:hover td:not(.g) { background-color: #eaf3fe; }
+  /* иш қатори — қалин, сметадаги иш қаторидек */
+  .xt .xwork td { font-weight: 700; }
+  .xt .xwork td.c { font-size: 12.5px; }
+  /* бўлим қатори («РАЗДЕЛ» каби): ўртада, қалин, тагига чизилган */
+  .xt .xg td { padding: 3px 4px; background: #fff; }
+  .xt .xg td[colspan] { text-align: center; }
+  .xt .xg span { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+  .xt .xg small { margin-left: 4px; font-size: 11px; color: #7a7a7a; }
+  .xt .xg-I span { color: #8b1a8b; } .xt .xg-J span { color: #1b2a78; } .xt .xg-K span { color: #0b55a8; } .xt .xg-X span { color: #555; }
+  .xt .xr-I td.i, .xt .xr-I td.c, .xt .xr-I td.nm, .xt .xr-I td.u, .xt .xr-I td.n { color: #8b1a8b; }
+  .xt .xr-J td.i, .xt .xr-J td.c, .xt .xr-J td.nm, .xt .xr-J td.u, .xt .xr-J td.n { color: #1b2a78; }
+  .xt .xr-K td.i, .xt .xr-K td.c, .xt .xr-K td.nm, .xt .xr-K td.u, .xt .xr-K td.n { color: #0b55a8; }
+  .xt .xr-X td:not(.g):not(.s) { color: #666; }
+  .xt .xr td.nm, .xt .xalt td.nm { font-size: 12px; }
+  .xt .xr td.nm { padding-left: 10px; }
+  /* алмашадиганлар — ҳар бири алоҳида қатор, оч фонда, «ёки» билан */
+  .xt .xalt td:not(.g) { background: #fafafa; font-size: 11.5px; }
+  .xt .xalt td.nm { padding-left: 22px; }
+  .xt .xalt td.nm em { font-style: normal; font-weight: 700; color: #b26a00; margin-right: 3px; }
+  .xt .xalt td.n, .xt .xalt td.c { opacity: .8; }
+  .xalt-t { margin-left: 6px; padding: 0 6px; border: 1px solid #e3c48a; border-radius: 3px; background: #fff7e6; color: #8a5300;
+            font: 600 10.5px/16px "Segoe UI", Arial, sans-serif; white-space: nowrap; vertical-align: 1px; cursor: pointer; }
+  .xalt-t:hover { background: #ffedc7; }
+  .xalt-t[aria-expanded="true"] { background: #ffe2a6; }
+  /* бошқа сметалардаги норма — катак ичида кичик сариқ ёзув */
+  .xt .rvar { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 10.5px/1.25 "Segoe UI", Arial, sans-serif; color: #b26a00; cursor: help; }
+  .xt tr.on td:not(.g) { background-color: #cce1fb !important; }
+  .xt tr.on td.g { background: #2f6fc9; color: #fff; }
   .xk { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 12px; }
-  .xk-I { background: #dbe9f8; color: #12467e; } .xk-J { background: #fbe7cf; color: #7a3e05; } .xk-K { background: #dcefdf; color: #165c2b; }
+  .xk-I { color: #8b1a8b; font-weight: 600; } .xk-J { color: #1b2a78; font-weight: 600; } .xk-K { color: #0b55a8; font-weight: 600; }
   @media (max-width: 640px) {
     .xdec { margin-left: 0; }
-    .xt { min-width: 600px; font-size: 13px; }
-    .xt col.xc-c { width: 104px; } .xt col.xc-s { width: 80px; } .xt col.xc-n { width: 118px; }
+    /* телефон (Telegram ичида ҳам): қатор рақами, № ва «Сметаларда» яширин — шифр, ном, бирлик, норма бир экранда */
+    .xt [data-m] { display: none; }
+    .xt { min-width: 0; font-size: 12.5px; }
+    .xt col.xc-c { width: 78px; } .xt col.xc-u { width: 52px; } .xt col.xc-n { width: 66px; }
+    .xt td.c { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+    .xt .xr td.nm { padding-left: 4px; } .xt .xalt td.nm { padding-left: 10px; }
+    .xt .xg td[colspan] { text-align: left; }
+    .xt td.u { font-size: 11px; overflow-wrap: anywhere; }
+    .xalt-t { display: inline-block; margin: 2px 0 0; }
   }
 
   /* ---- рўйхат саҳифаси ---- */

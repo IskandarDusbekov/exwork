@@ -2785,7 +2785,6 @@ msgstr ""
 
 #: jobs/views_rassenka.py:150 jobs/views_rassenka.py:153
 #: jobs/templates/jobs/_rassenka_results.html:43
-#: jobs/templates/jobs/rassenka_rate.html:49
 #: texnazor/templates/texnazor/choose.html:100
 #: texnazor/templates/texnazor/mark.html:168
 msgid "Бирлиги"
@@ -2802,12 +2801,10 @@ msgstr ""
 
 #: jobs/views_rassenka.py:153 accounts/templates/accounts/login_code.html:9
 #: accounts/templates/accounts/twofa_setup.html:24
-#: jobs/templates/jobs/rassenka_rate.html:49
 msgid "Код"
 msgstr "Код"
 
 #: jobs/views_rassenka.py:153 jobs/templates/jobs/job.html:105
-#: jobs/templates/jobs/rassenka_rate.html:49
 #: texnazor/templates/texnazor/_info.html:10
 #: texnazor/templates/texnazor/_info.html:25
 #: texnazor/templates/texnazor/_info.html:36
@@ -2822,7 +2819,7 @@ msgid "Норма (1 бирликка)"
 msgstr ""
 
 #: jobs/views_rassenka.py:153 jobs/templates/jobs/_rassenka_results.html:43
-#: jobs/templates/jobs/rassenka_rate.html:53
+#: jobs/templates/jobs/rassenka_rate.html:49
 msgid "Сметаларда"
 msgstr ""
 
@@ -5072,7 +5069,8 @@ msgstr "Введите email и пароль."
 
 #: accounts/templates/accounts/login.html:17
 #: accounts/templates/accounts/twofa_setup.html:13
-#: jobs/templates/jobs/calc.html:46 texnazor/templates/texnazor/acts.html:114
+#: jobs/templates/jobs/calc.html:46 jobs/templates/jobs/rassenka_rate.html:75
+#: texnazor/templates/texnazor/acts.html:114
 msgid "ёки"
 msgstr "или"
 
@@ -5882,7 +5880,8 @@ msgid "Шифр"
 msgstr "Шифр"
 
 #: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:381
-#: jobs/templates/jobs/job.html:1463 texnazor/templates/texnazor/_panel.html:34
+#: jobs/templates/jobs/job.html:1463 jobs/templates/jobs/rassenka_rate.html:49
+#: texnazor/templates/texnazor/_panel.html:34
 msgid "Наименование работ и затрат"
 msgstr "Наименование работ и затрат"
 
@@ -6431,7 +6430,7 @@ msgstr ""
 #: jobs/templates/jobs/_katalog_results.html:17
 #: jobs/templates/jobs/_katalog_results.html:26
 #: jobs/templates/jobs/_rassenka_results.html:10
-#: jobs/templates/jobs/rassenka_rate.html:59
+#: jobs/templates/jobs/rassenka_rate.html:60
 #: texnazor/templates/texnazor/acts.html:90
 msgid "{0} та"
 msgstr "{0} шт."
@@ -14236,82 +14235,103 @@ msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:42
 msgid ""
-"Қаторни босинг — белгиланади (Shift — оралиқ). Нусхани Excel'га қўйсангиз, устунларга тушади: код, номи, бирлиги, норма."
+"Қаторни босинг — белгиланади (Shift — оралиқ). Нусхани Excel'га қўйсангиз, устунларга тушади: код, номи, бирлиги, норма. «ёки ▾» — смета­чилар шу ресурс ўрнига ёзадиганлари."
 msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:49
-#: jobs/templates/jobs/rassenka_rate.html:83
+msgid "п.п."
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:49
+msgid "Шифр, код ресурса"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:49
+msgid "Единица"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:49
+#: texnazor/templates/texnazor/_panel.html:34
+#: texnazor/templates/texnazor/_panel.html:53
+msgid "измерения"
+msgstr "измерения"
+
+#: jobs/templates/jobs/rassenka_rate.html:49
+#: jobs/templates/jobs/rassenka_rate.html:87
 msgid "Норма"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:49
-msgid "1 {0} учун"
+msgid "на ед. измерения"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:53
+#: jobs/templates/jobs/rassenka_rate.html:49
 msgid "Бу ресурс нечта сметада учраган"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:65
-msgid "ёки — смета­чилар алмаштиради, нормаси шу:"
+#: jobs/templates/jobs/rassenka_rate.html:66
+msgid "Смета­чилар алмаштиради — нормаси шу"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:65
-#: jobs/templates/jobs/rassenka_rate.html:69
-msgid "· {0} та"
+#: jobs/templates/jobs/rassenka_rate.html:66
+msgid "ёки {0} та ▾"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:69
-msgid "Бошқа сметалардаги норма"
+msgid "Бошқа сметалардаги норма:"
+msgstr ""
+
+#: jobs/templates/jobs/rassenka_rate.html:69
+msgid "— {0} та сметада;"
 msgstr ""
 
 #: jobs/templates/jobs/rassenka_rate.html:69
 msgid "яна {0}"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:74
+#: jobs/templates/jobs/rassenka_rate.html:78
 msgid "Таркиби йўқ"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:77
+#: jobs/templates/jobs/rassenka_rate.html:81
 msgid "Смета­чилар қўшадиган материаллар"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:77
+#: jobs/templates/jobs/rassenka_rate.html:81
 msgid "нормада йўқ, иш ортидан алоҳида ёзилади"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:78
+#: jobs/templates/jobs/rassenka_rate.html:82
 msgid "· кўп учрайдиган {0} таси"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:83
+#: jobs/templates/jobs/rassenka_rate.html:87
 msgid ""
-"— 1 {0} иш учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Рангли қаторлар:"
+"— ишнинг бир бирлиги ({0}) учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Ёзув ранги:"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:86
+#: jobs/templates/jobs/rassenka_rate.html:90
 msgid "меҳнат"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:86
+#: jobs/templates/jobs/rassenka_rate.html:90
 msgid "машиналар"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:86
+#: jobs/templates/jobs/rassenka_rate.html:90
 msgid "материаллар"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:86
+#: jobs/templates/jobs/rassenka_rate.html:90
 msgid ""
 ". Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг."
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:89
+#: jobs/templates/jobs/rassenka_rate.html:93
 msgid "← Орқага"
 msgstr ""
 
-#: jobs/templates/jobs/rassenka_rate.html:89
+#: jobs/templates/jobs/rassenka_rate.html:93
 msgid "Ҳамма расценкалар"
 msgstr ""
 
@@ -15494,11 +15514,6 @@ msgstr "№ п/п"
 #: texnazor/templates/texnazor/_panel.html:34
 msgid "на единицу"
 msgstr "на единицу"
-
-#: texnazor/templates/texnazor/_panel.html:34
-#: texnazor/templates/texnazor/_panel.html:53
-msgid "измерения"
-msgstr "измерения"
 
 #: texnazor/templates/texnazor/_panel.html:34
 msgid "по проектным"

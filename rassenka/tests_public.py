@@ -63,7 +63,7 @@ class PublicRassenkaTests(TestCase):
         for text in ("Меҳнат", "Машина ва механизмлар", "Материаллар", "39.51", "9.07", "ВОДА"):
             self.assertContains(r, text)
         # иккита сметада икки хил раствор, нормаси бир хил — бир қаторда «ёки»
-        self.assertContains(r, "смета­чилар алмаштиради")
+        self.assertContains(r, "Смета­чилар алмаштиради")
         self.assertContains(r, "РАСТВОР ГОТОВЫЙ КЛАДОЧНЫЙ ТЯЖЕЛЫЙ ЦЕМЕНТНЫЙ")
         self.assertNotIn("X-Robots-Tag", r)
 
@@ -111,6 +111,11 @@ class PublicRassenkaTests(TestCase):
         self.assertContains(r, "Ҳаммасини нусхалаш")
         self.assertContains(r, 'data-c="1" data-n="ЗАТРАТЫ ТРУДА РАБОЧИХ-СТРОИТЕЛЕЙ" data-u="ЧЕЛ.-Ч" data-v="39.51"')
         self.assertContains(r, "data-back")
+        # смета варағи каби: устун рақамлари, алмашадиган раствор — алоҳида «ёки» қатори (йиғиқ), телефонда яшириладиганлар
+        self.assertContains(r, '<tr class="xnum">')
+        self.assertContains(r, 'data-alt-toggle')
+        self.assertContains(r, 'data-alt data-c="12104"')
+        self.assertContains(r, '<td class="s" data-m>')
 
     def test_app_menu_has_bases(self):
         self.client.force_login(self.user)

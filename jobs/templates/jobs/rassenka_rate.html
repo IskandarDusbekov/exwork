@@ -45,45 +45,49 @@
         <select id="xdec"><option value=",">0,54 (вергул)</option><option value=".">0.54 (нуқта)</option></select></label>
       <span class="xmsg" id="xmsg" role="status" aria-live="polite"></span>
     </div>
-    <p class="xhint">Қаторни босинг — белгиланади (Shift — оралиқ). Нусхани Excel'га қўйсангиз, устунларга тушади: код, номи, бирлиги, норма.</p>
+    <p class="xhint">Қаторни босинг — белгиланади (Shift — оралиқ). Нусхани Excel'га қўйсангиз, устунларга тушади: код, номи, бирлиги, норма. «ёки ▾» — смета­чилар шу ресурс ўрнига ёзадиганлари.</p>
     <div class="xw"><table class="xt" id="xt" data-shifr="{{ rate.shifr }}" data-name="{{ rate.name }}" data-unit="{{ rate.unit }}">
-      <colgroup><col class="xc-i"><col class="xc-c"><col><col class="xc-u"><col class="xc-n"><col class="xc-s"></colgroup>
+      <colgroup><col class="xc-g" data-m><col class="xc-i" data-m><col class="xc-c"><col><col class="xc-u"><col class="xc-n"><col class="xc-s" data-m></colgroup>
       <thead>
-        <tr class="xcol"><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
-        <tr class="xhd"><th>№</th><th>Код</th><th>Номи</th><th>Бирлиги</th><th class="n">Норма<br><small>1 {{ rate.unit }} учун</small></th><th class="n" title="Бу ресурс нечта сметада учраган">Сметаларда</th></tr>
+        <tr class="xcol"><th class="xg0" data-m></th><th data-m>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th data-m>F</th></tr>
+        <tr class="xhd"><th class="xg0" data-m></th><th data-m>№<br>п.п.</th><th>Шифр, код ресурса</th><th>Наименование работ и затрат</th><th>Единица<br>измерения</th><th>Норма<br><small>на ед. измерения</small></th><th data-m title="Бу ресурс нечта сметада учраган">Сметаларда</th></tr>
+        <tr class="xnum"><th class="xg0" data-m></th><th data-m>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th data-m>6</th></tr>
       </thead>
       <tbody>
         <tr class="xwork" data-x data-c="{{ rate.shifr }}" data-n="{{ rate.name }}" data-u="{{ rate.unit }}" data-v="1">
-          <td class="i">1</td><td class="c">{{ rate.shifr }}</td><td class="nm">{{ rate.name }}</td><td class="u">{{ rate.unit }}</td><td class="n">1</td><td class="s">{{ rate.n_smeta|som }}</td></tr>
-      {% for g in groups %}
-        <tr class="xg xg-{{ g.key }}"><td class="i"></td><td colspan="5">{{ g.label }} <small>{{ g.rows|length }} та</small></td></tr>
+          <td class="g" data-m></td><td class="i" data-m>1</td><td class="c">{{ rate.shifr }}</td><td class="nm">{{ rate.name }}</td><td class="u">{{ rate.unit }}</td><td class="n" data-num="1">1</td><td class="s" data-m>{{ rate.n_smeta|som }}</td></tr>
+      {% for g in groups %}{% with gi=forloop.counter0 %}
+        <tr class="xg xg-{{ g.key }}"><td class="g" data-m></td><td data-m></td><td colspan="4"><span>{{ g.label }}</span> <small>{{ g.rows|length }} та</small></td><td data-m></td></tr>
         {% for x in g.rows %}{% with r=x.r %}
         <tr class="xr xr-{{ g.key }}" data-x data-c="{{ r.code }}" data-n="{{ r.name }}" data-u="{{ r.unit }}" data-v="{{ x.norma }}">
-          <td class="i"></td>
+          <td class="g" data-m></td>
+          <td class="i" data-m data-pp></td>
           <td class="c">{{ r.code|default:"—" }}</td>
-          <td class="nm">{{ r.name }}
-            {% if x.alts %}<div class="xalts"><b>ёки — смета­чилар алмаштиради, нормаси шу:</b>{% for a in x.alts %}<span><code>{{ a.r.code|default:"—" }}</code> {{ a.r.name }} <em>· {{ a.r.n_seen }} та</em></span>{% endfor %}</div>{% endif %}
-          </td>
+          <td class="nm">{{ r.name }}{% if x.alts %} <button type="button" class="xalt-t" data-alt-toggle aria-expanded="false" title="Смета­чилар алмаштиради — нормаси шу">ёки {{ x.alts|length }} та ▾</button>{% endif %}</td>
           <td class="u">{{ r.unit }}</td>
-          <td class="n"><b>{{ x.norma }}</b>
-            {% if x.variants %}<div class="rvar" title="Бошқа сметалардаги норма">{% for v in x.variants %}<span>{{ v.norma }}{% if v.k %} ({{ v.k }}){% endif %} · {{ v.n }} та</span>{% endfor %}{% if x.more %}<span>яна {{ x.more }}</span>{% endif %}</div>{% endif %}
+          <td class="n" data-num="{{ x.norma }}"><b>{{ x.norma }}</b>
+            {% if x.variants %}<span class="rvar" title="Бошқа сметалардаги норма:{% for v in x.variants %} {{ v.norma }}{% if v.k %} ({{ v.k }}){% endif %} — {{ v.n }} та сметада;{% endfor %}{% if x.more %} яна {{ x.more }}{% endif %}">{% for v in x.variants %}{{ v.norma }}{% if v.k %} {{ v.k }}{% endif %}·{{ v.n }}{% if not forloop.last %}; {% endif %}{% endfor %}{% if x.more %} +{{ x.more }}{% endif %}</span>{% endif %}
           </td>
-          <td class="s">{{ r.n_seen }} / {{ rate.n_smeta }}</td>
+          <td class="s" data-m>{{ r.n_seen }} / {{ rate.n_smeta }}</td>
         </tr>
+          {% for a in x.alts %}
+        <tr class="xalt xr-{{ g.key }}" data-x data-alt data-c="{{ a.r.code }}" data-n="{{ a.r.name }}" data-u="{{ a.r.unit }}" data-v="{{ x.norma }}" hidden>
+          <td class="g" data-m></td><td class="i" data-m></td><td class="c">{{ a.r.code|default:"—" }}</td><td class="nm"><em>ёки</em> {{ a.r.name }}</td><td class="u">{{ a.r.unit }}</td><td class="n" data-num="{{ x.norma }}">{{ x.norma }}</td><td class="s" data-m>{{ a.r.n_seen }} / {{ rate.n_smeta }}</td></tr>
+          {% endfor %}
         {% endwith %}{% endfor %}
-      {% empty %}
-        <tr><td class="i"></td><td colspan="5" class="nm">Таркиби йўқ</td></tr>
+      {% endwith %}{% empty %}
+        <tr><td class="g" data-m></td><td data-m></td><td colspan="4" class="nm">Таркиби йўқ</td><td data-m></td></tr>
       {% endfor %}
       {% if extras %}
-        <tr class="xg xg-X"><td class="i"></td><td colspan="5">Смета­чилар қўшадиган материаллар <small>нормада йўқ, иш ортидан алоҳида ёзилади{% if n_extras > extras|length %} · кўп учрайдиган {{ extras|length }} таси{% endif %}</small></td></tr>
+        <tr class="xg xg-X"><td class="g" data-m></td><td data-m></td><td colspan="4"><span>Смета­чилар қўшадиган материаллар</span> <small>нормада йўқ, иш ортидан алоҳида ёзилади{% if n_extras > extras|length %} · кўп учрайдиган {{ extras|length }} таси{% endif %}</small></td><td data-m></td></tr>
         {% for r in extras %}
         <tr class="xr xr-X" data-x data-c="{{ r.code }}" data-n="{{ r.name }}" data-u="{{ r.unit }}" data-v="">
-          <td class="i"></td><td class="c">{{ r.code|default:"—" }}</td><td class="nm">{{ r.name }}</td><td class="u">{{ r.unit }}</td><td class="n">—</td><td class="s">{{ r.n_seen }} / {{ rate.n_smeta }}</td></tr>
+          <td class="g" data-m></td><td class="i" data-m data-pp></td><td class="c">{{ r.code|default:"—" }}</td><td class="nm">{{ r.name }}</td><td class="u">{{ r.unit }}</td><td class="n">—</td><td class="s" data-m>{{ r.n_seen }} / {{ rate.n_smeta }}</td></tr>
         {% endfor %}
       {% endif %}
       </tbody>
     </table></div>
-    <p class="rnote"><b>Норма</b> — 1 {{ rate.unit }} иш учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Рангли қаторлар: <span class="xk xk-I">меҳнат</span> <span class="xk xk-J">машиналар</span> <span class="xk xk-K">материаллар</span>. Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг.</p>
+    <p class="rnote"><b>Норма</b> — ишнинг бир бирлиги ({{ rate.unit }}) учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Ёзув ранги: <span class="xk xk-I">меҳнат</span> <span class="xk xk-J">машиналар</span> <span class="xk xk-K">материаллар</span>. Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг.</p>
   {% endif %}
   </div>
   <p class="ksrc"><a href="{% url 'rassenka_public' %}{{ book_url }}" data-back>← Орқага</a> · <a href="{% url 'rassenka_public' %}">Ҳамма расценкалар</a></p>
