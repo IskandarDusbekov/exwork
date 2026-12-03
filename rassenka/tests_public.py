@@ -123,3 +123,19 @@ class PublicRassenkaTests(TestCase):
         self.assertContains(r, 'title="Расценкалар"')
         self.assertContains(r, 'title="Нархлар каталоги"')
         self.assertContains(r, '<div class="side-cap">Базалар</div>')
+
+
+class OldUrlTests(TestCase):
+    """Эски (хато ёзилган) /rassenka/… манзили /rastsenka/… га доимий йўналтирилади — улашилган ҳаволалар ишлайди."""
+
+    def test_new_path(self):
+        self.assertEqual(reverse("rassenka_public"), "/rastsenka/")
+
+    def test_old_list_and_query_redirect(self):
+        r = self.client.get("/rassenka/?q=%D0%B1%D0%B5%D1%82%D0%BE%D0%BD&book=E06")
+        self.assertEqual(r.status_code, 301)
+        self.assertEqual(r["Location"], "/rastsenka/?q=%D0%B1%D0%B5%D1%82%D0%BE%D0%BD&book=E06")
+
+    def test_old_rate_and_excel_redirect(self):
+        self.assertEqual(self.client.get("/rassenka/E0601-001-01/")["Location"], "/rastsenka/E0601-001-01/")
+        self.assertEqual(self.client.get("/rassenka/E0601-001-01/excel/")["Location"], "/rastsenka/E0601-001-01/excel/")

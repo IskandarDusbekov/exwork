@@ -195,3 +195,24 @@
     .kmain .krows, .kmain .kempty { margin: 0 -12px; }
     .ksum, .kside, .kmain { border-radius: 12px; }
   }
+
+  /* ---- телефон: натижа биринчи экранда кўринсин — қидирув қатори ихчам, нашр/база карталари бир қатор ---- */
+  @media (max-width: 640px) {
+    .kf { position: static; }  /* баланд ёпишқоқ сарлавҳа экраннинг ярмини олиб қўярди */
+    .kf-in { gap: 8px; padding-block: 10px; }
+    .ktop h1 { font-size: 1.05rem; } .ktop span { font-size: 12px; }
+    .kq { gap: 6px; }
+    .kq input { height: 46px; font-size: 16px; padding-left: 40px; }  /* 16px — iPhone қидирувда катталаштириб юбормайди */
+    .kq label svg { left: 13px; }
+    .kq .btn { height: 46px; width: 50px; padding: 0; justify-content: center; flex: none; }
+    .kq .btn .hide-s { display: none; }
+    .kchip { height: 32px; }
+    .kbody { padding-block: 12px 48px; }
+    .ksum { padding: 10px 12px; margin-bottom: 10px; }
+    .ksum-h { margin-bottom: 8px; } .ksum-h h2 { font-size: 1rem; } .ksum-h span { font-size: 12px; }
+    .kkpis { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .7fr); gap: 5px; }
+    .kkpi { padding: 6px 7px; } .kkpi .l { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kkpi .v { font-size: .86rem; white-space: nowrap; letter-spacing: -.01em; }
+    .kcats { grid-auto-columns: minmax(7.6rem, 1fr); gap: 6px; margin-bottom: 10px; }
+    .kcat { padding: 7px 10px; } .kcat b { font-size: 1.05rem; margin-top: 1px; } .kcat small { display: none; }
+  }

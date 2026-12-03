@@ -15,7 +15,7 @@ jobs/views_katalog.py. Файлни юклаб олиш йўқ — фақат қ
     <div class="ktop"><h1>Қурилиш материаллари нархлари</h1><span>«Каталог цен РУз» · бепул қидирув</span></div>
     <div class="kq">
       <label>{% icon "search" %}<input type="search" name="q" id="kq" value="{{ q }}" placeholder="Маҳсулот номи: цемент, ВВГнг 3х2,5, арматура А500С…" aria-label="Маҳсулот номи" autocomplete="off"></label>
-      <button class="btn btn-p" type="submit"><span class="hide-s">Қидириш</span><span aria-hidden="true">→</span></button>
+      <button class="btn btn-p" type="submit" aria-label="Қидириш"><span class="hide-s">Қидириш</span><span aria-hidden="true">→</span></button>
     </div>
     {% if f.ed %}<input type="hidden" name="ed" value="{{ f.ed }}">{% endif %}
     <input type="hidden" name="region" value="{{ region|default:'all' }}">

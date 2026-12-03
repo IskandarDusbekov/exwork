@@ -150,6 +150,31 @@ class LoginFlow(TgBase):
         self.assertEqual(User.objects.count(), 0)
 
 
+class AuthPages(TgBase):
+    """Кириш ва рўйхатдан ўтиш саҳифаларида Telegram — биринчи ва асосий йўл; почта формаси ҳам бор."""
+
+    def test_register_puts_telegram_first_and_mail_form_folded(self):
+        html = self.client.get(reverse("register")).content.decode()
+        self.assertIn('class="tgreg"', html)
+        self.assertLess(html.index("tgb-btn"), html.index('name="email"'))
+        self.assertIn('<details class="mailreg">', html)  # бўш саҳифада — ёпиқ
+
+    def test_register_mail_form_open_after_failed_post(self):
+        html = self.client.post(reverse("register"), {"email": "x"}).content.decode()
+        self.assertIn('<details class="mailreg" open>', html)
+
+    def test_login_puts_telegram_above_password(self):
+        html = self.client.get(reverse("login")).content.decode()
+        self.assertLess(html.index("tgb-btn"), html.index('name="password"'))
+
+    @override_settings(TELEGRAM_BOT_TOKEN="")
+    def test_without_bot_plain_mail_form(self):
+        html = self.client.get(reverse("register")).content.decode()
+        self.assertNotIn('class="tgreg"', html)
+        self.assertNotIn('<details class="mailreg"', html)
+        self.assertIn('name="email"', html)
+
+
 class LinkFlow(TgBase):
     def setUp(self):
         super().setUp()

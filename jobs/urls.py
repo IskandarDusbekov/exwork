@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, re_path
 
 from . import views, views_bozor, views_katalog, views_ofyorta, views_prochie, views_rassenka, views_search, views_shablon, views_site, views_tender
 
@@ -13,9 +13,10 @@ urlpatterns = [
     path("qollanma/", views_site.guide_page, name="guide"),
     path("katalog/", views_katalog.katalog_public, name="katalog_public"),
     path("katalog/ping/", views_katalog.katalog_ping, name="katalog_ping"),
-    path("rassenka/", views_rassenka.rassenka_public, name="rassenka_public"),
-    path("rassenka/<str:shifr>/", views_rassenka.rassenka_rate, name="rassenka_rate"),
-    path("rassenka/<str:shifr>/excel/", views_rassenka.rassenka_excel, name="rassenka_excel"),
+    path("rastsenka/", views_rassenka.rassenka_public, name="rassenka_public"),
+    path("rastsenka/<str:shifr>/", views_rassenka.rassenka_rate, name="rassenka_rate"),
+    path("rastsenka/<str:shifr>/excel/", views_rassenka.rassenka_excel, name="rassenka_excel"),
+    re_path(r"^rassenka/(?P<rest>.*)$", views_rassenka.old_url),  # эски (хато ёзилган) манзил → 301
     path("qidiruv/", views_search.qidiruv, name="qidiruv"),
     path("prochie/", views_prochie.prochie_page, name="prochie"),
     path("xizmatlar/", views_bozor.bozor_list, name="bozor_list"),

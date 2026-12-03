@@ -1,6 +1,6 @@
 {% extends "jobs/_public.html" %}
 {% load narx seo %}
-{% comment %} Очиқ «Расценкалар» (/rassenka/): шифр ёки иш номи бўйича қидирув, ён фильтр — тўплам (иш тури).
+{% comment %} Очиқ «Расценкалар» (/rastsenka/): шифр ёки иш номи бўйича қидирув, ён фильтр — тўплам (иш тури).
 jobs/views_rassenka.py. Нарх йўқ — фақат норма (миқдор). {% endcomment %}
 {% block seo %}{% url 'rassenka_public' as here %}{% seo_head title=_("Расценкалар — иш таркиби ва нормалари — mhisobot") canonical=here description=description %}{% endblock %}
 {% block css %}
@@ -13,7 +13,7 @@ jobs/views_rassenka.py. Нарх йўқ — фақат норма (миқдор)
     <div class="ktop"><h1>Расценкалар</h1><span>иш таркиби ва нормалари · бепул қидирув</span></div>
     <div class="kq">
       <label>{% icon "search" %}<input type="search" name="q" id="kq" value="{{ q }}" placeholder="Иш номи ёки шифр: стяжка, кладка кирпича, Е1101-011…" aria-label="Иш номи ёки шифр" autocomplete="off"></label>
-      <button class="btn btn-p" type="submit"><span class="hide-s">Қидириш</span><span aria-hidden="true">→</span></button>
+      <button class="btn btn-p" type="submit" aria-label="Қидириш"><span class="hide-s">Қидириш</span><span aria-hidden="true">→</span></button>
     </div>
     {% if book %}<input type="hidden" name="book" value="{{ book }}">{% endif %}
     <div class="kex">Тез қидирув:{% for x in examples %}<a class="kchip" href="?q={{ x|urlencode }}">{{ x }}</a>{% endfor %}</div>

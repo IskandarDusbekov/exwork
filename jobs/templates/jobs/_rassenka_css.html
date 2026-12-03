@@ -184,3 +184,13 @@
     .rs-cta { margin-left: 0; width: 100%; } .rs-cta .btn { flex: 1; white-space: nowrap; }
     .rstat { gap: 6px 10px; } .rs-d { display: none; } .rstat > span:not(.rs-i):not(.rs-cta) { flex: 1 1 100%; } .rs-i { display: none; }
   }
+
+  /* ---- телефон: база ҳақидаги карта бир-икки қатор, натижалар юқорироқда ---- */
+  @media (max-width: 640px) {
+    .rstat { padding: 10px 12px; margin-bottom: 10px; font-size: 13px; gap: 4px 10px; }
+    .rstat b { font-size: 14px; }
+    .rstat > span:not(.rs-i):not(.rs-cta) { flex: 0 1 auto; }
+    .rs-n { display: none; }
+    .rs-cta { margin-top: 4px; } .rs-cta .btn { height: 38px; }
+    .rs-note { margin: -4px 0 10px; font-size: 12.5px; }
+  }

@@ -1,6 +1,6 @@
 {% extends "jobs/_public.html" %}
 {% load narx seo %}
-{% comment %} Битта расценка (/rassenka/<шифр>/): номи, бирлиги, таркиби — меҳнат, машиналар, материаллар (алмашадиганлари
+{% comment %} Битта расценка (/rastsenka/<шифр>/): номи, бирлиги, таркиби — меҳнат, машиналар, материаллар (алмашадиганлари
 бир қаторда), бошқача нормалар, смета­чилар қўшадиган материаллар. jobs/views_rassenka.py. {% endcomment %}
 {% block seo %}{% url 'rassenka_rate' rate.shifr as here %}{% seo_head title=rate.shifr|add:" — "|add:rate.name|truncatechars:90 canonical=here description=description %}{% endblock %}
 {% block css %}
