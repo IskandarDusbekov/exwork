@@ -2,7 +2,7 @@ from django.urls import path
 
 from . import (views, views_access, views_help, views_katalog, views_lm, views_mail, views_memo, views_narx, views_rassenka,
                views_blog, views_bozor, views_prochie, views_shablon, views_seo, views_site,
-               views_settings, views_support, views_tender, views_tn, views_track, views_usage, views_billing, views_news, views_pages, views_tizim)
+               views_settings, views_support, views_tender, views_tn, views_tg, views_track, views_usage, views_billing, views_news, views_pages, views_tizim)
 
 app_name = "panel"
 
@@ -29,6 +29,9 @@ urlpatterns = [
     path("news/<int:pk>/delete/", views_news.news_delete, name="news_delete"),
     path("ip/", views.ip_block, name="ip_block"),
     path("users/", views.users, name="users"),
+    path("telegram/", views_tg.tg_users, name="tg_users"),
+    path("telegram/<int:pk>/photo/", views_tg.tg_photo, name="tg_photo"),
+    path("telegram/photos/", views_tg.tg_photos_refresh, name="tg_photos_refresh"),
     path("users/<int:pk>/", views.user_detail, name="user"),
     path("users/<int:pk>/toggle/<str:field>/", views.user_toggle, name="user_toggle"),
     path("users/<int:pk>/unlock/", views.user_unlock, name="user_unlock"),

@@ -20,6 +20,18 @@ class TgAccount(models.Model):
     blocked = models.BooleanField("Ботни блоклаган", default=False)  # хабар юборилмайди (бот /start билан қайтади)
     linked = models.DateTimeField(auto_now_add=True)
     last_login = models.DateTimeField(null=True, blank=True)
+    # Панел учун (фақат ходим кўради). Рақам — фақат одам ботда ўзи «Рақамни улашиш»ни босса (ўз контакти);
+    # расм — Telegram профил расми (бот кўра оладигани), MEDIA_ROOT/tg_photos/ да, сайтда очиқ эмас.
+    phone = models.CharField("Телефон", max_length=32, blank=True)
+    phone_at = models.DateTimeField(null=True, blank=True)
+    phone_asked = models.DateTimeField(null=True, blank=True)  # ботда бир марта сўралади
+    photo = models.CharField(max_length=200, blank=True)  # MEDIA_ROOT га нисбатан йўл
+    photo_uid = models.CharField(max_length=64, blank=True)  # Telegram file_unique_id — ўзгармаса қайта юкланмайди
+    photo_at = models.DateTimeField(null=True, blank=True)  # охирги текширилган пайт
+    lang = models.CharField(max_length=12, blank=True)  # Telegram илова тили
+    premium = models.BooleanField(default=False)
+    last_seen = models.DateTimeField("Ботда охирги фаоллик", null=True, blank=True, db_index=True)
+    hits = models.PositiveIntegerField("Ботга мурожаатлар", default=0)
 
     class Meta:
         verbose_name = "Telegram ҳисоб"

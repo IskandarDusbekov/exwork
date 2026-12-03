@@ -5,7 +5,7 @@ import logging
 
 from django.conf import settings
 
-from . import api, services as S
+from . import api, profile as P, services as S
 from .models import TgAccount, TgLogin
 
 log = logging.getLogger(__name__)
@@ -16,7 +16,8 @@ HELLO = ("Салом! Бу — mhisobot.uz боти.\n\n"  # i18n: ok — бот
          "• Исталган чатда: @{bot} ва сўз — натижани ўша чатга юборасиз.\n"  # i18n: ok
          "• Сайтга кириш: сайтда «Telegram орқали кириш»ни босинг.\n"  # i18n: ok
          "• Хабарлар: смета нархланса, ёрдам хизмати жавоб берса — шу ерга келади.\n\n"  # i18n: ok
-         "/stop — хабарларни ўчириш, /on — қайта ёқиш.")  # i18n: ok
+         "/stop — хабарларни ўчириш, /on — қайта ёқиш.\n"  # i18n: ok
+         "/phone — рақамни улашиш, /delphone — рақамни ўчириш.")  # i18n: ok
 NOT_LINKED = "Бу Telegram ҳали mhisobot ҳисобига боғланмаган. Сайтда «Telegram орқали кириш»ни босинг."  # i18n: ok
 
 
@@ -25,6 +26,13 @@ def handle(body: bytes) -> None:
         upd = json.loads(body.decode() or "{}")
     except ValueError:
         return
+    try:
+        for k in ("message", "callback_query", "inline_query"):  # ким ва қачон — панелдаги «охирги фаоллик»
+            if k in upd and ((upd[k].get("chat") or {}).get("type", "private") == "private"):
+                P.touch(upd[k].get("from") or {})
+                break
+    except Exception:  # noqa: BLE001
+        log.exception("tgbot: фаоллик")  # i18n: ok — лог
     try:
         if "callback_query" in upd:
             _callback(upd["callback_query"])
@@ -62,6 +70,9 @@ def _message(m: dict) -> None:
     cmd, _sp, arg = text.partition(" ")
     cmd = cmd.split("@")[0].lower()
     TgAccount.objects.filter(tg_id=frm["id"], blocked=True).update(blocked=False)  # ёзди — демак блокламаган
+    if m.get("contact"):
+        _contact(chat["id"], frm, m["contact"])
+        return
     if cmd == "/start" and arg.startswith("l") and len(arg) > 8:
         tl = TgLogin.objects.filter(token=arg[1:]).first()
         state = S.ask(tl, frm, chat["id"]) if tl else "expired"
@@ -78,6 +89,14 @@ def _message(m: dict) -> None:
         if acc:
             TgAccount.objects.filter(pk=acc.pk).update(notify=False)
         _reply(chat["id"], "Хабарлар ўчирилди. Қайта ёқиш: /on" if acc else NOT_LINKED)  # i18n: ok
+    elif cmd == "/phone":
+        if acc:
+            P.ask_phone(acc, force=True)
+        else:
+            _reply(chat["id"], NOT_LINKED)
+    elif cmd == "/delphone":
+        _reply(chat["id"], ("Рақамингиз ўчирилди." if P.drop_phone(frm["id"]) else "Сақланган рақам йўқ.")  # i18n: ok
+               if acc else NOT_LINKED, api.REMOVE_KEYBOARD)
     elif cmd == "/on":
         if acc:
             TgAccount.objects.filter(pk=acc.pk).update(notify=True)
@@ -87,6 +106,16 @@ def _message(m: dict) -> None:
     else:
         tail = f"\n\nҲисобингиз: {acc.user.get_full_name() or acc.label}" if acc else ""  # i18n: ok
         _reply(chat["id"], HELLO.format(bot=settings.TELEGRAM_BOT_NAME) + tail, api.buttons([("mhisobot.uz", {"url": S.site_url() + "/"})]))
+
+
+def _contact(chat_id, frm, contact):
+    """Пастдаги «📱 Рақамни улашиш» тугмаси — одамнинг ўз рақами. Бошқанинг контакти сақланмайди."""
+    state = P.save_contact(frm, contact)
+    text = {"ok": "✅ Рақам сақланди. Ўчириш: /delphone",  # i18n: ok
+            "other": "Фақат ўзингизнинг рақамингизни улашинг — пастдаги «📱 Рақамни улашиш» тугмаси билан.",  # i18n: ok
+            "bad": "Рақам ўқилмади. Қайта уриниб кўринг: /phone",  # i18n: ok
+            "nolink": NOT_LINKED}[state]
+    _reply(chat_id, text, api.REMOVE_KEYBOARD)
 
 
 BUSY = "Жуда кўп сўров. 10 дақиқадан кейин қайта ёзинг."  # i18n: ok

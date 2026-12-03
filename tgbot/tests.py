@@ -432,3 +432,133 @@ class Framing(TestCase):
         r = self.client.get(reverse("login"))
         self.assertEqual(r["X-Frame-Options"], "DENY")
         self.assertIn("frame-ancestors 'none'", r["Content-Security-Policy"])
+
+
+JPEG = b"\xff\xd8\xff\xe0" + b"0" * 64
+
+
+@override_settings(MEDIA_ROOT=None)
+class Profile(TgBase):
+    """Панел учун: охирги фаоллик, ўз рақами (бошқанинг контакти эмас), профил расми."""
+
+    def setUp(self):
+        super().setUp()
+        import tempfile
+        from pathlib import Path
+        self.media = Path(tempfile.mkdtemp())
+        p = override_settings(MEDIA_ROOT=self.media)
+        p.enable()
+        self.addCleanup(p.disable)
+        import shutil
+        self.addCleanup(shutil.rmtree, self.media, True)
+        self.u = User.objects.create_user("ali@mail.uz", "Kuchli-parol-2026", first_name="Ali")
+        self.acc = TgAccount.objects.create(user=self.u, tg_id=FROM["id"], username="old")
+
+    def msg(self, text="", **extra):
+        return {"update_id": 1, "message": {"message_id": 5, "chat": {"id": FROM["id"], "type": "private"},
+                                            "from": {**FROM, "language_code": "uz", "is_premium": True},
+                                            "text": text, **extra}}
+
+    def test_touch_updates_activity_and_names(self):
+        self.hook(self.msg("/on"))
+        self.hook(self.msg("/on"))
+        a = TgAccount.objects.get()
+        self.assertIsNotNone(a.last_seen)
+        self.assertEqual((a.hits, a.username, a.lang, a.premium), (2, "ali_v", "uz", True))
+
+    def test_group_messages_do_not_count(self):
+        upd = self.msg("салом")
+        upd["message"]["chat"]["type"] = "group"
+        self.hook(upd)
+        self.assertEqual(TgAccount.objects.get().hits, 0)
+
+    def test_own_contact_saved_and_deleted(self):
+        self.hook(self.msg(contact={"user_id": FROM["id"], "phone_number": "998 90 123-45-67"}))
+        self.assertEqual(TgAccount.objects.get().phone, "+998901234567")
+        self.assertIn("Рақам сақланди", self.api.texts()[-1])
+        self.hook(self.msg("/delphone"))
+        self.assertEqual(TgAccount.objects.get().phone, "")
+
+    def test_someone_elses_contact_rejected(self):
+        self.hook(self.msg(contact={"user_id": 555, "phone_number": "+998901111111"}))
+        self.hook(self.msg(contact={"phone_number": "+998901111111"}))  # user_id йўқ — бирор кишининг визиткаси
+        self.assertEqual(TgAccount.objects.get().phone, "")
+        self.assertIn("ўзингизнинг", self.api.texts()[-1])
+
+    def test_phone_asked_once_with_contact_button(self):
+        from . import profile as P
+        P.after_link(FROM["id"])
+        P.after_link(FROM["id"])
+        asks = [p for m, p in self.api.sent if m == "sendMessage" and (p.get("reply_markup") or {}).get("keyboard")]
+        self.assertEqual(len(asks), 1)
+        self.assertTrue(asks[0]["reply_markup"]["keyboard"][0][0]["request_contact"])
+        self.hook(self.msg("/phone"))  # ўзи сўраса — яна
+        self.assertEqual(sum(1 for m, p in self.api.sent if (p.get("reply_markup") or {}).get("keyboard")), 2)
+
+    def _photos(self, uid="u1"):
+        def call(method, **params):
+            self.api.sent.append((method, params))
+            if method == "getUserProfilePhotos":
+                return {"total_count": 1, "photos": [[{"file_id": "s", "file_unique_id": uid + "s", "width": 160},
+                                                      {"file_id": "b", "file_unique_id": uid, "width": 640}]]}
+            if method == "getFile":
+                return {"file_path": "photos/x.jpg"}
+            return {}
+        return call
+
+    def test_photo_downloaded_once_and_served_to_staff_only(self):
+        from . import profile as P
+        with mock.patch.object(api, "call", self._photos()), mock.patch.object(api, "download", return_value=JPEG) as dl:
+            self.assertEqual(P.fetch_photo(self.acc.pk), "new")
+            self.assertEqual(P.fetch_photo(self.acc.pk), "same")
+        self.assertEqual(dl.call_count, 1)
+        a = TgAccount.objects.get()
+        self.assertEqual(a.photo_uid, "u1s")  # 160px — аватар учун кичиги
+        self.assertTrue((self.media / a.photo).is_file())
+        url = reverse("panel:tg_photo", args=[a.pk])
+        self.client.force_login(self.u)
+        self.assertEqual(self.client.get(url).status_code, 404)  # оддий фойдаланувчи — йўқ
+        staff = User.objects.create_user("boss@mail.uz", "Kuchli-parol-2026", is_staff=True)
+        self.client.force_login(staff)
+        r = self.client.get(url)
+        self.assertEqual((r.status_code, r["Content-Type"]), (200, "image/jpeg"))
+
+    def test_not_jpeg_not_saved(self):
+        from . import profile as P
+        with mock.patch.object(api, "call", self._photos()), mock.patch.object(api, "download", return_value=b"<html>"):
+            self.assertEqual(P.fetch_photo(self.acc.pk), "error")
+        self.assertEqual(TgAccount.objects.get().photo, "")
+
+
+@override_settings(**TG)
+class PanelTgUsers(TestCase):
+    def setUp(self):
+        self.staff = User.objects.create_user("boss@mail.uz", "Kuchli-parol-2026", is_staff=True)
+        a = User.objects.create_user("tg1@telegram.invalid", None, first_name="Ali", last_name="Valiyev")
+        b = User.objects.create_user("vali@mail.uz", "Kuchli-parol-2026", first_name="Vali")
+        TgAccount.objects.create(user=a, tg_id=1, username="ali_v", first_name="Ali", phone="+998901234567",
+                                 last_seen=timezone.now(), hits=7)
+        TgAccount.objects.create(user=b, tg_id=2, username="", first_name="Vali", blocked=True)
+
+    def test_list_for_staff_only(self):
+        url = reverse("panel:tg_users")
+        self.assertNotEqual(self.client.get(url).status_code, 200)  # кирмаган — кўрмайди
+        self.client.force_login(User.objects.get(email="vali@mail.uz"))
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.staff)
+        r = self.client.get(url)
+        self.assertContains(r, "@ali_v")
+        self.assertContains(r, 'href="tel:+998901234567"')
+        self.assertContains(r, "фақат Telegram орқали киради")
+        self.assertContains(r, "Ботни блоклаган")
+
+    def test_filters_and_search(self):
+        self.client.force_login(self.staff)
+        url = reverse("panel:tg_users")
+        self.assertNotContains(self.client.get(url, {"show": "phone"}), "Vali</b>")
+        self.assertContains(self.client.get(url, {"show": "blocked"}), "Vali")
+        r = self.client.get(url, {"q": "90 123"})
+        self.assertContains(r, "@ali_v")
+        self.assertEqual(r.context["page"].paginator.count, 1)
+        for s in ("seen", "site", "new", "hits"):
+            self.assertEqual(self.client.get(url, {"sort": s}).status_code, 200)

@@ -50,6 +50,28 @@ def buttons(*rows) -> dict:
     return {"inline_keyboard": [[{"text": t, **v} for t, v in row] for row in rows]}
 
 
+def contact_keyboard(text: str) -> dict:
+    """Пастдаги тугма: босилса Telegram одамнинг ўз рақамини юборади (у ўзи тасдиқлайди)."""
+    return {"keyboard": [[{"text": text, "request_contact": True}]], "resize_keyboard": True, "one_time_keyboard": True}
+
+
+REMOVE_KEYBOARD = {"remove_keyboard": True}
+MAX_FILE = 2 * 1024 * 1024  # профил расми учун етарли; каттаси юкланмайди
+
+
+def download(file_path: str) -> bytes:
+    """``getFile`` берган файлни юклаб олади (манзилда токен бор — логга ёзилмайди)."""
+    url = f"https://api.telegram.org/file/bot{settings.TELEGRAM_BOT_TOKEN}/{file_path}"
+    try:
+        with urllib.request.urlopen(url, timeout=TIMEOUT) as r:  # noqa: S310 — манзил доим api.telegram.org
+            data = r.read(MAX_FILE + 1)
+    except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        raise ApiError(0, type(e).__name__) from None
+    if len(data) > MAX_FILE:
+        raise ApiError(0, "file too large")
+    return data
+
+
 def send(chat_id: int, text: str, markup: dict = None, *, html: bool = False) -> dict:
     return call("sendMessage", chat_id=chat_id, text=text, reply_markup=markup, disable_web_page_preview=True,
                 parse_mode="HTML" if html else None)

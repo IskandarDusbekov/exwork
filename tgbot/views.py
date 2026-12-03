@@ -21,7 +21,7 @@ from accounts.views import HOME, _next_url, _pending
 from panel.audit import log as audit
 from panel.models import Event
 
-from . import api, services as S
+from . import api, profile as P, services as S
 from .models import TgAccount, TgLogin
 
 START_LIMIT = 20  # бир IP'дан 10 дақиқада
@@ -78,6 +78,7 @@ def _finish(request, tl: TgLogin):
         if S.link(request.user, tl) == "taken":
             return "", _("Бу Telegram бошқа ҳисобга боғланган. Аввал ўша ҳисобдан узинг.")
         audit(request, Event.Kind.TG_LINK, detail=f"tg:{tl.tg_id}")
+        P.after_link(tl.tg_id)
         messages.success(request, _("Telegram боғланди: энди у орқали кира оласиз ва хабарлар келади."))
         return reverse("user_settings") + "#telegram", ""
     acc = S.account_of(tl.tg_id)
@@ -86,6 +87,7 @@ def _finish(request, tl: TgLogin):
         if not user.is_active:
             return "", _("Бу ҳисоб ўчирилган. Ёрдам хизматига ёзинг.")
         TgAccount.objects.filter(pk=acc.pk).update(last_login=timezone.now(), blocked=False, **S.tg_fields(tl))
+        P.after_link(tl.tg_id)
         from accounts.models import TwoFactor
         if TwoFactor.objects.filter(user=user).exists():  # ходим: илова коди барибир сўралади
             _pending(request, user, tl.next)
@@ -129,6 +131,7 @@ def tg_new(request):
                 error = _("Бу Telegram билан ҳисоб аллақачон очилган — «Кириш»ни босинг.")
             else:
                 request.session.pop(S.NEW_KEY, None)
+                P.after_link(tg["id"])
                 audit(request, Event.Kind.REGISTER, actor=user, detail=f"{user.get_full_name()} · Telegram")
                 login(request, user, backend="django.contrib.auth.backends.ModelBackend")
                 return redirect(tg.get("next") or HOME)

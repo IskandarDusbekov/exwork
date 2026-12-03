@@ -12,7 +12,9 @@ from tgbot.services import site_url
 
 COMMANDS = [{"command": "start", "description": "Бот ҳақида"},  # i18n: ok — бот менюси
             {"command": "stop", "description": "Хабарларни ўчириш"},  # i18n: ok
-            {"command": "on", "description": "Хабарларни ёқиш"}]  # i18n: ok
+            {"command": "on", "description": "Хабарларни ёқиш"},  # i18n: ok
+            {"command": "phone", "description": "Рақамни улашиш"},  # i18n: ok
+            {"command": "delphone", "description": "Рақамни ўчириш"}]  # i18n: ok
 
 
 class Command(BaseCommand):
