@@ -1,44 +1,57 @@
-{% load narx %}{% comment %} AI ёрдамчи жавоби (/rastsenka/ai/, POST): энг мос 1–3 расценка карточкаси, аниқловчи савол,
-бошқа номзодлар. jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
-<div class="aians" data-q="{{ q }}"{% if ai_limit %} data-left="{% filter force_escape %}{% include "jobs/_rassenka_ai_left.html" %}{% endfilter %}"{% endif %}>
+{% load narx %}{% comment %} Муҳандис AI жавоби (/rastsenka/ai/ask/, POST): энг мос 1–3 расценка (биринчиси — «энг мос»),
+аниқлаштирувчи савол ва вариантлар, изоҳ, бошқа номзодлар, пастда кичик огоҳлантириш.
+jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
+<div class="aians" data-q="{{ q }}"{% if ai_limit or ai_closed %} data-left="{% filter force_escape %}{% include "jobs/_rassenka_ai_left.html" %}{% endfilter %}"{% endif %}>
+  <div class="aiwho"><b>Муҳандис AI</b>
+    {% if res.picks %}<span class="aisrc{% if res.source == 'algo' %} algo{% endif %}">{% if res.source == "algo" %}{% icon "check" %} базадан аниқ топилди{% elif res.source == "cache" %}{% icon "sparkles" %} AI танлади · аввалги жавоб{% else %}{% icon "sparkles" %} AI танлади{% endif %}</span>{% endif %}
+  </div>
 {% if msg %}
   <div class="aiw">{{ msg }}</div>
+  {% if ai_guest and not ai_left %}<div class="aicta"><a class="btn btn-p" href="{% url 'register' %}">Рўйхатдан ўтиш</a><a class="btn" href="{% url 'login' %}?next={% url 'rassenka_ai_page' %}">Кириш</a></div>{% endif %}
 {% else %}
-  {% if res.error %}<div class="aiw">{{ res.error }}</div>{% endif %}
+  {% if res.error %}<div class="aiw">{{ res.error }}</div>
+    {% if ai_guest and not ai_left %}<div class="aicta"><a class="btn btn-p" href="{% url 'register' %}">Рўйхатдан ўтиш</a><a class="btn" href="{% url 'login' %}?next={% url 'rassenka_ai_page' %}">Кириш</a></div>{% endif %}
+  {% endif %}
   {% if res.picks %}
-  <div class="aih">
-    <b>{% if res.picks|length == 1 %}Энг мос расценка{% else %}Энг мос {{ res.picks|length }} таси — мослик тартибида{% endif %}</b>
-    <span class="aisrc">{% if res.source == "algo" %}{% icon "check" %} аниқ мос — AI керак бўлмади{% elif res.source == "cache" %}{% icon "sparkles" %} AI (аввалги жавоб){% else %}{% icon "sparkles" %} AI танлади{% endif %}</span>
-  </div>
+  <p class="ailead">{% if res.picks|length == 1 %}Сизга мос расценка:{% else %}Мос келадиганлари — энг яқинидан бошлаб:{% endif %}</p>
+  <div class="aipicks">
   {% for p in res.picks %}
   <article class="aic{% if forloop.first %} top{% endif %}">
     <div class="aic-h">
+      <span class="ainum">{{ forloop.counter }}</span>
       <a class="rsh" href="{% url 'rassenka_rate' p.rate.shifr %}" target="_blank" rel="noopener">{{ p.rate.shifr }}</a>
       <button type="button" class="cp" data-copy="{{ p.rate.shifr }}" title="Шифрни нусхалаш" aria-label="Шифрни нусхалаш">{% icon "copy" %}</button>
+      {% if forloop.first and res.picks|length > 1 %}<span class="aitag">энг мос</span>{% endif %}
       <span class="aiu">{{ p.rate.unit }}</span>
     </div>
     <a class="rnm" href="{% url 'rassenka_rate' p.rate.shifr %}" target="_blank" rel="noopener">{{ p.rate.name }}</a>
-    {% if p.why %}<p class="aiwhy">{% icon "check" %} {{ p.why }}</p>{% endif %}
-    <div class="aiv" data-vote data-shifr="{{ p.rate.shifr }}" data-key="{{ res.key }}" data-q="{{ q }}">
+    {% if p.why %}<p class="aiwhy">{% icon "check" %}<span>{{ p.why }}</span></p>{% endif %}
+    <div class="aiv"{% if user.is_authenticated %} data-vote data-shifr="{{ p.rate.shifr }}" data-key="{{ res.key }}" data-q="{{ q }}"{% endif %}>
       <a class="kfb" href="{% url 'rassenka_rate' p.rate.shifr %}" target="_blank" rel="noopener">Таркиби {% icon "arrow-right" %}</a>
+      {% if user.is_authenticated %}
       <span class="aiv-q">Тўғрими?</span>
       <button type="button" data-good="1" aria-label="Тўғри">👍</button>
       <button type="button" data-good="0" aria-label="Нотўғри">👎</button>
       <span class="aiv-ok" hidden>Раҳмат — баҳоингиз ёрдамчини яхшилайди.</span>
+      {% endif %}
     </div>
   </article>
   {% endfor %}
-  {% endif %}
-  {% if res.ask %}
-  <div class="aiask"><b>{{ res.ask }}</b>
-    {% if res.options %}<div class="aiopts">{% for o in res.options %}<button type="button" class="kchip" data-opt="{{ o }}">{{ o }}</button>{% endfor %}</div>{% endif %}
   </div>
   {% endif %}
-  {% if res.note %}<p class="ainote">{{ res.note }}</p>{% endif %}
+  {% if res.ask %}
+  <div class="aiask">
+    <div class="aiask-h">{% icon "help" %}<div><small>Аниқлаштирайлик</small><b>{{ res.ask }}</b></div></div>
+    {% if res.options %}<div class="aiopts">{% for o in res.options %}<button type="button" data-opt="{{ o }}">{{ o }}</button>{% endfor %}</div>
+    <p class="aiask-n">Вариантни босинг ёки ўзингиз аниқроқ ёзинг — шунга қараб қайта танлайман.</p>{% endif %}
+  </div>
+  {% endif %}
+  {% if res.note %}<p class="ainote">{% icon "alert-circle" %}<span>{{ res.note }}</span></p>{% endif %}
   {% if res.others %}
-  <details class="aioth"{% if not res.picks %} open{% endif %}><summary>Бошқа номзодлар ({{ res.others|length }})</summary>
+  <details class="aioth"{% if not res.picks and not res.error %} open{% endif %}><summary>Бошқа номзодлар ({{ res.others|length }})</summary>
     <ul>{% for r in res.others %}<li><a class="rsh" href="{% url 'rassenka_rate' r.shifr %}" target="_blank" rel="noopener">{{ r.shifr }}</a> <span>{{ r.name }}</span> <em>{{ r.unit }}</em></li>{% endfor %}</ul>
   </details>
   {% endif %}
+  {% if res.picks or res.ask %}<p class="aidisc">Муҳандис AI mhisobot базасидан қидириб топади ва адашиши мумкин. Охирги танлов — ўзингизда: сметада расмий норматив билан текширинг.</p>{% endif %}
 {% endif %}
 </div>

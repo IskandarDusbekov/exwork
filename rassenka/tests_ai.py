@@ -136,15 +136,59 @@ class AiPickTests(Base):
 
 @override_settings(**AI_ON)
 class AiViewTests(Base):
-    def test_anon_redirected_to_login(self):
-        r = self.client.post(reverse("rassenka_ai"), {"q": "розетка наполный"})
-        self.assertEqual(r.status_code, 302)
+    @override_settings(AI_ANON_DAILY=0)
+    def test_anon_closed_when_zero(self):
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "розетка наполный"})
+        self.assertContains(r, "рўйхатдан ўтганларга")
+        page = self.client.get(reverse("rassenka_ai_page"))
+        self.assertContains(page, "Кириб фойдаланиш")
+        self.assertNotContains(page, 'id="aiform"')
+
+    @override_settings(AI_ANON_DAILY=2, AI_ANON_CALLS=100)
+    def test_guest_gets_two_questions_by_ip(self):
+        page = self.client.get(reverse("rassenka_ai_page"))
+        self.assertContains(page, 'id="aiform"')
+        self.assertContains(page, "Меҳмон: <b>2</b> / 2")
+        self.assertContains(page, "Муҳандис AI")
+        data = {"pick": [{"shifr": "Ц08-03-591-8", "why": "устига"}], "ask": "Қаерга ўрнатилади?",
+                "options": ["девор ичида", "девор устида"], "note": ""}
+        with mock.patch.object(provider, "complete", return_value=reply(data)) as m:
+            r1 = self.client.post(reverse("rassenka_ai"), {"q": "розетка наполный"})
+            self.client.post(reverse("rassenka_ai"), {"q": "розетка штепсельная"})
+            r3 = self.client.post(reverse("rassenka_ai"), {"q": "розетка"})
+        self.assertEqual(m.call_count, 2)
+        self.assertContains(r1, "Аниқлаштирайлик")
+        self.assertContains(r1, 'data-opt="девор устида"')
+        self.assertContains(r1, "адашиши мумкин")
+        self.assertNotContains(r1, "data-good")  # меҳмон баҳоламайди
+        self.assertContains(r3, "Меҳмон учун бугунги 2 та савол тугади")
+        self.assertContains(r3, "Рўйхатдан ўтиш")
+        calls = Call.objects.filter(status=Call.Status.OK)
+        self.assertEqual(calls.count(), 2)
+        self.assertTrue(all(c.user_id is None and c.guest for c in calls))
+        # бошқа IP — ўз чеклови
+        with mock.patch.object(provider, "complete", return_value=reply(data)) as m:
+            self.client.post(reverse("rassenka_ai"), {"q": "розетка"}, REMOTE_ADDR="10.0.0.9")
+        self.assertEqual(m.call_count, 1)
+
+    @override_settings(AI_ANON_DAILY=5, AI_ANON_CALLS=1)
+    def test_guests_share_daily_cap(self):
+        with mock.patch.object(provider, "complete", return_value=reply({"pick": [], "note": "йўқ"})) as m:
+            self.client.post(reverse("rassenka_ai"), {"q": "розетка наполный"}, REMOTE_ADDR="10.0.0.1")
+            r = self.client.post(reverse("rassenka_ai"), {"q": "розетка штепсельная"}, REMOTE_ADDR="10.0.0.2")
+        self.assertEqual(m.call_count, 1)
+        self.assertContains(r, "Меҳмонлар учун бугунги саволлар тугади")
 
     def test_page_box_and_answer_and_votes(self):
         self.client.force_login(self.user)
-        page = self.client.get(reverse("rassenka_public"))
-        self.assertContains(page, 'id="aibox"')
+        page = self.client.get(reverse("rassenka_public"), {"q": "стяжка"})
+        self.assertContains(page, 'class="aiban"')  # рўйхатда — фақат ихчам кириш
+        self.assertContains(page, reverse("rassenka_ai_page") + "?q=")
+        page = self.client.get(reverse("rassenka_ai_page"), {"q": "стяжка"})
+        self.assertContains(page, 'id="aihist"')
         self.assertContains(page, "Бугун қолди: <b>5</b> / 5")
+        self.assertContains(page, ">стяжка</textarea>")
         data = {"pick": [{"shifr": "Ц08-03-591-8", "why": "устига ўрнатилади"}], "ask": "Ташқаридами?",
                 "options": ["Ҳа", "Йўқ"], "note": ""}
         with mock.patch.object(provider, "complete", return_value=reply(data)):

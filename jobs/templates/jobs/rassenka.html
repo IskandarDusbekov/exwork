@@ -22,33 +22,11 @@ jobs/views_rassenka.py. Нарх йўқ — фақат норма (миқдор)
 
 <div class="kpage"><div class="wrap kbody">
   {% if ai_on %}
-  <section class="aibox" id="aibox" data-url="{% url 'rassenka_ai' %}" data-vote-url="{% url 'rassenka_ai_vote' %}" aria-label="AI ёрдамчи">
-    <header class="aihead">
-      <span class="aii">{% icon "sparkles" %}</span>
-      <div class="aiht"><b>AI ёрдамчи</b><span>Ишни ўз сўзингиз билан ёзинг — энг мос расценкани танлаб, сабабини айтади</span></div>
-      {% if user.is_authenticated %}<div class="aihr"><span class="aileft" id="aileft">{% include "jobs/_rassenka_ai_left.html" %}</span><button type="button" class="aiclr" data-aiclear title="Суҳбатни тозалаш" aria-label="Суҳбатни тозалаш">{% icon "trash" %}</button></div>{% endif %}
-    </header>
-    {% csrf_token %}
-    <div class="aibody" id="aibody">
-      <div class="aihi">
-        <span class="aiav">{% icon "sparkles" %}</span>
-        <div class="aihi-b">
-          <p>Салом! Қандай иш учун расценка керак? Масалан, <b>«розетка накладной»</b> ёки <b>«цех полига эпоксид наливной пол»</b>. Шифрни ҳам ёзиб, «мос келадими?» деб сўрашингиз мумкин.</p>
-          {% if user.is_authenticated %}<div class="aistart" id="aistart">{% for x in ai_examples %}<button type="button" class="kchip" data-ex="{{ x }}">{{ x }}</button>{% endfor %}</div>{% endif %}
-        </div>
-      </div>
-      <div id="ailog" class="ailog" aria-live="polite"></div>
-    </div>
-    {% if user.is_authenticated %}
-    <form id="aiform" class="aiform" autocomplete="off">
-      <textarea name="q" id="aiq" rows="1" maxlength="300" placeholder="Саволингизни ёзинг…" aria-label="AI'га савол"></textarea>
-      <button type="submit" class="aisend" aria-label="Юбориш" title="Юбориш (Enter)">{% icon "send" %}</button>
-    </form>
-    <p class="aihint">Enter — юбориш · Shift+Enter — янги қатор · танлов смета­чида: расмий норматив билан текширинг</p>
-    {% else %}
-    <div class="aiform aiform-off"><span>AI ёрдамчи — рўйхатдан ўтганларга, бепул.</span><a class="btn btn-p" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириб фойдаланиш</a></div>
-    {% endif %}
-  </section>
+  <a class="aiban" href="{% url 'rassenka_ai_page' %}{% if q %}?q={{ q|urlencode }}{% endif %}">
+    <span class="aii">{% icon "sparkles" %}</span>
+    <span class="aiban-t"><b>Муҳандис AI ёрдамида базадан осон топинг</b><span>Ишни ўз сўзингиз билан ёзинг — энг мос расценкани танлаб, сабабини айтади</span></span>
+    <span class="aiban-go">Сўраш {% icon "arrow-right" %}</span>
+  </a>
   {% endif %}
   <div class="rstat" aria-label="Расценка базаси">
     <span class="rs-i">{% icon "database" %}</span>

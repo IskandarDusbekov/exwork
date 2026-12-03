@@ -17,6 +17,7 @@ class Call(models.Model):
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                              related_name="+")
+    guest = models.CharField(max_length=16, blank=True, db_index=True)  # меҳмон (кирмаган): IP хеши
     task = models.CharField(max_length=20, db_index=True)
     model = models.CharField(max_length=60, blank=True)
     status = models.CharField(max_length=5, choices=Status.choices, default=Status.OK)

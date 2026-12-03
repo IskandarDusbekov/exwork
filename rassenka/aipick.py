@@ -15,17 +15,20 @@ from ai import service as AI
 from . import smart
 from .models import Rate, RateRes
 
-VERSION = "r2"  # промпт ўзгарса — оширинг (эски кеш ишлатилмайди)
+VERSION = "r3"  # промпт ўзгарса — оширинг (эски кеш ишлатилмайди)
 N_CAND = 10
 
 CORE = """Сен смета расценкасини танлашда ёрдамчисан. Фойдаланувчи ишни ўз сўзи билан ёзади. Сенга базадан
 топилган НОМЗОДЛАР берилади: шифр | номи | ўлчов бирлиги | асосий ресурслари.
 Қоидалар:
 1. Фақат НОМЗОДЛАР ичидан танла. Шифрни ўзгартирма, ўйлаб топма.
-2. Энг мос 1–3 тасини мослик тартибида бер; бир хил ишни икки марта берма. Ҳар бирига битта қисқа сабаб
-(15 сўздан кам): нима мос, нимаси фарқ қилади. Сабаб номзод номига зид бўлмасин.
-3. Иш аниқ бўлмаса (қайси сирт, қандай ўрнатиш, қандай материал) — битта қисқа савол ва 2–3 та жавоб варианти бер.
-4. Мос номзод йўқ бўлса — pick бўш, сабаби note'да.
+2. Энг мос 1–3 тасини мослик тартибида бер; бир хил ишни икки марта берма. why — битта қисқа гап (15 сўздан
+кам): сўровдаги қайси белги номда бор ва нимаси фарқ қилади. Номга зид гапирма.
+3. Аниқлаштириш: энг яқин номзодлар сўровда АЙТИЛМАГАН белги билан фарқ қилса (сирт, ўрнатиш усули, материал,
+қалинлик, ўлчам, қўлда ёки механизмда, ички ёки ташқи) — pick'да энг эҳтимолли 1–2 тасини бер ВА битта савол бер.
+ask — шу фарқ ҳақида, 10 сўздан кам, «?» билан тугасин. options — 2–4 та, ҳар бири номзодлар номидаги аниқ фарқ,
+1–4 сўз («3 мм», «5 мм»; «девор ичида», «девор устида»). Иш аниқ бўлса — ask бўш.
+4. Мос номзод йўқ бўлса — pick бўш, note'да сабаби ва қандай ёзиб кўриш кераклиги (битта гап).
 5. Ортиқча гап йўқ. Шифр ва расценка номини таржима қилма.
 Фақат JSON: {"pick":[{"shifr":"","why":""}],"ask":"","options":[],"note":""}"""
 
@@ -140,15 +143,16 @@ def _clean(allowed):
             if s in allowed and s not in seen:
                 seen.add(s)
                 picks.append({"shifr": s, "why": str(p.get("why", ""))[:160]})
-        opts = [str(o)[:60] for o in (data.get("options") or [])[:3] if str(o).strip()]
+        opts = list(dict.fromkeys(str(o).strip()[:40] for o in (data.get("options") or [])[:4] if str(o).strip()))
         out = {"pick": picks, "ask": str(data.get("ask") or "")[:200], "options": opts,
                "note": str(data.get("note") or "")[:200]}
         return out if (picks or out["ask"] or out["note"]) else {}
     return check
 
 
-def choose(user, text: str, qs=None, lang="uz-cyrl") -> Result:
-    """Асосий кириш нуқтаси. ``qs`` — фойдаланувчига кўринадиган расценкалар; ``lang`` — жавоб тили (сайт тили)."""
+def choose(user, text: str, qs=None, lang="uz-cyrl", guest="") -> Result:
+    """Асосий кириш нуқтаси. ``qs`` — фойдаланувчига кўринадиган расценкалар; ``lang`` — жавоб тили (сайт тили);
+    ``guest`` — кирмаган меҳмон белгиси (``AI.guest_id``)."""
     from . import browse as B
     qs = qs if qs is not None else B.visible(user)
     lang = lang if lang in LANG_RULE else "uz-cyrl"
@@ -183,7 +187,7 @@ def choose(user, text: str, qs=None, lang="uz-cyrl") -> Result:
                           query.raw.lower() if not query.stems else "", ",".join(by_shifr))
     try:
         data = AI.run("rassenka", user=user, key=res.key, query=query.raw, system=system, prompt=prompt,
-                      check=_clean(set(by_shifr)))
+                      check=_clean(set(by_shifr)), guest=guest)
     except AI.Refused as e:
         res.error, res.source = str(e), "none"
         res.others = cands[:6]

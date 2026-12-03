@@ -3,7 +3,9 @@
 Чекловлар (панел → «Созламалар» → «AI»):
 * ``ai_on`` — умумий калит (ўчиқ бўлса ҳеч ким чақира олмайди, кешдаги жавоблар ҳам берилмайди);
 * ``ai_user_daily`` — бир фойдаланувчига кунига нечта янги сўров (кешдан олингани ҳисобланмайди, админга чексиз);
-* ``ai_daily_calls`` — ҳамма учун кунига нечта янги сўров (пулнинг устки чегараси).
+* ``ai_daily_calls`` — ҳамма учун кунига нечта янги сўров (пулнинг устки чегараси);
+* ``ai_anon_daily`` — рўйхатдан ўтмаган меҳмонга (IP бўйича) кунига нечта; 0 — меҳмонга ёпиқ;
+* ``ai_anon_calls`` — ҳамма меҳмонлар учун кунига жами нечта (IP алмаштириб суиистеъмолга қарши).
 Нарх — .env даги ``OPENAI_PRICE_IN`` / ``OPENAI_PRICE_OUT`` (USD, 1 млн токен учун); берилмаса — 0 деб ёзилади."""
 import hashlib
 from decimal import Decimal
@@ -37,15 +39,34 @@ def _today():
     return now.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def used_today(user=None) -> int:
+def guest_id(ip: str) -> str:
+    """Меҳмон белгиси — IP'нинг хеши (IP'нинг ўзи сақланмайди)."""
+    return hashlib.sha1(f"{settings.SECRET_KEY[:16]}|{ip or '?'}".encode()).hexdigest()[:16]
+
+
+def _member(user):
+    return user if (user is not None and getattr(user, "is_authenticated", False)) else None
+
+
+def used_today(user=None, guest="") -> int:
     qs = Call.objects.filter(created__gte=_today(), status=Call.Status.OK)
-    return qs.filter(user=user).count() if user is not None else qs.count()
+    if _member(user):
+        return qs.filter(user=user).count()
+    if guest:
+        return qs.filter(user=None, guest=guest).count()
+    return qs.count()
 
 
-def left_today(user) -> int:
-    if user.is_staff:
+def limit_for(user) -> int:
+    return int(conf("ai_user_daily") if _member(user) else conf("ai_anon_daily"))
+
+
+def left_today(user, guest="") -> int:
+    if _member(user) and user.is_staff:
         return 999
-    return max(int(conf("ai_user_daily")) - used_today(user), 0)
+    if not _member(user) and not guest:
+        return 0
+    return max(limit_for(user) - used_today(user, guest), 0)
 
 
 def cost_of(tin: int, tout: int) -> Decimal:
@@ -54,29 +75,38 @@ def cost_of(tin: int, tout: int) -> Decimal:
     return (p_in * tin + p_out * tout) / Decimal(1_000_000)
 
 
-def run(task: str, *, user, key: str, query: str, system: str, prompt: str, check=None) -> dict:
+def run(task: str, *, user, key: str, query: str, system: str, prompt: str, check=None, guest="") -> dict:
     """Жавоб (dict) ва ``_cached`` белгиси. ``check(data) -> data`` — жавобни текшириб тозалайди (масалан, рўйхатда
-    йўқ шифрни ташлаб юборади); бўш қайтарса — кешга ёзилмайди."""
+    йўқ шифрни ташлаб юборади); бўш қайтарса — кешга ёзилмайди. Меҳмон: ``user`` — None/аноним, ``guest`` — белгиси."""
+    member = _member(user)
+    who = {"user": member, "guest": "" if member else guest}
     if not is_on():
         raise Refused("AI ёрдамчи ҳозир ўчиқ.")
     hit = Answer.objects.filter(key=key).first()
     if hit:
         Answer.objects.filter(pk=hit.pk).update(hits=hit.hits + 1)
-        Call.objects.create(user=user, task=task, model=hit.model, status=Call.Status.CACHED)
+        Call.objects.create(**who, task=task, model=hit.model, status=Call.Status.CACHED)
         return {**hit.data, "_cached": True}
-    if left_today(user) <= 0:
-        Call.objects.create(user=user, task=task, status=Call.Status.LIMIT, error="фойдаланувчи чеклови")
-        raise Refused("Бугунги AI сўровлари тугади. Эртага яна уриниб кўринг.")
+    if left_today(member, who["guest"]) <= 0:
+        Call.objects.create(**who, task=task, status=Call.Status.LIMIT, error="фойдаланувчи чеклови")
+        if member:
+            raise Refused("Бугунги AI сўровлари тугади. Эртага яна уриниб кўринг.")
+        raise Refused(f"Меҳмон учун бугунги {int(conf('ai_anon_daily'))} та савол тугади. "
+                      f"Рўйхатдан ўтсангиз — кунига {int(conf('ai_user_daily'))} та, бепул.")
+    if not member and Call.objects.filter(created__gte=_today(), status=Call.Status.OK, user=None).count() \
+            >= int(conf("ai_anon_calls")):
+        Call.objects.create(**who, task=task, status=Call.Status.LIMIT, error="меҳмонлар кунлик чеклови")
+        raise Refused("Меҳмонлар учун бугунги саволлар тугади. Кириб фойдаланинг — рўйхатдан ўтиш бепул.")
     if used_today() >= int(conf("ai_daily_calls")):
-        Call.objects.create(user=user, task=task, status=Call.Status.LIMIT, error="умумий кунлик чеклов")
+        Call.objects.create(**who, task=task, status=Call.Status.LIMIT, error="умумий кунлик чеклов")
         raise Refused("AI ёрдамчи бугунга банд. Эртага уриниб кўринг.")
     try:
         r = provider.complete(system, prompt)
     except provider.AIError as e:
-        Call.objects.create(user=user, task=task, model=provider.model_name(), status=Call.Status.ERROR,
+        Call.objects.create(**who, task=task, model=provider.model_name(), status=Call.Status.ERROR,
                             error=str(e)[:200])
         raise Refused("AI ҳозир жавоб бермади. Бироздан кейин уриниб кўринг.") from None
-    Call.objects.create(user=user, task=task, model=r.model, status=Call.Status.OK, tokens_in=r.tokens_in,
+    Call.objects.create(**who, task=task, model=r.model, status=Call.Status.OK, tokens_in=r.tokens_in,
                         tokens_out=r.tokens_out, cost=cost_of(r.tokens_in, r.tokens_out), ms=r.ms)
     data = check(r.data) if check else r.data
     if data:

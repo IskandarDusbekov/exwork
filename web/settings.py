@@ -388,6 +388,8 @@ OPENAI_PRICE_OUT = os.environ.get("OPENAI_PRICE_OUT", "0")
 AI_ON = os.environ.get("AI_ON", "0") == "1"
 AI_USER_DAILY = int(os.environ.get("AI_USER_DAILY", "5"))
 AI_DAILY_CALLS = int(os.environ.get("AI_DAILY_CALLS", "300"))
+AI_ANON_DAILY = int(os.environ.get("AI_ANON_DAILY", "2"))  # рўйхатдан ўтмаган меҳмонга (IP бўйича)
+AI_ANON_CALLS = int(os.environ.get("AI_ANON_CALLS", "100"))  # ҳамма меҳмонларга жами
 BOZOR_DAYS = 5  # эски эълонлар учун захира; эгаси 2…BOZOR_MAX_DAYS кун танлайди
 BOZOR_MAX_DAYS = 5  # эълон энг кўпи шунча кун туради (панелда ўзгаради)
 BOZOR_MAX_OFFER = 1  # битта одам: «Хизмат кўрсатаман» эълонлари (ҳамма хизматлари битта эълонда)
