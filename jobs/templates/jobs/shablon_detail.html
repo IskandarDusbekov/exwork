@@ -17,10 +17,12 @@
     <nav class="crumbs" aria-label="Йўл"><a href="{% url 'shablon_list' %}">Шаблонлар</a>{% if sh.category %} › <a href="{% url 'shablon_list' %}?cat={{ sh.category.slug }}">{{ sh.category.name }}</a>{% endif %}</nav>
     <div class="w-stage w-mt k-{{ preview_file.ext|default:'none' }}">
       {% if preview.kind == "xlsx" %}<div class="w-sheet xs-wrap">{{ preview.html|safe }}</div>
+      {% elif preview.kind == "docx" and preview.html %}<div class="w-docx">{{ preview.html|safe }}</div>
       {% elif preview.kind == "docx" %}<div class="w-doc">{% for p in preview.paras %}<p>{{ p }}</p>{% endfor %}</div>
       {% else %}<div class="w-noprev"><span class="big">{% if files %}{{ files.0.ext|upper }}{% else %}—{% endif %}</span><span>Бу файл турининг кўриниши йўқ — юклаб олиб очинг.</span></div>{% endif %}
     </div>
-    {% if preview.kind == "docx" %}<p class="w-cap">{{ preview_file.name }} — ҳужжат матни. Жадвал ва безаклари юклаб олинган файлда.</p>
+    {% if preview.kind == "docx" and preview.html %}<p class="w-cap">{{ preview_file.name }} — Word файлининг кўриниши</p>
+    {% elif preview.kind == "docx" %}<p class="w-cap">{{ preview_file.name }} — ҳужжат матни. Жадвал ва безаклари юклаб олинган файлда.</p>
     {% elif preview.kind == "xlsx" %}<p class="w-cap">{{ preview_file.name }}{% if preview.truncated %} — бошидаги қисми{% endif %}</p>{% endif %}
 
     <h1 class="w-title">{{ sh.title }}</h1>

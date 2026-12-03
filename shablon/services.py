@@ -206,8 +206,26 @@ def preview(f: ShablonFile) -> dict:
         return {"kind": "xlsx", "html": data["html"], "truncated": data.get("truncated")}
     if f.ext == "docx":
         paras = docx_paragraphs(path)
-        return {"kind": "docx", "paras": paras} if paras else {"kind": "none"}
+        if not paras:
+            return {"kind": "none"}
+        return {"kind": "docx", "paras": paras, "html": docx_html(f, path)}
     return {"kind": "none"}
+
+
+def docx_html(f: ShablonFile, path: Path, limit: int = 0) -> str:
+    """Word'дагидек HTML кўриниш (shablon/docx_html.py), файл ўзгармагунча кешда (sha1 бўйича)."""
+    from django.core.cache import cache
+
+    from .docx_html import render
+    key = f"shablon:docx:{f.pk}:{f.sha1}:{limit}:v1"
+    out = cache.get(key)
+    if out is None:
+        try:
+            out = render(path, limit=limit)
+        except Exception:  # noqa: BLE001 — кўриниш чиқмаса матнли кўринишга қайтилади
+            out = ""
+        cache.set(key, out, 7 * 86400)
+    return out
 
 
 # ----------------------------------------------------------------------------- статистика
@@ -245,6 +263,7 @@ def period_stats(days: int = 30) -> dict:
 
 # ----------------------------------------------------------------------------- карточка муқоваси
 COVER_LINES = 9
+COVER_BLOCKS = 16  # муқовадаги Word кўринишида нечта хат боши
 
 
 def _xlsx_rows(path: Path, n_rows: int = 8, n_cols: int = 5) -> list:
@@ -270,7 +289,7 @@ def cover(f) -> dict:
     from django.core.cache import cache
     if f is None:
         return {"kind": "none"}
-    key = f"shablon:cover:{f.pk}:{f.sha1}"
+    key = f"shablon:cover:{f.pk}:{f.sha1}:v2"
     data = cache.get(key)
     if data is not None:
         return data
@@ -280,7 +299,7 @@ def cover(f) -> dict:
         if f.ext == "docx":
             lines = docx_paragraphs(path, COVER_LINES)
             if lines:
-                data = {"kind": "doc", "lines": [x[:90] for x in lines]}
+                data = {"kind": "doc", "lines": [x[:90] for x in lines], "html": docx_html(f, path, COVER_BLOCKS)}
         elif f.ext == "xlsx":
             rows = _xlsx_rows(path)
             if rows:

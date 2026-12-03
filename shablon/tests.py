@@ -309,3 +309,58 @@ class SeedTests(ShablonBase):
         with self.assertRaises(CommandError):
             cmd.load(tmp)
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+class DocxHtmlTests(ShablonBase):
+    """Word кўриниши Word'дагидек: колонтитул, қалин сарлавҳа, таб чизиқлари; матн экранланади."""
+
+    def test_render_seed_act(self):
+        from shablon.docx_html import render
+        from shablon.management.commands import shablon_seed as cmd
+        out = render(cmd.SEED / "files" / "yopiq-ishlar-dalolatnomasi.docx")
+        self.assertIn('class="wd"', out)
+        self.assertIn('class="wd-h"', out)  # ШНҚ ҳаволаси колонтитулда
+        self.assertIn("6-илова", out)
+        self.assertIn("font-weight:700", out)  # сарлавҳа қалин
+        self.assertIn('class="ld"', out)  # «Ф.И.О. ______» чизиқлари
+        self.assertIn("text-align:center", out)
+        mini = render(cmd.SEED / "files" / "yopiq-ishlar-dalolatnomasi.docx", limit=5)
+        self.assertNotIn("wd-h", mini)
+        self.assertLess(len(mini), len(out))
+
+    def test_render_escapes_and_survives_bad_file(self):
+        from shablon.docx_html import render
+        p = Path(TMP) / "x.docx"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(docx_bytes(("&lt;script&gt;alert(1)&lt;/script&gt;", "Оддий")))  # XML ичида — матн «<script>»
+        out = render(p)
+        self.assertNotIn("<script>", out)
+        self.assertIn("&lt;script&gt;", out)
+        bad = Path(TMP) / "bad.docx"
+        bad.write_bytes(b"not a zip")
+        self.assertEqual(render(bad), "")
+
+    def test_detail_shows_word_view(self):
+        sh, _ = self.make(access=Shablon.Access.ALL)
+        r = self.client.get(reverse("shablon_detail", args=[sh.slug]))
+        self.assertContains(r, 'class="wd"')
+        self.assertContains(r, "Word файлининг кўриниши")
+
+    def test_badge_lock_only_for_anonymous(self):
+        self.make()  # access=user
+        r = self.client.get(reverse("shablon_list"))
+        self.assertContains(r, "кирганларга")
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("shablon_list"))
+        self.assertNotContains(r, "кирганларга")
+        self.assertContains(r, "Кўриш")
+
+    def test_seed_meta_updates_title(self):
+        from shablon.management.commands import shablon_seed as cmd
+        cmd.seed()
+        it = cmd.load()["items"][0]
+        Shablon.objects.filter(slug=it["slug"]).update(title="эски ном")
+        self.assertEqual(cmd.seed()["meta"], 0)  # --meta сиз тегилмайди
+        self.assertEqual(Shablon.objects.get(slug=it["slug"]).title, "эски ном")
+        self.assertEqual(cmd.seed(meta=True)["meta"], 1)
+        self.assertEqual(Shablon.objects.get(slug=it["slug"]).title, it["title"])

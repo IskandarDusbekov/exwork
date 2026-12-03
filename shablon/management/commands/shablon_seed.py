@@ -4,7 +4,8 @@
 
 * Янги шаблонлар **қоралама** бўлиб тушади — админ панелда кўриб, ўзи чоп этади (``--publish`` берилмаса).
 * Бор шаблонга (slug бўйича) тегилмайди; ``--update`` — файли ўзгарганлари янги версия бўлади (эскиси архивга),
-  шаблонда йўқ файл қўшилади. Номи, тавсифи ва кириш қоидаси панелда ўзгартирилган бўлиши мумкин — уларга тегилмайди.
+  шаблонда йўқ файл қўшилади. Номи ва тавсифи панелда ўзгартирилган бўлиши мумкин — уларга фақат ``--meta`` билан
+  тегилади (manifest'дагиси ёзилади); кириш қоидаси ва ҳолатига ҳеч қачон тегилмайди.
 * Тоифа slug бўйича, топилмаса номи бўйича олинади, бўлмаса яратилади."""
 import hashlib
 import json
@@ -49,9 +50,9 @@ def _category(c: dict) -> Category:
     return cat
 
 
-def seed(*, update=False, publish=False, seed_dir: Path = SEED) -> dict:
+def seed(*, update=False, publish=False, meta=False, seed_dir: Path = SEED) -> dict:
     data = load(seed_dir)
-    out = {"created": 0, "skipped": 0, "files": 0, "versions": 0}
+    out = {"created": 0, "skipped": 0, "files": 0, "versions": 0, "meta": 0}
     with transaction.atomic():
         cats = {c["slug"]: _category(c) for c in data.get("categories", [])}
         for it in data["items"]:
@@ -63,9 +64,14 @@ def seed(*, update=False, publish=False, seed_dir: Path = SEED) -> dict:
                     access=it.get("access", Shablon.Access.USER), bridge=it.get("bridge", ""),
                     status=Shablon.Status.PUBLISHED if publish else Shablon.Status.DRAFT)
                 out["created"] += 1
-            elif not update:
-                out["skipped"] += 1
-                continue
+            else:
+                if meta and (sh.title, sh.description) != (it["title"], it.get("description", "")):
+                    sh.title, sh.description = it["title"], it.get("description", "")
+                    sh.save(update_fields=["title", "description", "updated"])
+                    out["meta"] += 1
+                if not update:
+                    out["skipped"] += 1
+                    continue
             current = {f.name: f for f in sh.current_files()}
             for name in it["files"]:
                 raw = (seed_dir / "files" / name).read_bytes()
@@ -83,12 +89,13 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--update", action="store_true", help="бор шаблонларда ўзгарган файлларни янги версия қилиш")
         parser.add_argument("--publish", action="store_true", help="янгиларини дарров чоп этиш (қоралама эмас)")
+        parser.add_argument("--meta", action="store_true", help="бор шаблонларнинг номи ва тавсифини manifest'дан ёзиш")
 
     def handle(self, *args, **opts):
         try:
-            out = seed(update=opts["update"], publish=opts["publish"])
+            out = seed(update=opts["update"], publish=opts["publish"], meta=opts["meta"])
         except S.FileError as e:
             raise CommandError(str(e)) from e
         self.stdout.write(self.style.SUCCESS(
             f"янги шаблон: {out['created']}, ўтказиб юборилди: {out['skipped']}, "
-            f"янги файл: {out['files']}, янги версия: {out['versions']}"))
+            f"янги файл: {out['files']}, янги версия: {out['versions']}, номи янгиланди: {out['meta']}"))
