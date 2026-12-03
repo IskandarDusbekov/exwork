@@ -137,6 +137,7 @@
     var fo = t.closest("[data-force]"); if (fo) { ask(fo.dataset.force, "rassenka"); return; }
     var sg = t.closest("a[data-sig]"); if (sg) signal(sg, "open", sg.dataset.sig);
     var sl = t.closest("a[data-sigl]"); if (sl) signal(sl, "open", sl.dataset.sigl);
+    var sd = t.closest("a[data-sigd]"); if (sd) signal(sd, "down", sd.dataset.sigd);
     var o = t.closest("[data-opt]");
     if (o) { var prev = o.closest(".aians"); ask(((prev && prev.dataset.q) || "") + " " + o.dataset.opt); return; }
     var cp = t.closest("[data-copy]");

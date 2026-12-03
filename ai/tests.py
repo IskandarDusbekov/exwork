@@ -8,6 +8,7 @@ from accounts.models import User
 import shutil
 import tempfile
 
+from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 
@@ -37,6 +38,10 @@ class RouterTests(TestCase):
             "яширин иш нима": "savol",
             "смета нима учун керак": "savol",
             "КС-2 ва Ф-2 фарқи": "savol",
+            "massa oborudvnya nima ozi nimada ishlatiladi": "savol",  # умумий маълумот — расценка эмас
+            "для чего нужна гидроизоляция": "savol",
+            "salom menga samarqanda viloatini ishchi haqqi kerak shu yil uchun": "narx",
+            "toshkent viloyati ish haqi 2026": "narx",
             "салом": "rassenka",  # таништирувни aipick ўзи беради
             "сен кимсан": "rassenka",
             "актив": "rassenka",
@@ -52,15 +57,14 @@ class RouterTests(TestCase):
 
 @override_settings(**AI_ON)
 class RouteViewTests(Base):
-    def test_template_question_gets_link_no_ai(self):
+    def test_not_ready_intent_gets_note_no_ai(self):
         self.client.force_login(self.user)
         with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
-            r = self.client.post(reverse("rassenka_ai"), {"q": "яширин ишлар акти намунаси", "chat": "c1"})
-        self.assertContains(r, "Шаблонлар кутубхонасидан қидириш")
-        self.assertContains(r, reverse("shablon_list") + "?q=")
-        self.assertContains(r, 'data-force="яширин ишлар акти намунаси"')
+            r = self.client.post(reverse("rassenka_ai"), {"q": "10 m2 devorga nechta g'isht ketadi", "chat": "c1"})
+        self.assertContains(r, "Материал ҳисоб-китобини")
+        self.assertContains(r, "data-force=")
         c = Call.objects.get(chat="c1")
-        self.assertEqual((c.intent, c.task, c.status), ("shablon", "router", "algo"))
+        self.assertEqual((c.intent, c.task, c.status), ("hisob", "router", "algo"))
         self.assertEqual(self.client.get(reverse("rassenka_ai_page")).context["ai_left"], 5)  # чеклов ейилмади
 
     def test_force_rassenka(self):
@@ -124,7 +128,7 @@ class SignalTests(Base):
         self.client.post(reverse("rassenka_ai_signal"), {"call": call.pk, "kind": "copy", "value": "Ц08-03-591-8"})
         for _ in range(2):
             self.client.post(reverse("rassenka_ai"), {"q": "гидроизоляция подвал битум", "chat": "c2"})
-        self.client.post(reverse("rassenka_ai"), {"q": "акт скрытых работ бланк", "chat": "c3"})
+        self.client.post(reverse("rassenka_ai"), {"q": "100 м2 сувоққа қанча цемент кетади", "chat": "c3"})
         admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="S")
         self.client.force_login(admin)
         with self.settings(NARXLASH_STAFF_2FA=False):
@@ -134,10 +138,10 @@ class SignalTests(Base):
             self.assertEqual(r.context["lost"][0]["n"], 2)
             self.assertEqual((r.context["n_found"], r.context["n_lost"]), (1, 2))
             self.assertEqual(r.context["took_top"], 1)
-            n = {i["key"]: i["n"] for i in r.context["intents"]}["shablon"]
+            n = {i["key"]: i["n"] for i in r.context["intents"]}["hisob"]
             self.assertEqual(n, 1)
-            r = self.client.get(reverse("panel:ai_questions"), {"t": "shablon"})
-            self.assertContains(r, "акт скрытых работ бланк")
+            r = self.client.get(reverse("panel:ai_questions"), {"t": "hisob"})
+            self.assertContains(r, "100 м2 сувоққа қанча цемент кетади")
         self.client.force_login(self.user)
         self.assertNotEqual(self.client.get(reverse("panel:ai_questions")).status_code, 200)
 
@@ -206,6 +210,27 @@ class NarxTests(TestCase):
         self.assertContains(r, "Сметалардаги нархлар")
         self.assertContains(r, 'data-sigv="n1"')
 
+    def test_labor_wage_typos_and_year(self):
+        """«ишчи ҳаққи» = «затраты труда рабочих»; хато ёзилган сўзлар, йил ва «вилоатини» қидирувга халақит бермайди."""
+        from narxbaza.models import Item, Stat
+        it = Item.objects.create(key="затраты труда рабочих-строителей|чел.-ч", name="Затраты труда рабочих-строителей",
+                                 unit="чел.-ч", category="T")
+        Stat.objects.create(item=it, region="toshkent_v", year=2025, low=40000, mid=45000, high=50000, n=3)
+        Stat.objects.create(item=it, region="toshkent_v", year=2026, low=50000, mid=53000, high=56000, n=9)
+        Stat.objects.create(item=it, region="samarqand", year=2026, low=48000, mid=51000, high=52000, n=4)
+        self.assertEqual(narx._region_and_words("salom menga samarqanda viloatini ishchi haqqi")[2], "salom menga ishchi haqqi")
+        self.client.force_login(self.user)
+        for q in ("zatradi truda rabochix straiteliy narxi samarqand 2026",
+                  "salom menga samarqanda viloatini ishchi haqqi kerak shu yil uchun"):
+            with self.subTest(q=q):
+                nb = self.client.post(reverse("rassenka_ai"), {"q": q}).context["nx"].nb
+                self.assertEqual((nb[0].name, nb[0].mid, nb[0].year), ("Затраты труда рабочих-строителей", 51000, 2026))
+        nx = self.client.post(reverse("rassenka_ai"), {"q": "ишчи хаққи Тошкент вилояти 2025"}).context["nx"]
+        self.assertEqual((nx.nb[0].mid, nx.year), (45000, 2025))
+        nx = self.client.post(reverse("rassenka_ai"), {"q": "ишчи хаққи Фарғонада"}).context["nx"]
+        self.assertIn("ҳали йўқ", nx.summary[0])
+        self.assertEqual(narx._nb_score(narx._terms("бетон"), K.search_text("Затраты труда рабочих")), (1, 0))
+
     def test_not_found(self):
         self.client.force_login(self.user)
         r = self.client.post(reverse("rassenka_ai"), {"q": "олтин қошиқ нархи", "chat": "p2"})
@@ -214,3 +239,75 @@ class NarxTests(TestCase):
         r = self.client.post(reverse("rassenka_ai"), {"q": "нархи", "chat": "p3"})
         self.assertContains(r, "Қайси материал")
         self.assertIsNone(Call.objects.get(chat="p3").found)
+
+
+@override_settings(**AI_ON)
+class ShablonSkillTests(TestCase):
+    """Шаблон кўникмаси: кутубхонадан, AI'сиз; ёпиқ шаблонни меҳмон кўради, юклай олмайди."""
+
+    def setUp(self):
+        from shablon import services as SS
+        from shablon.models import Category, Shablon
+        from shablon.tests import docx_bytes, up, xlsx_bytes
+        cache.clear()
+        self.media = tempfile.mkdtemp()
+        self.override = override_settings(MEDIA_ROOT=self.media)
+        self.override.enable()
+        admin = User.objects.create_superuser("adm2@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
+        akt = Category.objects.create(name="АКТ ва далолатномалар", slug="akt")
+        forms = Category.objects.create(name="Ҳисобот шакллари (Ф-2, Ф-3, М-29)", slug="forms")
+        P = Shablon.Status.PUBLISHED
+        self.hidden = Shablon.objects.create(title="Акт освидетельствования скрытых работ (Ёпиқ ишлар далолатномаси)",
+                                             slug="yopiq", description="Кейинги ишлар билан ёпиладиган ишлар учун.",
+                                             category=akt, access=Shablon.Access.USER, status=P)
+        SS.add_file(self.hidden, up("yopiq.docx", docx_bytes()), admin)
+        self.f2 = Shablon.objects.create(title="Форма Ф-2 — Акт выполненных работ", slug="f2", category=forms,
+                                         description="Ойлик бажарилган ишлар далолатномаси.", access=Shablon.Access.ALL,
+                                         status=P)
+        SS.add_file(self.f2, up("f2.xlsx", xlsx_bytes()), admin)
+        Shablon.objects.create(title="Яширин қоралама", slug="draft", category=akt, status=Shablon.Status.DRAFT)
+        self.user = User.objects.create_user("s@test.uz", "Kuchli-parol-2026", first_name="S", last_name="S")
+
+    def tearDown(self):
+        self.override.disable()
+        shutil.rmtree(self.media, ignore_errors=True)
+        cache.clear()
+
+    def test_terms_and_synonyms(self):
+        from ai import hujjat
+        self.assertEqual(hujjat.terms("f-3 shakli kerak"), ["ф3"])
+        self.assertEqual(hujjat.terms("Ф 2 бланк"), ["ф2"])
+        r = hujjat.answer(AnonymousUser(), "yashirin ishlar akti namunasi")  # «яширин» = «скрытых» = «ёпиқ», «акт» = «далолатнома»
+        self.assertEqual(r.cards[0].sh.slug, "yopiq")
+        self.assertNotIn("draft", [c.sh.slug for c in r.cards])
+
+    def test_member_gets_download(self):
+        self.client.force_login(self.user)
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "акт скрытых работ скачать", "chat": "h1"})
+        hj = r.context["hj"]
+        self.assertEqual(hj.cards[0].sh.slug, "yopiq")
+        fid = hj.cards[0].files[0]["id"]
+        self.assertContains(r, reverse("shablon_file", args=["yopiq", fid]))
+        self.assertContains(r, 'data-sigd="s1"')
+        c = Call.objects.get(chat="h1")
+        self.assertEqual((c.task, c.intent, c.found), ("shablon", "shablon", True))
+        self.assertEqual(self.client.get(reverse("rassenka_ai_page")).context["ai_left"], 5)
+        url = reverse("rassenka_ai_signal")
+        self.assertEqual(self.client.post(url, {"call": c.pk, "kind": "down", "value": "s1"}).status_code, 200)
+        self.assertEqual(self.client.post(url, {"call": c.pk, "kind": "down", "value": "s7"}).status_code, 400)
+        self.assertEqual(Signal.objects.get().kind, "down")
+
+    def test_guest_sees_but_closed_file_needs_login(self):
+        r = self.client.post(reverse("rassenka_ai"), {"q": "ёпиқ ишлар далолатномаси"})
+        self.assertContains(r, "Ёпиқ ишлар далолатномаси")
+        self.assertNotContains(r, reverse("shablon_file", args=["yopiq", self.hidden.files.get().pk]))
+        self.assertContains(r, "рўйхатдан ўтганларга")
+        r = self.client.post(reverse("rassenka_ai"), {"q": "Ф-2 бланк"})  # очиқ шаблон — меҳмонга ҳам файл
+        self.assertContains(r, reverse("shablon_file", args=["f2", self.f2.files.get().pk]))
+
+    def test_not_found(self):
+        self.client.force_login(self.user)
+        r = self.client.post(reverse("rassenka_ai"), {"q": "гидравлик синов далолатномаси шаблони", "chat": "h2"})
+        self.assertContains(r, "кутубхонада ҳали йўқ")
+        self.assertIs(Call.objects.get(chat="h2").found, False)

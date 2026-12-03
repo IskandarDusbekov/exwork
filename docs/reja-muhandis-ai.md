@@ -119,7 +119,7 @@ ro'yxatdan o'tish va pullik tarifga sabab.
 |---|---|
 | 1 | Yo'naltiruvchi + ko'nikmalar tuzilmasi; signallar (nusxa, ochish, 👍/👎), «topilmaganlar» — ✅ qilindi (pastda) |
 | 2 | Narx: katalog + narxbaza yagona qidiruv, vizual karta, nusxa, xulosa (sonlarni algoritm hisoblaydi) — ✅ qilindi |
-| 3 | Shablon ko'nikmasi: topib beradi, faylni yuklab olish |
+| 3 | Shablon ko'nikmasi: topib beradi, faylni yuklab olish — ✅ qilindi |
 | 4 | Telegram — tezkor rejim: narx kartasi va shablon fayli |
 | 5 | Kitoblar tizimi (panel, manba, muallif) + umumiy savollarga javob |
 | 6 | Pro: vizual tushuntirish (AI JSON-sxema beradi, chizmani bizning shablon chizadi) |
@@ -152,6 +152,23 @@ ro'yxatdan o'tish va pullik tarifga sabab.
 - `ai.Call`: `task=narx`, `found` — topildi/yo'q; signallar: `c1…` (katalog kartasi), `n1…` (narx bazasi qatori).
 - Shablonlar: `jobs/_ai_narx.html`, `jobs/_ai_narx_nb.html`; CSS `_rassenka_ai_css.html` (`.nx*`).
 - Keyin: AI faqat «qaysi biri kerak?» deb aniqlashtirishi mumkin (beton markasi, kabel kesimi) — hozir yo'q.
+- Tuzatish (prod sinovidan): «ишчи ҳаққи / иш ҳақи / ойлик / зарплата» → «затраты труда рабочих» (`_PHRASES`, router
+  ham narx deb taniydi); yil («2026») so'z emas — narx bazasida shu yil tanlanadi; salom/«менга»/«шу йил» (`_FILL`) va
+  xato yozilgan «вилоатини» tashlanadi; narx bazasida xato yozilgan so'z ham topiladi (`_near`: «затради» ≈ «затраты»),
+  3+ so'zda bittasi topilmasa ham bo'ladi. So'ralgan viloyat/yil yo'q bo'lsa — xulosada ochiq aytiladi.
+- Router: «нима ўзи», «нимада ишлатилади», «для чего», «что это» — umumiy savol (avval расценка deb noto'g'ri qidirilardi).
+
+### 3-bosqich: shablon ko'nikmasi (qilindi)
+- `ai/hujjat.py` — **AI chaqirilmaydi**, limit yeyilmaydi. Faqat chop etilgan shablonlar.
+- Qidiruv: nomi ×3, toifasi ×2, tavsifi ×1; ruscha va o'zbekcha atamalar bir guruh (`GROUPS`: акт = далолатнома,
+  скрытых = яширин = ёпиқ, приёмка = қабул, протокол = баённома, Ф-2 = КС-2…); «Ф-2», «ф 2», «f2» = «ф2».
+  So'zlarning kamida yarmi mos kelishi kerak; eng yaxshisidan 70% dan kam mos kelganlar tashlanadi.
+- Karta: mini ko'rinish (Word/Excel muqovasi), toifa, nom, tavsif, fayllar — yuklab olish tugmasi saytdagi qoida
+  bilan (`can_download`): yopiq shablonni mehmon ko'radi, tugma «кириш»ga olib boradi.
+- Topilmasa — «кутубхонада ҳали йўқ», panel «Саволлар» → «Шаблон / ҳужжат»da shu savollar (qaysi shablonni
+  qo'shish kerakligi).
+- `ai.Call`: `task=shablon`; signal `s1…` (`open` — ko'rish, `down` — yuklab olish; migratsiya `ai/0005`).
+- Router: «баённома», lotincha «f3», «m29», «ks2» — shablon; «қанча … кетади» — hisob.
 
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.

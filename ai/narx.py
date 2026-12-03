@@ -10,8 +10,12 @@
   фойдаланувчига; ким юклагани, файл, объект — чиқмайди.
 
 Қидирув: савол белгилари ва вилоят сўзлари ташланади, лотин → кирилл, халқ номлари → каталогдаги русча ном
-(``FOLK``). Ҳамма сўз мос келмаса — энг камёб сўз қолдирилиб, қолганлари бўйича яна қидирилади."""
+(``FOLK``), «ишчи ҳаққи» → «затраты труда рабочих» (``_PHRASES``); йил («2026») — алоҳида, сўз эмас. Ҳамма сўз мос
+келмаса — энг камёб сўз қолдирилиб, қолганлари бўйича яна қидирилади. Нарх базасида хато ёзилган сўз ҳам топилади
+(«затради» ≈ «затраты», «страителий» ≈ «строителей»)."""
+import re
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 
 from django.urls import reverse
 from django.utils.http import urlencode
@@ -34,6 +38,17 @@ FOLK = {
     "темир": "арматура", "пенопласт": "пенополистирол", "шифер": "шифер", "черепица": "черепица", "плита": "плит",
     "плитка": "плитка", "блок": "блок", "газоблок": "газобетон", "профнастил": "профнастил", "гипсокартон": "гипсокартон",
 }
+# бир неча сўзли халқ номи (кирилл, юмшоқ ҳарфлар билан) → сметадаги ном
+_PHRASES = [
+    (re.compile(r"\b(ишчи(лар)?(нинг)? (иш )?хакк?и\w*|иш хакк?и\w*|ишчи ойлиг\w*|ойлик|зарплат\w*|оплат\w* труда|"
+                r"иш кучи\w*|ставк\w* рабоч\w*|затрат\w* труда?|ишчи соат\w*)"), "затраты труда рабочих"),
+]
+# саломлашиш ва тўлдирувчи сўзлар (нарх қидирувига кирмайди)
+_FILL = {"салом", "ассалому", "алайкум", "алейкум", "здравствуйте", "привет", "менга", "мен", "бизга", "шу", "бу", "йил",
+         "йилги", "йилга", "йилда", "йилнинг", "учун", "мне", "нам", "нужно", "нужен", "этот", "этого", "год", "года",
+         "году", "для", "на", "илтимос", "пожалуйста", "кандай", "какие", "какой", "буйича", "по", "хозирги", "текущий"}
+_PLACE_RX = re.compile(r"^(вило[яа]?т|вилоят|облас|туман|район)\w*$")  # «вилоатини» каби хато ёзилгани ҳам
+_YEAR = re.compile(r"\b(20[1-4]\d)\b")
 # вилоят сўзидан кейин келадиган қўшимча сўзлар (қидирувга кирмайди)
 _PLACE = {"вилояти", "вилоят", "вилоятида", "шахри", "шахар", "шахрида", "области", "область", "город", "г", "да", "даги"}
 
@@ -82,6 +97,7 @@ class Result:
     region: str = ""
     region_label: str = ""
     region_asked: bool = False
+    year: int | None = None  # сўровда айтилган йил (нарх базаси учун)
     edition: object = None
     cards: list = field(default_factory=list)
     total: int = 0
@@ -106,7 +122,7 @@ def _region_and_words(text: str):
     words = []
     for w in router.search_words(text).split():
         n = router.norm(w).strip("?.,!")
-        if n in _PLACE or (region and guess_region([n])[0]) or n.endswith("да") and guess_region([n[:-2]])[0]:
+        if n in _PLACE or _PLACE_RX.match(n) or (region and guess_region([n, w.lower()])[0]):
             continue
         words.append(w)
     return (region or DEFAULT_REGION), bool(region), " ".join(words)
@@ -115,9 +131,12 @@ def _region_and_words(text: str):
 def _terms(words: str) -> list:
     """Қидирув сўзлари каталог шаклида: лотин → кирилл, халқ номи → русча, ``search_text``."""
     out = []
-    for w in router.norm(words).split():
+    t = router.norm(words)
+    for rx, to in _PHRASES:
+        t = rx.sub(to, t)
+    for w in t.split():
         w = w.strip("?.,!")
-        if not w:
+        if not w or w in _FILL or _YEAR.fullmatch(w):
             continue
         w = FOLK.get(w, FOLK.get(w.rstrip("и"), w))
         out += [x for x in K.search_text(w).split() if x and x not in _UNITS]
@@ -225,21 +244,52 @@ def _num(v) -> str:
     return f"{v:,.0f}".replace(",", " ") if abs(v) >= 100 else f"{v:,.2f}".replace(",", " ").replace(".", ",")
 
 
-def _narxbaza(terms, region, limit=4) -> list:
-    """Нарх базасидан: номида ҳамма сўз бор ресурслар, шу вилоятнинг энг янги йили (бўлмаса — ҳар қандай вилоят)."""
+def _near(t: str, tok: str) -> bool:
+    """Хато ёзилган сўз: бош ҳарфлари бир хил ва деярли ўхшаш («затради» ≈ «затраты», «страителий» ≈ «строителей»)."""
+    if len(t) < 4 or len(tok) < 4 or t[:2] != tok[:2] or abs(len(t) - len(tok)) > 3 or t.isdigit():
+        return False
+    n = 0
+    for a, b in zip(t, tok):
+        if a != b:
+            break
+        n += 1
+    return n >= min(5, len(t) - 1) or SequenceMatcher(None, t, tok).ratio() >= 0.78
+
+
+def _nb_score(terms, s: str):
+    """(топилмаган сўзлар сони, балл): номда бор — 2, хато ёзилгани ўхшаши бор — 1."""
+    toks = s.split()
+    miss = score = 0
+    for t in terms:
+        if t in s:
+            score += 2
+        elif any(_near(t, tok) for tok in toks):
+            score += 1
+        else:
+            miss += 1
+    return miss, score
+
+
+def _narxbaza(terms, region, limit=4, year=None) -> list:
+    """Нарх базасидан: номида ҳамма сўз (ёки хато ёзилгани) бор ресурслар; 3 ва ундан кўп сўзда биттаси бўлмаса ҳам.
+    Йил: айтилгани (бўлмаса — энг янгиси); вилоят: айтилгани (бўлмаса — бор вилоят)."""
     from narxbaza.models import Item, Stat
     if not terms:
         return []
+    allow = 1 if len(terms) >= 3 else 0
     found = []
     for pk, name in Item.objects.filter(stats__isnull=False).distinct().values_list("pk", "name").iterator(chunk_size=2000):
         s = K.search_text(name)
-        if all(t in s for t in terms):
-            found.append((len(s), pk))
+        miss, score = _nb_score(terms, s)
+        if miss <= allow:
+            found.append((miss, -score, len(s), pk))
     found.sort()
     out = []
-    for _l, pk in found[:30]:
+    for *_k, pk in found[:30]:
         sts = list(Stat.objects.filter(item_id=pk).select_related("item").order_by("-year"))
-        st = next((s for s in sts if s.region == region), None) or (sts[0] if sts else None)
+        pick = [lambda s: s.region == region and s.year == year, lambda s: s.region == region,
+                lambda s: s.year == year, lambda s: True] if year else [lambda s: s.region == region, lambda s: True]
+        st = next((s for f in pick for s in sts if f(s)), None)
         if st is None:
             continue
         out.append(NbRow(name=st.item.name, unit=st.item.unit, low=float(st.low),
@@ -265,6 +315,12 @@ def _summary(res) -> list:
             cheap = c.regions[0]
             if not cheap["on"]:
                 out.append(f"Энг арзон вилоят — {cheap['label']}: {_num(cheap['mid'])}.")
+    if res.nb and not c:  # фақат нарх базасидан: сўралган вилоят / йил бўлмаса — очиқ айтилади
+        r = res.nb[0]
+        if res.region_asked and r.region_label != res.region_label:
+            out.append(f"{res.region_label} бўйича сметалардан нарх ҳали йўқ — {r.region_label}, {r.year} кўрсатилди.")
+        elif res.year and r.year != res.year:
+            out.append(f"{res.year} йил учун нарх ҳали йўқ — энг янгиси ({r.year}) кўрсатилди.")
     if res.elsewhere and c:
         out.insert(0, f"{res.region_label}да каталогда топилмади — бошқа вилоятлардан кўрсатяпман.")
     if res.weak:
@@ -279,8 +335,9 @@ def answer(user, text: str) -> Result:
     """Асосий кириш нуқтаси (пулсиз)."""
     from jobs.views_katalog import public_editions
     region, asked, words = _region_and_words(text)
+    y = _YEAR.search(words)
     res = Result(query=" ".join((text or "").split())[:300], words=words, region=region,
-                 region_label=REGION_LABELS.get(region, region), region_asked=asked)
+                 region_label=REGION_LABELS.get(region, region), region_asked=asked, year=int(y.group(1)) if y else None)
     terms = _terms(words)
     if not terms:
         res.note = "Қайси материал нархини билмоқчисиз? Номини ёзинг: масалан, «цемент М400 нархи»."
@@ -298,7 +355,7 @@ def answer(user, text: str) -> Result:
         res.cards = [_card(eds[0], eds, i) for i in items[:MAX_CARDS]]
         res.more_url = reverse("katalog_public") + "?" + urlencode({"q": words[:100], "region": region if asked else "all"})
     if getattr(user, "is_authenticated", False):
-        res.nb = _narxbaza(terms, region)
+        res.nb = _narxbaza(terms, region, year=res.year)
     if not res.cards and not res.nb:
         res.note = ("Бу ном билан нарх топилмади. Номини каталогдагидек ёзиб кўринг (масалан, «Цемент М400», "
                     "«ВВГнг 3х2,5», «Арматура А500С»).")

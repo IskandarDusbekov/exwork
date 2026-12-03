@@ -201,7 +201,7 @@ def rassenka_excel(request, shifr):
 
 
 # ===================== AI ёрдамчи: расценка танлаш =====================
-AI_EXAMPLES = ["розетка накладной", "ғишт терим 380 мм", "бетон М200 нархи", "кабель ВВГ 3х2,5 қанча туради"]  # i18n: ok
+AI_EXAMPLES = ["розетка накладной", "ғишт терим 380 мм", "бетон М200 нархи", "яширин ишлар далолатномаси намунаси"]  # i18n: ok
 
 
 def _guest(request) -> str:
@@ -315,7 +315,16 @@ def rassenka_ai(request):
         nx = narx.answer(request.user, q)
         call = _ai_narx_log(request, q, nx, chat)
         return render(request, "jobs/_rassenka_ai.html", {"nx": nx, "q": q, "call_id": call, **_ai_left(request)})
-    if not route.ready:  # нарх, шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
+    if route.intent == "shablon":  # шаблон — кутубхонадан, AI'сиз (чеклов ейилмайди)
+        from ai import hujjat
+        hj = hujjat.answer(request.user, q)
+        member = request.user if request.user.is_authenticated else None
+        from ai.models import Call
+        call = Call.objects.create(user=member, guest="" if member else _guest(request), task="shablon",
+                                   status=Call.Status.ALGO, query=q[:300], chat=chat, intent="shablon",
+                                   found=bool(hj.cards) if hj.words else None, answer=hj.log()).pk
+        return render(request, "jobs/_rassenka_ai.html", {"hj": hj, "q": q, "call_id": call, **_ai_left(request)})
+    if not route.ready:  # шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
         call = _ai_route_log(request, q, route, chat)
         return render(request, "jobs/_rassenka_ai.html", {"route": route, "links": _route_links(route, q), "q": q,
                                                           "call_id": call, **_ai_left(request)})
@@ -338,6 +347,7 @@ def _save_signal(request, call_id, kind, value) -> bool:
     # нарх жавоби: «c2» — каталогдаги 2-карта, «n1» — нарх базасидаги 1-қатор
     shown += [f"c{i}" for i in range(1, len(ans.get("cards", [])) + 1)]
     nb = [f"n{i}" for i in range(1, len(ans.get("nb", [])) + 1)]
+    nb += [f"s{i}" for i in range(1, len(ans.get("docs", [])) + 1)]  # шаблон жавоби: «s1» — 1-шаблон
     if value in shown:
         rank = int(value[1:]) if value[:1] == "c" and value[1:].isdigit() else shown.index(value) + 1
     elif value in nb:
@@ -361,7 +371,7 @@ def rassenka_ai_signal(request):
     from ai.models import Signal
     p = request.POST
     kind, value = p.get("kind", ""), p.get("value", "")[:40]
-    if kind not in (Signal.Kind.COPY, Signal.Kind.OPEN):
+    if kind not in (Signal.Kind.COPY, Signal.Kind.OPEN, Signal.Kind.DOWN):
         return JsonResponse({"ok": False}, status=400)
     if _limited(request):
         return JsonResponse({"ok": False}, status=429)

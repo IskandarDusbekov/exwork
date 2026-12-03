@@ -36,7 +36,7 @@
   <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
     <div class="border-b border-slate-100 px-4 py-3">
       <h2 class="font-semibold text-slate-900">{% if t_ready %}Топилмаган саволлар: {{ t_label|lower }}{% else %}«{{ t_label }}» саволлари{% endif %}</h2>
-      <p class="text-xs text-slate-500">{% if t == "rassenka" %}Сўз базадаги номга мос келмади — синоним қўшиш («Расценка: синоним ва баҳолар») ёки китоб бўлими керак.{% elif t_ready %}Каталогда ҳам, нарх базасида ҳам топилмади — номи бошқача ёзилган (ai/narx.py → FOLK) ёки базада йўқ.{% else %}Бу турга ҳали кўникма йўқ — фойдаланувчига ҳавола берилди. Шу саволлар кўникмани қуришда намуна бўлади.{% endif %}
+      <p class="text-xs text-slate-500">{% if t == "rassenka" %}Сўз базадаги номга мос келмади — синоним қўшиш («Расценка: синоним ва баҳолар») ёки китоб бўлими керак.{% elif t == "shablon" %}Кутубхонада мос шаблон топилмади — шу ҳужжатни қўшиш керак ёки номи бошқача (ai/hujjat.py → GROUPS).{% elif t_ready %}Каталогда ҳам, нарх базасида ҳам топилмади — номи бошқача ёзилган (ai/narx.py → FOLK) ёки базада йўқ.{% else %}Бу турга ҳали кўникма йўқ — фойдаланувчига ҳавола берилди. Шу саволлар кўникмани қуришда намуна бўлади.{% endif %}
         Бир хил савол бирлаштирилган, кўпи тепада.</p>
     </div>
     <div class="overflow-x-auto"><table class="w-full text-sm">

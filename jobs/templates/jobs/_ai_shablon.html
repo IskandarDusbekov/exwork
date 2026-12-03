@@ -1,0 +1,37 @@
+{% load narx %}{% comment %} Муҳандис AI — шаблон жавоби (ai/hujjat.py → Result): мос шаблонлар, муқова, файллар ва юклаб олиш.
+Юклаш сайтдаги қоида билан (ёпиқ шаблон — кирганга); AI чақирилмайди. {% endcomment %}
+{% if hj.cards %}
+<p class="ailead">{% if hj.cards|length == 1 %}Шу шаблон топилди:{% else %}Мос шаблонлар — энг яқинидан бошлаб:{% endif %}</p>
+<div class="hjcards">
+{% for c in hj.cards %}
+<article class="hjc{% if forloop.first %} top{% endif %}">
+  <a class="hjcov k-{{ c.main_ext|default:'none' }}" href="{{ c.url }}" target="_blank" rel="noopener" data-sigl="s{{ forloop.counter }}" aria-label="{{ c.sh.title }}">
+    {% if c.main_ext %}<span class="hjkind">{{ c.main_ext|upper }}</span>{% endif %}
+    <div class="hjpaper" aria-hidden="true">
+      {% if c.cover.kind == "doc" %}{% for l in c.cover.lines|slice:":9" %}<div class="l">{{ l }}</div>{% endfor %}
+      {% elif c.cover.kind == "sheet" %}<table>{% for r in c.cover.rows|slice:":7" %}<tr>{% for x in r|slice:":4" %}<td>{{ x }}</td>{% endfor %}</tr>{% endfor %}</table>
+      {% else %}<div class="l">{{ c.sh.title }}</div><div class="bar"></div><div class="bar m"></div><div class="bar s"></div>{% endif %}
+    </div>
+  </a>
+  <div class="hjbody">
+    {% if c.sh.category %}<div class="hjcat">{{ c.sh.category.name }}</div>{% endif %}
+    <h3><a href="{{ c.url }}" target="_blank" rel="noopener" data-sigl="s{{ forloop.counter }}">{{ c.sh.title }}</a></h3>
+    {% if c.excerpt %}<p class="hjex">{{ c.excerpt }}</p>{% endif %}
+    <div class="hjfiles">
+      {% for f in c.files %}
+      {% if c.can %}<a class="hjf" href="{{ f.url }}" data-sigd="s{{ forloop.parentloop.counter }}" title="{{ f.name }}">{% icon "download" %}<b>{{ f.kind }}</b>{% if c.files|length > 1 %}<i>{{ f.label }}</i>{% endif %}{% if f.size %}<span>{{ f.size|hsize }}</span>{% endif %}</a>
+      {% else %}<a class="hjf lock" href="{% url 'login' %}?next={% url 'rassenka_ai_page' %}" title="Кириб юклаб олинг">{% icon "lock" %}<b>{{ f.kind }}</b>{% if c.files|length > 1 %}<i>{{ f.label }}</i>{% endif %}<span>кириш</span></a>{% endif %}
+      {% empty %}<span class="hjnof">Файл ҳали юкланмаган</span>{% endfor %}
+      <a class="kfb" href="{{ c.url }}" target="_blank" rel="noopener" data-sigl="s{{ forloop.counter }}">Кўриш {% icon "arrow-right" %}</a>
+    </div>
+    {% if not c.can and c.files %}<p class="hjlock">{% icon "lock" %} Юклаб олиш — рўйхатдан ўтганларга, бепул. Кўриш — ҳаммага.</p>{% endif %}
+  </div>
+</article>
+{% endfor %}
+</div>
+{% if hj.total > hj.cards|length %}<a class="nxall" href="{{ hj.more_url }}" target="_blank" rel="noopener">Кутубхонада ҳаммаси ({{ hj.total }}) {% icon "arrow-right" %}</a>{% endif %}
+<p class="aidisc">Шаблонлар — намуна. Ишлатишдан олдин амалдаги ШНК ва буюртмачи талаблари билан солиштиринг.</p>
+{% else %}
+<p class="ainote">{% icon "alert-circle" %}<span>{{ hj.note }}</span></p>
+<div class="ailinks"><a class="btn" href="{{ hj.more_url }}" target="_blank" rel="noopener">{% icon "folder-open" %} Шаблонлар кутубхонаси</a></div>
+{% endif %}
