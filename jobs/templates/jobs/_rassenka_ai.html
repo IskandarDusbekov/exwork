@@ -1,5 +1,6 @@
 {% load narx %}{% comment %} AI ёрдамчи жавоби (/rastsenka/ai/, POST): энг мос 1–3 расценка карточкаси, аниқловчи савол,
 бошқа номзодлар. jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
+<div class="aians" data-q="{{ q }}"{% if ai_limit %} data-left="{% filter force_escape %}{% include "jobs/_rassenka_ai_left.html" %}{% endfilter %}"{% endif %}>
 {% if msg %}
   <div class="aiw">{{ msg }}</div>
 {% else %}
@@ -39,5 +40,5 @@
     <ul>{% for r in res.others %}<li><a class="rsh" href="{% url 'rassenka_rate' r.shifr %}" target="_blank" rel="noopener">{{ r.shifr }}</a> <span>{{ r.name }}</span> <em>{{ r.unit }}</em></li>{% endfor %}</ul>
   </details>
   {% endif %}
-  <p class="aift">Танлов — смета­чида: ишлатишдан олдин расмий норматив билан текширинг.{% if left < 999 %} Бугун яна <b>{{ left }}</b> та AI сўрови.{% endif %}</p>
 {% endif %}
+</div>

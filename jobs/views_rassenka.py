@@ -68,6 +68,7 @@ def rassenka_public(request):
     n_all, n_open = Rate.objects.count(), B.public_qs(cfg).count()
     ctx = {"q": q, "book": book, "examples": EXAMPLES, "items": [], "total": 0, "books": [], "blocked": False,
            "limit": limit, "searched": bool(q), "trust": cfg.trust, "cfg": cfg, "ai_on": _ai_on(),
+           "ai_examples": AI_EXAMPLES, **_ai_left(user),
            "note": cfg.note and not user.is_authenticated and n_open < n_all,
            "kpi": {"rates": B.visible(user).count(), "all": n_all, "open": n_open,
                    "books": B.visible(user).values("book").distinct().count(),
@@ -199,9 +200,18 @@ def rassenka_excel(request, shifr):
 
 
 # ===================== AI ёрдамчи: расценка танлаш =====================
-def _ai_ctx(request, res):
+AI_EXAMPLES = ["розетка накладной", "девор сувоқ цемент", "цех полига эпоксид наливной пол", "ғишт терим 380 мм"]  # i18n: ok
+
+
+def _ai_left(user) -> dict:
     from ai import service as AI
-    return {"res": res, "left": AI.left_today(request.user), "q": res.query.raw}
+    if not user.is_authenticated:
+        return {}
+    return {"ai_left": AI.left_today(user), "ai_limit": AI.conf("ai_user_daily")}
+
+
+def _ai_ctx(request, res):
+    return {"res": res, "q": res.query.raw, **_ai_left(request.user)}
 
 
 @require_POST
@@ -211,13 +221,13 @@ def rassenka_ai(request):
     from rassenka import aipick
     q = " ".join(request.POST.get("q", "").split())[:300]
     if len(q) < 3:
-        return render(request, "jobs/_rassenka_ai.html", {"msg": "Ишни бир-икки сўз билан ёзинг."})
+        return render(request, "jobs/_rassenka_ai.html", {"msg": "Ишни бир-икки сўз билан ёзинг.", "q": q, **_ai_left(request.user)})
     if not AI.is_on():
-        return render(request, "jobs/_rassenka_ai.html", {"msg": "AI ёрдамчи ҳозир ўчиқ. Оддий қидирувдан фойдаланинг."})
+        return render(request, "jobs/_rassenka_ai.html", {"msg": "AI ёрдамчи ҳозир ўчиқ. Оддий қидирувдан фойдаланинг.", "q": q, **_ai_left(request.user)})
     if _limited(request):
-        return render(request, "jobs/_rassenka_ai.html", {"msg": "Жуда кўп сўров бўлди. Бироздан кейин уриниб кўринг."},
+        return render(request, "jobs/_rassenka_ai.html", {"msg": "Жуда кўп сўров бўлди. Бироздан кейин уриниб кўринг.", "q": q, **_ai_left(request.user)},
                       status=429)
-    res = aipick.choose(request.user, q)
+    res = aipick.choose(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"))
     return render(request, "jobs/_rassenka_ai.html", _ai_ctx(request, res))
 
 

@@ -113,36 +113,61 @@
                           function () { say("Нусхалаб бўлмади"); });
     });
   }
-  // ---- AI ёрдамчи: қидирув майдонидаги матн → энг мос расценкалар ----
+  // ---- AI ёрдамчи: алоҳида чат (ўз майдони, суҳбат тарихи — шу вкладкада сақланади) ----
   var aibox = document.getElementById("aibox");
   if (aibox && window.fetch) {
-    var aires = document.getElementById("aires"), qin = document.getElementById("kq");
-    var csrf = aibox.querySelector("input[name=csrfmiddlewaretoken]");
+    var log = document.getElementById("ailog"), aform = document.getElementById("aiform"), aq = document.getElementById("aiq");
+    var left = document.getElementById("aileft"), start = document.getElementById("aistart");
+    var csrf = aibox.querySelector("input[name=csrfmiddlewaretoken]"), KEY = "rs-ai-log", busy = false;
+    function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+    function save() { try { sessionStorage.setItem(KEY, log.innerHTML); } catch (e) {} }
+    var body = document.getElementById("aibody");
+    // фақат суҳбат ичида пастга (саҳифа ўзи сакрамайди); жавоб келганда — саволнинг бошигача, жавоб тепадан ўқилсин
+    function bottom(el) {
+      if (!body) return;
+      body.scrollTop = el ? body.scrollTop + el.getBoundingClientRect().top - body.getBoundingClientRect().top - 12 : body.scrollHeight;
+    }
+    try { var old = sessionStorage.getItem(KEY); if (old) { log.innerHTML = old; if (start) start.hidden = true; bottom(); } } catch (e) {}
     function post(url, data) {
-      var body = new URLSearchParams(data);
-      return fetch(url, { method: "POST", body: body, credentials: "same-origin",
+      return fetch(url, { method: "POST", body: new URLSearchParams(data), credentials: "same-origin",
                           headers: { "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "fetch" } });
     }
     function ask(text) {
-      text = (text || "").trim();
-      if (text.length < 3) { aires.innerHTML = '<div class="aiw">Ишни бир-икки сўз билан ёзинг (юқоридаги майдонга).</div>'; qin && qin.focus(); return; }
-      aires.setAttribute("aria-busy", "true");
-      if (!aires.innerHTML.trim()) aires.innerHTML = '<p class="aiload">Энг мосини танлаяпман…</p>';
+      text = (text || "").replace(/\s+/g, " ").trim();
+      if (busy || text.length < 3) { if (aq) aq.focus(); return; }
+      busy = true; if (start) start.hidden = true;
+      var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + esc(text) + "</span>";
+      var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> Энг мосини танлаяпман…";
+      log.appendChild(me); log.appendChild(wait); bottom();
       post(aibox.dataset.url, { q: text })
-        .then(function (r) { if (r.redirected) { location.href = r.url; return ""; } return r.text(); })
-        .then(function (html) { if (html !== undefined) aires.innerHTML = html; aires.removeAttribute("aria-busy"); })
-        .catch(function () { aires.innerHTML = '<div class="aiw">Уланиб бўлмади. Қайта уриниб кўринг.</div>'; aires.removeAttribute("aria-busy"); });
+        .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
+        .then(function (html) {
+          wait.remove(); if (html === null) return;
+          var box = document.createElement("div"); box.innerHTML = html;
+          var ans = box.firstElementChild || box; log.appendChild(ans);
+          if (left && ans.dataset && ans.dataset.left) left.innerHTML = ans.dataset.left;
+          save(); bottom(me);
+        })
+        .catch(function () { wait.className = "aiw"; wait.textContent = "Уланиб бўлмади. Қайта уриниб кўринг."; })
+        .then(function () { busy = false; });
+    }
+    if (aform) {
+      aform.addEventListener("submit", function (ev) { ev.preventDefault(); var t = aq.value; aq.value = ""; aq.style.height = ""; ask(t); });
+      aq.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); aform.requestSubmit ? aform.requestSubmit() : aform.dispatchEvent(new Event("submit")); } });
+      aq.addEventListener("input", function () { aq.style.height = ""; aq.style.height = Math.min(aq.scrollHeight, 140) + "px"; });
     }
     aibox.addEventListener("click", function (ev) {
-      if (ev.target.closest("[data-ai]")) { ask(qin ? qin.value : ""); return; }
+      var ex = ev.target.closest("[data-ex]");
+      if (ex) { ask(ex.dataset.ex); return; }
       var o = ev.target.closest("[data-opt]");
-      if (o) { if (qin) qin.value = (qin.value + " " + o.dataset.opt).trim(); ask(qin ? qin.value : o.dataset.opt); return; }
+      if (o) { var prev = o.closest(".aians"); ask(((prev && prev.dataset.q) || "") + " " + o.dataset.opt); return; }
+      if (ev.target.closest("[data-aiclear]")) { log.innerHTML = ""; save(); if (start) start.hidden = false; return; }
       var b = ev.target.closest("[data-vote] button[data-good]");
       if (b) {
         var v = b.closest("[data-vote]");
         post(aibox.dataset.voteUrl, { q: v.dataset.q, shifr: v.dataset.shifr, key: v.dataset.key, good: b.dataset.good });
         v.querySelectorAll("button[data-good]").forEach(function (x) { x.disabled = true; x.style.opacity = x === b ? "1" : ".35"; });
-        v.querySelector(".aiv-ok").hidden = false;
+        v.querySelector(".aiv-ok").hidden = false; save();
       }
     });
   }

@@ -151,16 +151,34 @@ def _word_re(a):
     return re.compile(r"(?:^|\s)" + re.escape(a) + tail)
 
 
+def canon(shifr: str) -> str:
+    """Шифрнинг ягона шакли: «Ц08-03-591-8» = «Ц803-591-8» = «Ц8-3-591-8» = «Ц0803-591-08» → «ц0803.591.8».
+    Тўрт бўлакли ёзувда биринчи иккитаси — тўплам ва бўлим (08 + 03), уч бўлаклида — биринчиси бирга (0803)."""
+    s = search_text(shifr)
+    parts = [int(x) for x in re.findall(r"\d+", s)]
+    if not s or len(parts) < 3:
+        return s
+    head = f"{parts[0]:02d}{parts[1]:02d}" if len(parts) >= 4 else f"{parts[0]:04d}"
+    rest = parts[2:] if len(parts) >= 4 else parts[1:]
+    return s[0] + head + "." + ".".join(str(x) for x in rest)
+
+
 def _dedupe(hits):
     """Бир иш турли ёзилган шифрлар билан («Ц08-03-591-8», «Ц803-591-8», «Ц8-3-591-8») — биттаси қолади:
-    энг кўп сметада учрагани."""
-    best = {}
+    энг кўп сметада учрагани. Бир хил ном ва бирлик — ҳам бир иш."""
+    best, order = {}, []
     for h in hits:
-        k = (search_text(h.rate.name), search_text(h.rate.unit).replace(" ", ""))
-        if k not in best or h.rate.n_smeta > best[k].rate.n_smeta:
-            best[k] = h
-    keep = {id(h) for h in best.values()}
-    return [h for h in hits if id(h) in keep]
+        keys = (("s", canon(h.rate.shifr)), ("n", search_text(h.rate.name), search_text(h.rate.unit).replace(" ", "")))
+        twin = next((best[k] for k in keys if k in best), None)
+        if twin is None:
+            order.append(h)
+        elif h.rate.n_smeta > twin.rate.n_smeta and h.cover >= twin.cover:
+            order[order.index(twin)] = h
+            twin = None
+        for k in keys:
+            if twin is None or k not in best:
+                best[k] = h if twin is None else twin
+    return order
 
 
 def rank(qs, query: Query, limit=30):

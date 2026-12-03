@@ -5,20 +5,60 @@
   .rnm:hover { color: var(--acc-ink); }
   .ktg.warn { background: var(--warn-soft); color: var(--warn); }
 
-  /* ---- AI ёрдамчи ---- */
+  /* ---- AI ёрдамчи: алоҳида карта — сарлавҳа, чекланган баландликдаги суҳбат (ичида айланади), пастда майдон ---- */
   .aibox svg { width: 16px; height: 16px; flex: none; }
-  .aibox .aii svg { width: 20px; height: 20px; }
-  .aibox { margin-bottom: 16px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--acc-soft), #fff 70%); padding: 14px 16px; }
-  .aibar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-  .aibar p { flex: 1 1 22rem; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-  .aibar p b { color: var(--ink); }
-  .aii { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #fff; color: var(--acc-ink); border: 1px solid var(--line); }
-  #aires:not(:empty) { margin-top: 14px; }
-  #aires[aria-busy="true"] { opacity: .55; }
-  .aiload { font-size: 14px; color: var(--mute); }
+  .aibox { margin-bottom: 18px; border: 1px solid var(--ink-200); border-radius: 18px; background: #fff; overflow: hidden;
+           box-shadow: 0 1px 2px rgba(16,24,20,.04), 0 10px 30px -12px rgba(16,24,20,.18); }
+  .aihead { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--ink); color: #fff; }
+  .aihead .aii { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; flex: none;
+                 background: linear-gradient(135deg, var(--acc), var(--acc-ink)); color: #fff; }
+  .aihead .aii svg { width: 19px; height: 19px; }
+  .aiht { display: grid; min-width: 0; flex: 1; }
+  .aiht b { font-size: 15.5px; letter-spacing: -.01em; }
+  .aiht span { font-size: 12.5px; color: rgba(255,255,255,.68); line-height: 1.35; }
+  .aihr { display: flex; align-items: center; gap: 8px; flex: none; }
+  .aileft { border-radius: 999px; background: rgba(255,255,255,.1); padding: 4px 10px; font-size: 12px; color: rgba(255,255,255,.85); white-space: nowrap; }
+  .aileft b { color: #fff; } .aileft .aileft-0 { color: #ffd28a; }
+  .aiclr { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 9px; background: rgba(255,255,255,.08); color: rgba(255,255,255,.75); cursor: pointer; }
+  .aiclr:hover { background: rgba(255,255,255,.18); color: #fff; }
+  .aibody { height: clamp(300px, 52vh, 520px); overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
+            padding: 16px; background: #f5f7f6; display: flex; flex-direction: column; gap: 12px; }
+  .aihi { display: flex; gap: 10px; }
+  .aiav { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; flex: none; margin-top: 2px;
+          background: var(--acc-soft); color: var(--acc-ink); }
+  .aihi-b { max-width: 46rem; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; background: #fff; padding: 10px 14px; }
+  .aihi-b p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .aistart { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .aistart[hidden] { display: none; }
+  .aistart .kchip { cursor: pointer; border: 1px solid var(--line); background: #f7f9f8; }
+  .ailog { display: grid; gap: 12px; }
+  .aime { display: flex; justify-content: flex-end; }
+  .aime span { max-width: 80%; border-radius: 14px 14px 4px 14px; background: var(--ink); color: #fff; padding: 8px 12px; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+  .aians { position: relative; margin-left: 38px; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; background: #fff; padding: 12px 14px; }
+  .aians::before { content: ""; position: absolute; left: -38px; top: 0; width: 28px; height: 28px; border-radius: 9px; background: var(--acc-soft)
+                   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a5b39' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  .aiload { display: flex; align-items: center; gap: 4px; margin-left: 38px; font-size: 14px; color: var(--mute); }
+  .aiload i { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); animation: aidot 1s infinite ease-in-out; }
+  .aiload i:nth-child(2) { animation-delay: .15s; } .aiload i:nth-child(3) { animation-delay: .3s; margin-right: 6px; }
+  @keyframes aidot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  .aiform { display: flex; align-items: flex-end; gap: 8px; margin: 0; border-top: 1px solid var(--line); background: #fff; padding: 10px 12px; }
+  .aiform textarea { flex: 1; min-height: 42px; max-height: 140px; resize: none; border: 1px solid var(--line); border-radius: 12px; outline: 0;
+                     background: #f7f9f8; padding: 10px 12px; font: inherit; font-size: 15px; line-height: 1.4; }
+  .aiform textarea:focus { border-color: var(--acc); background: #fff; box-shadow: 0 0 0 3px var(--acc-soft); }
+  .aisend { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 12px; background: var(--ink); color: #fff; cursor: pointer; }
+  .aisend:hover { background: var(--acc-ink); }
+  .aisend svg { width: 18px; height: 18px; }
+  .aiform-off { align-items: center; justify-content: space-between; font-size: 14px; color: var(--ink-2); }
+  .aihint { margin: 0; padding: 0 14px 10px; font-size: 11.5px; color: var(--mute); background: #fff; }
+  @media (max-width: 640px) {
+    .aiht span { display: none; }
+    .aibody { height: clamp(280px, 60vh, 480px); padding: 12px; }
+    .aians { margin-left: 0; } .aians::before { display: none; }
+    .aiload { margin-left: 0; }
+  }
   .aih { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; }
   .aisrc { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--acc-ink); }
-  .aic { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px; }
+  .aic { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 12px; }
   .aic.top { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
   .aic-h { display: flex; align-items: center; gap: 8px; }
   .aiu { margin-left: auto; font-size: 12.5px; color: var(--mute); white-space: nowrap; }

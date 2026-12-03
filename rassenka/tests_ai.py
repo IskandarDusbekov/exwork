@@ -106,6 +106,27 @@ class AiPickTests(Base):
         self.assertIn("тугади", res.error)
         self.assertTrue(res.others)  # AI'сиз ҳам номзодлар кўринади
 
+    def test_answer_language_follows_site(self):
+        with mock.patch.object(provider, "complete", return_value=reply({"pick": []})) as m:
+            aipick.choose(self.user, "розетка", lang="uz-cyrl")
+            aipick.choose(self.user, "розетка", lang="ru")
+        self.assertIn("кирилл ёзувида", m.call_args_list[0][0][0])
+        self.assertIn("на русском", m.call_args_list[1][0][0])
+        self.assertEqual(m.call_count, 2)  # тил кеш калитида — бир-бирини босмайди
+
+    def test_same_work_other_shifr_once(self):
+        rate("Ц803-591-8", "РОЗЕТКА ДЛЯ ОТКРЫТОЙ УСТАНОВКИ", n_smeta=3)
+        hits, _w = smart.rank(Rate.objects.all(), smart.parse("розетка наполный"))
+        shifrs = [h.rate.shifr for h in hits]
+        self.assertIn("Ц08-03-591-8", shifrs)
+        self.assertNotIn("Ц803-591-8", shifrs)
+        self.assertEqual(smart.canon("Ц8-3-591-8"), smart.canon("Ц0803-591-08"))
+
+    def test_shifr_only_uses_list_search(self):
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("AI керак эмас")):
+            res = aipick.choose(self.user, "Ц08-03-591-11")
+        self.assertEqual(res.picks[0].rate, self.r11)
+
     @override_settings(AI_ON=False)
     def test_off(self):
         self.client.force_login(self.user)
@@ -123,6 +144,7 @@ class AiViewTests(Base):
         self.client.force_login(self.user)
         page = self.client.get(reverse("rassenka_public"))
         self.assertContains(page, 'id="aibox"')
+        self.assertContains(page, "Бугун қолди: <b>5</b> / 5")
         data = {"pick": [{"shifr": "Ц08-03-591-8", "why": "устига ўрнатилади"}], "ask": "Ташқаридами?",
                 "options": ["Ҳа", "Йўқ"], "note": ""}
         with mock.patch.object(provider, "complete", return_value=reply(data)):

@@ -15,18 +15,26 @@ from ai import service as AI
 from . import smart
 from .models import Rate, RateRes
 
-VERSION = "r1"  # промпт ўзгарса — оширинг (эски кеш ишлатилмайди)
+VERSION = "r2"  # промпт ўзгарса — оширинг (эски кеш ишлатилмайди)
 N_CAND = 10
 
 CORE = """Сен смета расценкасини танлашда ёрдамчисан. Фойдаланувчи ишни ўз сўзи билан ёзади. Сенга базадан
 топилган НОМЗОДЛАР берилади: шифр | номи | ўлчов бирлиги | асосий ресурслари.
 Қоидалар:
 1. Фақат НОМЗОДЛАР ичидан танла. Шифрни ўзгартирма, ўйлаб топма.
-2. Энг мос 1–3 тасини мослик тартибида бер. Ҳар бирига битта қисқа сабаб (15 сўздан кам): нима мос, нимаси фарқ қилади.
+2. Энг мос 1–3 тасини мослик тартибида бер; бир хил ишни икки марта берма. Ҳар бирига битта қисқа сабаб
+(15 сўздан кам): нима мос, нимаси фарқ қилади. Сабаб номзод номига зид бўлмасин.
 3. Иш аниқ бўлмаса (қайси сирт, қандай ўрнатиш, қандай материал) — битта қисқа савол ва 2–3 та жавоб варианти бер.
 4. Мос номзод йўқ бўлса — pick бўш, сабаби note'да.
-5. Тил — фойдаланувчи тили (ўзбек кирилл ёки рус). Ортиқча гап йўқ.
+5. Ортиқча гап йўқ. Шифр ва расценка номини таржима қилма.
 Фақат JSON: {"pick":[{"shifr":"","why":""}],"ask":"","options":[],"note":""}"""
+
+# жавоб тили — сайт тили бўйича (why, ask, options, note)
+LANG_RULE = {
+    "uz-cyrl": "Тил: why, ask, options, note — фақат ўзбек тилида, кирилл ёзувида (рус тилида эмас).",
+    "uz-latn": "Til: why, ask, options, note — faqat o'zbek tilida, lotin yozuvida (rus tilida emas).",
+    "ru": "Язык: why, ask, options, note — только на русском.",
+}
 
 # сўзга ёки номзодлар тўпламига қараб қўшиладиган қисқа билим (кейин кенгаяди)
 MODULES = {
@@ -139,12 +147,17 @@ def _clean(allowed):
     return check
 
 
-def choose(user, text: str, qs=None) -> Result:
-    """Асосий кириш нуқтаси. ``qs`` — фойдаланувчига кўринадиган расценкалар."""
+def choose(user, text: str, qs=None, lang="uz-cyrl") -> Result:
+    """Асосий кириш нуқтаси. ``qs`` — фойдаланувчига кўринадиган расценкалар; ``lang`` — жавоб тили (сайт тили)."""
     from . import browse as B
     qs = qs if qs is not None else B.visible(user)
+    lang = lang if lang in LANG_RULE else "uz-cyrl"
     query = smart.parse(text)
-    hits, _w = smart.rank(qs, query, limit=30)
+    if query.shifr and not query.groups:  # фақат шифр — рўйхат қидируви (шифр ёзилиши турлича: Е42-1-4-4 = Е4201-…)
+        found = B.search(user, q=query.raw, limit=6)["items"]
+        hits = [smart.Hit(r, 1.0, 1.0, []) for r in found]
+    else:
+        hits, _w = smart.rank(qs, query, limit=30)
     res = Result(query=query)
     if not hits:
         res.source, res.note = "none", "Базада мос расценка топилмади. Иш номини бошқача ёзиб кўринг."
@@ -164,9 +177,9 @@ def choose(user, text: str, qs=None) -> Result:
     if asked and asked.shifr not in {r.shifr for r in cands}:
         cands = [asked] + cands[:N_CAND - 1]
     by_shifr = {r.shifr: r for r in cands}
-    system = "\n".join([CORE] + modules_for(query, cands))
+    system = "\n".join([CORE] + modules_for(query, cands) + [LANG_RULE[lang]])
     prompt = build_prompt(query, cands, examples_for(query, set(by_shifr)))
-    res.key = AI.make_key("rassenka", VERSION, AI.provider.model_name(), " ".join(sorted(query.stems)),
+    res.key = AI.make_key("rassenka", VERSION, lang, AI.provider.model_name(), " ".join(sorted(query.stems)),
                           query.raw.lower() if not query.stems else "", ",".join(by_shifr))
     try:
         data = AI.run("rassenka", user=user, key=res.key, query=query.raw, system=system, prompt=prompt,
