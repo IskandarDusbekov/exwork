@@ -64,6 +64,9 @@
         {% include "panel/_side_link.html" with key="memos" url="panel:memos" ic="table" label="Эслаб қолинган листлар" hint="Смета­чилар қўлда белгилаган листлар: ким, қаерда, қандай — тизим кейин ўзи қўллайди" %}
         {% include "panel/_side_link.html" with key="tender" url="panel:tender" ic="chart" label="Объект таҳлили" hint="Ёқиш, таҳлил қоидалари ва тажриба омиллари" %}
 
+        <div class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Муҳандис AI</div>
+        {% include "panel/_side_link.html" with key="ai" url="panel:ai" ic="sparkles" label="AI: харажат ва суҳбатлар" hint="Кирувчи ва чиқувчи токен, харажат; ҳар бир суҳбат — савол ва жавоблар" %}
+
         <div class="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Таҳлил</div>
         {% include "panel/_side_link.html" with key="stats" url="panel:stats" ic="chart" label="Статистика" hint="Юклашлар, нархлашлар, киришлар — давр бўйича" %}
         {% include "panel/_side_link.html" with key="usage" url="panel:usage" ic="table" label="Қатор ҳисоби" hint="Ким қанча қатор ишлади — ҳафта, ой (тўлов учун)" %}

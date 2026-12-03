@@ -85,7 +85,7 @@
     var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + esc(text) + "</span>";
     var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> Энг мосини танлаяпман…";
     log.appendChild(me); log.appendChild(wait); reveal();
-    post(app.dataset.url, { q: text })
+    post(app.dataset.url, { q: text, chat: store.cur || "" })
       .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
       .then(function (html) {
         wait.remove(); if (html === null) return;

@@ -3,6 +3,7 @@
 Ким кўради: ҳамма — камида 2 та ҳар хил смета­чида учраган расценкалар; кирган — ҳаммаси ва Excel'га олиш.
 Кимнинг сметасидан йиғилгани, объект номи, нархлар — чиқмайди (фақат «N та сметада» сони).
 Хавфсизлик: фақат GET; битта сўровда чекланган натижа; IP бўйича сўров чеклови (базани кўчириб олишга қарши)."""
+import re
 from io import BytesIO
 from urllib.parse import quote
 
@@ -222,6 +223,18 @@ def _ai_msg(request, q, msg, status=200):
     return render(request, "jobs/_rassenka_ai.html", {"msg": msg, "q": q, **_ai_left(request)}, status=status)
 
 
+def _ai_log(request, res, chat):
+    """Ҳар савол-жавоб панелда кўринсин: AI/кеш жавобига жавоб қисқаси ёзилади; AI'сиз жавобга — «алгоритм» ёзуви.
+    (Чеклов ёки хато — ai.service ўзи ёзган.)"""
+    from ai.models import Call
+    if res.call_id:
+        Call.objects.filter(pk=res.call_id).update(answer=res.summary())
+    elif not res.error:
+        member = request.user if request.user.is_authenticated else None
+        Call.objects.create(user=member, guest="" if member else _guest(request), task="rassenka", status=Call.Status.ALGO,
+                            query=res.query.raw[:300], chat=chat, answer=res.summary())
+
+
 @login_not_required
 @require_safe
 def rassenka_ai_page(request):
@@ -248,7 +261,10 @@ def rassenka_ai(request):
         return _ai_msg(request, q, "Муҳандис AI — рўйхатдан ўтганларга. Кириб фойдаланинг, бу бепул.")
     if _limited(request):
         return _ai_msg(request, q, "Жуда кўп сўров бўлди. Бироздан кейин уриниб кўринг.", status=429)
-    res = aipick.choose(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), guest=_guest(request))
+    chat = request.POST.get("chat", "")
+    chat = chat if re.fullmatch(r"[a-z0-9]{1,16}", chat) else ""
+    res = aipick.choose(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), guest=_guest(request), chat=chat)
+    _ai_log(request, res, chat)
     return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, **_ai_left(request)})
 
 

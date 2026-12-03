@@ -75,20 +75,21 @@ def cost_of(tin: int, tout: int) -> Decimal:
     return (p_in * tin + p_out * tout) / Decimal(1_000_000)
 
 
-def run(task: str, *, user, key: str, query: str, system: str, prompt: str, check=None, guest="") -> dict:
+def run(task: str, *, user, key: str, query: str, system: str, prompt: str, check=None, guest="", chat="") -> dict:
     """Жавоб (dict) ва ``_cached`` белгиси. ``check(data) -> data`` — жавобни текшириб тозалайди (масалан, рўйхатда
     йўқ шифрни ташлаб юборади); бўш қайтарса — кешга ёзилмайди. Меҳмон: ``user`` — None/аноним, ``guest`` — белгиси."""
     member = _member(user)
-    who = {"user": member, "guest": "" if member else guest}
+    who = {"user": member, "guest": "" if member else guest, "query": query[:300], "chat": chat[:16]}
     if not is_on():
         raise Refused("AI ёрдамчи ҳозир ўчиқ.")
     hit = Answer.objects.filter(key=key).first()
     if hit:
         Answer.objects.filter(pk=hit.pk).update(hits=hit.hits + 1)
-        Call.objects.create(**who, task=task, model=hit.model, status=Call.Status.CACHED)
-        return {**hit.data, "_cached": True}
+        c = Call.objects.create(**who, task=task, model=hit.model, status=Call.Status.CACHED)
+        return {**hit.data, "_cached": True, "_call": c.pk}
     if left_today(member, who["guest"]) <= 0:
-        Call.objects.create(**who, task=task, status=Call.Status.LIMIT, error="фойдаланувчи чеклови")
+        Call.objects.create(**who, task=task, status=Call.Status.LIMIT, error="фойдаланувчи чеклови",
+                            answer={"error": "кунлик чеклов тугади"})
         if member:
             raise Refused("Бугунги AI сўровлари тугади. Эртага яна уриниб кўринг.")
         raise Refused(f"Меҳмон учун бугунги {int(conf('ai_anon_daily'))} та савол тугади. "
@@ -106,10 +107,10 @@ def run(task: str, *, user, key: str, query: str, system: str, prompt: str, chec
         Call.objects.create(**who, task=task, model=provider.model_name(), status=Call.Status.ERROR,
                             error=str(e)[:200])
         raise Refused("AI ҳозир жавоб бермади. Бироздан кейин уриниб кўринг.") from None
-    Call.objects.create(**who, task=task, model=r.model, status=Call.Status.OK, tokens_in=r.tokens_in,
+    c = Call.objects.create(**who, task=task, model=r.model, status=Call.Status.OK, tokens_in=r.tokens_in,
                         tokens_out=r.tokens_out, cost=cost_of(r.tokens_in, r.tokens_out), ms=r.ms)
     data = check(r.data) if check else r.data
     if data:
         Answer.objects.update_or_create(key=key, defaults={"task": task, "query": query[:300], "data": data,
                                                            "model": r.model})
-    return {**(data or {}), "_cached": False}
+    return {**(data or {}), "_cached": False, "_call": c.pk}

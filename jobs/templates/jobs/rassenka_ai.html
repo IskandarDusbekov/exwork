@@ -20,7 +20,7 @@
     <div class="aiside-f">
       {% if ai_on %}<span class="aileft" id="aileft">{% include "jobs/_rassenka_ai_left.html" %}</span>{% endif %}
       {% if ai_guest and ai_on %}<p style="margin:8px 0 0">Рўйхатдан ўтсангиз — кунига {{ ai_member_limit|default:"бир неча" }} та савол, бепул. <a href="{% url 'register' %}">Рўйхатдан ўтиш</a></p>{% endif %}
-      <p style="margin:8px 0 0">Тарих шу браузерда сақланади. Танловни сметада расмий норматив билан текширинг.</p>
+      <p style="margin:8px 0 0">Тарих шу браузерда сақланади. Саволлар сифатни яхшилаш учун сақланади ва админ кўриши мумкин. Танловни сметада расмий норматив билан текширинг.</p>
     </div>
   </aside>
   <div class="aiveil" data-aiside></div>

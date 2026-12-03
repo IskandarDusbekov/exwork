@@ -6,13 +6,15 @@ from django.db import models
 
 
 class Call(models.Model):
-    """Битта AI сўрови (кешдан жавоб ҳам ёзилади — ``cached``, пулсиз). Матн ёзилмайди — фақат сонлар."""
+    """Битта савол-жавоб: AI сўрови (пулли), кешдан ёки алгоритм жавоби (пулсиз). Админ панелда суҳбат бўйича кўради:
+    савол (``query``), жавоб қисқаси (``answer``), суҳбат белгиси (``chat`` — браузердаги суҳбат)."""
 
     class Status(models.TextChoices):
         OK = "ok", "Бажарилди"
         CACHED = "cache", "Кешдан"
         ERROR = "err", "Хато"
         LIMIT = "limit", "Чеклов"
+        ALGO = "algo", "Алгоритм (AI'сиз)"
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
@@ -26,6 +28,9 @@ class Call(models.Model):
     cost = models.DecimalField(max_digits=10, decimal_places=6, default=0)  # USD; .env да нарх берилмаса — 0
     ms = models.PositiveIntegerField(default=0)
     error = models.CharField(max_length=200, blank=True)
+    query = models.CharField(max_length=300, blank=True)  # фойдаланувчи ёзгани
+    answer = models.JSONField(default=dict, blank=True)  # {source, picks:[{shifr,name,why}], ask, options, note, error}
+    chat = models.CharField(max_length=16, blank=True, db_index=True)  # браузердаги суҳбат белгиси
 
     class Meta:
         ordering = ["-created"]

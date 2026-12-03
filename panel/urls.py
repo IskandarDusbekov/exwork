@@ -2,7 +2,7 @@ from django.urls import path
 
 from . import (views, views_access, views_help, views_katalog, views_lm, views_mail, views_memo, views_narx, views_rassenka,
                views_blog, views_bozor, views_prochie, views_shablon, views_seo, views_site,
-               views_settings, views_support, views_tender, views_tn, views_tg, views_track, views_usage, views_billing, views_news, views_pages, views_tizim)
+               views_settings, views_support, views_tender, views_tn, views_tg, views_track, views_usage, views_billing, views_news, views_pages, views_tizim, views_ai)
 
 app_name = "panel"
 
@@ -179,6 +179,9 @@ urlpatterns = [
     path("rassenka/site/", views_rassenka.rassenka_site, name="rassenka_site"),
     path("rassenka/config/", views_rassenka.rassenka_config, name="rassenka_config"),
     path("rassenka/ai/", views_rassenka.rassenka_ai, name="rassenka_ai"),
+    path("ai/", views_ai.ai_home, name="ai"),
+    path("ai/suhbatlar/", views_ai.ai_chats, name="ai_chats"),
+    path("ai/suhbat/<str:who>/<str:chat>/", views_ai.ai_chat, name="ai_chat"),
     path("bozor/", views_bozor.bozor_list, name="bozor_list"),
     path("bozor/new/", views_bozor.bozor_item, name="bozor_new"),
     path("bozor/stats/", views_bozor.bozor_stats, name="bozor_stats"),

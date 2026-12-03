@@ -46,7 +46,7 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
     <p class="aiask-n">Вариантни босинг ёки ўзингиз аниқроқ ёзинг — шунга қараб қайта танлайман.</p>{% endif %}
   </div>
   {% endif %}
-  {% if res.note %}<p class="ainote">{% icon "alert-circle" %}<span>{{ res.note }}</span></p>{% endif %}
+  {% if res.note %}<p class="ainote">{% if res.source == "intro" %}{% icon "sparkles" %}{% else %}{% icon "alert-circle" %}{% endif %}<span>{{ res.note }}</span></p>{% endif %}
   {% if res.others %}
   <details class="aioth"{% if not res.picks and not res.error %} open{% endif %}><summary>Бошқа номзодлар ({{ res.others|length }})</summary>
     <ul>{% for r in res.others %}<li><a class="rsh" href="{% url 'rassenka_rate' r.shifr %}" target="_blank" rel="noopener">{{ r.shifr }}</a> <span>{{ r.name }}</span> <em>{{ r.unit }}</em></li>{% endfor %}</ul>
