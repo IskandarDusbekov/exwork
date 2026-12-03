@@ -311,3 +311,75 @@ class ShablonSkillTests(TestCase):
         r = self.client.post(reverse("rassenka_ai"), {"q": "гидравлик синов далолатномаси шаблони", "chat": "h2"})
         self.assertContains(r, "кутубхонада ҳали йўқ")
         self.assertIs(Call.objects.get(chat="h2").found, False)
+
+
+SAMPLE = {
+    "title": "Гидроизоляция қатламлари",
+    "answer": "Ертўла девори ташқаридан қатламма-қатлам ҳимояланади.<script>alert(1)</script>",
+    "blocks": [
+        {"type": "layers", "title": "Кесим", "items": [{"t": "Тупроқ", "d": "засыпка", "mm": 0},
+                                                       {"t": "Ҳимоя девори", "mm": 120}, {"t": "Битум", "mm": 3}]},
+        {"type": "steps", "items": [{"t": "Тозалаш", "d": "чанг ва ёғ"}, {"t": "Праймер"}, {"t": "Битум 2 қатлам"}]},
+        {"type": "bars", "unit": "кг/м²", "items": [{"t": "Праймер", "v": "0,3"}, {"t": "Мастика", "v": 2.5}]},
+        {"type": "compare", "cols": ["Белги", "Битум"], "rows": [["Нархи", "арзон"]]},
+        {"type": "html", "items": ["<b>x</b>"]},  # номаълум тур — ташланади
+    ],
+    "followups": ["Праймер нима учун керак?", "x"],
+}
+
+
+@override_settings(**AI_ON)
+class TushuntirTests(Base):
+    """Pro кўргазмали тушунтириш: AI фақат JSON беради, шаблон чизади; ҳозирча фақат админга (``ai_visual``)."""
+
+    def test_clean_validates_blocks(self):
+        from ai import tushuntir
+        d = tushuntir.clean(SAMPLE)
+        self.assertEqual([b["type"] for b in d["blocks"]], ["layers", "steps", "bars", "compare"])
+        self.assertNotIn("<script>", d["answer"])
+        lay = d["blocks"][0]
+        self.assertEqual([it["h"] for it in lay["items"]], [40, 72, 30])  # қалинига мос, ингичка ҳам ўқилади
+        self.assertEqual(lay["height"], 142)
+        bars = d["blocks"][2]["items"]
+        self.assertEqual([(b["v"], b["pct"]) for b in bars], [(0.3, 12), (2.5, 100)])
+        self.assertEqual([b["vs"] for b in bars], ["0,3", "2,5"])
+        self.assertEqual(d["followups"], ["Праймер нима учун керак?"])
+        self.assertEqual(tushuntir.clean({"blocks": [{"type": "steps", "items": ["бир"]}]}), {})
+
+    def test_admin_gets_visual_answer(self):
+        admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
+        self.client.force_login(admin)
+        with mock.patch.object(provider, "complete", return_value=reply(SAMPLE)) as m:
+            r = self.client.post(reverse("rassenka_ai"), {"q": "гидроизоляция нима учун керак", "chat": "t1"})
+            self.assertEqual(m.call_args.kwargs["max_tokens"], 1400)
+            r2 = self.client.post(reverse("rassenka_ai"), {"q": "Гидроизоляция нима учун керак?", "chat": "t2"})
+            self.assertEqual(m.call_count, 1)  # иккинчиси — кешдан
+        self.assertContains(r, "Гидроизоляция қатламлари")
+        self.assertContains(r, 'class="tub tu-layers"')
+        self.assertContains(r, "120 мм")
+        self.assertContains(r, 'data-ex="Праймер нима учун керак?"')
+        self.assertNotContains(r, "<script>alert")
+        self.assertContains(r2, "аввалги жавоб")
+        c = Call.objects.get(chat="t1")
+        self.assertEqual((c.task, c.intent, c.found), ("tushuntir", "savol", True))
+        self.assertEqual(c.answer["blocks"], ["layers", "steps", "bars", "compare"])
+
+    def test_member_without_access_gets_route_no_ai(self):
+        self.client.force_login(self.user)
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "гидроизоляция нима учун керак"})
+        self.assertContains(r, "Умумий саволларга")
+
+    def test_access_modes(self):
+        from ai import tushuntir
+        from panel import conf as C
+        admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
+        self.assertTrue(tushuntir.allowed(admin))
+        self.assertFalse(tushuntir.allowed(self.user))
+        self.assertFalse(tushuntir.allowed(AnonymousUser()))
+        with mock.patch.object(C, "get", side_effect=lambda k: "members" if k == "ai_visual" else C.BY_KEY[k] and 5):
+            self.assertTrue(tushuntir.allowed(self.user))
+        with mock.patch.object(C, "get", side_effect=lambda k: "off"):
+            self.assertFalse(tushuntir.allowed(admin))
+        with mock.patch.object(C, "get", side_effect=lambda k: "paid"):
+            self.assertFalse(tushuntir.allowed(self.user))  # обунаси йўқ

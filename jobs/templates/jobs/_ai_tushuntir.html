@@ -1,0 +1,36 @@
+{% load narx %}{% comment %} Муҳандис AI — кўргазмали тушунтириш (Pro, ai/tushuntir.py → Result). AI фақат маълумот (JSON) беради;
+чизмани шу шаблон чизади, ҳамма матн эскейп қилинади. Блоклар: steps, compare, layers, flow, bars, facts, tip. {% endcomment %}
+{% if tu.error %}<div class="aiw">{{ tu.error }}</div>{% else %}
+<div class="tu">
+  {% if tu.title %}<h3 class="tuh">{{ tu.title }}</h3>{% endif %}
+  {% if tu.answer %}<p class="tua">{{ tu.answer }}</p>{% endif %}
+  {% for b in tu.blocks %}
+  <section class="tub tu-{{ b.type }}{% if b.type == 'tip' %} {{ b.kind }}{% endif %}">
+    {% if b.title %}<h4>{{ b.title }}</h4>{% endif %}
+    {% if b.type == "steps" %}
+      <ol class="tusteps">{% for it in b.items %}<li><span class="n">{{ forloop.counter }}</span><div><b>{{ it.t }}</b>{% if it.d %}<p>{{ it.d }}</p>{% endif %}</div></li>{% endfor %}</ol>
+    {% elif b.type == "flow" %}
+      <div class="tuflow">{% for it in b.items %}<div class="node"><b>{{ it.t }}</b>{% if it.d %}<span>{{ it.d }}</span>{% endif %}</div>{% if not forloop.last %}<span class="arr" aria-hidden="true">{% icon "arrow-right" %}</span>{% endif %}{% endfor %}</div>
+    {% elif b.type == "compare" %}
+      <div class="tutable"><table><thead><tr>{% for c in b.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in b.rows %}<tr>{% for x in r %}{% if forloop.first %}<th scope="row">{{ x }}</th>{% else %}<td>{{ x }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    {% elif b.type == "layers" %}
+      <div class="tulayers">
+        <svg viewBox="0 0 120 {{ b.height }}" width="120" height="{{ b.height }}" role="img" aria-label="{{ b.title|default:'Қатламлар' }}">
+          {% for it in b.items %}<rect x="0" y="{{ it.y }}" width="120" height="{{ it.h }}" class="c{{ forloop.counter0 }}"/>{% endfor %}
+        </svg>
+        <ol>{% for it in b.items %}<li style="height:{{ it.h }}px"{% if it.h < 40 %} class="thin"{% endif %}><b>{{ it.t }}{% if it.mm %} <i>{{ it.mm|floatformat:"-1" }} мм</i>{% endif %}</b>{% if it.d %}<span>{{ it.d }}</span>{% endif %}</li>{% endfor %}</ol>
+      </div>
+    {% elif b.type == "bars" %}
+      <div class="tubars">{% for it in b.items %}<div class="row"><span class="t">{{ it.t }}</span><span class="bar"><i style="width:{{ it.pct }}%"></i></span><b>{{ it.vs }}{% if b.unit %} <small>{{ b.unit }}</small>{% endif %}</b></div>{% endfor %}</div>
+    {% elif b.type == "facts" %}
+      <dl class="tufacts">{% for it in b.items %}<div><dt>{{ it.t }}</dt>{% if it.d %}<dd>{{ it.d }}</dd>{% endif %}</div>{% endfor %}</dl>
+    {% elif b.type == "tip" %}
+      <p>{% if b.kind == "warn" %}{% icon "alert-circle" %}{% else %}{% icon "sparkles" %}{% endif %}<span>{{ b.text }}</span></p>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% if tu.followups %}<div class="tufu">{% for f in tu.followups %}<button type="button" data-ex="{{ f }}">{{ f }}</button>{% endfor %}</div>{% endif %}
+  <p class="aidisc">Тушунтириш — AI'нинг умумий билимидан, манба кўрсатилмаган. Ишда амалдаги ШНК, лойиҳа ва буюртмачи талаблари билан текширинг.</p>
+</div>
+{% endif %}

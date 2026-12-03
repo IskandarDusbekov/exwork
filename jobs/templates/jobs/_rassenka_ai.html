@@ -4,6 +4,7 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
 <div class="aians" data-q="{{ q }}"{% if call_id %} data-call="{{ call_id }}"{% endif %}{% if ai_limit or ai_closed %} data-left="{% filter force_escape %}{% include "jobs/_rassenka_ai_left.html" %}{% endfilter %}"{% endif %}>
   <div class="aiwho"><b>Муҳандис AI</b>
     {% if res.picks %}<span class="aisrc{% if res.source == 'algo' %} algo{% endif %}">{% if res.source == "algo" %}{% icon "check" %} базадан аниқ топилди{% elif res.source == "cache" %}{% icon "sparkles" %} AI танлади · аввалги жавоб{% else %}{% icon "sparkles" %} AI танлади{% endif %}</span>{% endif %}
+    {% if tu.blocks or tu.answer %}<span class="aisrc">{% icon "sparkles" %} AI тушунтирди{% if tu.source == "cache" %} · аввалги жавоб{% endif %} · Pro</span>{% endif %}
     {% if hj.cards %}<span class="aisrc algo">{% icon "file" %} шаблонлар кутубхонаси</span>{% endif %}
     {% if nx.cards or nx.nb %}<span class="aisrc algo">{% icon "tag" %} нарх · {% if nx.cards %}каталог{% endif %}{% if nx.cards and nx.nb %} + {% endif %}{% if nx.nb %}сметалар{% endif %}</span>{% endif %}
   </div>
@@ -14,6 +15,8 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
   {% include "jobs/_ai_narx.html" %}
 {% elif hj %}
   {% include "jobs/_ai_shablon.html" %}
+{% elif tu %}
+  {% include "jobs/_ai_tushuntir.html" %}
 {% elif route %}
   <div class="airoute">
     <p class="ailead"><span class="aitype">{{ route.label }}</span>

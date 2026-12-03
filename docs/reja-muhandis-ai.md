@@ -120,10 +120,13 @@ ro'yxatdan o'tish va pullik tarifga sabab.
 | 1 | Yo'naltiruvchi + ko'nikmalar tuzilmasi; signallar (nusxa, ochish, 👍/👎), «topilmaganlar» — ✅ qilindi (pastda) |
 | 2 | Narx: katalog + narxbaza yagona qidiruv, vizual karta, nusxa, xulosa (sonlarni algoritm hisoblaydi) — ✅ qilindi |
 | 3 | Shablon ko'nikmasi: topib beradi, faylni yuklab olish — ✅ qilindi |
-| 4 | Telegram — tezkor rejim: narx kartasi va shablon fayli |
-| 5 | Kitoblar tizimi (panel, manba, muallif) + umumiy savollarga javob |
-| 6 | Pro: vizual tushuntirish (AI JSON-sxema beradi, chizmani bizning shablon chizadi) |
-| 7 | O'z-o'zini kuchaytirish: signallardan sinonim/alias taklifi, oltin savollar to'plami |
+| 4 | Pro: vizual tushuntirish (AI JSON-sxema beradi, chizmani bizning shablon chizadi) — **keyingi** |
+| 5 | O'z-o'zini kuchaytirish: signallardan sinonim/alias taklifi, oltin savollar to'plami |
+| 6 | Telegram — tezkor rejim: narx kartasi va shablon fayli (oxiriga: hozir zarur emas) |
+| 7 | Kitoblar tizimi (panel, manba, muallif) + umumiy savollarga javob (oxiriga: kitob ma'lumoti hali yo'q) |
+
+2026-12-04 qarori: bot va kitoblar oxiriga surildi; Pro vizual — hozir kerak. Pastdagi «4-bosqich», «5-bosqich» kabi
+eski raqamlar ko'rsa — shu jadvalga qarang.
 
 ### 1-bosqich: nima qilindi
 - `ai/router.py` — savol turi algoritm bilan (pulsiz): `rassenka`, `narx`, `shablon`, `hisob`, `resurs`, `savol`.
@@ -169,6 +172,19 @@ ro'yxatdan o'tish va pullik tarifga sabab.
   qo'shish kerakligi).
 - `ai.Call`: `task=shablon`; signal `s1…` (`open` — ko'rish, `down` — yuklab olish; migratsiya `ai/0005`).
 - Router: «баённома», lotincha «f3», «m29», «ks2» — shablon; «қанча … кетади» — hisob.
+
+### Yangi 4-bosqich: Pro vizual tushuntirish (qilindi)
+- Qarorlar (2026-12-04): manba — AI'ning o'z bilimi (kitoblar yo'q); hozircha **faqat admin**.
+- `ai/tushuntir.py`: umumiy savol (router `savol`) → `ai.service.run("tushuntir", max_tokens=1400)`. AI faqat JSON beradi:
+  `title`, `answer`, `blocks` (steps, compare, layers, flow, bars, facts, tip), `followups`. HTML/SVG'ni AI yozmaydi —
+  `clean()` tekshiradi (noma'lum tur, bo'sh blok tashlanadi, HTML belgilari olinadi, 4 blok + 1 tip), qatlam
+  balandligi va bar foizini o'zi hisoblaydi; chizma — `jobs/_ai_tushuntir.html` (+ `.tu*` CSS).
+- Prompt: norma/ШНК/ГОСТ raqamini o'ylab topmaslik, narx aytmaslik, mavzudan tashqari — blocks bo'sh. Ostida
+  «AI umumiy bilimidan, manba yo'q — ШНК bilan tekshiring».
+- Kimga: panel → Sozlamalar → AI → «Кўргазмали тушунтириш (Pro)» (`ai_visual`: off / admin / paid / members; sukut
+  admin). Ruxsati yo'qqa — avvalgidek «ўрганяпман» va havola, AI chaqirilmaydi.
+- Kesh: savol matni (norm) + til + model + `VERSION`; `ai.Call`: task `tushuntir`, intent `savol`, answer — blok turlari.
+- Keyin: kitoblar kelganda — kitobdan topilgan parcha promptga qo'shiladi va manba ko'rsatiladi.
 
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.

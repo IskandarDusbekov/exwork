@@ -324,6 +324,15 @@ def rassenka_ai(request):
                                    status=Call.Status.ALGO, query=q[:300], chat=chat, intent="shablon",
                                    found=bool(hj.cards) if hj.words else None, answer=hj.log()).pk
         return render(request, "jobs/_rassenka_ai.html", {"hj": hj, "q": q, "call_id": call, **_ai_left(request)})
+    if route.intent == "savol":  # умумий савол — Pro'га кўргазмали жавоб (AI), бошқаларга ҳавола
+        from ai import tushuntir
+        if tushuntir.allowed(request.user):
+            tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat)
+            from ai.models import Call
+            call = tu.call_id
+            if call:
+                Call.objects.filter(pk=call).update(answer=tu.log(), intent="savol", found=bool(tu.blocks or tu.answer))
+            return render(request, "jobs/_rassenka_ai.html", {"tu": tu, "q": q, "call_id": call, **_ai_left(request)})
     if not route.ready:  # шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
         call = _ai_route_log(request, q, route, chat)
         return render(request, "jobs/_rassenka_ai.html", {"route": route, "links": _route_links(route, q), "q": q,

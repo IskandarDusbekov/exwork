@@ -5,7 +5,8 @@
 * ``ai_user_daily`` — бир фойдаланувчига кунига нечта янги сўров (кешдан олингани ҳисобланмайди, админга чексиз);
 * ``ai_daily_calls`` — ҳамма учун кунига нечта янги сўров (пулнинг устки чегараси);
 * ``ai_anon_daily`` — рўйхатдан ўтмаган меҳмонга (IP бўйича) кунига нечта; 0 — меҳмонга ёпиқ;
-* ``ai_anon_calls`` — ҳамма меҳмонлар учун кунига жами нечта (IP алмаштириб суиистеъмолга қарши).
+* ``ai_anon_calls`` — ҳамма меҳмонлар учун кунига жами нечта (IP алмаштириб суиистеъмолга қарши);
+* ``ai_visual`` — кўргазмали тушунтириш (``ai.tushuntir``) кимга: off / admin / paid / members.
 Нарх — .env даги ``OPENAI_PRICE_IN`` / ``OPENAI_PRICE_OUT`` (USD, 1 млн токен учун); берилмаса — 0 деб ёзилади."""
 import hashlib
 from decimal import Decimal
@@ -75,7 +76,8 @@ def cost_of(tin: int, tout: int) -> Decimal:
     return (p_in * tin + p_out * tout) / Decimal(1_000_000)
 
 
-def run(task: str, *, user, key: str, query: str, system: str, prompt: str, check=None, guest="", chat="") -> dict:
+def run(task: str, *, user, key: str, query: str, system: str, prompt: str, check=None, guest="", chat="",
+        max_tokens=None) -> dict:
     """Жавоб (dict) ва ``_cached`` белгиси. ``check(data) -> data`` — жавобни текшириб тозалайди (масалан, рўйхатда
     йўқ шифрни ташлаб юборади); бўш қайтарса — кешга ёзилмайди. Меҳмон: ``user`` — None/аноним, ``guest`` — белгиси."""
     member = _member(user)
@@ -102,7 +104,7 @@ def run(task: str, *, user, key: str, query: str, system: str, prompt: str, chec
         Call.objects.create(**who, task=task, status=Call.Status.LIMIT, error="умумий кунлик чеклов")
         raise Refused("AI ёрдамчи бугунга банд. Эртага уриниб кўринг.")
     try:
-        r = provider.complete(system, prompt)
+        r = provider.complete(system, prompt, max_tokens=max_tokens)
     except provider.AIError as e:
         Call.objects.create(**who, task=task, model=provider.model_name(), status=Call.Status.ERROR,
                             error=str(e)[:200])
