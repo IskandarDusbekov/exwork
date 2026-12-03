@@ -8,6 +8,7 @@
     <a href="{% url 'panel:rassenka_site' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'site' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Сайтда: ким келди, нимани қидирди, қайсиларини очди">Сайтда</a>
     <a href="{% url 'panel:rassenka_config' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'config' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Кирмаганларга нечтаси кўринади">Сайтда кўриниш</a>
     <a href="{% url 'panel:rassenka_books' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'books' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Е11 → «Полы»">Тўплам номлари</a>
+    <a href="{% url 'panel:rassenka_ai' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'ai' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="AI ёрдамчи: харажат, жавоблар, баҳолар, синонимлар">AI ёрдамчи</a>
   </nav>
   <a href="{% url 'rassenka_public' %}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">{% icon "external" "h-4 w-4" %} Сайтда кўриш</a>
 </div>

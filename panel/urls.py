@@ -178,6 +178,7 @@ urlpatterns = [
     path("rassenka/stats/", views_rassenka.rassenka_stats, name="rassenka_stats"),
     path("rassenka/site/", views_rassenka.rassenka_site, name="rassenka_site"),
     path("rassenka/config/", views_rassenka.rassenka_config, name="rassenka_config"),
+    path("rassenka/ai/", views_rassenka.rassenka_ai, name="rassenka_ai"),
     path("bozor/", views_bozor.bozor_list, name="bozor_list"),
     path("bozor/new/", views_bozor.bozor_item, name="bozor_new"),
     path("bozor/stats/", views_bozor.bozor_stats, name="bozor_stats"),

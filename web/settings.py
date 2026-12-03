@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "news",
     "billing",
     "shablon",
+    "ai",
     "prochie",
     "bozor",
 ]
@@ -377,6 +378,16 @@ DATA_UPLOAD_MAX_NUMBER_FIELDS = 3000
 
 # Хизматлар бозори (/xizmatlar/): бошида ёпиқ — 20 та карточка йиғилгач панелда очилади
 BOZOR_OPEN = os.environ.get("BOZOR_OPEN", "0") == "1"
+
+# AI ёрдамчи (ai/): калит ва модель — фақат .env да; ёқиш ва чекловлар — панелда
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS", "800"))
+OPENAI_PRICE_IN = os.environ.get("OPENAI_PRICE_IN", "0")  # USD, 1 млн кирувчи токен учун (журналдаги нарх учун)
+OPENAI_PRICE_OUT = os.environ.get("OPENAI_PRICE_OUT", "0")
+AI_ON = os.environ.get("AI_ON", "0") == "1"
+AI_USER_DAILY = int(os.environ.get("AI_USER_DAILY", "5"))
+AI_DAILY_CALLS = int(os.environ.get("AI_DAILY_CALLS", "300"))
 BOZOR_DAYS = 5  # эски эълонлар учун захира; эгаси 2…BOZOR_MAX_DAYS кун танлайди
 BOZOR_MAX_DAYS = 5  # эълон энг кўпи шунча кун туради (панелда ўзгаради)
 BOZOR_MAX_OFFER = 1  # битта одам: «Хизмат кўрсатаман» эълонлари (ҳамма хизматлари битта эълонда)

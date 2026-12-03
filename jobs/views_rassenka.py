@@ -12,7 +12,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_safe
+from django.views.decorators.http import require_POST, require_safe
 
 from accounts.throttle import client_ip
 from rassenka import browse as B
@@ -67,7 +67,7 @@ def rassenka_public(request):
     cfg = Config.get()
     n_all, n_open = Rate.objects.count(), B.public_qs(cfg).count()
     ctx = {"q": q, "book": book, "examples": EXAMPLES, "items": [], "total": 0, "books": [], "blocked": False,
-           "limit": limit, "searched": bool(q), "trust": cfg.trust, "cfg": cfg,
+           "limit": limit, "searched": bool(q), "trust": cfg.trust, "cfg": cfg, "ai_on": _ai_on(),
            "note": cfg.note and not user.is_authenticated and n_open < n_all,
            "kpi": {"rates": B.visible(user).count(), "all": n_all, "open": n_open,
                    "books": B.visible(user).values("book").distinct().count(),
@@ -101,6 +101,14 @@ def rassenka_public(request):
     if part:
         resp["X-Robots-Tag"] = "noindex"
     return resp
+
+
+def _ai_on() -> bool:
+    try:
+        from ai import service as AI
+        return AI.is_on()
+    except Exception:  # noqa: BLE001 — AI созламаси саҳифани ҳеч қачон бузмасин
+        return False
 
 
 def _mark_open(items, cfg):
@@ -188,3 +196,46 @@ def rassenka_excel(request, shifr):
     resp = HttpResponse(brand.xlsx(buf.getvalue()), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     resp["Content-Disposition"] = f"attachment; filename*=utf-8''{quote(name)}"
     return resp
+
+
+# ===================== AI ёрдамчи: расценка танлаш =====================
+def _ai_ctx(request, res):
+    from ai import service as AI
+    return {"res": res, "left": AI.left_today(request.user), "q": res.query.raw}
+
+
+@require_POST
+def rassenka_ai(request):
+    """Оддий гап → энг мос 1–3 расценка ва сабаби. Кирганларга (LoginRequiredMiddleware); кирмаганга — 403 ёзув."""
+    from ai import service as AI
+    from rassenka import aipick
+    q = " ".join(request.POST.get("q", "").split())[:300]
+    if len(q) < 3:
+        return render(request, "jobs/_rassenka_ai.html", {"msg": "Ишни бир-икки сўз билан ёзинг."})
+    if not AI.is_on():
+        return render(request, "jobs/_rassenka_ai.html", {"msg": "AI ёрдамчи ҳозир ўчиқ. Оддий қидирувдан фойдаланинг."})
+    if _limited(request):
+        return render(request, "jobs/_rassenka_ai.html", {"msg": "Жуда кўп сўров бўлди. Бироздан кейин уриниб кўринг."},
+                      status=429)
+    res = aipick.choose(request.user, q)
+    return render(request, "jobs/_rassenka_ai.html", _ai_ctx(request, res))
+
+
+@require_POST
+def rassenka_ai_vote(request):
+    """«Тўғри» / «Нотўғри» баҳо. Битта жавобга 2 та «нотўғри» — кешдан ўчади (кейинги сафар AI қайта ўйлайди)."""
+    from django.http import JsonResponse
+    from ai.models import Answer, Vote
+    from rassenka import smart
+    p = request.POST
+    q, pick, key = p.get("q", "")[:300], p.get("shifr", "")[:40], p.get("key", "")[:40]
+    if not q or not Rate.objects.filter(shifr=pick).exists():
+        return JsonResponse({"ok": False}, status=400)
+    good = p.get("good") == "1"
+    Vote.objects.update_or_create(
+        task="rassenka", query=q, pick=pick, user=request.user,
+        defaults={"key": key, "good": good, "better": p.get("better", "")[:40],
+                  "stems": " ".join(smart.parse(q).stems)[:300]})
+    if key and not good and Vote.objects.filter(key=key, good=False).values("user").distinct().count() >= 2:
+        Answer.objects.filter(key=key).delete()
+    return JsonResponse({"ok": True})

@@ -182,3 +182,19 @@ class SiteQuery(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["day", "text"], name="rassenka_sitequery_day_text")]
         indexes = [models.Index(fields=["day"])]
+
+
+class Synonym(models.Model):
+    """Халқ тилидаги сўз → расценка номидаги сўзлар («наполный» → «неутопл открыт»). Коддаги ``smart.SYNONYMS``га
+    қўшимча; панелдан қўшилади. Сўз ва маъноси кичик ҳарфда, кирилл (лотинни қидирув ўзи ўгиради)."""
+    term = models.CharField(max_length=40, unique=True)
+    means = models.CharField(max_length=120)
+    created = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+")
+
+    class Meta:
+        ordering = ["term"]
+
+    def __str__(self):
+        return f"{self.term} → {self.means}"

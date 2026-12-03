@@ -113,6 +113,40 @@
                           function () { say("Нусхалаб бўлмади"); });
     });
   }
+  // ---- AI ёрдамчи: қидирув майдонидаги матн → энг мос расценкалар ----
+  var aibox = document.getElementById("aibox");
+  if (aibox && window.fetch) {
+    var aires = document.getElementById("aires"), qin = document.getElementById("kq");
+    var csrf = aibox.querySelector("input[name=csrfmiddlewaretoken]");
+    function post(url, data) {
+      var body = new URLSearchParams(data);
+      return fetch(url, { method: "POST", body: body, credentials: "same-origin",
+                          headers: { "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "fetch" } });
+    }
+    function ask(text) {
+      text = (text || "").trim();
+      if (text.length < 3) { aires.innerHTML = '<div class="aiw">Ишни бир-икки сўз билан ёзинг (юқоридаги майдонга).</div>'; qin && qin.focus(); return; }
+      aires.setAttribute("aria-busy", "true");
+      if (!aires.innerHTML.trim()) aires.innerHTML = '<p class="aiload">Энг мосини танлаяпман…</p>';
+      post(aibox.dataset.url, { q: text })
+        .then(function (r) { if (r.redirected) { location.href = r.url; return ""; } return r.text(); })
+        .then(function (html) { if (html !== undefined) aires.innerHTML = html; aires.removeAttribute("aria-busy"); })
+        .catch(function () { aires.innerHTML = '<div class="aiw">Уланиб бўлмади. Қайта уриниб кўринг.</div>'; aires.removeAttribute("aria-busy"); });
+    }
+    aibox.addEventListener("click", function (ev) {
+      if (ev.target.closest("[data-ai]")) { ask(qin ? qin.value : ""); return; }
+      var o = ev.target.closest("[data-opt]");
+      if (o) { if (qin) qin.value = (qin.value + " " + o.dataset.opt).trim(); ask(qin ? qin.value : o.dataset.opt); return; }
+      var b = ev.target.closest("[data-vote] button[data-good]");
+      if (b) {
+        var v = b.closest("[data-vote]");
+        post(aibox.dataset.voteUrl, { q: v.dataset.q, shifr: v.dataset.shifr, key: v.dataset.key, good: b.dataset.good });
+        v.querySelectorAll("button[data-good]").forEach(function (x) { x.disabled = true; x.style.opacity = x === b ? "1" : ".35"; });
+        v.querySelector(".aiv-ok").hidden = false;
+      }
+    });
+  }
+
   document.querySelectorAll("[data-back]").forEach(function (a) {
     a.addEventListener("click", function (ev) {
       var ref = document.referrer;

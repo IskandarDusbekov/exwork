@@ -447,3 +447,56 @@ def _int(v, default, lo, hi) -> int:
         return max(lo, min(hi, int(v)))
     except (TypeError, ValueError):
         return default
+
+
+# ===================== AI ёрдамчи: журнал, жавоблар, баҳолар, синонимлар =====================
+@staff_required
+def rassenka_ai(request):
+    """AI ҳолати ва харажати; жавоблар ва баҳолар (тасдиқланган «тўғри» — кейинги сўровларда мисол); синонимлар.
+    Ўзгартириш — фақат бош админ."""
+    from ai import provider
+    from ai import service as AI
+    from ai.models import Answer, Call, Vote
+    from rassenka.models import Synonym
+    if request.method == "POST":
+        if not request.user.is_superuser:
+            return redirect("panel:rassenka_ai")
+        act = request.POST.get("act", "")
+        if act == "syn_add":
+            term = " ".join(request.POST.get("term", "").lower().split())[:40]
+            means = " ".join(request.POST.get("means", "").lower().split())[:120]
+            if term and means:
+                Synonym.objects.update_or_create(term=term, defaults={"means": means, "created_by": request.user})
+                cache.delete("rassenka:syn")
+                audit(request, Event.Kind.ADMIN_BASE, detail=f"расценка: синоним «{term}» → «{means}»")
+                messages.success(request, f"Синоним сақланди: {term} → {means}")
+        elif act == "syn_del":
+            Synonym.objects.filter(pk=request.POST.get("id")).delete()
+            cache.delete("rassenka:syn")
+            messages.success(request, "Синоним ўчирилди.")
+        elif act in ("confirm", "unconfirm"):
+            Vote.objects.filter(pk=request.POST.get("id")).update(confirmed=act == "confirm")
+            messages.success(request, "Мисол тасдиқланди." if act == "confirm" else "Тасдиқ олиб ташланди.")
+        elif act == "forget":
+            Answer.objects.filter(key=request.POST.get("key", "")).delete()
+            messages.success(request, "Жавоб кешдан ўчирилди — кейинги сафар AI қайта ўйлайди.")
+        return redirect("panel:rassenka_ai")
+    now = timezone.localtime()
+    day0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    def stats(since):
+        qs = Call.objects.filter(created__gte=since)
+        agg = qs.filter(status=Call.Status.OK).aggregate(t_in=Sum("tokens_in"), t_out=Sum("tokens_out"), cost=Sum("cost"))
+        by = dict(qs.values_list("status").annotate(n=Count("id")).order_by())
+        return {"ok": by.get("ok", 0), "cache": by.get("cache", 0), "err": by.get("err", 0), "limit": by.get("limit", 0),
+                "t_in": agg["t_in"] or 0, "t_out": agg["t_out"] or 0, "cost": agg["cost"] or 0}
+    votes = Vote.objects.filter(task="rassenka").select_related("user")
+    return render(request, "panel/rassenka_ai.html", _rctx(
+        request, "ai", on=AI.is_on(), key_ok=provider.ready(), model=provider.model_name(),
+        conf_on=bool(AI.conf("ai_on")), user_daily=AI.conf("ai_user_daily"), daily_calls=AI.conf("ai_daily_calls"),
+        today=stats(day0), week=stats(day0 - dt.timedelta(days=6)),
+        calls=Call.objects.select_related("user")[:30],
+        answers=Answer.objects.filter(task="rassenka")[:30],
+        bad=votes.filter(good=False)[:30], good=votes.filter(good=True)[:30],
+        n_confirmed=votes.filter(good=True, confirmed=True).count(),
+        synonyms=Synonym.objects.all()[:300]))

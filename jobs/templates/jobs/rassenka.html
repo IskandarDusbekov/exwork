@@ -21,6 +21,18 @@ jobs/views_rassenka.py. Нарх йўқ — фақат норма (миқдор)
 </form>
 
 <div class="kpage"><div class="wrap kbody">
+  {% if ai_on %}
+  <section class="aibox" id="aibox" data-url="{% url 'rassenka_ai' %}" data-vote-url="{% url 'rassenka_ai_vote' %}" aria-label="AI ёрдамчи">
+    <div class="aibar">
+      <span class="aii">{% icon "sparkles" "h-5 w-5" %}</span>
+      <p><b>AI ёрдамчи.</b> Ишни ўз сўзингиз билан ёзинг — масалан, «цех полига эпоксид наливной пол» ёки «розетка накладной» — энг мос расценкани танлаб, нега мослигини айтади.</p>
+      {% if user.is_authenticated %}<button type="button" class="btn btn-p" data-ai>{% icon "sparkles" %} Танлаб бер</button>
+      {% else %}<a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириб фойдаланиш</a>{% endif %}
+    </div>
+    {% csrf_token %}
+    <div id="aires" aria-live="polite"></div>
+  </section>
+  {% endif %}
   <div class="rstat" aria-label="Расценка базаси">
     <span class="rs-i">{% icon "database" %}</span>
     <span><b>{{ kpi.all|som }}</b> та расценка базада</span>

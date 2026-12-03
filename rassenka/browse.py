@@ -61,7 +61,20 @@ def search(user, q="", book="", limit=30) -> dict:
                 .order_by("-n_smeta", "shifr")[:2000])
     if words:
         rows.sort(key=_relevance(words))
+    if not rows and len(words) >= 2:  # оддий гап («gilam zavodi poliga epoksid») — ҳар сўз шарт эмас, балл билан
+        return _smart(user, q, book, limit)
     return {"items": rows[:limit], "total": len(rows) if len(rows) < 2000 else qs.count(), "words": words,
+            "books": sorted(books.items(), key=lambda kv: normbook.book_sort(kv[0])), "smart": False}
+
+
+def _smart(user, q, book, limit):
+    from . import smart
+    hits, _w = smart.rank(visible(user), smart.parse(q), limit=300)
+    hits = [h for h in hits if h.cover >= 0.6]  # битта четки сўз мос келгани — шовқин
+    books = Counter(h.rate.book for h in hits)
+    if book:
+        hits = [h for h in hits if h.rate.book == book]
+    return {"items": [h.rate for h in hits[:limit]], "total": len(hits), "words": _words(q), "smart": True,
             "books": sorted(books.items(), key=lambda kv: normbook.book_sort(kv[0]))}
 
 

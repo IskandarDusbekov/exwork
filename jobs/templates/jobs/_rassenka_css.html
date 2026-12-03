@@ -4,6 +4,41 @@
   .rnm { display: block; margin-top: 4px; font-weight: 500; line-height: 1.4; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
   .rnm:hover { color: var(--acc-ink); }
   .ktg.warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* ---- AI ёрдамчи ---- */
+  .aibox svg { width: 16px; height: 16px; flex: none; }
+  .aibox .aii svg { width: 20px; height: 20px; }
+  .aibox { margin-bottom: 16px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--acc-soft), #fff 70%); padding: 14px 16px; }
+  .aibar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .aibar p { flex: 1 1 22rem; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+  .aibar p b { color: var(--ink); }
+  .aii { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #fff; color: var(--acc-ink); border: 1px solid var(--line); }
+  #aires:not(:empty) { margin-top: 14px; }
+  #aires[aria-busy="true"] { opacity: .55; }
+  .aiload { font-size: 14px; color: var(--mute); }
+  .aih { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; }
+  .aisrc { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--acc-ink); }
+  .aic { margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px; }
+  .aic.top { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+  .aic-h { display: flex; align-items: center; gap: 8px; }
+  .aiu { margin-left: auto; font-size: 12.5px; color: var(--mute); white-space: nowrap; }
+  .aiwhy { display: flex; gap: 6px; margin: 8px 0 0; padding: 7px 10px; border-radius: 8px; background: var(--ok-50); color: var(--ok-800); font-size: 13.5px; line-height: 1.45; }
+  .aiwhy svg { margin-top: 3px; }
+  .aiv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 13px; }
+  .aiv .aiv-q { margin-left: auto; color: var(--mute); }
+  .aiv button { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 2px 9px; font-size: 15px; cursor: pointer; }
+  .aiv button:hover { border-color: var(--ink-400); }
+  .aiv-ok { color: var(--ok-700); }
+  .aiask { margin-top: 10px; border-radius: 12px; background: var(--warn-soft); padding: 10px 14px; font-size: 14px; }
+  .aiopts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .aiopts .kchip { cursor: pointer; border: 1px solid var(--line); background: #fff; }
+  .ainote, .aiw { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+  .aiw { border-radius: 10px; background: var(--warn-soft); padding: 9px 12px; color: var(--warn); }
+  .aioth { margin-top: 10px; font-size: 13.5px; }
+  .aioth summary { cursor: pointer; color: var(--ink-2); }
+  .aioth ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+  .aioth li span { color: var(--ink); } .aioth li em { font-style: normal; color: var(--mute); }
+  .aift { margin: 10px 0 0; font-size: 12px; color: var(--mute); }
   @media (min-width: 1100px) { .rrow .kr-main { flex: 1 1 20rem; } }
   @media (max-width: 1099px) { .rrow .kr-act { grid-column: 1 / -1; } }
 

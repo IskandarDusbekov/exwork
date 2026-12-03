@@ -1,0 +1,183 @@
+"""Расценка танлаш: алгоритм номзодларни топади, AI фақат улар ичидан танлайди ва сабабини айтади.
+
+Пул тежаш:
+* аниқ ғолиб бўлса (``smart.clear``) ёки номзод бўлмаса — AI чақирилмайди;
+* бир хил ўзаклар + бир хил номзодлар — кешдан (ўзгача ёзилган бир хил савол ҳам);
+* AI'га фақат 10 та номзод, ҳар бири бир қатор (3 та асосий ресурс билан), қисқа қоида ва сўровга мос
+  1–2 та қўшимча бўлим (``MODULES`` — сўздан ёки номзодлар тўпламидан танланади);
+* тасдиқланган мисоллар (``ai.Vote.confirmed``) — фақат шу саволга ўхшаганлари, 2 тадан кўп эмас.
+
+Хавфсизлик: AI қайтарган шифр номзодлар рўйхатида бўлмаса — ташлаб юборилади."""
+from dataclasses import dataclass, field
+
+from ai import service as AI
+
+from . import smart
+from .models import Rate, RateRes
+
+VERSION = "r1"  # промпт ўзгарса — оширинг (эски кеш ишлатилмайди)
+N_CAND = 10
+
+CORE = """Сен смета расценкасини танлашда ёрдамчисан. Фойдаланувчи ишни ўз сўзи билан ёзади. Сенга базадан
+топилган НОМЗОДЛАР берилади: шифр | номи | ўлчов бирлиги | асосий ресурслари.
+Қоидалар:
+1. Фақат НОМЗОДЛАР ичидан танла. Шифрни ўзгартирма, ўйлаб топма.
+2. Энг мос 1–3 тасини мослик тартибида бер. Ҳар бирига битта қисқа сабаб (15 сўздан кам): нима мос, нимаси фарқ қилади.
+3. Иш аниқ бўлмаса (қайси сирт, қандай ўрнатиш, қандай материал) — битта қисқа савол ва 2–3 та жавоб варианти бер.
+4. Мос номзод йўқ бўлса — pick бўш, сабаби note'да.
+5. Тил — фойдаланувчи тили (ўзбек кирилл ёки рус). Ортиқча гап йўқ.
+Фақат JSON: {"pick":[{"shifr":"","why":""}],"ask":"","options":[],"note":""}"""
+
+# сўзга ёки номзодлар тўпламига қараб қўшиладиган қисқа билим (кейин кенгаяди)
+MODULES = {
+    "elektr": (("Ц08",), ("розетк", "выключател", "кабел", "провод", "светильник", "автомат"),
+               "Электр: «утопленного типа» — скрытая проводка (девор ичида); «неутопленного», «накладной», «наполный» — "
+               "открытая проводка (девор устида). Бирлиги кўпинча «100 шт» — миқдорни 100 га бўлиш кераклигини эслат."),
+    "pol": (("Е11",), ("пол", "покрыт", "наливн", "эпоксид", "стяжк", "линолеум", "ламинат"),
+            "Пол: қоплама қуриш (устройство покрытий) ва бўяш (окраска) — бошқа-бошқа ишлар. Эпоксид наливной пол — "
+            "одатда «устройство покрытий»; асосни тайёрлаш (грунтовка, шлифовка) кўпинча алоҳида расценка."),
+    "pardoz": (("Е15",), ("окраск", "штукатурк", "шпаклевк", "плитк", "облицов"),
+               "Пардоз: сирт (девор, шифт, пол, металл) ва материал (сув-эмульсия, мойли, эпоксид) мос келиши шарт."),
+    "demontaj": ((), ("демонтаж", "разборк"),
+                 "Демонтаж (разборка) ва янги иш — алоҳида расценка; сўровда бузиш айтилмаса, демонтажни танлама."),
+    "grunt": (("Е01",), ("грунт", "разработк", "засыпк", "котлован", "траншей"),
+              "Тупроқ: қўлда ёки механизмда, грунт гуруҳи ва чуқурлик муҳим; аниқ бўлмаса — сўра."),
+}
+
+
+@dataclass
+class Pick:
+    rate: Rate
+    why: str = ""
+
+
+@dataclass
+class Result:
+    query: smart.Query
+    picks: list = field(default_factory=list)
+    others: list = field(default_factory=list)  # қолган номзодлар (AI танламаганлари)
+    ask: str = ""
+    options: list = field(default_factory=list)
+    note: str = ""
+    source: str = ""  # algo | ai | cache | none
+    key: str = ""
+    error: str = ""
+
+
+def _fold(s):
+    return smart.search_text(s)
+
+
+def modules_for(query, rates) -> list:
+    books = {r.book for r in rates}
+    out = []
+    for name, (bks, words, text) in MODULES.items():
+        ws = [_fold(w) for w in words]
+        if books & set(bks) or any(w in s for s in query.stems for w in ws):
+            out.append(text)
+    return out[:2]
+
+
+def _res_lines(rates) -> dict:
+    out = {}
+    rows = (RateRes.objects.filter(rate__in=rates, extra=False).order_by("rate_id", "-n_seen")
+            .values_list("rate_id", "name"))
+    for rid, name in rows:
+        lst = out.setdefault(rid, [])
+        if len(lst) < 3:
+            lst.append(name[:40])
+    return out
+
+
+def examples_for(query, shifrs) -> list:
+    from ai.models import Vote
+    mine = set(query.stems)
+    out = []
+    for v in Vote.objects.filter(task="rassenka", confirmed=True, good=True).only("query", "stems", "pick")[:500]:
+        if v.pick in shifrs and len(mine & set(v.stems.split())) >= min(2, len(mine)):
+            out.append(f"«{v.query[:80]}» → {v.pick}")
+        if len(out) >= 2:
+            break
+    return out
+
+
+def _asked(qs, query):
+    if not query.shifr:
+        return None
+    s = smart.search_text(query.shifr)
+    return qs.filter(search__contains=s).order_by("-n_smeta").first()
+
+
+def build_prompt(query, cands, extra_lines) -> str:
+    res = _res_lines(cands)
+    lines = [f"САВОЛ: {query.raw}"]
+    if query.shifr:
+        lines.append(f"Фойдаланувчи {query.shifr} ни сўраяпти: мос келадими — аниқ айт; мос бўлмаса, тўғрисини биринчи бер.")
+    lines.append("НОМЗОДЛАР:")
+    for i, r in enumerate(cands, 1):
+        lines.append(f"{i}. {r.shifr} | {r.name[:140]} | {r.unit} | {', '.join(res.get(r.id, []))}")
+    if extra_lines:
+        lines.append("ТАСДИҚЛАНГАН МИСОЛЛАР:")
+        lines += extra_lines
+    return "\n".join(lines)
+
+
+def _clean(allowed):
+    def check(data):
+        picks, seen = [], set()
+        for p in (data.get("pick") or [])[:3]:
+            if not isinstance(p, dict):
+                continue
+            s = str(p.get("shifr", "")).strip()
+            if s in allowed and s not in seen:
+                seen.add(s)
+                picks.append({"shifr": s, "why": str(p.get("why", ""))[:160]})
+        opts = [str(o)[:60] for o in (data.get("options") or [])[:3] if str(o).strip()]
+        out = {"pick": picks, "ask": str(data.get("ask") or "")[:200], "options": opts,
+               "note": str(data.get("note") or "")[:200]}
+        return out if (picks or out["ask"] or out["note"]) else {}
+    return check
+
+
+def choose(user, text: str, qs=None) -> Result:
+    """Асосий кириш нуқтаси. ``qs`` — фойдаланувчига кўринадиган расценкалар."""
+    from . import browse as B
+    qs = qs if qs is not None else B.visible(user)
+    query = smart.parse(text)
+    hits, _w = smart.rank(qs, query, limit=30)
+    res = Result(query=query)
+    if not hits:
+        res.source, res.note = "none", "Базада мос расценка топилмади. Иш номини бошқача ёзиб кўринг."
+        return res
+    if query.shifr and not query.groups:
+        res.source = "algo"
+        res.picks = [Pick(hits[0].rate, "Шифр бўйича топилди.")]
+        res.others = [h.rate for h in hits[1:6]]
+        return res
+    asked = _asked(qs, query)  # «Ц08-03-591-9 ... қўлласа бўладими?» — шу шифр номзодлар ичида бўлсин
+    if smart.clear(hits) and not asked:
+        res.source = "algo"
+        res.picks = [Pick(hits[0].rate, "Сўровдаги асосий сўзлар шу расценка номида бор, бошқалари анча кам мос.")]
+        res.others = [h.rate for h in hits[1:6]]
+        return res
+    cands = [h.rate for h in hits[:N_CAND]]
+    if asked and asked.shifr not in {r.shifr for r in cands}:
+        cands = [asked] + cands[:N_CAND - 1]
+    by_shifr = {r.shifr: r for r in cands}
+    system = "\n".join([CORE] + modules_for(query, cands))
+    prompt = build_prompt(query, cands, examples_for(query, set(by_shifr)))
+    res.key = AI.make_key("rassenka", VERSION, AI.provider.model_name(), " ".join(sorted(query.stems)),
+                          query.raw.lower() if not query.stems else "", ",".join(by_shifr))
+    try:
+        data = AI.run("rassenka", user=user, key=res.key, query=query.raw, system=system, prompt=prompt,
+                      check=_clean(set(by_shifr)))
+    except AI.Refused as e:
+        res.error, res.source = str(e), "none"
+        res.others = cands[:6]
+        return res
+    res.source = "cache" if data.get("_cached") else "ai"
+    res.picks = [Pick(by_shifr[p["shifr"]], p["why"]) for p in data.get("pick", []) if p["shifr"] in by_shifr]
+    res.ask, res.options, res.note = data.get("ask", ""), data.get("options", []), data.get("note", "")
+    chosen = {p.rate.shifr for p in res.picks}
+    res.others = [r for r in cands if r.shifr not in chosen][:5]
+    return res
