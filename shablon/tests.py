@@ -3,6 +3,7 @@
 import shutil
 import tempfile
 import zipfile
+from pathlib import Path
 from io import BytesIO
 
 from django.core.cache import cache
@@ -261,3 +262,50 @@ class PanelTests(ShablonBase):
         self.assertContains(self.client.get(reverse("panel:shablon_stats")), sh.title)
         self.client.post(reverse("panel:shablon_cats"), {"act": "add", "name": "Ижро ҳужжатлари"})
         self.assertTrue(Category.objects.filter(name="Ижро ҳужжатлари").exists())
+
+
+class SeedTests(ShablonBase):
+    """``manage.py shablon_seed``: тайёр шаблонлар қоралама бўлиб тушади, такрор юкланмайди, --update версия қилади."""
+
+    def test_seed_creates_drafts_once(self):
+        from shablon.management.commands import shablon_seed as cmd
+        data = cmd.load()
+        out = cmd.seed()
+        self.assertEqual(out["created"], len(data["items"]))
+        self.assertEqual(out["files"], sum(len(it["files"]) for it in data["items"]))
+        for it in data["items"]:
+            sh = Shablon.objects.get(slug=it["slug"])
+            self.assertEqual(sh.status, Shablon.Status.DRAFT)  # админ кўриб чоп этади
+            self.assertEqual(sorted(f.name for f in sh.current_files()), sorted(it["files"]))
+            self.assertTrue(S.preview(sh.current_files()[0])["kind"] in ("docx", "xlsx"))
+        # қоралама сайтда кўринмайди
+        self.assertEqual(self.client.get(reverse("shablon_detail", args=[data["items"][0]["slug"]])).status_code, 404)
+        again = cmd.seed()
+        self.assertEqual((again["created"], again["skipped"], again["files"]), (0, len(data["items"]), 0))
+        # тоифа номи бўйича қайта ишлатилади (setUp'даги «АКТ ва далолатномалар»)
+        self.assertEqual(Category.objects.filter(name="АКТ ва далолатномалар").count(), 1)
+
+    def test_seed_update_makes_new_version(self):
+        from shablon.management.commands import shablon_seed as cmd
+        tmp = Path(tempfile.mkdtemp(prefix="shablon-seed-"))
+        shutil.copytree(cmd.SEED, tmp, dirs_exist_ok=True)
+        cmd.seed(seed_dir=tmp, publish=True)
+        name = cmd.load(tmp)["items"][0]["files"][0]
+        (tmp / "files" / name).write_bytes(docx_bytes(("Янги таҳрир",)))
+        out = cmd.seed(seed_dir=tmp, update=True)
+        self.assertEqual(out["versions"], 1)
+        f = ShablonFile.objects.get(name=name, archived=False)
+        self.assertEqual(f.version, 2)
+        self.assertTrue(ShablonFile.objects.filter(name=name, archived=True, version=1).exists())
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_seed_rejects_bad_manifest(self):
+        from django.core.management.base import CommandError
+        from shablon.management.commands import shablon_seed as cmd
+        tmp = Path(tempfile.mkdtemp(prefix="shablon-seed-"))
+        (tmp / "files").mkdir()
+        (tmp / "manifest.json").write_text('{"categories": [], "items": [{"slug": "x", "title": "X", '
+                                           '"files": ["yoq.docx"]}]}', encoding="utf-8")
+        with self.assertRaises(CommandError):
+            cmd.load(tmp)
+        shutil.rmtree(tmp, ignore_errors=True)
