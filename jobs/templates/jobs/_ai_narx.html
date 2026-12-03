@@ -1,0 +1,47 @@
+{% load narx %}{% comment %} Муҳандис AI — нарх жавоби (ai/narx.py → Result): хулоса, каталог карталари (паст–ўрта–юқори, заводлар,
+вилоятлар, нашрлар бўйича тренд), нарх базасидан (сметалардан) жадвал. Ҳамма сон — алгоритмдан, AI эмас. {% endcomment %}
+{% if nx.summary %}<div class="nxsum">{% for s in nx.summary %}<p>{{ s }}</p>{% endfor %}</div>{% endif %}
+{% if nx.note %}<p class="ainote">{% icon "alert-circle" %}<span>{{ nx.note }}</span></p>{% endif %}
+
+{% if nx.weak and nx.nb %}{% include "jobs/_ai_narx_nb.html" %}{% endif %}
+
+{% if nx.cards %}
+{% if nx.weak %}<details class="aioth nxweak"><summary>Каталогда ўхшашлари ({{ nx.cards|length }})</summary>{% endif %}
+<div class="nxcards">
+{% for c in nx.cards %}
+<article class="nxc{% if forloop.first and not nx.weak %} top{% endif %}">
+  <div class="nxc-h">
+    <h3 title="{{ c.name }}">{{ c.name }}</h3>
+    <button type="button" class="cp" data-copy="{{ c.copy }}" data-sigv="c{{ forloop.counter }}" title="Нархни нусхалаш" aria-label="Нархни нусхалаш">{% icon "copy" %}</button>
+  </div>
+  <div class="nxmeta"><span>{% icon "map-pin" %}{{ c.region_label }}</span><span>{{ nx.edition.period }}</span>{% if c.firms_n %}<span>{{ c.firms_n }} та завод</span>{% endif %}
+    {% if c.g_pct %}<span class="nxg {% if c.growth > 0 %}up{% else %}down{% endif %}" title="Олдинги чоракдан">{% if c.growth > 0 %}▲{% else %}▼{% endif %} {{ c.g_pct }}%</span>{% endif %}</div>
+  <div class="nxprice"><b>{{ c.mid|som0 }}</b> <span>{% if c.currency == "UZS" %}сўм{% else %}{{ c.currency }}{% endif %} / {{ c.unit }}</span> <em>НДС'сиз</em></div>
+  {% if c.low != c.high %}
+  <div class="nxrange" aria-label="Паст — юқори">
+    <span>{{ c.low|som0 }}</span>
+    <div class="nxbar"><i style="left: {{ c.mid_pct }}%"></i></div>
+    <span>{{ c.high|som0 }}</span>
+  </div>
+  {% endif %}
+  <details class="nxmore"{% if forloop.first and not nx.weak %} open{% endif %}>
+    <summary>Батафсил: заводлар, вилоятлар, ўзгариш</summary>
+    <div class="nxgrid">
+      {% if c.firms %}<div><h4>Заводлар — арзонидан</h4><ol class="nxfirms">{% for f in c.firms %}<li><span>{{ f.name }}</span><b>{{ f.net|som0 }}</b></li>{% endfor %}</ol></div>{% endif %}
+      {% if c.regions|length > 1 %}<div><h4>Вилоятлар бўйича (ўрта)</h4><ul class="nxregs">{% for r in c.regions %}<li{% if r.on %} class="on"{% endif %}><span>{{ r.label }}</span><div><i style="width: {{ r.pct }}%"></i></div><b>{{ r.mid|som0 }}</b></li>{% endfor %}</ul></div>{% endif %}
+      {% if c.spark %}<div><h4>Чораклар бўйича</h4>
+        <svg class="nxspark" viewBox="-4 -4 128 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ c.spark }}"/></svg>
+        <ul class="nxtrend">{% for t in c.trend %}<li><span>{{ t.label }}</span><b>{{ t.mid|som0 }}</b></li>{% endfor %}</ul></div>{% endif %}
+    </div>
+  </details>
+  <a class="kfb" href="{{ c.url }}" target="_blank" rel="noopener" data-sigl="c{{ forloop.counter }}">Каталогда очиш {% icon "arrow-right" %}</a>
+</article>
+{% endfor %}
+</div>
+{% if nx.more_url and nx.total > nx.cards|length %}<a class="nxall" href="{{ nx.more_url }}" target="_blank" rel="noopener">Каталогда ҳаммасини кўриш ({{ nx.total }}) {% icon "arrow-right" %}</a>{% endif %}
+{% if nx.weak %}</details>{% endif %}
+{% endif %}
+
+{% if nx.nb and not nx.weak %}{% include "jobs/_ai_narx_nb.html" %}{% endif %}
+{% if not user.is_authenticated and nx.cards %}<p class="ainote">{% icon "lock" %}<span>Кирсангиз — сметалардан йиғилган нархлар ҳам кўринади. <a href="{% url 'login' %}?next={% url 'rassenka_ai_page' %}">Кириш</a></span></p>{% endif %}
+{% if nx.cards or nx.nb %}<p class="aidisc">Нархлар — завод каталоги ва сметалардан, НДС'сиз. Ҳисоблаган — алгоритм (AI нарх айтмайди). Харид олдидан сотувчидан аниқланг.</p>{% endif %}

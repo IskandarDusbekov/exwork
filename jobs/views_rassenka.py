@@ -11,6 +11,7 @@ from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST, require_safe
@@ -200,7 +201,7 @@ def rassenka_excel(request, shifr):
 
 
 # ===================== AI ёрдамчи: расценка танлаш =====================
-AI_EXAMPLES = ["розетка накладной", "девор сувоқ цемент", "цех полига эпоксид наливной пол", "ғишт терим 380 мм"]  # i18n: ok
+AI_EXAMPLES = ["розетка накладной", "ғишт терим 380 мм", "бетон М200 нархи", "кабель ВВГ 3х2,5 қанча туради"]  # i18n: ok
 
 
 def _guest(request) -> str:
@@ -223,16 +224,60 @@ def _ai_msg(request, q, msg, status=200):
     return render(request, "jobs/_rassenka_ai.html", {"msg": msg, "q": q, **_ai_left(request)}, status=status)
 
 
-def _ai_log(request, res, chat):
+def _found(res):
+    """Расценка жавоби топилдими: танлов бор — ҳа; «топилмади» — йўқ; таништирув, ҳийла, чеклов, хато — ҳисобга кирмайди."""
+    from rassenka import aipick
+    if res.picks:
+        return True
+    if res.error or res.source == "intro" or res.note == aipick.TRICK:
+        return None
+    return False
+
+
+def _ai_log(request, res, chat) -> int:
     """Ҳар савол-жавоб панелда кўринсин: AI/кеш жавобига жавоб қисқаси ёзилади; AI'сиз жавобга — «алгоритм» ёзуви.
-    (Чеклов ёки хато — ai.service ўзи ёзган.)"""
+    (Чеклов ёки хато — ai.service ўзи ёзган.) Қайтаради: ``ai.Call`` id (сигналлар шунга боғланади) ёки 0."""
     from ai.models import Call
     if res.call_id:
-        Call.objects.filter(pk=res.call_id).update(answer=res.summary())
-    elif not res.error:
-        member = request.user if request.user.is_authenticated else None
-        Call.objects.create(user=member, guest="" if member else _guest(request), task="rassenka", status=Call.Status.ALGO,
-                            query=res.query.raw[:300], chat=chat, answer=res.summary())
+        Call.objects.filter(pk=res.call_id).update(answer=res.summary(), intent="rassenka", found=_found(res))
+        return res.call_id
+    if res.error:
+        return 0
+    member = request.user if request.user.is_authenticated else None
+    c = Call.objects.create(user=member, guest="" if member else _guest(request), task="rassenka", status=Call.Status.ALGO,
+                            query=res.query.raw[:300], chat=chat, answer=res.summary(), intent="rassenka",
+                            found=_found(res))
+    return c.pk
+
+
+def _ai_route_log(request, q, route, chat) -> int:
+    """Ҳали қурилмаган турдаги савол (нарх, шаблон…): пулсиз, журналда тури билан — панелда навбат кўринади."""
+    from ai.models import Call
+    member = request.user if request.user.is_authenticated else None
+    c = Call.objects.create(user=member, guest="" if member else _guest(request), task="router", status=Call.Status.ALGO,
+                            query=q[:300], chat=chat, intent=route.intent, answer={"source": "route", "intent": route.intent})
+    return c.pk
+
+
+def _ai_narx_log(request, q, nx, chat) -> int:
+    from ai.models import Call
+    member = request.user if request.user.is_authenticated else None
+    c = Call.objects.create(user=member, guest="" if member else _guest(request), task="narx", status=Call.Status.ALGO,
+                            query=q[:300], chat=chat, intent="narx", found=bool(nx.cards or nx.nb) if nx.words else None,
+                            answer=nx.log())
+    return c.pk
+
+
+def _route_links(route, q) -> list:
+    """Тайёр саҳифаларга ҳавола (савол белгилари ташланган қидирув билан)."""
+    from ai import router
+    words = router.search_words(q)
+    qs = f"?{urlencode({'q': words})}" if words else ""
+    if route.intent == "narx":
+        return [{"url": reverse("katalog_public") + qs, "label": "Каталогдан нархини қидириш", "icon": "tag"}]
+    if route.intent == "shablon":
+        return [{"url": reverse("shablon_list") + qs, "label": "Шаблонлар кутубхонасидан қидириш", "icon": "file"}]
+    return []
 
 
 @login_not_required
@@ -251,6 +296,7 @@ def rassenka_ai(request):
     """Оддий гап → энг мос 1–3 расценка ва сабаби, керак бўлса — аниқлаштирувчи савол.
     Кирганга — ўз чеклови; меҳмонга — IP бўйича кунлик чеклов (0 бўлса — «Кириб фойдаланинг»)."""
     from ai import service as AI
+    from ai import router
     from rassenka import aipick
     q = " ".join(request.POST.get("q", "").split())[:300]
     if len(q) < 3:
@@ -263,9 +309,65 @@ def rassenka_ai(request):
         return _ai_msg(request, q, "Жуда кўп сўров бўлди. Бироздан кейин уриниб кўринг.", status=429)
     chat = request.POST.get("chat", "")
     chat = chat if re.fullmatch(r"[a-z0-9]{1,16}", chat) else ""
+    route = router.route(q) if request.POST.get("skill") != "rassenka" else router.Route("rassenka", True)
+    if route.intent == "narx":  # нарх — каталог ва нарх базасидан, AI'сиз (чеклов ейилмайди)
+        from ai import narx
+        nx = narx.answer(request.user, q)
+        call = _ai_narx_log(request, q, nx, chat)
+        return render(request, "jobs/_rassenka_ai.html", {"nx": nx, "q": q, "call_id": call, **_ai_left(request)})
+    if not route.ready:  # нарх, шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
+        call = _ai_route_log(request, q, route, chat)
+        return render(request, "jobs/_rassenka_ai.html", {"route": route, "links": _route_links(route, q), "q": q,
+                                                          "call_id": call, **_ai_left(request)})
     res = aipick.choose(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), guest=_guest(request), chat=chat)
-    _ai_log(request, res, chat)
-    return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, **_ai_left(request)})
+    call = _ai_log(request, res, chat)
+    return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, "call_id": call, **_ai_left(request)})
+
+
+def _save_signal(request, call_id, kind, value) -> bool:
+    """Сигнал фақат шу одамнинг ўз жавобига (``ai.Call``) ва шу жавобда кўрсатилган шифрга ёзилади."""
+    from ai.models import Call, Signal
+    if not str(call_id).isdigit():
+        return False
+    mine = {"user": request.user} if request.user.is_authenticated else {"user": None, "guest": _guest(request)}
+    call = Call.objects.filter(pk=int(call_id), **mine).only("id", "answer").first()
+    if call is None:
+        return False
+    ans = call.answer or {}
+    shown = [x.get("shifr") for x in ans.get("picks", [])]
+    # нарх жавоби: «c2» — каталогдаги 2-карта, «n1» — нарх базасидаги 1-қатор
+    shown += [f"c{i}" for i in range(1, len(ans.get("cards", [])) + 1)]
+    nb = [f"n{i}" for i in range(1, len(ans.get("nb", [])) + 1)]
+    if value in shown:
+        rank = int(value[1:]) if value[:1] == "c" and value[1:].isdigit() else shown.index(value) + 1
+    elif value in nb:
+        rank = int(value[1:])
+    elif value in ans.get("others", []):
+        rank = 0
+    else:
+        return False
+    if kind in (Signal.Kind.GOOD, Signal.Kind.BAD):  # баҳо ўзгарса — эскиси ўчади
+        Signal.objects.filter(call=call, value=value, kind__in=(Signal.Kind.GOOD, Signal.Kind.BAD)).exclude(kind=kind).delete()
+    Signal.objects.get_or_create(call=call, kind=kind, value=value, defaults={"rank": rank})
+    return True
+
+
+@login_not_required
+@require_POST
+def rassenka_ai_signal(request):
+    """Жавобдан кейинги ҳаракат (нусхалаш, очиш) — кўринмас баҳо. Фақат шу одамнинг ўз жавобига ва фақат шу жавобда
+    кўрсатилган шифрга ёзилади (бошқа ёзувларни бузиб бўлмайди); бир хил ҳаракат бир марта."""
+    from django.http import JsonResponse
+    from ai.models import Signal
+    p = request.POST
+    kind, value = p.get("kind", ""), p.get("value", "")[:40]
+    if kind not in (Signal.Kind.COPY, Signal.Kind.OPEN):
+        return JsonResponse({"ok": False}, status=400)
+    if _limited(request):
+        return JsonResponse({"ok": False}, status=429)
+    if not _save_signal(request, p.get("call", ""), kind, value):
+        return JsonResponse({"ok": False}, status=400)
+    return JsonResponse({"ok": True})
 
 
 @require_POST
@@ -285,4 +387,5 @@ def rassenka_ai_vote(request):
                   "stems": " ".join(smart.parse(q).stems)[:300]})
     if key and not good and Vote.objects.filter(key=key, good=False).values("user").distinct().count() >= 2:
         Answer.objects.filter(key=key).delete()
+    _save_signal(request, p.get("call", ""), "good" if good else "bad", pick)
     return JsonResponse({"ok": True})

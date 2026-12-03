@@ -1,0 +1,306 @@
+"""Нарх кўникмаси: «M200 бетон нархи Самарқандда» → каталог ва нарх базасидан нарх карталари. AI чақирилмайди.
+
+Ҳамма сонни алгоритм ҳисоблайди (ўртачаланмайди — паст / медиана / юқори ҳақиқий нархлардан), хулоса матни ҳам
+шаблон билан ёзилади: нархни AI ҳеч қачон айтмайди ва ўзгартирмайди.
+
+Манбалар:
+* **каталог** (``katalog``) — сайтда очиқ нашрлар (энг янгиси): заводлар нархи, вилоятлар, олдинги чоракдан ўзгариш,
+  нашрлар бўйича тренд. Ҳамма кўради (``/katalog/`` саҳифасида ҳам очиқ);
+* **нарх базаси** (``narxbaza.Stat``) — сметалардан йиғилган нархлар: вилоят × йил, паст / ўрта / юқори. Фақат кирган
+  фойдаланувчига; ким юклагани, файл, объект — чиқмайди.
+
+Қидирув: савол белгилари ва вилоят сўзлари ташланади, лотин → кирилл, халқ номлари → каталогдаги русча ном
+(``FOLK``). Ҳамма сўз мос келмаса — энг камёб сўз қолдирилиб, қолганлари бўйича яна қидирилади."""
+from dataclasses import dataclass, field
+
+from django.urls import reverse
+from django.utils.http import urlencode
+
+from katalog import browse as B
+from katalog import services as K
+from resbase.regions import REGION_LABELS, guess_region
+
+from . import router
+
+DEFAULT_REGION = "toshkent_sh"
+MAX_CARDS = 4
+MAX_FIRMS = 5
+
+# ўзбекча / халқ номи (кирилл, юмшоқ ҳарфлар билан) → каталогдаги сўз
+FOLK = {
+    "семент": "цемент", "гишт": "кирпич", "гишти": "кирпич", "кум": "песок", "куми": "песок", "шагал": "щебень",
+    "шебен": "щебень", "кувур": "труба", "кувури": "труба", "буёк": "краска", "буеги": "краска", "мих": "гвоздь",
+    "сим": "провод", "тахта": "доска", "ойна": "стекло", "охак": "известь", "кабел": "кабель", "арматура": "арматура",
+    "темир": "арматура", "пенопласт": "пенополистирол", "шифер": "шифер", "черепица": "черепица", "плита": "плит",
+    "плитка": "плитка", "блок": "блок", "газоблок": "газобетон", "профнастил": "профнастил", "гипсокартон": "гипсокартон",
+}
+# вилоят сўзидан кейин келадиган қўшимча сўзлар (қидирувга кирмайди)
+_PLACE = {"вилояти", "вилоят", "вилоятида", "шахри", "шахар", "шахрида", "области", "область", "город", "г", "да", "даги"}
+
+
+@dataclass
+class Card:
+    """Битта маҳсулотнинг нархи (каталог)."""
+    name: str
+    unit: str
+    region: str
+    region_label: str
+    currency: str
+    low: float | None
+    mid: float | None
+    high: float | None
+    firms_n: int
+    date: object
+    growth: float | None
+    firms: list = field(default_factory=list)  # [{"name", "net"}] — арзонидан
+    regions: list = field(default_factory=list)  # [{"key", "label", "mid", "pct", "on"}] — арзонидан
+    trend: list = field(default_factory=list)  # [{"label", "mid"}] — эскидан янгига
+    spark: str = ""  # SVG polyline нуқталари
+    mid_pct: int = 50  # ўрта нарх паст–юқори оралиғининг қаерида (шкала)
+    g_pct: int = 0  # олдинги чоракдан ўзгариш, % (бутун, ишорасиз); 0 — кўрсатилмайди
+    url: str = ""
+    copy: str = ""
+
+
+@dataclass
+class NbRow:
+    """Нарх базасидан (сметалардан йиғилган) битта ресурс."""
+    name: str
+    unit: str
+    low: float
+    mid: float | None
+    high: float
+    n: int
+    year: int
+    region_label: str
+
+
+@dataclass
+class Result:
+    query: str
+    words: str = ""
+    region: str = ""
+    region_label: str = ""
+    region_asked: bool = False
+    edition: object = None
+    cards: list = field(default_factory=list)
+    total: int = 0
+    more_url: str = ""
+    nb: list = field(default_factory=list)
+    summary: list = field(default_factory=list)  # хулоса — қисқа гаплар
+    note: str = ""
+    loose: bool = False  # ҳамма сўз мос келмади — бир сўзсиз топилди
+    elsewhere: bool = False  # сўралган вилоятда йўқ — бошқа вилоятлардан
+    weak: bool = False  # каталогда фақат ўхшаши («цементная штукатурка») — нарх базаси олдин кўрсатилади
+
+    def log(self) -> dict:
+        """Панел учун жавоб қисқаси (``ai.Call.answer``)."""
+        return {"source": "narx", "words": self.words, "region": self.region, "total": self.total,
+                "cards": [{"name": c.name[:120], "unit": c.unit, "mid": c.mid, "region": c.region} for c in self.cards],
+                "nb": [{"name": r.name[:120], "mid": r.mid} for r in self.nb], "note": self.note}
+
+
+def _region_and_words(text: str):
+    """(вилоят калити, сўровда айтилганми, қидирув сўзлари)."""
+    region, _why = guess_region([router.norm(text), (text or "").lower()])
+    words = []
+    for w in router.search_words(text).split():
+        n = router.norm(w).strip("?.,!")
+        if n in _PLACE or (region and guess_region([n])[0]) or n.endswith("да") and guess_region([n[:-2]])[0]:
+            continue
+        words.append(w)
+    return (region or DEFAULT_REGION), bool(region), " ".join(words)
+
+
+def _terms(words: str) -> list:
+    """Қидирув сўзлари каталог шаклида: лотин → кирилл, халқ номи → русча, ``search_text``."""
+    out = []
+    for w in router.norm(words).split():
+        w = w.strip("?.,!")
+        if not w:
+            continue
+        w = FOLK.get(w, FOLK.get(w.rstrip("и"), w))
+        out += [x for x in K.search_text(w).split() if x and x not in _UNITS]
+    return list(dict.fromkeys(out))[:8]
+
+
+_UNITS = {"мм", "см", "м", "кг", "т", "тн", "шт", "м2", "м3", "л", "п", "пм"}
+
+
+def _score(name_tokens, terms):
+    """Ҳар сўз учун: сўзнинг ўзи — 3, сўз боши — 2, ичида — 1, йўқ — 0 (рўйхат)."""
+    out = []
+    for t in terms:
+        best = 0
+        for tok in name_tokens:
+            if tok == t:
+                best = 3
+                break
+            if tok.startswith(t):
+                best = max(best, 2)
+            elif t in tok and not t.isdigit():
+                best = max(best, 1)
+        out.append(best)
+    return out
+
+
+def _tokens(search: str) -> list:
+    """Номдаги сўзлар + қўшни ҳарф/рақам бўлаклари бирга («М-200» → «м 200» → яна «м200»; «1 ПК» → «1пк»)."""
+    toks = search.split()
+    glued = [a + b for a, b in zip(toks, toks[1:]) if len(a) <= 3 and (b[:1].isdigit() or a[-1:].isdigit())]
+    return toks + glued
+
+
+def _find(ed, terms, region, eds):
+    """(маҳсулотлар, бир сўзсиз топилдими, аниқми). Сўз номдаги сўзнинг бошига мос келиши керак («М200» ≠ «RM200»).
+    Тартиб: биринчи сўз номнинг бошида (асосий нарса — «Кирпич…», «(на кирпич)» эмас), кейин мослик. «Аниқ» —
+    биринчисида биринчи сўз алоҳида сўз бўлиб, номнинг бошида бор. Ҳамма сўз мос келмаса — битта сўзсиз."""
+    if not terms:
+        return [], False, False
+    items = B.browse(ed, region=region, eds=eds)["items"]
+    meta = B._base(ed)[1]
+    scored = []
+    for it in items:
+        toks = _tokens(meta[it["pk"]]["search"])
+        sc = _score(toks, terms)
+        hit = [x >= 2 for x in sc]
+        scored.append((it, toks, sc, sum(hit)))
+    need = len(terms)
+    for want, loose in ((need, False), (need - 1, True)):
+        if want < 1 or (loose and need < 2):
+            break
+        rows = [r for r in scored if r[3] >= want]
+        if rows:
+            first = terms[0]
+
+            def pos(r):  # биринчи сўз номнинг қаерида (олдинда — асосий нарса: «Кирпич…», «(на кирпич)» эмас)
+                return next((i for i, tok in enumerate(r[1]) if tok.startswith(first)), 99)
+            rows.sort(key=lambda r: (pos(r) > 2, -sum(r[2]), pos(r), -r[0]["st"]["firms"], len(r[1])))
+            return [r[0] for r in rows], loose, rows[0][2][0] == 3 and pos(rows[0]) <= 2 and not loose
+    return [], False, False
+
+
+def _spark(values, w=120, h=28) -> str:
+    vals = [v for v in values if v is not None]
+    if len(vals) < 2:
+        return ""
+    lo, hi = min(vals), max(vals)
+    span = (hi - lo) or 1
+    step = w / (len(vals) - 1)
+    return " ".join(f"{i * step:.1f},{h - 3 - (v - lo) / span * (h - 6):.1f}" for i, v in enumerate(vals))
+
+
+def _card(ed, eds, item) -> Card:
+    from jobs.views_katalog import _firms
+    st = item["st"]
+    c = Card(name=item["name"], unit=item["unit"], region=item["region"], region_label=item["region_label"],
+             currency=item["currency"], low=st["low"], mid=st["mid"], high=st["high"], firms_n=st["firms"],
+             date=st["date"], growth=item["growth"])
+    rows = _firms(ed, [item]).get((item["pk"], item["region"], item["currency"]), [])
+    c.firms = [{"name": f["firm"], "net": f["net"]} for f in rows[:MAX_FIRMS]]
+    stats, _meta = B._base(ed)
+    regs = [(reg, s["mid"]) for (reg, cur), s in (stats.get(item["pk"]) or {}).items()
+            if cur == item["currency"] and s["mid"] is not None]
+    top = max((m for _r, m in regs), default=0) or 1
+    c.regions = sorted(({"key": r, "label": REGION_LABELS.get(r, r), "mid": m, "pct": round(100 * m / top),
+                         "on": r == item["region"]} for r, m in regs), key=lambda x: x["mid"])
+    for e in reversed(eds[:6]):  # эскидан янгига
+        s = (B._base(e)[0].get(item["pk"]) or {}).get((item["region"], item["currency"]))
+        if s and s["mid"] is not None:
+            c.trend.append({"label": e.period, "mid": s["mid"]})
+    c.spark = _spark([t["mid"] for t in c.trend])
+    if c.low is not None and c.high and c.mid is not None and c.high > c.low:
+        c.mid_pct = round(100 * (c.mid - c.low) / (c.high - c.low))
+    if c.growth is not None:
+        c.g_pct = round(abs(c.growth) * 100)
+    c.url = reverse("katalog_public") + "?" + urlencode({"q": item["name"][:100], "region": item["region"]})
+    cur = "сўм" if item["currency"] == "UZS" else item["currency"]
+    c.copy = f"{item['name']}\t{item['unit']}\t{_num(st['mid'])} {cur} (НДС'сиз, {item['region_label']}, {ed.period})"
+    return c
+
+
+def _num(v) -> str:
+    if v is None:
+        return "—"
+    return f"{v:,.0f}".replace(",", " ") if abs(v) >= 100 else f"{v:,.2f}".replace(",", " ").replace(".", ",")
+
+
+def _narxbaza(terms, region, limit=4) -> list:
+    """Нарх базасидан: номида ҳамма сўз бор ресурслар, шу вилоятнинг энг янги йили (бўлмаса — ҳар қандай вилоят)."""
+    from narxbaza.models import Item, Stat
+    if not terms:
+        return []
+    found = []
+    for pk, name in Item.objects.filter(stats__isnull=False).distinct().values_list("pk", "name").iterator(chunk_size=2000):
+        s = K.search_text(name)
+        if all(t in s for t in terms):
+            found.append((len(s), pk))
+    found.sort()
+    out = []
+    for _l, pk in found[:30]:
+        sts = list(Stat.objects.filter(item_id=pk).select_related("item").order_by("-year"))
+        st = next((s for s in sts if s.region == region), None) or (sts[0] if sts else None)
+        if st is None:
+            continue
+        out.append(NbRow(name=st.item.name, unit=st.item.unit, low=float(st.low),
+                         mid=float(st.mid) if st.mid is not None else None, high=float(st.high), n=st.n, year=st.year,
+                         region_label=REGION_LABELS.get(st.region, st.region)))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _summary(res) -> list:
+    c = res.cards[0] if res.cards else None
+    out = []
+    if c and c.mid is not None:
+        cur = "сўм" if c.currency == "UZS" else c.currency
+        out.append(f"{c.region_label}, {res.edition.period}: ўртача {_num(c.mid)} {cur} / {c.unit} (НДС'сиз).")
+        if c.firms_n > 1:
+            out.append(f"{c.firms_n} та завод: энг арзони {_num(c.low)}, энг қиммати {_num(c.high)}.")
+        if c.growth is not None and abs(c.growth) >= 0.005:
+            out.append(f"Олдинги чоракдан {'қимматлаган' if c.growth > 0 else 'арзонлаган'}: "
+                       f"{'+' if c.growth > 0 else '−'}{abs(c.growth) * 100:.0f}%.")
+        if len(c.regions) > 1:
+            cheap = c.regions[0]
+            if not cheap["on"]:
+                out.append(f"Энг арзон вилоят — {cheap['label']}: {_num(cheap['mid'])}.")
+    if res.elsewhere and c:
+        out.insert(0, f"{res.region_label}да каталогда топилмади — бошқа вилоятлардан кўрсатяпман.")
+    if res.weak:
+        out = ["Каталогда айнан шу ном йўқ — фақат ўхшашлари бор."] + (["Сметалардаги нархлар — пастда."] if res.nb else [])
+        return out
+    if res.total > len(res.cards):
+        out.append(f"Яна {res.total - len(res.cards)} та ўхшаш маҳсулот бор — каталогда ҳаммасини кўринг.")
+    return out
+
+
+def answer(user, text: str) -> Result:
+    """Асосий кириш нуқтаси (пулсиз)."""
+    from jobs.views_katalog import public_editions
+    region, asked, words = _region_and_words(text)
+    res = Result(query=" ".join((text or "").split())[:300], words=words, region=region,
+                 region_label=REGION_LABELS.get(region, region), region_asked=asked)
+    terms = _terms(words)
+    if not terms:
+        res.note = "Қайси материал нархини билмоқчисиз? Номини ёзинг: масалан, «цемент М400 нархи»."
+        return res
+    eds = public_editions()
+    if eds:
+        res.edition = eds[0]
+        items, res.loose, strong = _find(eds[0], terms, region, eds)
+        if not strong:  # шу вилоятда аниқ йўқ — бошқа вилоятлардан (ҳар маҳсулот ўзининг энг кўп таклифли вилояти)
+            alt, loose2, strong2 = _find(eds[0], terms, "", eds)
+            if strong2 or (alt and not items):
+                items, res.loose, res.elsewhere = alt, loose2, True
+        res.weak = bool(items) and not strong and not (res.elsewhere and strong2)
+        res.total = len(items)
+        res.cards = [_card(eds[0], eds, i) for i in items[:MAX_CARDS]]
+        res.more_url = reverse("katalog_public") + "?" + urlencode({"q": words[:100], "region": region if asked else "all"})
+    if getattr(user, "is_authenticated", False):
+        res.nb = _narxbaza(terms, region)
+    if not res.cards and not res.nb:
+        res.note = ("Бу ном билан нарх топилмади. Номини каталогдагидек ёзиб кўринг (масалан, «Цемент М400», "
+                    "«ВВГнг 3х2,5», «Арматура А500С»).")
+    res.summary = _summary(res)
+    return res

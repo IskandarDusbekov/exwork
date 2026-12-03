@@ -112,3 +112,49 @@ def ai_chat(request, who: str, chat: str):
     return render(request, "panel/ai_chat.html", _actx(
         request, "chats", turns=turns, chat=chat, who=who, user_obj=turns[0].user, guest=turns[0].guest,
         total=_sum(Call.objects.filter(pk__in=[t.pk for t in turns]))))
+
+
+@staff_required
+def ai_questions(request):
+    """Саволлар таҳлили: қайси турдаги саволлар кўп (кейинги кўникма навбати), расценка қанчасида топилди,
+    топилмаган саволлар (синоним ёки китоб навбати) ва кўринмас баҳо — одам AI танлаганини нусхаладими/очдими."""
+    from ai import router
+    from ai.models import Call, Signal
+    days, since = _since(request.GET.get("d", "7"))
+    qs = Call.objects.filter(created__gte=since).exclude(intent="")
+    by = dict(qs.values_list("intent").annotate(n=Count("id")).order_by())
+    total = sum(by.values())
+    intents = [{"key": k, "label": label, "n": by.get(k, 0), "pct": round(100 * by.get(k, 0) / total) if total else 0,
+                "ready": k in router.READY} for k, label in router.INTENTS.items()]
+    intents.sort(key=lambda x: -x["n"])
+    rs = qs.filter(intent="rassenka", found__isnull=False)
+    n_found, n_lost = rs.filter(found=True).count(), rs.filter(found=False).count()
+    kind = request.GET.get("t", "")
+    t = kind if kind in router.INTENTS else "rassenka"
+    # жавоб берадиган тур — фақат топилмаганлари; ҳали кўникмаси йўқ тур — ҳамма саволлари (намуна)
+    lost_qs = qs.filter(intent=t, found=False) if t in router.READY else qs.filter(intent=t)
+    lost = {}
+    for c in lost_qs.order_by("-created").values("query", "created", "chat", "user", "guest")[:2000]:
+        k = " ".join(c["query"].lower().split())
+        row = lost.setdefault(k, {"query": c["query"], "n": 0, "last": c["created"], "who": set(),
+                                  "chat": c["chat"], "who_id": f"u{c['user']}" if c["user"] else f"g{c['guest']}"})
+        row["n"] += 1
+        row["who"].add(c["user"] or c["guest"])
+    lost = sorted(lost.values(), key=lambda r: (-r["n"], -r["last"].timestamp()))[:100]
+    for r in lost:
+        r["people"] = len(r.pop("who"))
+    # кўринмас баҳо: танлови бор жавоблардан нечтасида одам «энг мос»ни (1-ўрин) ёки бошқасини олди
+    picked = qs.filter(intent="rassenka", found=True)
+    n_picked = picked.count()
+    sig = Signal.objects.filter(call__in=picked)
+    took_top = sig.filter(rank=1, kind__in=["copy", "open", "good"]).values("call").distinct().count()
+    took_other = (sig.filter(kind__in=["copy", "open"]).exclude(rank=1).values("call").distinct()
+                  .exclude(call__in=sig.filter(rank=1).values("call")).count())
+    bad = sig.filter(kind="bad").values("call").distinct().count()
+    top_vals = (sig.filter(kind__in=["copy", "open"]).values("value").annotate(n=Count("id")).order_by("-n")[:15])
+    return render(request, "panel/ai_questions.html", _actx(
+        request, "questions", periods=PERIODS, d=str(days), total=total, intents=intents, n_found=n_found,
+        n_lost=n_lost, found_pct=round(100 * n_found / (n_found + n_lost)) if (n_found + n_lost) else 0,
+        lost=lost, t=t, t_ready=t in router.READY, t_label=router.INTENTS[t],
+        n_picked=n_picked, took_top=took_top, took_other=took_other, bad=bad, top_vals=top_vals,
+        silent=max(n_picked - took_top - took_other, 0)))

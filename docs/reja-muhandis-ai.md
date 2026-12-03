@@ -54,6 +54,18 @@
 - Provayder: OpenAI (kalit foydalanuvchida). Modelni almashtirish — foydalanuvchi qarori.
 - Admin har bir suhbatni (savol, javob, token, narx) panelda ko'ra oladi.
 
+### 2026-12-04 qarorlari (ikkinchi suhbat)
+- **«Smetaga qo'shish» yo'q** — AI adashishi mumkin, foydalanuvchida bu bo'yicha boshqa reja bor (keyin).
+  «Ведомость → smeta» ham hozir qilinmaydi.
+- **Kitoblarni o'zimiz yozamiz:** guruhlardan tajriba, muhandislardan ma'lumot yig'iladi.
+- **Telegram bot — faqat tezkor savol-javob:** «material nomi + viloyat» → narx kartasi; «shablon nomi» → fayl.
+  Uzun matn yo'q (xabarlar tushunarsiz bo'lib ketadi).
+- **Saytdagi AI — «boshqa daraja»:** qurilish, smeta, shablon bo'yicha istalgan savolga javob; kerak bo'lsa
+  **vizual tushuntirish (HTML/SVG chizma, rasm emas)** — faqat **Pro**.
+- **Narx qidiruvi:** katalog + narxbaza bo'yicha oson qidiruv, chiroyli vizual natija, nusxa olish, qisqa xulosa.
+- **AI o'zini o'zi kuchaytirishi kerak** (signallar → sinonim/alias taklifi → admin tasdig'i).
+- Pullik tarif bo'yicha aniq reja yo'q — taklif quyida (§5), qaror kutilmoqda.
+
 ## 3. Reja: bitta AI, bir nechta «ko'nikma»
 
 Har savol: **yo'naltiruvchi** (algoritm, bepul — savol turini aniqlaydi) → **ko'nikma** (o'z bazasidan algoritm
@@ -101,6 +113,51 @@ ro'yxatdan o'tish va pullik tarifga sabab.
 | 6 | Hisob-kitob (kitob normalari bilan) | |
 | 7 | O'z obyektim (Texnazor, qat'iy faqat o'z ma'lumoti) | |
 | 8 | Smeta auditi | |
+
+### Yangi tartib (2026-12-04, yuqoridagi jadval o'rniga)
+| # | Ish |
+|---|---|
+| 1 | Yo'naltiruvchi + ko'nikmalar tuzilmasi; signallar (nusxa, ochish, 👍/👎), «topilmaganlar» — ✅ qilindi (pastda) |
+| 2 | Narx: katalog + narxbaza yagona qidiruv, vizual karta, nusxa, xulosa (sonlarni algoritm hisoblaydi) — ✅ qilindi |
+| 3 | Shablon ko'nikmasi: topib beradi, faylni yuklab olish |
+| 4 | Telegram — tezkor rejim: narx kartasi va shablon fayli |
+| 5 | Kitoblar tizimi (panel, manba, muallif) + umumiy savollarga javob |
+| 6 | Pro: vizual tushuntirish (AI JSON-sxema beradi, chizmani bizning shablon chizadi) |
+| 7 | O'z-o'zini kuchaytirish: signallardan sinonim/alias taklifi, oltin savollar to'plami |
+
+### 1-bosqich: nima qilindi
+- `ai/router.py` — savol turi algoritm bilan (pulsiz): `rassenka`, `narx`, `shablon`, `hisob`, `resurs`, `savol`.
+  «расценка/шифр» so'zi yoki shifr bo'lsa — doim rassenka. `READY` — javob beradigan ko'nikmalar (hozir faqat rassenka).
+  Yangi ko'nikma qo'shilganda: `READY`ga qo'shish + `jobs/views_rassenka.py → rassenka_ai`da shu turga javob.
+- Tayyor bo'lmagan tur → qisqa xabar, tayyor sahifaga havola (narx → katalog, shablon → kutubxona; so'rovdagi
+  «narxi, namunasi…» so'zlari `router.search_words` bilan tashlanadi) va «Расценка сифатида қидириш» tugmasi
+  (`skill=rassenka`). Limit yeyilmaydi; `ai.Call` (`task=router`) turi bilan yoziladi.
+- `ai.Call.intent` va `found` (True — topildi, False — topilmadi, None — tanishtiruv/limit/xato).
+- `ai.Signal` — ko'rinmas baho: `copy`, `open`, `good`, `bad` + javobdagi o'rni (`rank`: 1 — «энг мос», 0 — boshqa
+  nomzodlar). `/rastsenka/ai/signal/` faqat o'z javobiga va shu javobda ko'rsatilgan shifrga yozadi.
+- Panel → Муҳандис AI → **«Саволлар»**: savol turlari ulushi, rassenka topilish foizi, «энг мос»ni olganlar,
+  boshqasini olganlar / 👎, topilmagan savollar (bir xillari birlashtirilgan), har tur bo'yicha savollar ro'yxati.
+- Testlar: `ai/tests.py`.
+
+### 2-bosqich: narx ko'nikmasi (qilindi)
+- `ai/narx.py` — **AI chaqirilmaydi**, limit yeyilmaydi. Savoldan viloyat (`resbase.regions.guess_region`, sukut —
+  Toshkent sh.), so'zlar (lotin → kirill, `FOLK`: семент → цемент, ғишт → кирпич…; o'lchov birliklari tashlanadi).
+- Katalog (faqat ochiq nashrlar, eng yangisi): so'z nomdagi so'z **boshiga** mos kelishi kerak («М200» ≠ «RM200»;
+  «М-200» → «м200», «1 ПК» → «1пк» ham), birinchi so'z nom boshida bo'lganlar oldin. Viloyatda aniq yo'q →
+  boshqa viloyatlardan («…да каталогда топилмади»). Faqat o'xshashi bo'lsa («Цементная штукатурка») — `weak`:
+  narx bazasi oldin, katalog yig'ilgan holda.
+- Karta: o'rta narx (katta), past–yuqori shkala, zavodlar (arzonidan), viloyatlar bo'yicha bar, choraklar trendi
+  (SVG), oldingi chorakdan %, nusxa (nom ⇥ birlik ⇥ narx), «Каталогда очиш». Xulosa — shablon matn.
+- Нарх базаси (`narxbaza.Stat`) — **faqat kirgan foydalanuvchiga**; manba (kim, fayl) chiqmaydi.
+- `ai.Call`: `task=narx`, `found` — topildi/yo'q; signallar: `c1…` (katalog kartasi), `n1…` (narx bazasi qatori).
+- Shablonlar: `jobs/_ai_narx.html`, `jobs/_ai_narx_nb.html`; CSS `_rassenka_ai_css.html` (`.nx*`).
+- Keyin: AI faqat «qaysi biri kerak?» deb aniqlashtirishi mumkin (beton markasi, kabel kesimi) — hozir yo'q.
+
+## 5. Pullik tarif taklifi (qaror kutilmoqda)
+- Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
+- Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.
+- Taxminiy xarajat (gpt-4o-mini): oddiy savol ~10 so'm, vizual ~25–30 so'm; eng og'ir Pro foydalanuvchi oyiga
+  ~30–40 ming so'm, odatdagisi bundan ancha kam.
 
 **Foydalanuvchi hal qiladi:** kitoblarni kim yozadi (o'zi / tanish smetachilar, muallif nomi ko'rsatiladimi);
 pullik tarifda AI limiti.

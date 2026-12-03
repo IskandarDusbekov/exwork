@@ -31,9 +31,34 @@ class Call(models.Model):
     query = models.CharField(max_length=300, blank=True)  # фойдаланувчи ёзгани
     answer = models.JSONField(default=dict, blank=True)  # {source, picks:[{shifr,name,why}], ask, options, note, error}
     chat = models.CharField(max_length=16, blank=True, db_index=True)  # браузердаги суҳбат белгиси
+    intent = models.CharField(max_length=12, blank=True, db_index=True)  # ai.router: rassenka, narx, shablon…
+    # жавоб топилдими: True — танлов бор; False — «топилмади» (панелда «топилмаганлар» → кейинги иш навбати);
+    # None — ҳисобга кирмайди (таништирув, чеклов, хато)
+    found = models.BooleanField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created"]
+
+
+class Signal(models.Model):
+    """Жавобдан кейин одам нима қилди — кўринмас баҳо: шифрни нусхалади, расценкани очди, 👍/👎 босди.
+    AI'нинг тўғри-нотўғри танлаганини ўлчаш ва синоним/мисол таклифи учун. Бир жавобга бир хил ҳаракат — бир марта."""
+
+    class Kind(models.TextChoices):
+        COPY = "copy", "Нусхалади"
+        OPEN = "open", "Очди"
+        GOOD = "good", "👍"
+        BAD = "bad", "👎"
+
+    call = models.ForeignKey(Call, on_delete=models.CASCADE, related_name="signals")
+    kind = models.CharField(max_length=5, choices=Kind.choices)
+    value = models.CharField(max_length=40)  # расценка шифри (кейин: нарх/шаблон белгиси)
+    rank = models.PositiveSmallIntegerField(default=0)  # жавобдаги ўрни: 1 — «энг мос», 0 — «бошқа номзодлар»да
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created"]
+        constraints = [models.UniqueConstraint(fields=["call", "kind", "value"], name="ai_signal_once")]
 
 
 class Answer(models.Model):

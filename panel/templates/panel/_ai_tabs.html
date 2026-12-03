@@ -4,6 +4,7 @@
   <nav class="inline-flex max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-slate-300 bg-white text-sm" aria-label="AI бўлимлари">
     <a href="{% url 'panel:ai' %}" class="px-3 py-1.5 {% if atab == 'home' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Токен, харажат, кунлар бўйича">Харажат</a>
     <a href="{% url 'panel:ai_chats' %}" class="border-l border-slate-300 px-3 py-1.5 {% if atab == 'chats' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Ҳар бир суҳбат: савол ва жавоблар">Суҳбатлар</a>
+    <a href="{% url 'panel:ai_questions' %}" class="border-l border-slate-300 px-3 py-1.5 {% if atab == 'questions' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Савол турлари, топилмаганлар, кўринмас баҳо">Саволлар</a>
     <a href="{% url 'panel:rassenka_ai' %}" class="border-l border-slate-300 px-3 py-1.5 hover:bg-slate-50" title="Синонимлар, баҳолар, кеш">Расценка: синоним ва баҳолар</a>
     <a href="{% url 'panel:settings' %}#ai" class="border-l border-slate-300 px-3 py-1.5 hover:bg-slate-50" title="Ёқиш ва кунлик чекловлар">Чекловлар</a>
   </nav>

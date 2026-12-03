@@ -181,6 +181,7 @@ urlpatterns = [
     path("rassenka/ai/", views_rassenka.rassenka_ai, name="rassenka_ai"),
     path("ai/", views_ai.ai_home, name="ai"),
     path("ai/suhbatlar/", views_ai.ai_chats, name="ai_chats"),
+    path("ai/savollar/", views_ai.ai_questions, name="ai_questions"),
     path("ai/suhbat/<str:who>/<str:chat>/", views_ai.ai_chat, name="ai_chat"),
     path("bozor/", views_bozor.bozor_list, name="bozor_list"),
     path("bozor/new/", views_bozor.bozor_item, name="bozor_new"),

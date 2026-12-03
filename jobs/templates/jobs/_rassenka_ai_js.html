@@ -74,10 +74,18 @@
     return fetch(url, { method: "POST", body: new URLSearchParams(data), credentials: "same-origin",
                         headers: { "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "fetch" } });
   }
+  // кўринмас баҳо: жавобдаги шифрни нусхалади ёки очди (бир жавобга бир марта — сервер ҳам текширади)
+  var sent = {};
+  function signal(el, kind, value) {
+    var a = el.closest(".aians"); var call = a && a.dataset.call;
+    if (!call || !value || !app.dataset.signalUrl || sent[call + kind + value]) return;
+    sent[call + kind + value] = 1;
+    post(app.dataset.signalUrl, { call: call, kind: kind, value: value }).catch(function () {});
+  }
   // жавоб келганда — саволнинг бошига (жавоб тепадан ўқилсин)
   function reveal(el) { scroller.scrollTop = el ? scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16 : scroller.scrollHeight; }
 
-  function ask(text) {
+  function ask(text, skill) {
     text = (text || "").replace(/\s+/g, " ").trim();
     if (busy || text.length < 3) { if (q) q.focus(); return; }
     if (!form) return;
@@ -85,7 +93,7 @@
     var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + esc(text) + "</span>";
     var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> Энг мосини танлаяпман…";
     log.appendChild(me); log.appendChild(wait); reveal();
-    post(app.dataset.url, { q: text, chat: store.cur || "" })
+    post(app.dataset.url, skill ? { q: text, chat: store.cur || "", skill: skill } : { q: text, chat: store.cur || "" })
       .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
       .then(function (html) {
         wait.remove(); if (html === null) return;
@@ -126,14 +134,19 @@
     }
     var op = t.closest("[data-open]"); if (op) { show(op.dataset.open); return; }
     var ex = t.closest("[data-ex]"); if (ex) { ask(ex.dataset.ex); return; }
+    var fo = t.closest("[data-force]"); if (fo) { ask(fo.dataset.force, "rassenka"); return; }
+    var sg = t.closest("a[data-sig]"); if (sg) signal(sg, "open", sg.dataset.sig);
+    var sl = t.closest("a[data-sigl]"); if (sl) signal(sl, "open", sl.dataset.sigl);
     var o = t.closest("[data-opt]");
     if (o) { var prev = o.closest(".aians"); ask(((prev && prev.dataset.q) || "") + " " + o.dataset.opt); return; }
     var cp = t.closest("[data-copy]");
-    if (cp) { ev.preventDefault(); copy(cp.dataset.copy).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1400); }); return; }
+    if (cp) { ev.preventDefault(); signal(cp, "copy", cp.dataset.sigv || cp.dataset.copy); copy(cp.dataset.copy).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1400); }); return; }
     var b = t.closest("[data-vote] button[data-good]");
     if (b) {
       var v = b.closest("[data-vote]");
-      post(app.dataset.voteUrl, { q: v.dataset.q, shifr: v.dataset.shifr, key: v.dataset.key, good: b.dataset.good });
+      var va = v.closest(".aians");
+      post(app.dataset.voteUrl, { q: v.dataset.q, shifr: v.dataset.shifr, key: v.dataset.key, good: b.dataset.good,
+                                  call: (va && va.dataset.call) || "" });
       v.querySelectorAll("button[data-good]").forEach(function (x) { x.disabled = true; x.style.opacity = x === b ? "1" : ".35"; });
       v.querySelector(".aiv-ok").hidden = false; keep();
     }
