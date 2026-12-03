@@ -1,0 +1,10 @@
+{% load narx %}{# карточка муқоваси: s (views_shablon.decorate) #}
+<div class="cover k-{{ s.main_ext|default:'none' }}">
+  {% if s.main_ext %}<span class="kind">{{ s.main_ext|upper }}</span>{% endif %}
+  <div class="paper" aria-hidden="true">
+    {% if s.cover.kind == "doc" %}{% for l in s.cover.lines %}<div class="l">{{ l }}</div>{% endfor %}
+    {% elif s.cover.kind == "sheet" %}<table>{% for r in s.cover.rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</table>
+    {% else %}<div class="l">{{ s.title }}</div><div class="bar"></div><div class="bar m"></div><div class="bar s"></div><div class="bar"></div><div class="bar m"></div>{% endif %}
+  </div>
+  {% if s.access == "user" %}<span class="badge">{% icon "lock" %} кирганларга</span>{% else %}<span class="badge free">бепул</span>{% endif %}
+</div>

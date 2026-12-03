@@ -1,0 +1,173 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Очиқ «Прочие затраты» (/prochie/): қарор фоизлари, ҳисоблагич (JS, сервер сақламайди), 2-илова моддалари. jobs/views_prochie.py. {% endcomment %}
+{% block seo %}{% url 'prochie' as here %}{% seo_head title=_("Прочие затраты ва зарурий фойда — ВМҚ № 583 — mhisobot") canonical=here description=description %}{% endblock %}
+{% block css %}
+<style>
+  .pz { padding: clamp(24px, 4vw, 48px) 0 64px; }
+  .pz-hero { max-width: 60em; }
+  .pz-hero h1 { font-size: clamp(1.6rem, 1.1rem + 2vw, 2.5rem); font-weight: 750; letter-spacing: -.025em; line-height: 1.12; }
+  .pz-hero .doc { margin-top: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+  .pz-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #fff4dc; color: #7a4b00; border: 1px solid #f1d38e; }
+  .pz-badge.ok { background: var(--acc-soft); color: var(--ink); border-color: var(--acc); }
+  .pz-big { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 26px; }
+  .pz-big div { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+  .pz-big b { display: block; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 750; letter-spacing: -.02em; }
+  .pz-big span { display: block; margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+  .pz-big .main { border-color: var(--acc); background: var(--acc-soft); }
+  .pz h2 { margin: 40px 0 12px; font-size: clamp(1.2rem, 1rem + .8vw, 1.55rem); font-weight: 700; letter-spacing: -.015em; }
+  .pz-scope { max-width: 60em; color: var(--ink-2); line-height: 1.6; font-size: 15px; }
+  .pz-formula { display: inline-block; margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: #f5f7f6; font: 600 15px/1.4 ui-monospace, Consolas, monospace; }
+  .pz-calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+  .pz-calc fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  .pz-calc legend { font-weight: 650; font-size: 14px; margin-bottom: 8px; }
+  .pz-calc label.f { display: block; margin-bottom: 10px; font-size: 13.5px; color: var(--ink-2); }
+  .pz-calc input[type=text] { display: block; width: 100%; margin-top: 4px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; color: var(--ink); background: #fff; }
+  .pz-calc input[type=text]:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+  .pz-calc .opt { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 7px; font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .pz-calc .opt input { margin-top: 3px; }
+  .pz-calc label.pz-alpha { display: none; margin: 4px 0 8px 24px; }
+  .pz-calc label.pz-alpha.on { display: block; }
+  .pz-res { padding: 16px 18px; border-radius: 12px; background: #f5f7f6; }
+  .pz-res table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .pz-res td { padding: 7px 0; border-bottom: 1px dashed var(--line); }
+  .pz-res td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; padding-left: 12px; }
+  .pz-res tr.tot td { border-bottom: 0; padding-top: 12px; font-size: 16px; font-weight: 750; }
+  .pz-wage { margin-top: 14px; }
+  .pz-h { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 650; }
+  .pz-res small { display: block; margin-top: 10px; color: var(--ink-2); font-size: 12.5px; line-height: 1.45; }
+  .pz-tbl { width: 100%; border-collapse: collapse; font-size: 14.5px; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .pz-tbl th, .pz-tbl td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
+  .pz-tbl th { background: #f5f7f6; font-size: 13px; font-weight: 650; color: var(--ink-2); }
+  .pz-tbl td.n, .pz-tbl th.n { width: 3em; color: var(--ink-2); }
+  .pz-tbl td.v, .pz-tbl th.v { width: 6em; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .pz-tbl tfoot td { font-weight: 750; border-bottom: 0; }
+  .pz-rules { max-width: 60em; padding-left: 1.2em; line-height: 1.6; color: var(--ink-2); font-size: 15px; }
+  .pz-rules li { margin-bottom: 8px; }
+  .pz-rules b { color: var(--ink); }
+  .pz-src { margin-top: 26px; font-size: 13px; color: var(--ink-2); line-height: 1.5; max-width: 60em; }
+  .pz-empty { padding: 40px 20px; text-align: center; color: var(--ink-2); border: 1px dashed var(--line); border-radius: 16px; margin-top: 24px; }
+  .kbridge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 32px; padding: 16px 20px; border: 1px solid var(--acc); border-radius: 14px; background: var(--acc-soft); }
+  .kbridge p { max-width: 50em; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+  .kbridge b { color: var(--ink); }
+  @media (max-width: 760px) { .pz-calc { grid-template-columns: 1fr; padding: 16px; } .pz-tbl th, .pz-tbl td { padding: 8px 10px; } }
+</style>
+{% endblock %}
+{% block content %}
+<div class="pz"><div class="wrap">
+{% if preview %}<p class="pz-badge">Сайтда ёпиқ — фақат админ кўряпти (панел → Функциялар)</p>{% endif %}
+<section class="pz-hero">
+  <h1>Прочие затраты ва зарурий фойда</h1>
+  {% if n %}
+  <p class="doc">{{ n.title }}</p>
+  {% if n.in_force %}<span class="pz-badge ok">{{ n.effective|date:"d.m.Y" }} дан кучда</span>
+  {% else %}<span class="pz-badge">{{ n.effective|date:"d.m.Y" }} дан кучга киради</span>{% endif %}
+  {% endif %}
+</section>
+
+{% if n %}
+<div class="pz-big">
+  <div class="main"><b>{{ total }}%</b><span>Прочие {{ p.prochie }}% + зарурий фойда {{ p.profit }}% — тўғридан-тўғри харажатлардан</span></div>
+  {% if new_total %}<div><b>{{ new_total }}%</b><span>Янги ташкилот (1 йилгача, баланси йўқ): {{ p.new_org }}% + {{ p.profit }}%</span></div>{% endif %}
+  {% if p.prod %}<div><b>{{ p.prod }}%</b><span>Ишлаб чиқариш билан боғлиқ прочие{% if p.prod_hard %}; тоғли, чўл ва бориш қийин ҳудудда — {{ p.prod_hard }}%{% endif %}</span></div>{% endif %}
+  {% if p.wage_mrzp %}<div><b>{{ p.wage_mrzp }}%</b><span>1 киши-соат иш ҳақи — энг кам иш ҳақининг (ижтимоий солиқ билан)</span></div>{% endif %}
+</div>
+
+<h2>Кимга татбиқ этилади</h2>
+<p class="pz-scope">{{ n.scope }}</p>
+<p class="pz-formula">Пп = (См + Сзп + Сэм) × {{ total }}%</p>
+<p class="pz-scope">См — материаллар, Сзп — асосий ишчилар иш ҳақи, Сэм — машина ва механизмлар (тўғридан-тўғри харажатлар).</p>
+
+<h2 id="calc">Ҳисоблагич</h2>
+<form class="pz-calc" id="pz-calc" data-prochie="{{ j.prochie }}" data-profit="{{ j.profit }}" data-new="{{ j.new_org }}" data-prod="{{ j.prod }}" data-hard="{{ j.prod_hard }}" data-wage="{{ j.wage_mrzp }}" onsubmit="return false">
+  <div>
+    <fieldset>
+      <legend>Тўғридан-тўғри харажатлар, сўм</legend>
+      <label class="f">Материаллар (См)<input type="text" inputmode="decimal" name="m" autocomplete="off" placeholder="0"></label>
+      <label class="f">Иш ҳақи (Сзп)<input type="text" inputmode="decimal" name="z" autocomplete="off" placeholder="0"></label>
+      <label class="f">Машина ва механизмлар (Сэм)<input type="text" inputmode="decimal" name="e" autocomplete="off" placeholder="0"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Ҳолат</legend>
+      <label class="opt"><input type="radio" name="mode" value="std" checked> Тендер / бошланғич қиймат — {{ p.prochie }}% + {{ p.profit }}%</label>
+      {% if p.new_org %}<label class="opt"><input type="radio" name="mode" value="new"> Янги ташкилот (1 йилгача) — {{ p.new_org }}% + {{ p.profit }}%</label>{% endif %}
+      <label class="opt"><input type="radio" name="mode" value="alpha"> Тўғридан-тўғри шартнома — α + {{ p.profit }}%</label>
+      <label class="f pz-alpha" id="pz-alpha">α, % («Шаффоф қурилиш» МАТ ҳисоблагани)<input type="text" inputmode="decimal" name="a" autocomplete="off" placeholder="масалан 14,5"></label>
+    </fieldset>
+    {% if p.prod %}<fieldset>
+      <legend>Ишлаб чиқариш билан боғлиқ прочие</legend>
+      <label class="opt"><input type="radio" name="prod" value="0" checked> Қўшилмасин</label>
+      <label class="opt"><input type="radio" name="prod" value="1"> Оддий ҳудуд — {{ p.prod }}%</label>
+      {% if p.prod_hard %}<label class="opt"><input type="radio" name="prod" value="2"> Тоғли, чўл, бориш қийин — {{ p.prod_hard }}%</label>{% endif %}
+    </fieldset>{% endif %}
+  </div>
+  <div>
+    <div class="pz-res" aria-live="polite">
+      <table>
+        <tr><td>Тўғридан-тўғри харажатлар</td><td data-out="d">0</td></tr>
+        <tr><td>Прочие (<span data-out="pp">{{ p.prochie }}</span>%)</td><td data-out="o">0</td></tr>
+        <tr><td>Зарурий фойда ({{ p.profit }}%)</td><td data-out="f">0</td></tr>
+        <tr data-row="prod" hidden><td>Ишлаб чиқариш билан боғлиқ (<span data-out="prp">0</span>%)</td><td data-out="pr">0</td></tr>
+        <tr class="tot"><td>Жами (харажатлар + прочие + фойда)</td><td data-out="t">0</td></tr>
+      </table>
+      <small>Ҳисоб браузерингизда бажарилади — рақамлар ҳеч қаерга юборилмайди. Йиғма сметада ҚҚС ва бошқа бандлар алоҳида қўшилади.</small>
+    </div>
+    {% if p.wage_mrzp %}<div class="pz-res pz-wage">
+      <b class="pz-h">1 киши-соат иш ҳақи</b>
+      <label class="f">Энг кам иш ҳақи, сўм<input type="text" inputmode="decimal" name="w" autocomplete="off" placeholder="0"></label>
+      <table><tr class="tot"><td>1 киши-соат ({{ p.wage_mrzp }}%)</td><td data-out="w">0</td></tr></table>
+    </div>{% endif %}
+  </div>
+</form>
+
+{% if articles %}
+<h2>{{ p.prochie }}% нималардан иборат (2-илова)</h2>
+<table class="pz-tbl">
+  <thead><tr><th class="n">№</th><th>Модда</th><th class="v">%</th></tr></thead>
+  <tbody>{% for a in articles %}<tr><td class="n">{{ a.n }}</td><td>{{ a.name }}</td><td class="v">{{ a.pct_s }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td></td><td>Жами прочие</td><td class="v">{{ articles_sum }}</td></tr></tfoot>
+</table>
+{% endif %}
+
+<h2>Муҳим қоидалар</h2>
+<ul class="pz-rules">
+  <li><b>Зарурий фойда — доим {{ p.profit }}%</b>, тўғридан-тўғри шартномаларда ҳам ўзгармас.</li>
+  {% if p.new_org %}<li><b>Янги ташкилот</b> — ташкил топганига 1 йилдан ошмаган ва баланс, молиявий ҳисобот бермаган бўлса — прочие {{ p.new_org }}%.</li>{% endif %}
+  <li><b>Тендерсиз тўғридан-тўғри шартнома</b> — прочие ташкилотнинг ўзига «Шаффоф қурилиш» МАТ да ҳисобланган α бўйича.</li>
+  {% if p.prod %}<li><b>Ишлаб чиқариш билан боғлиқ прочие</b> (вақтинчалик бино ва иншоотлар, қишки қимматлашув, вахта усули ва б.) — {{ p.prod }}%{% if p.prod_hard %}, тоғли, чўл ва бориш қийин ҳудудларда {{ p.prod_hard }}%{% endif %}.</li>{% endif %}
+  {% if n.note %}<li>{{ n.note }}</li>{% endif %}
+</ul>
+
+<p class="pz-src">Манба: {{ n.source|default:n.title }}{% if n.doc_date %}, {{ n.doc_date|date:"d.m.Y" }}{% endif %}. Сметада ишлатишдан олдин расмий матн билан текширинг.{% if history %} Олдинги таҳрирлар: {% for h in history %}{{ h.title }} ({{ h.effective|date:"d.m.Y" }}){% if not forloop.last %}; {% endif %}{% endfor %}.{% endif %}</p>
+{% else %}
+<div class="pz-empty">Ҳужжат фоизлари ҳозир киритилмоқда.</div>
+{% endif %}
+
+{% include "jobs/_bridge.html" with kind="prochie" %}
+</div></div>
+
+<script>
+(function () {
+  var f = document.getElementById("pz-calc"); if (!f) return;
+  var D = f.dataset;
+  function num(s) { s = String(s || "").replace(/[\s ]/g, "").replace(",", "."); var x = parseFloat(s); return isFinite(x) && x > 0 ? x : 0; }
+  function fmt(x) { return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function pc(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
+  function out(k, v) { var el = f.querySelector('[data-out="' + k + '"]'); if (el) el.textContent = v; }
+  function val(n) { var el = f.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ""; }
+  function run() {
+    var d = num(f.m.value) + num(f.z.value) + num(f.e.value);
+    var mode = val("mode");
+    var p = mode === "new" ? num(D.new) : mode === "alpha" ? num(f.a.value) : num(D.prochie);
+    document.getElementById("pz-alpha").classList.toggle("on", mode === "alpha");
+    var pr = val("prod"), prp = pr === "1" ? num(D.prod) : pr === "2" ? num(D.hard) : 0;
+    var o = d * p / 100, fo = d * num(D.profit) / 100, pv = d * prp / 100;
+    out("d", fmt(d)); out("pp", pc(p)); out("o", fmt(o)); out("f", fmt(fo));
+    out("prp", pc(prp)); out("pr", fmt(pv)); out("t", fmt(d + o + fo + pv));
+    var row = f.querySelector('[data-row="prod"]'); if (row) row.hidden = !prp;
+    if (f.w) out("w", fmt(num(f.w.value) * num(D.wage) / 100));
+  }
+  f.addEventListener("input", run); f.addEventListener("change", run); run();
+})();
+</script>
+{% endblock %}

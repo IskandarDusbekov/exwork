@@ -1,0 +1,65 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Эълон бериш / ўзгартириш (/xizmatlar/new/, /xizmatlar/<id>/edit/): ҳар сақлаш — яна админ текширувига. {% endcomment %}
+{% block seo %}{% seo_head title=_("Эълон бериш — Хизматлар — mhisobot") %}{% endblock %}
+{% block css %}{% include "jobs/_bozor_css.html" %}{% endblock %}
+{% block content %}
+<div class="wrap bz-form">
+  <a class="lnk" href="{% url 'bozor_list' %}">← Хизматлар</a>
+  <h1 class="bz-mt">{% if l %}Эълонни ўзгартириш{% else %}Эълон бериш{% endif %}</h1>
+  <div class="bz-rules">
+    <b>Қоидалар</b>
+    <ul>
+      <li><b>Битта одам — {{ limits.offer.max }} та «Хизмат кўрсатаман» эълони.</b> Ҳамма хизматларингизни (смета, Ф-2, АКТ…) битта эълонга ёзинг.</li>
+      <li>«Мутахассис керак» — бир вақтда {{ limits.need.max }} тагача.</li>
+      <li>Ҳар эълонни админ текширади. Эълон сиз танлаган муддатда туради (2–{{ max_days }} кун), кейин ўзи ёпилади — узайтириш ёки ўчириш мумкин.</li>
+      <li>Ҳавола, реклама, бир хил эълонни қайта-қайта бериш — рад этилади.</li>
+      <li>Телефон ва Telegram фақат рўйхатдан ўтганларга кўринади.</li>
+    </ul>
+  </div>
+  {% if not l %}{% for k, info in limits.items %}{% if info.full and info.items %}<div class="bz-own bz-mt">{% if k == "offer" %}Сизда «Хизмат кўрсатаман» эълони бор{% else %}«Керак» эълонлари чегарасига етдингиз{% endif %}: {% for x in info.items %}<a class="lnk" href="{% url 'bozor_edit' x.pk %}">{{ x.title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %} — {% if k == "offer" %}янгисини эмас, ўшани тўлдиринг{% else %}эскисини ёпинг ёки ўзгартиринг{% endif %}.</div>{% endif %}{% endfor %}{% endif %}
+  {% if l %}<p class="lead">Ўзгартирсангиз, эълон яна текширишга тушади.</p>{% endif %}
+  {% if errors %}<div class="bz-errs" role="alert">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <form method="post" class="bz-f" novalidate>{% csrf_token %}
+    <div class="bz-radio{% if 'kind' in err_keys %} bad{% endif %}" role="radiogroup" aria-label="Эълон тури">
+      {% for k, name in kinds %}<label><input type="radio" name="kind" value="{{ k }}"{% if v.kind == k %} checked{% endif %}> {{ name }}</label>{% endfor %}
+    </div>
+    <label{% if 'category' in err_keys %} class="bad"{% endif %}>Хизмат тури
+      <select name="category" id="bz-cat" required><option value="">— танланг —</option>{% for k, name in cats %}<option value="{{ k }}"{% if v.category == k %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+    <label id="bz-other"{% if 'category_other' in err_keys %} class="bad"{% endif %}>Қандай хизмат? <small>«Бошқа» танланса — ўзингиз ёзинг: масалан «Геодезия», «Электр лойиҳаси»</small>
+      <input type="text" name="category_other" value="{{ v.category_other|default:'' }}" maxlength="60"></label>
+    <label{% if 'title' in err_keys or 'link' in err_keys %} class="bad"{% endif %}>Сарлавҳа <small>масалан: «Локал смета тузаман — Smeta.uz, ABC»</small>
+      <input type="text" name="title" value="{{ v.title }}" maxlength="120" required></label>
+    <label{% if 'description' in err_keys or 'link' in err_keys %} class="bad"{% endif %}>Тавсиф <small>нима қиласиз (ёки нима керак), тажриба, дастурлар, шартлар</small>
+      <textarea name="description" maxlength="3000" required>{{ v.description }}</textarea></label>
+    <div class="row2">
+      <label>Нархи <small>масалан: «1 лист — 50 000 сўм», «келишилади»</small><input type="text" name="price" value="{{ v.price }}" maxlength="80"></label>
+      <label>Иш муддати <small>масалан: «2–3 кун»</small><input type="text" name="term" value="{{ v.term }}" maxlength="80"></label>
+    </div>
+    <div class="row2">
+      <label{% if 'region' in err_keys %} class="bad"{% endif %}>Вилоят
+        <select name="region"><option value="">Ҳамма вилоят</option>{% for k, name in regions %}<option value="{{ k }}"{% if v.region == k %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      <label class="bz-check"><input type="checkbox" name="remote" value="1"{% if v.remote %} checked{% endif %}> Масофадан ҳам бўлади</label>
+    </div>
+    <div class="row2">
+      <label{% if 'phone' in err_keys or 'contact' in err_keys %} class="bad"{% endif %}>Телефон <small>+998 XX XXX XX XX</small><input type="text" name="phone" value="{{ v.phone }}" inputmode="tel" maxlength="20"></label>
+      <label{% if 'telegram' in err_keys or 'contact' in err_keys %} class="bad"{% endif %}>Telegram <small>@username</small><input type="text" name="telegram" value="{% if v.telegram %}@{{ v.telegram }}{% endif %}" maxlength="40"></label>
+    </div>
+    <div class="bz-days">
+      <div class="bz-fl">Эълон неча кун турсин? <small>тасдиқлангандан кейин; тугаса — узайтирасиз</small></div>
+      <div class="bz-radio" role="radiogroup" aria-label="Эълон муддати">
+        {% for d in day_choices %}<label><input type="radio" name="days" value="{{ d }}"{% if v.days == d %} checked{% endif %}> {{ d }} кун</label>{% endfor %}
+      </div>
+    </div>
+    <div><button class="btn btn-p" type="submit">{% if l %}Сақлаш ва текширишга юбориш{% else %}Текширишга юбориш{% endif %}</button></div>
+  </form>
+</div>
+<script>
+(function () {  // «Бошқа» танланганда — ўзи ёзадиган майдон
+  var c = document.getElementById("bz-cat"), o = document.getElementById("bz-other");
+  if (!c || !o) return;
+  function sync() { o.hidden = c.value !== "boshqa"; }
+  c.addEventListener("change", sync); sync();
+})();
+</script>
+{% endblock %}

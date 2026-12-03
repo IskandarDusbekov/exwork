@@ -507,12 +507,18 @@
     if (!s.same_unit) u.title = "Бирлик бошқа — нарх бошқа бирлик учун";
     meta.appendChild(u);
     meta.appendChild(el("b", "num text-slate-900", fmt(s.price)));
-    var pct = Math.round((s.score || 0) * 100);
-    var sc = el("span", "rounded px-1 " + (pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 65 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"), pct + "%");
-    sc.title = "Номлар ўхшашлиги"; meta.appendChild(sc);
+    if (s.catalog) {
+      var cb = el("span", "rounded bg-violet-100 px-1 font-semibold text-violet-800", "каталог");
+      cb.title = s.src; meta.appendChild(cb);
+    } else {
+      var pct = Math.round((s.score || 0) * 100);
+      var sc = el("span", "rounded px-1 " + (pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 65 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"), pct + "%");
+      sc.title = "Номлар ўхшашлиги"; meta.appendChild(sc);
+    }
     var many = el("span", "text-slate-500", s.rows + " та қаторда" + (s.files > 1 ? " · " + s.files + " та сметада" : ""));
     meta.appendChild(many);
     body.appendChild(meta);
+    if (s.catalog && s.src) body.appendChild(el("div", "mt-0.5 text-xs text-violet-700", s.src));
     c.appendChild(body);
     var b = el("button", "shrink-0 rounded-md bg-amber-300 px-2 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-400", main ? "нархни олиш" : "олиш");
     b.type = "button";

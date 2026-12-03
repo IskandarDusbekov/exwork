@@ -392,7 +392,7 @@ msgstr "{0} ta lokal uchun resurs tanlanmagan"
 msgid "Ҳали нархланган қисм йўқ"
 msgstr "Hali narxlangan qism yoʻq"
 
-#: jobs/guide.py:16 jobs/guide.py:229 jobs/templatetags/narx.py:332
+#: jobs/guide.py:16 jobs/guide.py:229 jobs/templatetags/narx.py:335
 #: jobs/templates/jobs/_site_footer.html:9
 msgid "Юклаш"
 msgstr "Yuklash"
@@ -728,7 +728,7 @@ msgid "«Юклаб олиш»ни босинг. Ўзгартирсангиз (�
 msgstr ""
 "«Yuklab olish»ni bosing. Oʻzgartirsangiz (narx, foiz) — fayl oʻzi yangilanadi."
 
-#: jobs/guide.py:127 jobs/templatetags/narx.py:94 jobs/templatetags/narx.py:491
+#: jobs/guide.py:127 jobs/templatetags/narx.py:94 jobs/templatetags/narx.py:494
 #: jobs/views.py:58 jobs/views.py:69 jobs/templates/jobs/landing.html:193
 msgid "ТОПИЛМАДИ"
 msgstr "TOPILMADI"
@@ -924,12 +924,12 @@ msgid "Объект"
 msgstr "Obʼyekt"
 
 #: jobs/guide.py:229 jobs/templates/jobs/_work_list.html:12
-#: jobs/templates/jobs/dashboard.html:205 jobs/templates/jobs/landing.html:282
+#: jobs/templates/jobs/dashboard.html:205 jobs/templates/jobs/landing.html:284
 msgid "Смета"
 msgstr "Smeta"
 
 #: jobs/guide.py:230 jobs/templates/jobs/_site_footer.html:9
-#: jobs/templates/jobs/_site_header.html:18
+#: jobs/templates/jobs/_site_header.html:38
 #: jobs/templates/jobs/dashboard.html:6
 msgid "Иш столи"
 msgstr "Ish stoli"
@@ -962,7 +962,8 @@ msgstr ""
 msgid "Текширинг — ҳисоблашга тайёр"
 msgstr "Tekshiring — hisoblashga tayyor"
 
-#: jobs/models.py:65
+#: jobs/models.py:65 jobs/templates/jobs/bozor_detail.html:22
+#: jobs/templates/jobs/bozor_my.html:17
 msgid "Текширишда"
 msgstr "Tekshirishda"
 
@@ -1093,7 +1094,7 @@ msgid ""
 msgstr ""
 "<h2>1. Umumiy qoidalar</h2><p>Ushbu siyosat mhisobot.uz sayti (keyingi oʻrinlarda — «Sayt») foydalanuvchilarining shaxsga doir maʼlumotlari qanday yigʻilishi, ishlatilishi, saqlanishi va himoya qilinishini belgilaydi. Maʼlumotlar Oʻzbekiston Respublikasining «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga muvofiq ishlanadi. Saytdan foydalanish shu siyosatga rozi boʻlganingizni bildiradi.</p><h2>2. Qanday maʼlumotlar yigʻiladi</h2><ul><li><b>Hisob maʼlumotlari:</b> ism, familiya, elektron pochta manzili, koʻrsatgan boʻlsangiz — telefon raqami va tashkilot nomi.</li><li><b>Siz yuklagan fayllar:</b> smetalar, dalolatnomalar va boshqa hujjatlar, ulardan tayyorlangan natijalar.</li><li><b>Toʻlov maʼlumotlari:</b> toʻlov summasi, vaqti, holati va toʻlov tizimidagi raqami. Bank kartasi maʼlumotlari Saytga kelmaydi — ularni faqat toʻlov tizimi (Click) qabul qiladi.</li><li><b>Texnik maʼlumotlar:</b> IP manzil, brauzer va qurilma turi, kirish vaqti, xatolar haqidagi yozuvlar.</li></ul><h2>3. Maʼlumotlar nima uchun ishlatiladi</h2><ul><li>hisobingizni ochish, kirish va uni himoya qilish uchun;</li><li>xizmatni koʻrsatish uchun: smetani narxlash, hujjatlarni tayyorlash, natijalarni sizga berish;</li><li>balansni yuritish, toʻlovlar va tariflarni hisoblash uchun;</li><li>hisobingiz, toʻlovlar va xizmat oʻzgarishlari haqida xabar yuborish uchun;</li><li>xatolarni topish, Sayt xavfsizligi va ishlash sifatini oshirish uchun.</li></ul><p>Siz yuklagan fayllar faqat sizga koʻrinadi. Xizmatni yaxshilash uchun faqat nomsiz (shaxsga bogʻlanmagan) umumiy statistika ishlatilishi mumkin, masalan, resurs narxlari boʻyicha oʻrtacha koʻrsatkichlar.</p><h2>4. Maʼlumotlar kimga beriladi</h2><p>Shaxsga doir maʼlumotlar sotilmaydi va reklama uchun berilmaydi. Ular faqat quyidagi hollarda uchinchi shaxsga berilishi mumkin:</p><ul><li>toʻlovni amalga oshirish uchun — toʻlov tizimiga (faqat toʻlov uchun zarur maʼlumot);</li><li>qonunda belgilangan hollarda — vakolatli davlat organlarining yozma talabi boʻyicha;</li><li>sizning roziligingiz bilan.</li></ul><h2>5. Saqlash muddati</h2><p>Maʼlumotlar hisobingiz ochiq turgan vaqt davomida saqlanadi. Hisob oʻchirilgach, shaxsga doir maʼlumotlar va yuklangan fayllar oʻchiriladi. Toʻlovlar haqidagi yozuvlar hisob-kitob va qonun talablari uchun belgilangan muddatgacha saqlanishi mumkin. Zahira nusxalardan maʼlumotlar ularning navbatdagi yangilanishida oʻchadi.</p><h2>6. Himoya</h2><ul><li>Sayt bilan aloqa shifrlangan (HTTPS) ulanish orqali boʻladi.</li><li>Parollar ochiq holda saqlanmaydi — faqat qaytarib boʻlmaydigan koʻrinishda (xesh).</li><li>Maʼlumotlarga faqat vakolatli xodimlar, ish uchun zarur boʻlganda kira oladi.</li><li>Maʼlumotlar yoʻqolmasligi uchun muntazam zahira nusxa olinadi.</li></ul><h2>7. Cookie fayllari</h2><p>Sayt hisobingizga kirib turishingiz, tanlagan tilni eslab qolish va xavfsizlik uchun zarur cookie fayllaridan foydalanadi. Reklama va boshqa saytlarda kuzatish uchun cookie ishlatilmaydi. Brauzerda cookie'ni oʻchirsangiz, hisobga kirish ishlamaydi.</p><h2>8. Sizning huquqlaringiz</h2><ul><li>oʻzingiz haqingizdagi maʼlumotlarni koʻrish va nusxasini olish;</li><li>notoʻgʻri maʼlumotni tuzatish — buning koʻp qismi «Sozlamalar»da oʻzingiz qila olasiz;</li><li>hisobingizni va maʼlumotlaringizni oʻchirishni soʻrash;</li><li>maʼlumotlarni ishlashga bergan roziligingizni qaytarib olish (bu holda xizmatdan foydalanish toʻxtaydi).</li></ul><p>Buning uchun «Yordam xizmati» orqali yozing — soʻrovingiz 30 kun ichida koʻrib chiqiladi.</p><h2>9. Siyosat oʻzgarishi</h2><p>Siyosat yangilanishi mumkin. Yangi tahriri shu sahifada eʼlon qilinadi; muhim oʻzgarishlar haqida foydalanuvchilarga alohida xabar beriladi.</p><h2>10. Aloqa</h2><p>Shaxsga doir maʼlumotlar boʻyicha savollar boʻlsa — Saytdagi «Yordam xizmati» orqali yoki «Biz haqimizda» sahifasidagi manzillar boʻyicha murojaat qiling.</p>"
 
-#: jobs/preview.py:35 jobs/views.py:2503 jobs/views.py:2513 jobs/views.py:2533
+#: jobs/preview.py:35 jobs/views.py:2542 jobs/views.py:2552 jobs/views.py:2572
 msgid "Натижа ҳали тайёр эмас"
 msgstr "Natija hali tayyor emas"
 
@@ -1106,7 +1107,7 @@ msgid "Нотўғри файл"
 msgstr "Notoʻgʻri fayl"
 
 #: jobs/preview.py:55 jobs/services.py:950 jobs/views.py:1534
-#: jobs/views.py:2516
+#: jobs/views.py:2555
 msgid "Файл топилмади"
 msgstr "Fayl topilmadi"
 
@@ -1297,7 +1298,8 @@ msgid "Устки ёзув"
 msgstr "Ustki yozuv"
 
 #: jobs/site.py:49 jobs/site.py:66 jobs/site.py:77 jobs/site.py:85
-#: jobs/site.py:100 texnazor/templates/texnazor/mark.html:136
+#: jobs/site.py:100 jobs/templates/jobs/bozor_form.html:31
+#: texnazor/templates/texnazor/mark.html:136
 msgid "Сарлавҳа"
 msgstr "Sarlavha"
 
@@ -1316,7 +1318,9 @@ msgid "1-бўлим номи"
 msgstr "1-boʻlim nomi"
 
 #: jobs/site.py:52 accounts/templates/accounts/_auth.html:111
-#: jobs/templates/jobs/job.html:174 jobs/templates/jobs/job.html:1748
+#: jobs/templates/jobs/_bridge.html:6 jobs/templates/jobs/_site_header.html:7
+#: jobs/templates/jobs/_site_header.html:48 jobs/templates/jobs/job.html:174
+#: jobs/templates/jobs/job.html:1750 jobs/templates/jobs/shablon_detail.html:53
 msgid "Нархлаш"
 msgstr "Narxlash"
 
@@ -1422,7 +1426,7 @@ msgstr "Tayyor Excel fayl: narxlar, rangli holatlar, yigʻma smeta va «LOG» li
 #: jobs/site.py:75 jobs/site.py:76
 #: accounts/templates/accounts/twofa_setup.html:3
 #: jobs/templates/jobs/_site_footer.html:11
-#: jobs/templates/jobs/_site_header.html:30
+#: jobs/templates/jobs/_site_header.html:29
 msgid "Хавфсизлик"
 msgstr "Xavfsizlik"
 
@@ -1463,8 +1467,8 @@ msgid "Паролдан ташқари телефондаги илова код�
 msgstr "Paroldan tashqari telefondagi ilova kodi. Hamma amallar jurnalga yoziladi."
 
 #: jobs/site.py:83 jobs/site.py:84 jobs/templates/jobs/_site_footer.html:11
-#: jobs/templates/jobs/_site_header.html:12
-#: jobs/templates/jobs/_site_header.html:35
+#: jobs/templates/jobs/_site_header.html:30
+#: jobs/templates/jobs/_site_header.html:62
 msgid "Саволлар"
 msgstr "Savollar"
 
@@ -1546,7 +1550,7 @@ msgstr "Aloqa sarlavhasi"
 msgid "Ташкилотингиз учун савол ёки таклиф бўлса, биз билан боғланинг"
 msgstr "Tashkilotingiz uchun savol yoki taklif boʻlsa, biz bilan bogʻlaning"
 
-#: jobs/site.py:224
+#: jobs/site.py:226
 msgid "Умумий дарслар"
 msgstr "Umumiy darslar"
 
@@ -1554,24 +1558,24 @@ msgstr "Umumiy darslar"
 msgid "ўхшаш"
 msgstr "oʻxshash"
 
-#: jobs/templatetags/narx.py:92 jobs/templatetags/narx.py:489 jobs/views.py:57
+#: jobs/templatetags/narx.py:92 jobs/templatetags/narx.py:492 jobs/views.py:57
 #: jobs/views.py:66
 msgid "ШАБҲАЛИ"
 msgstr "SHABHALI"
 
-#: jobs/templatetags/narx.py:93 jobs/templates/jobs/job.html:441
+#: jobs/templatetags/narx.py:93 jobs/templates/jobs/job.html:442
 msgid "бирлик бошқа"
 msgstr "birlik boshqa"
 
-#: jobs/templatetags/narx.py:95 jobs/templatetags/narx.py:479
+#: jobs/templatetags/narx.py:95 jobs/templatetags/narx.py:482
 msgid "нархсиз"
 msgstr "narxsiz"
 
-#: jobs/templatetags/narx.py:96 jobs/templatetags/narx.py:471
+#: jobs/templatetags/narx.py:96 jobs/templatetags/narx.py:474
 msgid "БАЗА"
 msgstr "BAZA"
 
-#: jobs/templatetags/narx.py:105 jobs/templatetags/narx.py:473
+#: jobs/templatetags/narx.py:105 jobs/templatetags/narx.py:476
 msgid "иш сарлавҳаси"
 msgstr "ish sarlavhasi"
 
@@ -1590,7 +1594,7 @@ msgid ""
 msgstr ""
 "Mashinist ish haqi mashina-soat narxi ichida bor — alohida qoʻshilsa, ikki marta hisoblanadi. Shuning uchun 0 (RES'da ham 0)."
 
-#: jobs/templatetags/narx.py:111 jobs/templatetags/narx.py:428
+#: jobs/templatetags/narx.py:111 jobs/templatetags/narx.py:431
 msgid "RES'да 0"
 msgstr "RES'da 0"
 
@@ -1600,7 +1604,7 @@ msgid ""
 msgstr ""
 "RES faylida bu resursning narxi 0 — shu olindi. Notoʻgʻri boʻlsa, narxni qoʻlda yozing."
 
-#: jobs/templatetags/narx.py:113 jobs/templatetags/narx.py:481
+#: jobs/templatetags/narx.py:113 jobs/templatetags/narx.py:484
 msgid "нол қоидаси"
 msgstr "nol qoidasi"
 
@@ -1626,142 +1630,143 @@ msgid "Материал"
 msgstr "Material"
 
 #: jobs/templatetags/narx.py:147 jobs/views.py:77 texnazor/ofyorta.py:26
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:801
-#: jobs/templates/jobs/job.html:804 jobs/templates/jobs/job.html:831
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:803
+#: jobs/templates/jobs/job.html:806 jobs/templates/jobs/job.html:833
 msgid "Кабель"
 msgstr "Kabel"
 
 #: jobs/templatetags/narx.py:147 jobs/views.py:77
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:801
-#: jobs/templates/jobs/job.html:804 jobs/templates/jobs/job.html:831
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:803
+#: jobs/templates/jobs/job.html:806 jobs/templates/jobs/job.html:833
 msgid "Ускуна"
 msgstr "Uskuna"
 
-#: jobs/templatetags/narx.py:287
+#: jobs/templatetags/narx.py:290
 msgid "{0:.1f} с"
 msgstr "{0:.1f} s"
 
-#: jobs/templatetags/narx.py:290
+#: jobs/templatetags/narx.py:293
 msgid "{0} с"
 msgstr "{0} s"
 
-#: jobs/templatetags/narx.py:293
+#: jobs/templatetags/narx.py:296
 msgid "{0} дақ {1} с"
 msgstr "{0} daq {1} s"
 
-#: jobs/templatetags/narx.py:293
+#: jobs/templatetags/narx.py:296
 msgid "{0} дақ"
 msgstr "{0} daq"
 
-#: jobs/templatetags/narx.py:295
+#: jobs/templatetags/narx.py:298
 msgid "{0} соат {1} дақ"
 msgstr "{0} soat {1} daq"
 
-#: jobs/templatetags/narx.py:295
+#: jobs/templatetags/narx.py:298
 msgid "{0} соат"
 msgstr "{0} soat"
 
-#: jobs/templatetags/narx.py:309
+#: jobs/templatetags/narx.py:312
 msgid ""
 "<button type=\"button\" class=\"help-q {}\" data-help=\"{}\" title=\"{}: бу нима дегани?\" aria-label=\"{}: бу нима дегани?\">?</button>"
 msgstr ""
 "<button type=\"button\" class=\"help-q {}\" data-help=\"{}\" title=\"{}: bu nima degani?\" aria-label=\"{}: bu nima degani?\">?</button>"
 
-#: jobs/templatetags/narx.py:332
+#: jobs/templatetags/narx.py:335
 msgid "Папка, архив ёки файлларни юклаш"
 msgstr "Papka, arxiv yoki fayllarni yuklash"
 
-#: jobs/templatetags/narx.py:333 texnazor/templates/texnazor/acts.html:227
+#: jobs/templatetags/narx.py:336 texnazor/templates/texnazor/acts.html:227
 msgid "Текшириш"
 msgstr "Tekshirish"
 
-#: jobs/templatetags/narx.py:333
+#: jobs/templatetags/narx.py:336
 msgid "Қайси локал қайси ресурс билан ҳисобланишини кўриш"
 msgstr "Qaysi lokal qaysi resurs bilan hisoblanishini koʻrish"
 
-#: jobs/templatetags/narx.py:334
+#: jobs/templatetags/narx.py:337
 msgid "Тўғирлаш"
 msgstr "Toʻgʻirlash"
 
-#: jobs/templatetags/narx.py:334
+#: jobs/templatetags/narx.py:337
 msgid "Ҳисоблангач: нархланмаган қаторлар, кабель/ускуна, сводка фоизлари"
 msgstr "Hisoblangach: narxlanmagan qatorlar, kabel/uskuna, svodka foizlari"
 
-#: jobs/templatetags/narx.py:335 billing/gate.py:83
-#: jobs/templates/jobs/job.html:2570 texnazor/templates/texnazor/acts.html:48
+#: jobs/templatetags/narx.py:338 billing/gate.py:83
+#: jobs/templates/jobs/job.html:2572 jobs/templates/jobs/shablon_detail.html:36
+#: texnazor/templates/texnazor/acts.html:48
 msgid "Юклаб олиш"
 msgstr "Yuklab olish"
 
-#: jobs/templatetags/narx.py:335
+#: jobs/templatetags/narx.py:338
 msgid "Тайёр Excel ёки ZIP"
 msgstr "Tayyor Excel yoki ZIP"
 
-#: jobs/templatetags/narx.py:423
+#: jobs/templatetags/narx.py:426
 msgid "<div class=\"xl-sub\">ресурсда: {0} ({1})</div>"
 msgstr "<div class=\"xl-sub\">resursda: {0} ({1})</div>"
 
-#: jobs/templatetags/narx.py:435 jobs/templates/jobs/_bulk_price.html:77
+#: jobs/templatetags/narx.py:438 jobs/templates/jobs/_bulk_price.html:77
 #: jobs/templates/jobs/_sheet_viewer.html:34
 msgid "нарх"
 msgstr "narx"
 
-#: jobs/templatetags/narx.py:436
+#: jobs/templatetags/narx.py:439
 msgid ""
 "<div class=\"flex items-center justify-end gap-1\"><input type=\"text\" inputmode=\"decimal\" class=\"g-input\" data-row=\"{0}\" autocomplete=\"off\" placeholder=\"{1}\" title=\"Нарх ёзинг ва Enter · Ctrl+Enter — белгиланган ҳамма қаторларга\">"
 msgstr ""
 "<div class=\"flex items-center justify-end gap-1\"><input type=\"text\" inputmode=\"decimal\" class=\"g-input\" data-row=\"{0}\" autocomplete=\"off\" placeholder=\"{1}\" title=\"Narx yozing va Enter · Ctrl+Enter — belgilangan hamma qatorlarga\">"
 
-#: jobs/templatetags/narx.py:438
+#: jobs/templatetags/narx.py:441
 msgid ""
 "<button type=\"button\" class=\"g-accept\" data-row=\"{0}\" title=\"Таклифни қабул қилиш: {1}\">{2}</button>"
 msgstr ""
 "<button type=\"button\" class=\"g-accept\" data-row=\"{0}\" title=\"Taklifni qabul qilish: {1}\">{2}</button>"
 
-#: jobs/templatetags/narx.py:441 jobs/templatetags/narx.py:446
+#: jobs/templatetags/narx.py:444 jobs/templatetags/narx.py:449
 msgid " · таклиф {0}"
 msgstr " · taklif {0}"
 
-#: jobs/templatetags/narx.py:444
+#: jobs/templatetags/narx.py:447
 msgid ""
 "<span>{0}</span><button type=\"button\" class=\"g-clear\" data-row=\"{1}\" title=\"Қўлда нархни бекор қилиш\">×</button><div class=\"xl-sub text-sky-700\">қўлда"
 msgstr ""
 "<span>{0}</span><button type=\"button\" class=\"g-clear\" data-row=\"{1}\" title=\"Qoʻlda narxni bekor qilish\">×</button><div class=\"xl-sub text-sky-700\">qoʻlda"
 
-#: jobs/templatetags/narx.py:451
+#: jobs/templatetags/narx.py:454
 msgid "<div class=\"xl-sub\">таклиф {0}</div>"
 msgstr "<div class=\"xl-sub\">taklif {0}</div>"
 
-#: jobs/templatetags/narx.py:461
+#: jobs/templatetags/narx.py:464
 msgid "<span class=\"xl-mark\" title=\"Қўлда ўзгартирилган (асли {0})\">{1}</span>"
 msgstr ""
 "<span class=\"xl-mark\" title=\"Qoʻlda oʻzgartirilgan (asli {0})\">{1}</span>"
 
-#: jobs/templatetags/narx.py:463 jobs/views.py:1852
+#: jobs/templatetags/narx.py:466 jobs/views.py:1853
 msgid "ресурс файлида шу бўлимда"
 msgstr "resurs faylida shu boʻlimda"
 
-#: jobs/templatetags/narx.py:464
+#: jobs/templatetags/narx.py:467
 msgid "<span class=\"xl-sugg\" title=\"Таклиф: {0}\">{1}?</span>"
 msgstr "<span class=\"xl-sugg\" title=\"Taklif: {0}\">{1}?</span>"
 
-#: jobs/templatetags/narx.py:469 jobs/templates/jobs/batch.html:255
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templatetags/narx.py:472 jobs/templates/jobs/batch.html:255
+#: jobs/templates/jobs/job.html:1241
 msgid "қўлда"
 msgstr "qoʻlda"
 
-#: jobs/templatetags/narx.py:469
+#: jobs/templatetags/narx.py:472
 msgid "асли: {0}"
 msgstr "asli: {0}"
 
-#: jobs/templatetags/narx.py:475
+#: jobs/templatetags/narx.py:478
 msgid "тозаланди"
 msgstr "tozalandi"
 
-#: jobs/templatetags/narx.py:483
+#: jobs/templatetags/narx.py:486
 msgid "{0} · қўлда"
 msgstr "{0} · qoʻlda"
 
-#: jobs/templatetags/narx.py:485
+#: jobs/templatetags/narx.py:488
 msgid "аниқ"
 msgstr "aniq"
 
@@ -2167,8 +2172,8 @@ msgstr "qator tanlanmagan"
 msgid "нарх рақам бўлиши керак: «{0}»"
 msgstr "narx raqam boʻlishi kerak: «{0}»"
 
-#: jobs/views.py:819 jobs/views.py:1831 jobs/views.py:1954 jobs/views.py:2008
-#: jobs/views.py:2189 jobs/views.py:2310 jobs/views.py:2388 jobs/views.py:2397
+#: jobs/views.py:819 jobs/views.py:1832 jobs/views.py:1956 jobs/views.py:2010
+#: jobs/views.py:2228 jobs/views.py:2349 jobs/views.py:2427 jobs/views.py:2436
 #: texnazor/views.py:368 texnazor/views.py:397 texnazor/views.py:616
 #: texnazor/views_acts.py:214 texnazor/views_acts.py:237
 msgid "нотўғри сўров"
@@ -2183,7 +2188,7 @@ msgstr "narx yozilmagan"
 #: jobs/templates/jobs/_picker_pair.html:10
 #: jobs/templates/jobs/_picker_row.html:36
 #: jobs/templates/jobs/_tree_node.html:31 jobs/templates/jobs/batch.html:209
-#: jobs/templates/jobs/job.html:490
+#: jobs/templates/jobs/job.html:492
 #: texnazor/templates/texnazor/my_setup.html:25
 msgid "Локал"
 msgstr "Lokal"
@@ -2193,7 +2198,7 @@ msgstr "Lokal"
 #: jobs/templates/jobs/_picker_pair.html:35
 #: jobs/templates/jobs/_picker_row.html:36
 #: jobs/templates/jobs/_tree_node.html:32 jobs/templates/jobs/batch.html:209
-#: jobs/templates/jobs/job.html:493 jobs/templates/jobs/tender.html:184
+#: jobs/templates/jobs/job.html:495 jobs/templates/jobs/tender.html:184
 #: jobs/templates/jobs/tender.html:199 jobs/templates/jobs/tender.html:258
 #: jobs/templates/jobs/tender.html:295
 msgid "Ресурс"
@@ -2205,7 +2210,7 @@ msgstr "Resurs"
 msgid "Ўтказиш"
 msgstr "Oʻtkazish"
 
-#: jobs/views.py:865 jobs/templates/jobs/job.html:1687
+#: jobs/views.py:865 jobs/templates/jobs/job.html:1689
 msgid "Ном"
 msgstr "Nom"
 
@@ -2216,7 +2221,7 @@ msgstr ""
 "Ish yoki resurs nomi (matn). Masalan: «Sheben fraktsii 20-40 mm». Shu nom boʻyicha RES'dan narx qidiriladi."
 
 #: jobs/views.py:867 jobs/templates/jobs/job.html:302
-#: jobs/templates/jobs/job.html:1687 jobs/templates/jobs/landing.html:250
+#: jobs/templates/jobs/job.html:1689 jobs/templates/jobs/landing.html:252
 #: texnazor/templates/texnazor/_panel.html:43
 #: texnazor/templates/texnazor/_panel.html:53
 msgid "Бирлик"
@@ -2328,7 +2333,7 @@ msgid "Нархланади"
 msgstr "Narxlanadi"
 
 #: jobs/views.py:923 jobs/templates/jobs/_grid_head.html:7
-#: jobs/templates/jobs/job.html:774
+#: jobs/templates/jobs/job.html:776
 msgid "{0} та қатор"
 msgstr "{0} ta qator"
 
@@ -2473,244 +2478,443 @@ msgid ""
 msgstr ""
 "«Qoʻlda» usuli: yana {0} ta listning turini belgilang (Lokal / Resurs / Oʻtkazish)."
 
-#: jobs/views.py:1827
+#: jobs/views.py:1828
 msgid "смета тайёр эмас"
 msgstr "smeta tayyor emas"
 
-#: jobs/views.py:1898
+#: jobs/views.py:1900
 msgid "Ресурс файлида топилмаганлар"
 msgstr "Resurs faylida topilmaganlar"
 
-#: jobs/views.py:1899
+#: jobs/views.py:1901
 msgid "аниқ мос ресурс йўқ — нархни қўлда киритинг"
 msgstr "aniq mos resurs yoʻq — narxni qoʻlda kiriting"
 
-#: jobs/views.py:1900
+#: jobs/views.py:1902
 msgid "RES бўлимидан ташқари"
 msgstr "RES boʻlimidan tashqari"
 
-#: jobs/views.py:1901
+#: jobs/views.py:1903
 msgid "Иш сарлавҳалари ва машинистлар"
 msgstr "Ish sarlavhalari va mashinistlar"
 
-#: jobs/views.py:1902
+#: jobs/views.py:1904
 msgid "суммага кирмайди (0)"
 msgstr "summaga kirmaydi (0)"
 
-#: jobs/views.py:1948
+#: jobs/views.py:1950
 msgid "Устунни фақат Smart режимдаги натижада ўзгартириш мумкин"
 msgstr "Ustunni faqat Smart rejimdagi natijada oʻzgartirish mumkin"
 
-#: jobs/views.py:1956
+#: jobs/views.py:1958
 msgid "нотўғри устун: {0}"
 msgstr "notoʻgʻri ustun: {0}"
 
-#: jobs/views.py:1960
+#: jobs/views.py:1962
 msgid "бундай қатор йўқ: {0}"
 msgstr "bunday qator yoʻq: {0}"
 
-#: jobs/views.py:2002
+#: jobs/views.py:2004
 msgid "Нархни фақат Smart режимдаги натижада ўзгартириш мумкин"
 msgstr "Narxni faqat Smart rejimdagi natijada oʻzgartirish mumkin"
 
-#: jobs/views.py:2012 jobs/views.py:2193
+#: jobs/views.py:2014 jobs/views.py:2232
 msgid "нотўғри сўров: {0}"
 msgstr "notoʻgʻri soʻrov: {0}"
 
-#: jobs/views.py:2019
+#: jobs/views.py:2021
 msgid "нарх рақам бўлиши керак (масалан 4 600 000)"
 msgstr "narx raqam boʻlishi kerak (masalan 4 600 000)"
 
-#: jobs/views.py:2108
+#: jobs/views.py:2147
 msgid "аввал ўзингиз ёзган нарх"
 msgstr "avval oʻzingiz yozgan narx"
 
-#: jobs/views.py:2183
+#: jobs/views.py:2222
 msgid "Фақат Smart режимдаги натижада"
 msgstr "Faqat Smart rejimdagi natijada"
 
-#: jobs/views.py:2261 jobs/templates/jobs/job.html:262
+#: jobs/views.py:2300 jobs/templates/jobs/job.html:262
 msgid "Топилмаганлар"
 msgstr "Topilmaganlar"
 
-#: jobs/views.py:2262 jobs/templates/jobs/dashboard.html:147
+#: jobs/views.py:2301 jobs/templates/jobs/dashboard.html:147
 msgid "тайёр"
 msgstr "tayyor"
 
-#: jobs/views.py:2262 jobs/templates/jobs/_work_badge.html:15
+#: jobs/views.py:2301 jobs/templates/jobs/_work_badge.html:15
 msgid "{0} та нархланмаган"
 msgstr "{0} ta narxlanmagan"
 
-#: jobs/views.py:2263 jobs/templates/jobs/job.html:206
-#: jobs/templates/jobs/job.html:489 jobs/templates/jobs/job.html:791
-#: jobs/templates/jobs/job.html:856 texnazor/templates/texnazor/acts.html:23
+#: jobs/views.py:2302 jobs/templates/jobs/job.html:206
+#: jobs/templates/jobs/job.html:491 jobs/templates/jobs/job.html:793
+#: jobs/templates/jobs/job.html:858 texnazor/templates/texnazor/acts.html:23
 #: texnazor/templates/texnazor/acts.html:30
 msgid "Жадвал"
 msgstr "Jadval"
 
-#: jobs/views.py:2265 jobs/templates/jobs/job.html:793
+#: jobs/views.py:2304 jobs/templates/jobs/job.html:795
 msgid "текширилди"
 msgstr "tekshirildi"
 
-#: jobs/views.py:2265 jobs/templates/jobs/job.html:1500
+#: jobs/views.py:2304 jobs/templates/jobs/job.html:1502
 msgid "{0} та кабель/ускуна таклифи"
 msgstr "{0} ta kabel/uskuna taklifi"
 
-#: jobs/views.py:2266
+#: jobs/views.py:2305
 msgid "жадвални кўриш"
 msgstr "jadvalni koʻrish"
 
-#: jobs/views.py:2267 jobs/templates/jobs/job.html:1506
+#: jobs/views.py:2306 jobs/templates/jobs/job.html:1508
 msgid "Сводка ва фоизлар"
 msgstr "Svodka va foizlar"
 
-#: jobs/views.py:2268
+#: jobs/views.py:2307
 msgid "фоизлар, юклаб олиш"
 msgstr "foizlar, yuklab olish"
 
-#: jobs/views.py:2303
+#: jobs/views.py:2342
 msgid "Устунлар фақат Smart режимда"
 msgstr "Ustunlar faqat Smart rejimda"
 
-#: jobs/views.py:2317
+#: jobs/views.py:2356
 msgid "{0} устунидан кейин қўшиб бўлмайди"
 msgstr "{0} ustunidan keyin qoʻshib boʻlmaydi"
 
-#: jobs/views.py:2328
+#: jobs/views.py:2367
 msgid "нотўғри амал ёки устун: {0} {1}"
 msgstr "notoʻgʻri amal yoki ustun: {0} {1}"
 
-#: jobs/views.py:2368
+#: jobs/views.py:2407
 msgid "Қайта нархлаш тасдиқланмади"
 msgstr "Qayta narxlash tasdiqlanmadi"
 
-#: jobs/views.py:2373
+#: jobs/views.py:2412
 msgid "«{0}» — қўлда ўзгаришлар бекор қилинди, смета бошидан нархланяпти"
 msgstr "«{0}» — qoʻlda oʻzgarishlar bekor qilindi, smeta boshidan narxlanyapti"
 
-#: jobs/views.py:2384
+#: jobs/views.py:2423
 msgid "Фоизлар фақат Smart режимда"
 msgstr "Foizlar faqat Smart rejimda"
 
-#: jobs/views.py:2431
+#: jobs/views.py:2470
 msgid "Миқдори йўқ — сумма 0 бўлиб қолди"
 msgstr "Miqdori yoʻq — summa 0 boʻlib qoldi"
 
-#: jobs/views.py:2432
+#: jobs/views.py:2471
 msgid ""
 "Бу қаторларда нарх топилди, лекин миқдор («Кол-во») катаги бўш ёки унда сон эмас, матн турибди. Сумма = миқдор × нарх бўлгани учун 0 чиқди ва смета жамига кирмади."
 msgstr ""
 "Bu qatorlarda narx topildi, lekin miqdor («Kol-vo») katagi boʻsh yoki unda son emas, matn turibdi. Summa = miqdor × narx boʻlgani uchun 0 chiqdi va smeta jamiga kirmadi."
 
-#: jobs/views.py:2434
+#: jobs/views.py:2473
 msgid ""
 "Локал файлда шу қаторнинг миқдорини текширинг (одатда F — «по проектным данным»). Миқдор бошқа устунда бўлса — объект саҳифасида «Листлар тури» → «тузатиш» орқали устунларни кўрсатинг ва қайта нархланг. Қатор изоҳ ёки ортиқча бўлса — эътибор бермасангиз ҳам бўлади."
 msgstr ""
 "Lokal faylda shu qatorning miqdorini tekshiring (odatda F — «po proyektnim dannim»). Miqdor boshqa ustunda boʻlsa — obʼyekt sahifasida «Listlar turi» → «tuzatish» orqali ustunlarni koʻrsating va qayta narxlang. Qator izoh yoki ortiqcha boʻlsa — eʼtibor bermasangiz ham boʻladi."
 
-#: jobs/views.py:2437
+#: jobs/views.py:2476
 msgid "Сумма нотўғри ҳисобланди"
 msgstr "Summa notoʻgʻri hisoblandi"
 
-#: jobs/views.py:2438
+#: jobs/views.py:2477
 msgid "Сумма (H) миқдор × нархга тенг чиқмади."
 msgstr "Summa (H) miqdor × narxga teng chiqmadi."
 
-#: jobs/views.py:2439
+#: jobs/views.py:2478
 msgid ""
 "Одатда миқдор устуни нотўғри аниқланганда бўлади: объект саҳифасида устунларни текширинг ва қайта нархланг."
 msgstr ""
 "Odatda miqdor ustuni notoʻgʻri aniqlanganda boʻladi: obʼyekt sahifasida ustunlarni tekshiring va qayta narxlang."
 
-#: jobs/views.py:2440
+#: jobs/views.py:2479
 msgid "Сумма I–M устунига тушмади"
 msgstr "Summa I–M ustuniga tushmadi"
 
-#: jobs/views.py:2441
+#: jobs/views.py:2480
 msgid ""
 "Сумма иш ҳақи, машина, материал… устунларидан бирига ўтмади — жамида кўринмайди."
 msgstr ""
 "Summa ish haqi, mashina, material… ustunlaridan biriga oʻtmadi — jamida koʻrinmaydi."
 
-#: jobs/views.py:2442
+#: jobs/views.py:2481
 msgid "Қаторни белгиланг ва пастки панелдан тўғри устунни танланг."
 msgstr "Qatorni belgilang va pastki paneldan toʻgʻri ustunni tanlang."
 
-#: jobs/views.py:2443
+#: jobs/views.py:2482
 msgid "Смета маълумоти устидан ёзилди"
 msgstr "Smeta maʼlumoti ustidan yozildi"
 
-#: jobs/views.py:2444
+#: jobs/views.py:2483
 msgid ""
 "Нарх ёки сумма локалнинг номи, бирлиги ёки миқдори турган устунга ёзилиб қолди."
 msgstr ""
 "Narx yoki summa lokalning nomi, birligi yoki miqdori turgan ustunga yozilib qoldi."
 
-#: jobs/views.py:2445
+#: jobs/views.py:2484
 msgid ""
 "Локал устунлари нотўғри аниқланган: объект саҳифасида устунларни кўрсатинг ва қайта нархланг."
 msgstr ""
 "Lokal ustunlari notoʻgʻri aniqlangan: obʼyekt sahifasida ustunlarni koʻrsating va qayta narxlang."
 
-#: jobs/views.py:2446
+#: jobs/views.py:2485
 msgid "RES'даги нархлар 0"
 msgstr "RES'dagi narxlar 0"
 
-#: jobs/views.py:2447
+#: jobs/views.py:2486
 msgid ""
 "Ресурс файлида топилган нархларнинг деярли ҳаммаси 0 — RES нархланмаган бўлса керак."
 msgstr ""
 "Resurs faylida topilgan narxlarning deyarli hammasi 0 — RES narxlanmagan boʻlsa kerak."
 
-#: jobs/views.py:2448
+#: jobs/views.py:2487
 msgid "Нархланган RES файлини юкланг ёки RES'нинг нарх устунини текширинг."
 msgstr "Narxlangan RES faylini yuklang yoki RES'ning narx ustunini tekshiring."
 
-#: jobs/views.py:2449
+#: jobs/views.py:2488
 msgid "Жами сумма 0"
 msgstr "Jami summa 0"
 
-#: jobs/views.py:2450
+#: jobs/views.py:2489
 msgid "Нархлар топилди, лекин смета жами 0 чиқди."
 msgstr "Narxlar topildi, lekin smeta jami 0 chiqdi."
 
-#: jobs/views.py:2451
+#: jobs/views.py:2490
 msgid ""
 "Миқдор ёки сумма устуни нотўғри аниқланган — объект саҳифасида устунларни текширинг."
 msgstr ""
 "Miqdor yoki summa ustuni notoʻgʻri aniqlangan — obʼyekt sahifasida ustunlarni tekshiring."
 
-#: jobs/views.py:2452
+#: jobs/views.py:2491
 msgid "Бошқа муаммолар"
 msgstr "Boshqa muammolar"
 
-#: jobs/views.py:2452
+#: jobs/views.py:2491
 msgid "Натижа текширувидан ўтмади."
 msgstr "Natija tekshiruvidan oʻtmadi."
 
-#: jobs/views.py:2452
+#: jobs/views.py:2491
 msgid "Қаторни очиб текширинг."
 msgstr "Qatorni ochib tekshiring."
 
-#: jobs/views.py:2478 jobs/templates/jobs/job.html:2570
+#: jobs/views.py:2517 jobs/templates/jobs/job.html:2572
 msgid "Нархланган смета"
 msgstr "Narxlangan smeta"
 
-#: jobs/views.py:2479
+#: jobs/views.py:2518
 msgid "Юкланган локал"
 msgstr "Yuklangan lokal"
 
-#: jobs/views.py:2480
+#: jobs/views.py:2519
 msgid "Ресурс файли"
 msgstr "Resurs fayli"
 
-#: jobs/views.py:2530 jobs/views_ofyorta.py:177
+#: jobs/views.py:2569 jobs/views_ofyorta.py:177
 msgid "Тендер жадваллари ўчирилган"
 msgstr "Tender jadvallari oʻchirilgan"
 
-#: jobs/views.py:2613
+#: jobs/views.py:2652
 msgid "Созламалар сақланди."
 msgstr "Sozlamalar saqlandi."
+
+#: jobs/views_bozor.py:29 jobs/templates/jobs/bozor_detail.html:24
+msgid "Мутахассис"
+msgstr "Mutaxassis"
+
+#: jobs/views_bozor.py:29
+msgid "Буюртма"
+msgstr "Buyurtma"
+
+#: jobs/views_bozor.py:33 jobs/templates/jobs/bozor_list.html:14
+msgid "Мен хизмат кўрсатаман"
+msgstr "Men xizmat koʻrsataman"
+
+#: jobs/views_bozor.py:33 jobs/templates/jobs/bozor_list.html:13
+msgid "Менга мутахассис керак"
+msgstr "Menga mutaxassis kerak"
+
+#: jobs/views_bozor.py:42
+msgid "бугун"
+msgstr "bugun"
+
+#: jobs/views_bozor.py:44
+msgid "кеча"
+msgstr "kecha"
+
+#: jobs/views_bozor.py:46
+msgid "{0} кун олдин"
+msgstr "{0} kun oldin"
+
+#: jobs/views_bozor.py:51
+msgid "Смета ва нархлаш"
+msgstr "Smeta va narxlash"
+
+#: jobs/views_bozor.py:51
+msgid "Ижро ҳужжатлари (Ф-2, Ф-3, АКТ)"
+msgstr "Ijro hujjatlari (F-2, F-3, AKT)"
+
+#: jobs/views_bozor.py:52
+msgid "Ҳажм ҳисоби ва чизма"
+msgstr "Hajm hisobi va chizma"
+
+#: jobs/views_bozor.py:52
+msgid "Техназор ва экспертиза"
+msgstr "Texnazor va ekspertiza"
+
+#: jobs/views_bozor.py:53
+msgid "Бухгалтерия ва ҳисобот"
+msgstr "Buxgalteriya va hisobot"
+
+#: jobs/views_bozor.py:53
+msgid "Бошқа"
+msgstr "Boshqa"
+
+#: jobs/views_bozor.py:57
+msgid "Тошкент шаҳри"
+msgstr "Toshkent shahri"
+
+#: jobs/views_bozor.py:57
+msgid "Тошкент вилояти"
+msgstr "Toshkent viloyati"
+
+#: jobs/views_bozor.py:57
+msgid "Андижон вилояти"
+msgstr "Andijon viloyati"
+
+#: jobs/views_bozor.py:58
+msgid "Бухоро вилояти"
+msgstr "Buxoro viloyati"
+
+#: jobs/views_bozor.py:58
+msgid "Жиззах вилояти"
+msgstr "Jizzax viloyati"
+
+#: jobs/views_bozor.py:58
+msgid "Қашқадарё вилояти"
+msgstr "Qashqadaryo viloyati"
+
+#: jobs/views_bozor.py:59
+msgid "Навоий вилояти"
+msgstr "Navoiy viloyati"
+
+#: jobs/views_bozor.py:59
+msgid "Наманган вилояти"
+msgstr "Namangan viloyati"
+
+#: jobs/views_bozor.py:59
+msgid "Самарқанд вилояти"
+msgstr "Samarqand viloyati"
+
+#: jobs/views_bozor.py:60
+msgid "Сурхондарё вилояти"
+msgstr "Surxondaryo viloyati"
+
+#: jobs/views_bozor.py:60
+msgid "Сирдарё вилояти"
+msgstr "Sirdaryo viloyati"
+
+#: jobs/views_bozor.py:60
+msgid "Фарғона вилояти"
+msgstr "Fargʻona viloyati"
+
+#: jobs/views_bozor.py:61
+msgid "Хоразм вилояти"
+msgstr "Xorazm viloyati"
+
+#: jobs/views_bozor.py:61
+msgid "Қорақалпоғистон Республикаси"
+msgstr "Qoraqalpogʻiston Respublikasi"
+
+#: jobs/views_bozor.py:65
+msgid "Эълон турини танланг."
+msgstr "Eʼlon turini tanlang."
+
+#: jobs/views_bozor.py:65
+msgid "Хизмат турини танланг."
+msgstr "Xizmat turini tanlang."
+
+#: jobs/views_bozor.py:66
+msgid "Сарлавҳа камида 8 ҳарф бўлсин."
+msgstr "Sarlavha kamida 8 harf boʻlsin."
+
+#: jobs/views_bozor.py:67
+msgid ""
+"Тавсифни батафсилроқ ёзинг (камида 30 ҳарф): нима қиласиз, тажрибангиз, шартлар."
+msgstr ""
+"Tavsifni batafsilroq yozing (kamida 30 harf): nima qilasiz, tajribangiz, shartlar."
+
+#: jobs/views_bozor.py:68
+msgid "Вилоят нотўғри."
+msgstr "Viloyat notoʻgʻri."
+
+#: jobs/views_bozor.py:68
+msgid "Телефон ёки Telegram'дан бирини ёзинг."
+msgstr "Telefon yoki Telegram'dan birini yozing."
+
+#: jobs/views_bozor.py:69
+msgid "Телефон +998 XX XXX XX XX кўринишида бўлсин."
+msgstr "Telefon +998 XX XXX XX XX koʻrinishida boʻlsin."
+
+#: jobs/views_bozor.py:70
+msgid "Telegram номи нотўғри (масалан: @smetachi_uz)."
+msgstr "Telegram nomi notoʻgʻri (masalan: @smetachi_uz)."
+
+#: jobs/views_bozor.py:71
+msgid "Матнда ҳавола бўлмасин — алоқа учун телефон ва Telegram майдонлари бор."
+msgstr "Matnda havola boʻlmasin — aloqa uchun telefon va Telegram maydonlari bor."
+
+#: jobs/views_bozor.py:72
+msgid "«Бошқа» танланган — қандай хизмат эканини ёзинг (масалан: геодезия)."
+msgstr "«Boshqa» tanlangan — qanday xizmat ekanini yozing (masalan: geodeziya)."
+
+#: jobs/views_bozor.py:73
+msgid ""
+"Сизда «Хизмат кўрсатаман» эълони бор. Битта одам — {0} та: ҳамма хизматларингизни ўша эълонга ёзинг."
+msgstr ""
+"Sizda «Xizmat koʻrsataman» eʼloni bor. Bitta odam — {0} ta: hamma xizmatlaringizni oʻsha eʼlonga yozing."
+
+#: jobs/views_bozor.py:74
+msgid "Бир вақтда кўпи билан {0} та «Керак» эълони. Эскисини ёпинг ёки ўзгартиринг."
+msgstr ""
+"Bir vaqtda koʻpi bilan {0} ta «Kerak» eʼloni. Eskisini yoping yoki oʻzgartiring."
+
+#: jobs/views_bozor.py:75
+msgid "Бугун жуда кўп эълон юбордингиз — эртага уриниб кўринг."
+msgstr "Bugun juda koʻp eʼlon yubordingiz — ertaga urinib koʻring."
+
+#: jobs/views_bozor.py:135
+msgid "масофадан"
+msgstr "masofadan"
+
+#: jobs/views_bozor.py:145
+msgid ""
+"Қурилиш хизматлари: смета тузиш, Ф-2, Ф-3, М-29, АКТ, ҳажм ҳисоби, техназор — мутахассис топинг ёки хизматингизни таклиф қилинг."
+msgstr ""
+"Qurilish xizmatlari: smeta tuzish, F-2, F-3, M-29, AKT, hajm hisobi, texnazor — mutaxassis toping yoki xizmatingizni taklif qiling."
+
+#: jobs/views_bozor.py:253
+msgid "Эълон юборилди. Админ текшириб чиққач сайтда кўринади."
+msgstr "Eʼlon yuborildi. Admin tekshirib chiqqach saytda koʻrinadi."
+
+#: jobs/views_bozor.py:279
+msgid "Эълон ёпилди."
+msgstr "Eʼlon yopildi."
+
+#: jobs/views_bozor.py:284
+msgid "Эълон яна {0} кунга узайтирилди."
+msgstr "Eʼlon yana {0} kunga uzaytirildi."
+
+#: jobs/views_bozor.py:288
+msgid "Эълон ўчирилди."
+msgstr "Eʼlon oʻchirildi."
+
+#: jobs/views_bozor.py:294
+msgid "Эълон рўйхат бошига кўтарилди."
+msgstr "Eʼlon roʻyxat boshiga koʻtarildi."
+
+#: jobs/views_bozor.py:296
+msgid "Кейинги кўтариш: {0}."
+msgstr "Keyingi koʻtarish: {0}."
 
 #: jobs/views_katalog.py:33 texnazor/templates/texnazor/index.html:47
 msgid "Номи бўйича"
@@ -2781,6 +2985,12 @@ msgstr "Ofyorta hali tuzilmagan"
 msgid "Офёрта файли топилмади — қайта тузинг"
 msgstr "Ofyorta fayli topilmadi — qayta tuzing"
 
+#: jobs/views_prochie.py:36
+msgid ""
+"Пудрат ташкилотларининг прочие харажатлари ва зарурий фойда: ҳукумат қарори бўйича фоизлар, 2-илова моддалари ва онлайн ҳисоблагич."
+msgstr ""
+"Pudrat tashkilotlarining prochiye xarajatlari va zaruriy foyda: hukumat qarori boʻyicha foizlar, 2-ilova moddalari va onlayn hisoblagich."
+
 #: jobs/views_rassenka.py:63
 msgid ""
 "Расценкалар: иш тури бўйича меҳнат, машина ва материаллар нормаси — шифр ёки иш номи бўйича бепул қидирув. Нархланган сметалардан йиғилган."
@@ -2835,6 +3045,42 @@ msgstr "Smetalarda"
 msgid "Смета­чилар қўшадиган материаллар (нормада йўқ)"
 msgstr "Smeta­chilar qoʻshadigan materiallar (normada yoʻq)"
 
+#: jobs/views_search.py:63
+msgid ""
+"Қурилиш маълумотлари бир жойда: расценкалар, материаллар нархлари каталоги ва ҳужжат шаблонлари бўйича бепул қидирув."
+msgstr ""
+"Qurilish maʼlumotlari bir joyda: rastsenkalar, materiallar narxlari katalogi va hujjat shablonlari boʻyicha bepul qidiruv."
+
+#: jobs/views_shablon.py:41 jobs/templates/jobs/_hub.html:75
+msgid "Смета­чи"
+msgstr "Smeta­chi"
+
+#: jobs/views_shablon.py:41 jobs/templates/jobs/_hub.html:85
+msgid "ПТО"
+msgstr "PTO"
+
+#: jobs/views_shablon.py:41 accounts/templates/accounts/_auth.html:111
+#: jobs/templates/jobs/_hub.html:90 jobs/templates/jobs/_site_header.html:8
+#: jobs/templates/jobs/_site_header.html:49 jobs/templates/jobs/qidiruv.html:74
+#: jobs/templates/jobs/shablon_detail.html:50
+#: jobs/templates/jobs/shablon_list.html:56
+msgid "Техназор"
+msgstr "Texnazor"
+
+#: jobs/views_shablon.py:41 jobs/templates/jobs/_hub.html:94
+msgid "Қурувчи / фирма"
+msgstr "Quruvchi / firma"
+
+#: jobs/views_shablon.py:42 jobs/templates/jobs/_hub.html:100
+msgid "Бухгалтер"
+msgstr "Buxgalter"
+
+#: jobs/views_shablon.py:73
+msgid ""
+"Қурилиш ҳужжатлари шаблонлари: яширин ишлар далолатномаси (АКТ), Ф-2, Ф-3, М-29, ижро ҳужжатлари — Word ва Excel намуналари, тавсифи ва кўриниши билан."
+msgstr ""
+"Qurilish hujjatlari shablonlari: yashirin ishlar dalolatnomasi (AKT), F-2, F-3, M-29, ijro hujjatlari — Word va Excel namunalari, tavsifi va koʻrinishi bilan."
+
 #: jobs/views_site.py:86 jobs/views_site.py:101 jobs/views_site.py:124
 #: jobs/views_site.py:147 jobs/views_site.py:168 jobs/views_site.py:180
 #: jobs/templates/403.html:7 jobs/templates/403_csrf.html:7
@@ -2850,8 +3096,8 @@ msgstr "Bosh sahifa"
 #: jobs/views_site.py:86 jobs/views_site.py:147 jobs/views_site.py:168
 #: accounts/templates/accounts/register.html:13
 #: jobs/templates/jobs/_site_footer.html:11
-#: jobs/templates/jobs/_site_header.html:11
-#: jobs/templates/jobs/_site_header.html:34 jobs/templates/jobs/blog.html:10
+#: jobs/templates/jobs/_site_header.html:21
+#: jobs/templates/jobs/_site_header.html:59 jobs/templates/jobs/blog.html:10
 #: jobs/templates/jobs/blog_category.html:9
 #: jobs/templates/jobs/blog_post.html:9
 msgid "Блог"
@@ -2865,9 +3111,10 @@ msgstr ""
 
 #: jobs/views_site.py:101 jobs/views_site.py:124
 #: accounts/templates/accounts/register.html:12
+#: jobs/templates/jobs/_hub.html:85 jobs/templates/jobs/_hub.html:90
 #: jobs/templates/jobs/_site_footer.html:11
-#: jobs/templates/jobs/_site_header.html:10
-#: jobs/templates/jobs/_site_header.html:33 jobs/templates/jobs/blog.html:16
+#: jobs/templates/jobs/_site_header.html:20
+#: jobs/templates/jobs/_site_header.html:58 jobs/templates/jobs/blog.html:16
 #: jobs/templates/jobs/blog_video.html:8 jobs/templates/jobs/guide.html:11
 #: jobs/templates/jobs/help.html:8 jobs/templates/jobs/help.html:29
 msgid "Видео қўлланма"
@@ -2888,7 +3135,8 @@ msgid "{0}: mhisobot мақолалари ({1} та)."
 msgstr "{0}: mhisobot maqolalari ({1} ta)."
 
 #: jobs/views_site.py:180 jobs/templates/jobs/_site_footer.html:12
-#: jobs/templates/jobs/_site_header.html:13 jobs/templates/jobs/about.html:32
+#: jobs/templates/jobs/_site_header.html:31
+#: jobs/templates/jobs/_site_header.html:63 jobs/templates/jobs/about.html:32
 msgid "Биз ҳақимизда"
 msgstr "Biz haqimizda"
 
@@ -2902,9 +3150,10 @@ msgid ""
 msgstr ""
 "mhisobot.uz maxfiylik siyosati: qanday maʼlumot yigʻiladi, nima uchun ishlatiladi va qanday himoya qilinadi."
 
-#: jobs/views_tender.py:35 jobs/templates/jobs/_project_body.html:110
-#: jobs/templates/jobs/batch.html:55 jobs/templates/jobs/batch.html:130
-#: jobs/templates/jobs/job.html:80 jobs/templates/jobs/tender.html:35
+#: jobs/views_tender.py:35 jobs/templates/jobs/_hub.html:99
+#: jobs/templates/jobs/_project_body.html:110 jobs/templates/jobs/batch.html:55
+#: jobs/templates/jobs/batch.html:130 jobs/templates/jobs/job.html:80
+#: jobs/templates/jobs/tender.html:35
 msgid "Объект таҳлили"
 msgstr "Obʼyekt tahlili"
 
@@ -3099,7 +3348,7 @@ msgid "Мустақил ресурс"
 msgstr "Mustaqil resurs"
 
 #: texnazor/models.py:88 jobs/templates/jobs/job.html:223
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid "Қўшимча"
 msgstr "Qoʻshimcha"
 
@@ -3357,6 +3606,7 @@ msgid "Манзил"
 msgstr "Manzil"
 
 #: texnazor/services.py:695 jobs/templates/jobs/about.html:59
+#: jobs/templates/jobs/bozor_form.html:45
 #: texnazor/templates/texnazor/_info.html:31
 msgid "Телефон"
 msgstr "Telefon"
@@ -3432,12 +3682,13 @@ msgid "Пудратчи бош ҳисобчиси"
 msgstr "Pudratchi bosh hisobchisi"
 
 #: texnazor/services.py:706 jobs/templates/jobs/_site_footer.html:9
-#: jobs/templates/jobs/landing.html:289
+#: jobs/templates/jobs/landing.html:291
 #: texnazor/templates/texnazor/_info.html:55
 msgid "Техник назорат"
 msgstr "Texnik nazorat"
 
-#: texnazor/services.py:735 texnazor/templates/texnazor/create.html:68
+#: texnazor/services.py:735 jobs/templates/jobs/bozor_detail.html:24
+#: texnazor/templates/texnazor/create.html:68
 msgid "Буюртмачи"
 msgstr "Buyurtmachi"
 
@@ -5003,17 +5254,13 @@ msgid "RES · база"
 msgstr "RES · baza"
 
 #: accounts/templates/accounts/_auth.html:111
-msgid "Техназор"
-msgstr "Texnazor"
-
-#: accounts/templates/accounts/_auth.html:111
 #: billing/templates/billing/profile.html:200
 msgid "ойма-ой"
 msgstr "oyma-oy"
 
 #: accounts/templates/accounts/_auth.html:111
 #: jobs/templates/jobs/_tree_node.html:52 jobs/templates/jobs/calc.html:46
-#: jobs/templates/jobs/job.html:491
+#: jobs/templates/jobs/job.html:493
 msgid "Натижа"
 msgstr "Natija"
 
@@ -5023,7 +5270,7 @@ msgstr "Tasdiqlash kodi: {0} — {1} daqiqa amal qiladi."
 
 #: accounts/templates/accounts/code_email.html:17
 #: jobs/templates/jobs/_brand.html:2 jobs/templates/jobs/_side.html:8
-#: jobs/templates/jobs/base.html:79
+#: jobs/templates/jobs/base.html:83
 msgid "муҳандис ҳисобот"
 msgstr "muhandis hisobot"
 
@@ -5060,9 +5307,10 @@ msgstr "Hisobga kirish"
 #: accounts/templates/accounts/login_code.html:9
 #: accounts/templates/accounts/register.html:54
 #: jobs/templates/jobs/_site_footer.html:10
-#: jobs/templates/jobs/_site_header.html:21 jobs/templates/jobs/base.html:96
-#: jobs/templates/jobs/rassenka.html:32 jobs/templates/jobs/rassenka.html:38
+#: jobs/templates/jobs/_site_header.html:41 jobs/templates/jobs/base.html:101
+#: jobs/templates/jobs/rassenka.html:32 jobs/templates/jobs/rassenka.html:39
 #: jobs/templates/jobs/rassenka_rate.html:37
+#: jobs/templates/jobs/shablon_detail.html:44
 msgid "Кириш"
 msgstr "Kirish"
 
@@ -5072,7 +5320,8 @@ msgstr "Email va parolingizni kiriting."
 
 #: accounts/templates/accounts/login.html:17
 #: accounts/templates/accounts/twofa_setup.html:13
-#: jobs/templates/jobs/calc.html:46 jobs/templates/jobs/rassenka_rate.html:75
+#: jobs/templates/jobs/bozor_list.html:74 jobs/templates/jobs/calc.html:46
+#: jobs/templates/jobs/rassenka_rate.html:75
 #: texnazor/templates/texnazor/acts.html:114
 msgid "ёки"
 msgstr "yoki"
@@ -5122,7 +5371,7 @@ msgstr "Yangi hisob"
 
 #: accounts/templates/accounts/register.html:3
 #: accounts/templates/accounts/register.html:34
-#: jobs/templates/jobs/_site_footer.html:10 jobs/templates/jobs/base.html:97
+#: jobs/templates/jobs/_site_footer.html:10 jobs/templates/jobs/base.html:102
 #: jobs/templates/jobs/rassenka.html:32
 msgid "Рўйхатдан ўтиш"
 msgstr "Roʻyxatdan oʻtish"
@@ -5156,7 +5405,7 @@ msgstr "Foydalanish shartlari"
 
 #: accounts/templates/accounts/register.html:31
 #: accounts/templates/accounts/register.html:36
-#: jobs/templates/jobs/landing.html:333
+#: jobs/templates/jobs/landing.html:335
 msgid "ва"
 msgstr "va"
 
@@ -5373,7 +5622,7 @@ msgid "Код {0} дақиқа амал қилади, 5 марта хато ки
 msgstr "Kod {0} daqiqa amal qiladi, 5 marta xato kiritilsa — bekor boʻladi."
 
 #: accounts/templates/accounts/verify_email.html:25
-#: jobs/templates/jobs/base.html:116
+#: jobs/templates/jobs/base.html:121
 #: texnazor/templates/texnazor/_confirm2.html:5
 msgid "Тасдиқлаш"
 msgstr "Tasdiqlash"
@@ -5483,7 +5732,7 @@ msgstr ""
 "Xato yozib olindi — administrator koʻradi. Bir ozdan keyin qayta urinib koʻring. Yuklangan fayllaringiz saqlangan."
 
 #: jobs/templates/jobs/_blog_cta.html:1 jobs/templates/jobs/_side.html:7
-#: jobs/templates/jobs/base.html:78
+#: jobs/templates/jobs/base.html:82
 msgid "mhisobot — муҳандис ҳисобот"
 msgstr "mhisobot — muhandis hisobot"
 
@@ -5494,32 +5743,84 @@ msgstr ""
 "Lokal smetani resurs narxlari bilan bir necha soniyada narxlang: har bir narx izohli, taxminiy narx yozilmaydi."
 
 #: jobs/templates/jobs/_blog_cta.html:4
-#: jobs/templates/jobs/_site_header.html:19
+#: jobs/templates/jobs/_site_header.html:39
 #: jobs/templates/jobs/dashboard.html:51 jobs/templates/jobs/dashboard.html:129
 #: jobs/templates/jobs/index.html:5 jobs/templates/jobs/landing.html:186
-#: jobs/templates/jobs/landing.html:347
+#: jobs/templates/jobs/landing.html:189 jobs/templates/jobs/landing.html:349
 msgid "Смета юклаш"
 msgstr "Smeta yuklash"
 
 #: jobs/templates/jobs/_blog_cta.html:5
-#: jobs/templates/jobs/_site_header.html:22
-#: jobs/templates/jobs/_site_header.html:36
-#: jobs/templates/jobs/landing.html:189 jobs/templates/jobs/landing.html:349
+#: jobs/templates/jobs/_site_header.html:42
+#: jobs/templates/jobs/_site_header.html:64
+#: jobs/templates/jobs/landing.html:351
 msgid "Ҳисоб очиш"
 msgstr "Hisob ochish"
 
-#: jobs/templates/jobs/_blog_cta.html:5 jobs/templates/jobs/landing.html:189
-#: jobs/templates/jobs/landing.html:349
+#: jobs/templates/jobs/_blog_cta.html:5 jobs/templates/jobs/landing.html:351
 msgid "Тизимга кириш"
 msgstr "Tizimga kirish"
 
-#: jobs/templates/jobs/_blog_cta.html:6 jobs/templates/jobs/base.html:95
+#: jobs/templates/jobs/_blog_cta.html:6
+#: jobs/templates/jobs/_site_header.html:24
+#: jobs/templates/jobs/_site_header.html:59 jobs/templates/jobs/base.html:100
 msgid "Тизим ҳақида"
 msgstr "Tizim haqida"
+
+#: jobs/templates/jobs/_bozor_card.html:6
+msgid "нархи келишилади"
+msgstr "narxi kelishiladi"
+
+#: jobs/templates/jobs/_bozor_card.html:8
+msgid "· масофадан ҳам"
+msgstr "· masofadan ham"
+
+#: jobs/templates/jobs/_bozor_card.html:10
+#: jobs/templates/jobs/bozor_detail.html:26
+msgid "сайт орқали {0} та иш"
+msgstr "sayt orqali {0} ta ish"
+
+#: jobs/templates/jobs/_bozor_card.html:10
+msgid "Батафсил →"
+msgstr "Batafsil →"
 
 #: jobs/templates/jobs/_brand.html:1
 msgid "mhisobot — муҳандис ҳисобот, бош саҳифа"
 msgstr "mhisobot — muhandis hisobot, bosh sahifa"
+
+#: jobs/templates/jobs/_bridge.html:1
+msgid "Восита"
+msgstr "Vosita"
+
+#: jobs/templates/jobs/_bridge.html:3
+msgid "Сметангизни завод нархлари билан солиштиринг."
+msgstr "Smetangizni zavod narxlari bilan solishtiring."
+
+#: jobs/templates/jobs/_bridge.html:3
+msgid ""
+"Битта-битта қидирманг — сметани юкланг, mhisobot ҳамма ресурсларни ўзи нархлайди."
+msgstr ""
+"Bitta-bitta qidirmang — smetani yuklang, mhisobot hamma resurslarni oʻzi narxlaydi."
+
+#: jobs/templates/jobs/_bridge.html:4
+msgid "Прочие ва фойдани қўлда ҳисобламанг."
+msgstr "Prochiye va foydani qoʻlda hisoblamang."
+
+#: jobs/templates/jobs/_bridge.html:4
+msgid ""
+"Локал сметани юкланг — mhisobot ресурсларни нархлайди ва йиғма сметани ўзи чиқаради."
+msgstr ""
+"Lokal smetani yuklang — mhisobot resurslarni narxlaydi va yigʻma smetani oʻzi chiqaradi."
+
+#: jobs/templates/jobs/_bridge.html:5
+msgid "Сметангиздаги ҳамма расценкаларни бирданига нархланг."
+msgstr "Smetangizdagi hamma rastsenkalarni birdaniga narxlang."
+
+#: jobs/templates/jobs/_bridge.html:5
+msgid ""
+"Локал сметани юкланг — ресурслар бир неча дақиқада нархланади, йиғма смета ўзи чиқади."
+msgstr ""
+"Lokal smetani yuklang — resurslar bir necha daqiqada narxlanadi, yigʻma smeta oʻzi chiqadi."
 
 #: jobs/templates/jobs/_build_scene.html:4
 msgid "Қурилиш: майдон текисланади, йўл қурилади, бино тикланади"
@@ -5575,8 +5876,10 @@ msgstr "Yigʻish"
 #: jobs/templates/jobs/_picker.html:37
 #: jobs/templates/jobs/_project_body.html:151
 #: jobs/templates/jobs/_rassenka_results.html:11
-#: jobs/templates/jobs/blog.html:27 jobs/templates/jobs/dashboard.html:230
-#: jobs/templates/jobs/job.html:280 jobs/templates/jobs/job.html:898
+#: jobs/templates/jobs/blog.html:27 jobs/templates/jobs/bozor_list.html:27
+#: jobs/templates/jobs/bozor_list.html:50
+#: jobs/templates/jobs/dashboard.html:230 jobs/templates/jobs/job.html:280
+#: jobs/templates/jobs/job.html:900 jobs/templates/jobs/shablon_list.html:27
 #: texnazor/templates/texnazor/_panel.html:30
 #: texnazor/templates/texnazor/acts.html:161
 #: texnazor/templates/texnazor/index.html:39
@@ -5611,7 +5914,7 @@ msgstr "Bir necha smetada"
 msgid "ресурс номидан қидириш"
 msgstr "resurs nomidan qidirish"
 
-#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:382
 msgid "та белгиланди"
 msgstr "ta belgilandi"
 
@@ -5619,16 +5922,16 @@ msgstr "ta belgilandi"
 msgid "Белгиланган ҳамма ресурсларга бир хил нарх — улар учраган ҳамма сметага"
 msgstr "Belgilangan hamma resurslarga bir xil narx — ular uchragan hamma smetaga"
 
-#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:362
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:363
+#: jobs/templates/jobs/job.html:382
 msgid "нарх, масалан 26 800"
 msgstr "narx, masalan 26 800"
 
-#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:382
 msgid "Белгиланганларга нарх"
 msgstr "Belgilanganlarga narx"
 
-#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:382
 msgid "Нархни қўйиш"
 msgstr "Narxni qoʻyish"
 
@@ -5638,7 +5941,7 @@ msgid ""
 msgstr ""
 "Belgilanganlar ichida taklifi borlariga — har bir qatorga oʻz smetasining RES narxi"
 
-#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:36 jobs/templates/jobs/job.html:382
 msgid "Таклифни қабул қилиш"
 msgstr "Taklifni qabul qilish"
 
@@ -5670,7 +5973,7 @@ msgid "Ёзилган нархларни қўйиш"
 msgstr "Yozilgan narxlarni qoʻyish"
 
 #: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/_side.html:8
-#: jobs/templates/jobs/_video_btn.html:5
+#: jobs/templates/jobs/_video_btn.html:5 jobs/templates/jobs/bozor_my.html:24
 #: texnazor/templates/texnazor/acts.html:15
 #: texnazor/templates/texnazor/acts.html:90
 #: texnazor/templates/texnazor/acts.html:318
@@ -5757,7 +6060,7 @@ msgid ""
 msgstr ""
 "Narxini oʻngdagi katakka yozing — u uchragan hamma smetaga qoʻyiladi. Yoki belgilab, keyinga qoldiring."
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:382
 msgid "Кўринганларнинг ҳаммаси"
 msgstr "Koʻringanlarning hammasi"
 
@@ -5766,7 +6069,7 @@ msgid "Ресурс номи · шифри"
 msgstr "Resurs nomi · shifri"
 
 #: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:320
-#: jobs/templates/jobs/job.html:381 jobs/templates/jobs/job.html:1463
+#: jobs/templates/jobs/job.html:382 jobs/templates/jobs/job.html:1465
 #: texnazor/templates/texnazor/_panel.html:34
 msgid "Ед. изм."
 msgstr "Yed. izm."
@@ -5776,7 +6079,7 @@ msgid "Қаерда учради"
 msgstr "Qayerda uchradi"
 
 #: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/batch.html:209
-#: jobs/templates/jobs/calc.html:63 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/calc.html:63 jobs/templates/jobs/job.html:382
 msgid "Тури"
 msgstr "Turi"
 
@@ -5806,9 +6109,9 @@ msgstr "Bunday resurs topilmadi."
 
 #: jobs/templates/jobs/_bulk_price.html:77
 #: jobs/templates/jobs/_sheet_viewer.html:34
-#: jobs/templates/jobs/dashboard.html:140 jobs/templates/jobs/job.html:832
-#: jobs/templates/jobs/job.html:948 jobs/templates/jobs/job.html:1239
-#: jobs/templates/jobs/job.html:1765 jobs/templates/jobs/tender.html:225
+#: jobs/templates/jobs/dashboard.html:140 jobs/templates/jobs/job.html:834
+#: jobs/templates/jobs/job.html:950 jobs/templates/jobs/job.html:1241
+#: jobs/templates/jobs/job.html:1767 jobs/templates/jobs/tender.html:225
 msgid "та"
 msgstr "ta"
 
@@ -5836,8 +6139,8 @@ msgstr "Smetadagi"
 msgid "устуни"
 msgstr "ustuni"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:1239
-#: jobs/templates/jobs/job.html:1778
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:1241
+#: jobs/templates/jobs/job.html:1780
 msgid "таклиф"
 msgstr "taklif"
 
@@ -5858,12 +6161,12 @@ msgid "Таклиф йўқ — нархни ўнгдаги катакка ёзи
 msgstr "Taklif yoʻq — narxni oʻngdagi katakka yozing"
 
 #: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:105
-#: jobs/templates/jobs/job.html:320 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:320 jobs/templates/jobs/job.html:382
 #: texnazor/templates/texnazor/choose.html:100
 msgid "Қатор"
 msgstr "Qator"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:382
 #: texnazor/templates/texnazor/_panel.html:34
 #: texnazor/templates/texnazor/_panel.html:42
 #: texnazor/templates/texnazor/_panel.html:53
@@ -5871,7 +6174,7 @@ msgstr "Qator"
 msgid "Excel'даги қатор рақами"
 msgstr "Excel'dagi qator raqami"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:382
 msgid "№ п.п."
 msgstr "№ p.p."
 
@@ -5885,14 +6188,14 @@ msgstr "№ p.p."
 msgid "Шифр"
 msgstr "Shifr"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:381
-#: jobs/templates/jobs/job.html:1463 jobs/templates/jobs/rassenka_rate.html:49
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:382
+#: jobs/templates/jobs/job.html:1465 jobs/templates/jobs/rassenka_rate.html:49
 #: texnazor/templates/texnazor/_panel.html:34
 msgid "Наименование работ и затрат"
 msgstr "Naimenovaniye rabot i zatrat"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:381
-#: jobs/templates/jobs/job.html:1463
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:382
+#: jobs/templates/jobs/job.html:1465
 msgid "Кол-во"
 msgstr "Kol-vo"
 
@@ -5912,8 +6215,8 @@ msgstr "RES'dagi yaqin resurs narxi"
 msgid "Шу сметадаги ҳамма қатор"
 msgstr "Shu smetadagi hamma qator"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:431
-#: jobs/templates/jobs/job.html:525 jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:432
+#: jobs/templates/jobs/job.html:527 jobs/templates/jobs/job.html:2349
 msgid "та қатор"
 msgstr "ta qator"
 
@@ -5941,12 +6244,17 @@ msgstr "ta smetada ·"
 msgid "та қаторга нарх қўйилади"
 msgstr "ta qatorga narx qoʻyiladi"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:450
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:451
 msgid "Бирлик бошқа — нарх бошқа бирлик учун"
 msgstr "Birlik boshqa — narx boshqa birlik uchun"
 
 #: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:354
-#: jobs/templates/jobs/job.html:452 jobs/templates/jobs/job.html:474
+#: jobs/templates/jobs/job.html:453 jobs/templates/jobs/job.html:457
+msgid "каталог"
+msgstr "katalog"
+
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:354
+#: jobs/templates/jobs/job.html:453 jobs/templates/jobs/job.html:476
 msgid "Номлар ўхшашлиги"
 msgstr "Nomlar oʻxshashligi"
 
@@ -5986,7 +6294,7 @@ msgstr "smeta ·"
 #: jobs/templates/jobs/_project_live.html:4
 #: jobs/templates/jobs/_sheet_viewer.html:34
 #: jobs/templates/jobs/_work_list.html:20 jobs/templates/jobs/job.html:66
-#: jobs/templates/jobs/job.html:856 texnazor/templates/texnazor/choose.html:87
+#: jobs/templates/jobs/job.html:858 texnazor/templates/texnazor/choose.html:87
 #: texnazor/templates/texnazor/loading.html:93
 #: texnazor/templates/texnazor/mark.html:168
 msgid "қатор"
@@ -6001,7 +6309,7 @@ msgstr "qator)"
 msgid "Ёзилди:"
 msgstr "Yozildi:"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:525
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:527
 #: texnazor/templates/texnazor/choose.html:90
 msgid "та ресурс"
 msgstr "ta resurs"
@@ -6054,7 +6362,7 @@ msgstr "Yoʻq"
 msgid "қизил"
 msgstr "qizil"
 
-#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:513
+#: jobs/templates/jobs/_bulk_price.html:77 jobs/templates/jobs/job.html:515
 msgid "сариқ"
 msgstr "sariq"
 
@@ -6204,7 +6512,8 @@ msgstr ""
 #: jobs/templates/jobs/blog.html:6 jobs/templates/jobs/blog_category.html:5
 #: jobs/templates/jobs/blog_post.html:5 jobs/templates/jobs/blog_video.html:5
 #: jobs/templates/jobs/guide.html:7 jobs/templates/jobs/privacy.html:10
-#: jobs/templates/jobs/rassenka_rate.html:13 jobs/templates/jobs/terms.html:10
+#: jobs/templates/jobs/rassenka_rate.html:13
+#: jobs/templates/jobs/shablon_detail.html:14 jobs/templates/jobs/terms.html:10
 msgid "Йўл"
 msgstr "Yoʻl"
 
@@ -6248,7 +6557,7 @@ msgstr "Ha, davom etish"
 
 #: jobs/templates/jobs/_dialog.html:5 jobs/templates/jobs/_project_body.html:40
 #: jobs/templates/jobs/batch.html:14 jobs/templates/jobs/batch.html:33
-#: jobs/templates/jobs/batch.html:97 jobs/templates/jobs/job.html:1475
+#: jobs/templates/jobs/batch.html:97 jobs/templates/jobs/job.html:1477
 msgid "Номини ўзгартириш"
 msgstr "Nomini oʻzgartirish"
 
@@ -6362,7 +6671,7 @@ msgid ""
 msgstr ""
 "<button type=\"button\" class=\"tour-x rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:text-slate-700\">Keyinroq</button>"
 
-#: jobs/templates/jobs/_guide.html:7
+#: jobs/templates/jobs/_guide.html:7 jobs/templates/jobs/bozor_list.html:73
 msgid "Кейинги →"
 msgstr "Keyingi →"
 
@@ -6398,6 +6707,196 @@ msgid ""
 msgstr ""
 "\" class=\"mt-2 inline-block text-xs font-medium text-violet-700 hover:underline\">Hamma holatlar va ogohlantirishlar →</a>"
 
+#: jobs/templates/jobs/_hub.html:34
+msgid "Мен —"
+msgstr "Men —"
+
+#: jobs/templates/jobs/_hub.html:3
+msgid "Бепул маълумот"
+msgstr "Bepul maʼlumot"
+
+#: jobs/templates/jobs/_hub.html:3
+msgid "Расценка, нарх ёки шаблон керакми?"
+msgstr "Rastsenka, narx yoki shablon kerakmi?"
+
+#: jobs/templates/jobs/_hub.html:49
+msgid "Масалан: стяжка, цемент М400, яширин ишлар далолатномаси…"
+msgstr "Masalan: styajka, sement M400, yashirin ishlar dalolatnomasi…"
+
+#: jobs/templates/jobs/_hub.html:49 jobs/templates/jobs/_site_header.html:15
+msgid "Ҳамма базадан қидириш"
+msgstr "Hamma bazadan qidirish"
+
+#: jobs/templates/jobs/_hub.html:49 jobs/templates/jobs/bozor_list.html:19
+#: jobs/templates/jobs/qidiruv.html:37 jobs/templates/jobs/shablon_list.html:18
+msgid "Топиш"
+msgstr "Topish"
+
+#: jobs/templates/jobs/_hub.html:57 jobs/templates/jobs/_hub.html:82
+#: jobs/templates/jobs/_hub.html:89 jobs/templates/jobs/_site_header.html:10
+#: jobs/templates/jobs/_site_header.html:51 jobs/templates/jobs/qidiruv.html:51
+#: jobs/templates/jobs/rassenka.html:11
+#: jobs/templates/jobs/rassenka_rate.html:14
+msgid "Расценкалар"
+msgstr "Rastsenkalar"
+
+#: jobs/templates/jobs/_hub.html:58 jobs/templates/jobs/_hub.html:66
+#: jobs/templates/jobs/_katalog_results.html:17
+#: jobs/templates/jobs/_katalog_results.html:26
+#: jobs/templates/jobs/_rassenka_results.html:10
+#: jobs/templates/jobs/qidiruv.html:51 jobs/templates/jobs/qidiruv.html:58
+#: jobs/templates/jobs/qidiruv.html:65
+#: jobs/templates/jobs/rassenka_rate.html:60
+#: texnazor/templates/texnazor/acts.html:90
+msgid "{0} та"
+msgstr "{0} ta"
+
+#: jobs/templates/jobs/_hub.html:58
+msgid "тўлиб бормоқда"
+msgstr "toʻlib bormoqda"
+
+#: jobs/templates/jobs/_hub.html:58
+msgid "Шифр бўйича иш таркиби: меҳнат, машина, материал нормаси"
+msgstr "Shifr boʻyicha ish tarkibi: mehnat, mashina, material normasi"
+
+#: jobs/templates/jobs/_hub.html:61 jobs/templates/jobs/_hub.html:83
+#: jobs/templates/jobs/_hub.html:94 jobs/templates/jobs/_hub.html:104
+#: jobs/templates/jobs/qidiruv.html:58
+msgid "Материаллар нархи"
+msgstr "Materiallar narxi"
+
+#: jobs/templates/jobs/_hub.html:62
+#: jobs/templates/jobs/_katalog_results.html:40
+msgid "{0} та маҳсулот"
+msgstr "{0} ta mahsulot"
+
+#: jobs/templates/jobs/_hub.html:62 jobs/templates/jobs/_hub.html:66
+msgid "тез орада"
+msgstr "tez orada"
+
+#: jobs/templates/jobs/_hub.html:62
+msgid "Завод нархлари — вилоят ва чорак бўйича"
+msgstr "Zavod narxlari — viloyat va chorak boʻyicha"
+
+#: jobs/templates/jobs/_hub.html:63
+msgid "· {0}-чорак"
+msgstr "· {0}-chorak"
+
+#: jobs/templates/jobs/_hub.html:65 jobs/templates/jobs/_site_header.html:12
+#: jobs/templates/jobs/_site_header.html:53 jobs/templates/jobs/qidiruv.html:65
+#: jobs/templates/jobs/shablon_detail.html:17
+msgid "Шаблонлар"
+msgstr "Shablonlar"
+
+#: jobs/templates/jobs/_hub.html:66
+msgid "АКТ, Ф-2, Ф-3, М-29, ижро ҳужжатлари — Word ва Excel"
+msgstr "AKT, F-2, F-3, M-29, ijro hujjatlari — Word va Excel"
+
+#: jobs/templates/jobs/_hub.html:69 jobs/templates/jobs/_site_header.html:54
+msgid "Прочие затраты"
+msgstr "Prochiye zatrati"
+
+#: jobs/templates/jobs/_hub.html:70
+msgid "ВМҚ № 583"
+msgstr "VMQ № 583"
+
+#: jobs/templates/jobs/_hub.html:70
+msgid "Фоизлар, моддалар ва ҳисоблагич — ҳукумат қарори матни бўйича"
+msgstr "Foizlar, moddalar va hisoblagich — hukumat qarori matni boʻyicha"
+
+#: jobs/templates/jobs/_hub.html:73 jobs/templates/jobs/_site_header.html:14
+msgid "Хизматлар"
+msgstr "Xizmatlar"
+
+#: jobs/templates/jobs/_hub.html:74
+msgid "{0} та эълон"
+msgstr "{0} ta eʼlon"
+
+#: jobs/templates/jobs/_hub.html:74
+#: jobs/templates/jobs/_katalog_results.html:80
+msgid "янги"
+msgstr "yangi"
+
+#: jobs/templates/jobs/_hub.html:74
+msgid "Смета, Ф-2, АКТ, ведомость — мутахассис топинг ёки хизмат таклиф қилинг"
+msgstr "Smeta, F-2, AKT, vedomost — mutaxassis toping yoki xizmat taklif qiling"
+
+#: jobs/templates/jobs/_hub.html:75
+msgid "Ким учун"
+msgstr "Kim uchun"
+
+#: jobs/templates/jobs/_hub.html:81
+msgid "Сметани нархлаш"
+msgstr "Smetani narxlash"
+
+#: jobs/templates/jobs/_hub.html:81
+msgid "— бир неча дақиқада"
+msgstr "— bir necha daqiqada"
+
+#: jobs/templates/jobs/_hub.html:84
+msgid "Смета­чи учун шаблонлар"
+msgstr "Smeta­chi uchun shablonlar"
+
+#: jobs/templates/jobs/_hub.html:87
+msgid "Ф-2 / Ф-3"
+msgstr "F-2 / F-3"
+
+#: jobs/templates/jobs/_hub.html:87
+msgid "— офёртадан ўзи"
+msgstr "— ofyortadan oʻzi"
+
+#: jobs/templates/jobs/_hub.html:88
+msgid "АКТ ва ижро ҳужжатлари"
+msgstr "AKT va ijro hujjatlari"
+
+#: jobs/templates/jobs/_hub.html:92 billing/templates/billing/profile.html:168
+msgid "Техназор объектлари"
+msgstr "Texnazor obʼyektlari"
+
+#: jobs/templates/jobs/_hub.html:92
+msgid "— ҳажм ва далолатнома"
+msgstr "— hajm va dalolatnoma"
+
+#: jobs/templates/jobs/_hub.html:93
+msgid "Техназор учун шаблонлар"
+msgstr "Texnazor uchun shablonlar"
+
+#: jobs/templates/jobs/_hub.html:96
+msgid "Сметани текшириш"
+msgstr "Smetani tekshirish"
+
+#: jobs/templates/jobs/_hub.html:96
+msgid "— нархлар бозор билан"
+msgstr "— narxlar bozor bilan"
+
+#: jobs/templates/jobs/_hub.html:97
+msgid "Завод нархлари"
+msgstr "Zavod narxlari"
+
+#: jobs/templates/jobs/_hub.html:98
+msgid "Ҳужжат шаблонлари"
+msgstr "Hujjat shablonlari"
+
+#: jobs/templates/jobs/_hub.html:100
+msgid "Мутахассис топиш"
+msgstr "Mutaxassis topish"
+
+#: jobs/templates/jobs/_hub.html:100
+msgid "— смета, Ф-2, АКТ"
+msgstr "— smeta, F-2, AKT"
+
+#: jobs/templates/jobs/_hub.html:102
+msgid "Ф-2 жамлари"
+msgstr "F-2 jamlari"
+
+#: jobs/templates/jobs/_hub.html:102
+msgid "— Техназордан"
+msgstr "— Texnazordan"
+
+#: jobs/templates/jobs/_hub.html:103
+msgid "Бухгалтерия шаблонлари"
+msgstr "Buxgalteriya shablonlari"
+
 #: jobs/templates/jobs/_katalog_results.html:3
 #: jobs/templates/jobs/_rassenka_results.html:3
 msgid "Жуда кўп қидирув бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг."
@@ -6432,14 +6931,6 @@ msgstr "· NDS bilan"
 #: jobs/templates/jobs/_katalog_results.html:15
 msgid "Чорак"
 msgstr "Chorak"
-
-#: jobs/templates/jobs/_katalog_results.html:17
-#: jobs/templates/jobs/_katalog_results.html:26
-#: jobs/templates/jobs/_rassenka_results.html:10
-#: jobs/templates/jobs/rassenka_rate.html:60
-#: texnazor/templates/texnazor/acts.html:90
-msgid "{0} та"
-msgstr "{0} ta"
 
 #: jobs/templates/jobs/_katalog_results.html:18
 msgid "{0} йил, {1}-чорак"
@@ -6502,10 +6993,6 @@ msgstr "· {0}.{1} holatiga"
 #: jobs/templates/jobs/_katalog_results.html:37
 msgid ", сўм"
 msgstr ", soʻm"
-
-#: jobs/templates/jobs/_katalog_results.html:40
-msgid "{0} та маҳсулот"
-msgstr "{0} ta mahsulot"
 
 #: jobs/templates/jobs/_katalog_results.html:40
 #: jobs/templates/jobs/_rassenka_results.html:28
@@ -6628,7 +7115,8 @@ msgstr "bitta zavod"
 #: jobs/templates/jobs/_katalog_results.html:72
 #: jobs/templates/jobs/_katalog_results.html:74
 #: jobs/templates/jobs/_plan_chip.html:25 jobs/templates/jobs/calc.html:63
-#: jobs/templates/jobs/tender.html:294 jobs/templates/jobs/tender.html:320
+#: jobs/templates/jobs/qidiruv.html:60 jobs/templates/jobs/tender.html:294
+#: jobs/templates/jobs/tender.html:320
 #: texnazor/templates/texnazor/_panel.html:12
 #: texnazor/templates/texnazor/choose.html:81
 #: billing/templates/billing/profile.html:145
@@ -6680,10 +7168,6 @@ msgstr "oʻzgarmagan"
 #: jobs/templates/jobs/_katalog_results.html:80
 msgid "{0} · {1}-чоракка"
 msgstr "{0} · {1}-chorakka"
-
-#: jobs/templates/jobs/_katalog_results.html:80
-msgid "янги"
-msgstr "yangi"
 
 #: jobs/templates/jobs/_katalog_results.html:80
 msgid "олдин йўқ эди"
@@ -6815,9 +7299,8 @@ msgstr "{0} ta qator narxsiz · narx qoʻyish →"
 msgid "Листлар ва жуфтликлар"
 msgstr "Listlar va juftliklar"
 
-#: jobs/templates/jobs/_picker.html:18 jobs/templates/jobs/_site_header.html:6
-#: jobs/templates/jobs/_site_header.html:28
-#: jobs/templates/jobs/landing.html:189
+#: jobs/templates/jobs/_picker.html:18 jobs/templates/jobs/_site_header.html:27
+#: jobs/templates/jobs/_site_header.html:61
 msgid "Қандай ишлайди"
 msgstr "Qanday ishlaydi"
 
@@ -6881,14 +7364,14 @@ msgstr "Usul yuklashdan oldin tanlanadi — bu yerda oʻzgartirish ham mumkin"
 #: jobs/templates/jobs/_picker.html:28
 #: jobs/templates/jobs/_project_body.html:71
 #: jobs/templates/jobs/_project_body.html:74 jobs/templates/jobs/index.html:160
-#: jobs/templates/jobs/job.html:794 jobs/templates/jobs/settings.html:53
+#: jobs/templates/jobs/job.html:796 jobs/templates/jobs/settings.html:53
 msgid "Автоматик"
 msgstr "Avtomatik"
 
 #: jobs/templates/jobs/_picker.html:29
 #: jobs/templates/jobs/_project_body.html:71
 #: jobs/templates/jobs/_project_body.html:75 jobs/templates/jobs/index.html:161
-#: jobs/templates/jobs/job.html:794 jobs/templates/jobs/settings.html:55
+#: jobs/templates/jobs/job.html:796 jobs/templates/jobs/settings.html:55
 msgid "Қўлда"
 msgstr "Qoʻlda"
 
@@ -6897,7 +7380,7 @@ msgid "Қидириш: локал, ресурс ёки файл номи…"
 msgstr "Qidirish: lokal, resurs yoki fayl nomi…"
 
 #: jobs/templates/jobs/_picker.html:37 jobs/templates/jobs/katalog.html:17
-#: jobs/templates/jobs/landing.html:242 jobs/templates/jobs/rassenka.html:15
+#: jobs/templates/jobs/landing.html:244 jobs/templates/jobs/rassenka.html:15
 msgid "Қидириш"
 msgstr "Qidirish"
 
@@ -6995,7 +7478,7 @@ msgid "ҳеч қайси локалга танланмаган"
 msgstr "hech qaysi lokalga tanlanmagan"
 
 #: jobs/templates/jobs/_picker.html:80 jobs/templates/jobs/_picker.html:97
-#: jobs/templates/jobs/job.html:898
+#: jobs/templates/jobs/bozor_list.html:51 jobs/templates/jobs/job.html:900
 msgid "Кўрсатиш"
 msgstr "Koʻrsatish"
 
@@ -7090,11 +7573,13 @@ msgstr "— transport, prochiye, straxovaniye, NDS"
 #: jobs/templates/jobs/_picker.html:140
 #: jobs/templates/jobs/_project_body.html:71
 #: jobs/templates/jobs/_project_body.html:215
+#: jobs/templates/jobs/bozor_detail.html:44
+#: jobs/templates/jobs/bozor_my.html:21
 msgid "Ўзгартириш"
 msgstr "Oʻzgartirish"
 
 #: jobs/templates/jobs/_picker.html:145
-#: jobs/templates/jobs/_project_body.html:220 jobs/templates/jobs/job.html:1530
+#: jobs/templates/jobs/_project_body.html:220 jobs/templates/jobs/job.html:1532
 msgid "Стандарт: {0}"
 msgstr "Standart: {0}"
 
@@ -7161,7 +7646,7 @@ msgstr "Excel koʻrinishida ochish"
 #: jobs/templates/jobs/_picker_pair.html:20
 #: jobs/templates/jobs/_picker_pair.html:51
 #: jobs/templates/jobs/_picker_row.html:8 jobs/templates/jobs/job.html:275
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Кўриш"
 msgstr "Koʻrish"
 
@@ -7508,7 +7993,7 @@ msgid "та қисм нархланади · сводка фоизлари бо�
 msgstr "ta qism narxlanadi · svodka foizlari boshlashda soʻraladi"
 
 #: jobs/templates/jobs/_project_body.html:71 jobs/templates/jobs/job.html:141
-#: jobs/templates/jobs/job.html:1715 jobs/templates/jobs/settings.html:44
+#: jobs/templates/jobs/job.html:1717 jobs/templates/jobs/settings.html:44
 msgid "Созламалар"
 msgstr "Sozlamalar"
 
@@ -7842,7 +8327,7 @@ msgstr "{0} ta list belgilanmagan"
 
 #: jobs/templates/jobs/_project_part_head.html:26
 #: jobs/templates/jobs/_work_list.html:21 jobs/templates/jobs/job.html:62
-#: jobs/templates/jobs/job.html:1542 jobs/templates/jobs/landing.html:193
+#: jobs/templates/jobs/job.html:1544 jobs/templates/jobs/landing.html:193
 msgid "Всего с НДС"
 msgstr "Vsego s NDS"
 
@@ -8095,7 +8580,7 @@ msgstr "· odatda ~"
 msgid "Смета янгиланди"
 msgstr "Smeta yangilandi"
 
-#: jobs/templates/jobs/_recalc.html:28 jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/_recalc.html:28 jobs/templates/jobs/job.html:2349
 msgid "Ўзгариш сақланмоқда"
 msgstr "Oʻzgarish saqlanmoqda"
 
@@ -8123,8 +8608,16 @@ msgstr "Narx qoʻyish"
 msgid "Фақат шу сметани юклаб олиш"
 msgstr "Faqat shu smetani yuklab olish"
 
-#: jobs/templates/jobs/_sheet_viewer.html:4 jobs/templates/jobs/job.html:948
-#: jobs/templates/jobs/job.html:1778 support/templates/support/_widget.html:78
+#: jobs/templates/jobs/_shablon_cover.html:9
+msgid "кирганларга"
+msgstr "kirganlarga"
+
+#: jobs/templates/jobs/_shablon_cover.html:9
+msgid "бепул"
+msgstr "bepul"
+
+#: jobs/templates/jobs/_sheet_viewer.html:4 jobs/templates/jobs/job.html:950
+#: jobs/templates/jobs/job.html:1780 support/templates/support/_widget.html:78
 msgid "Ёпиш (Esc)"
 msgstr "Yopish (Esc)"
 
@@ -8328,7 +8821,7 @@ msgid ""
 msgstr ""
 "<span class='tour-dot bg-emerald-500'></span> «Narxlanadi» yoki <span class='tour-dot bg-sky-500'></span> «Narx manbai» boʻlishi kerak."
 
-#: jobs/templates/jobs/_sheet_viewer.html:34 jobs/templates/jobs/job.html:807
+#: jobs/templates/jobs/_sheet_viewer.html:34 jobs/templates/jobs/job.html:809
 #: jobs/templates/jobs/mark.html:220 jobs/templates/jobs/tender.html:101
 #: texnazor/templates/texnazor/_panel.html:56
 #: billing/templates/billing/profile.html:158
@@ -8336,7 +8829,7 @@ msgid "йўқ"
 msgstr "yoʻq"
 
 #: jobs/templates/jobs/_sheet_viewer.html:34 jobs/templates/jobs/job.html:29
-#: jobs/templates/jobs/job.html:142 jobs/templates/jobs/job.html:1716
+#: jobs/templates/jobs/job.html:142 jobs/templates/jobs/job.html:1718
 msgid "лист"
 msgstr "list"
 
@@ -8358,9 +8851,9 @@ msgstr "Lokal shu listdagi narxlar bilan hisoblanadi"
 
 #: jobs/templates/jobs/_sheet_viewer.html:34
 #: jobs/templates/jobs/_work_list.html:60 jobs/templates/jobs/index.html:491
-#: jobs/templates/jobs/job.html:525 jobs/templates/jobs/job.html:648
-#: jobs/templates/jobs/job.html:948 jobs/templates/jobs/job.html:1239
-#: jobs/templates/jobs/job.html:1592 jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:527 jobs/templates/jobs/job.html:650
+#: jobs/templates/jobs/job.html:950 jobs/templates/jobs/job.html:1241
+#: jobs/templates/jobs/job.html:1594 jobs/templates/jobs/job.html:2349
 msgid "сервер хатоси ("
 msgstr "server xatosi ("
 
@@ -8397,33 +8890,33 @@ msgstr "Boʻlimlar"
 msgid "Баланс ва тариф"
 msgstr "Balans va tarif"
 
-#: jobs/templates/jobs/_side.html:26
+#: jobs/templates/jobs/_side.html:27
 msgid "Базалар"
 msgstr "Bazalar"
 
-#: jobs/templates/jobs/_side.html:29 texnazor/templates/texnazor/acts.html:110
+#: jobs/templates/jobs/_side.html:35 texnazor/templates/texnazor/acts.html:110
 #: support/templates/support/_widget.html:71
 msgid "Ёрдам"
 msgstr "Yordam"
 
-#: jobs/templates/jobs/_side.html:32 jobs/templates/jobs/_side.html:33
+#: jobs/templates/jobs/_side.html:38 jobs/templates/jobs/_side.html:39
 #: support/templates/support/_widget.html:78
 msgid "Ёрдам хизмати"
 msgstr "Yordam xizmati"
 
-#: jobs/templates/jobs/_side.html:33 support/templates/support/_widget.html:72
+#: jobs/templates/jobs/_side.html:39 support/templates/support/_widget.html:72
 msgid "Янги жавоблар"
 msgstr "Yangi javoblar"
 
-#: jobs/templates/jobs/_side.html:45
+#: jobs/templates/jobs/_side.html:51
 msgid "Чиқиш"
 msgstr "Chiqish"
 
-#: jobs/templates/jobs/_side.html:46
+#: jobs/templates/jobs/_side.html:52
 msgid "Менюни йиғиш / ёйиш"
 msgstr "Menyuni yigʻish / yoyish"
 
-#: jobs/templates/jobs/_side.html:49
+#: jobs/templates/jobs/_side.html:55
 msgid "Менюни йиғиш"
 msgstr "Menyuni yigʻish"
 
@@ -8451,34 +8944,58 @@ msgstr "Pastki havolalar"
 msgid "Махфийлик сиёсати"
 msgstr "Maxfiylik siyosati"
 
-#: jobs/templates/jobs/_site_header.html:4 jobs/templates/jobs/guide.html:18
+#: jobs/templates/jobs/_site_header.html:5 jobs/templates/jobs/guide.html:18
 msgid "Саҳифа бўлимлари"
 msgstr "Sahifa boʻlimlari"
 
-#: jobs/templates/jobs/_site_header.html:7
-#: jobs/templates/jobs/_site_header.html:29
+#: jobs/templates/jobs/_site_header.html:11
+msgid "Нархлар"
+msgstr "Narxlar"
+
+#: jobs/templates/jobs/_site_header.html:13
+msgid "Прочие"
+msgstr "Prochiye"
+
+#: jobs/templates/jobs/_site_header.html:17
+#: jobs/templates/jobs/_site_header.html:56
+msgid "Қўлланма"
+msgstr "Qoʻllanma"
+
+#: jobs/templates/jobs/_site_header.html:20
+msgid "қадамма-қадам дарслар"
+msgstr "qadamma-qadam darslar"
+
+#: jobs/templates/jobs/_site_header.html:21
+msgid "мақолалар ва янгиликлар"
+msgstr "maqolalar va yangiliklar"
+
+#: jobs/templates/jobs/_site_header.html:28
 msgid "Имкониятлар"
 msgstr "Imkoniyatlar"
 
-#: jobs/templates/jobs/_site_header.html:8
-#: jobs/templates/jobs/_site_header.html:31
-msgid "Нархлар каталоги"
-msgstr "Narxlar katalogi"
-
-#: jobs/templates/jobs/_site_header.html:9
-#: jobs/templates/jobs/_site_header.html:32
-#: jobs/templates/jobs/rassenka.html:11
-#: jobs/templates/jobs/rassenka_rate.html:14
-msgid "Расценкалар"
-msgstr "Rastsenkalar"
-
-#: jobs/templates/jobs/_site_header.html:24 jobs/templates/jobs/base.html:75
+#: jobs/templates/jobs/_site_header.html:44 jobs/templates/jobs/base.html:79
 msgid "Меню"
 msgstr "Menyu"
 
-#: jobs/templates/jobs/_site_header.html:26
+#: jobs/templates/jobs/_site_header.html:46
 msgid "Саҳифа бўлимлари (меню)"
 msgstr "Sahifa boʻlimlari (menyu)"
+
+#: jobs/templates/jobs/_site_header.html:49
+msgid "Маълумот"
+msgstr "Maʼlumot"
+
+#: jobs/templates/jobs/_site_header.html:52
+msgid "Нархлар каталоги"
+msgstr "Narxlar katalogi"
+
+#: jobs/templates/jobs/_site_header.html:55
+msgid "Хизматлар (смета, Ф-2, АКТ…)"
+msgstr "Xizmatlar (smeta, F-2, AKT…)"
+
+#: jobs/templates/jobs/_site_header.html:56
+msgid "Ҳаммасидан қидириш"
+msgstr "Hammasidan qidirish"
 
 #: jobs/templates/jobs/_tree_node.html:9 jobs/templates/jobs/_tree_node.html:10
 msgid "очиш"
@@ -8505,7 +9022,7 @@ msgid "Умумий ҳисоб файли — смета эмас, нархла�
 msgstr "Umumiy hisob fayli — smeta emas, narxlanmaydi"
 
 #: jobs/templates/jobs/_tree_node.html:33 jobs/templates/jobs/job.html:78
-#: jobs/templates/jobs/job.html:1583
+#: jobs/templates/jobs/job.html:1585
 msgid "умумий"
 msgstr "umumiy"
 
@@ -8578,6 +9095,7 @@ msgid "Тайёр — бошланг"
 msgstr "Tayyor — boshlang"
 
 #: jobs/templates/jobs/_work_list.html:13
+#: jobs/templates/jobs/bozor_detail.html:22
 msgid "Сабаби: {0}"
 msgstr "Sababi: {0}"
 
@@ -8648,8 +9166,8 @@ msgstr "Yuklangan fayllar va natijalar butunlay oʻchadi — qaytarib boʻlmaydi
 msgid "Ўчирилсинми?"
 msgstr "Oʻchirilsinmi?"
 
-#: jobs/templates/jobs/_work_list.html:33 jobs/templates/jobs/job.html:2347
-#: texnazor/templates/texnazor/acts.html:154
+#: jobs/templates/jobs/_work_list.html:33 jobs/templates/jobs/bozor_my.html:25
+#: jobs/templates/jobs/job.html:2349 texnazor/templates/texnazor/acts.html:154
 #: texnazor/templates/texnazor/acts.html:911
 #: texnazor/templates/texnazor/mark.html:122
 #: texnazor/templates/texnazor/object.html:74
@@ -8677,37 +9195,37 @@ msgstr "Loyiha ustida ishlayotganlar."
 msgid "Алоқа"
 msgstr "Aloqa"
 
-#: jobs/templates/jobs/base.html:86
+#: jobs/templates/jobs/base.html:91
 msgid "Йўриқнома: иш тартиби ва огоҳлантиришлар"
 msgstr "Yoʻriqnoma: ish tartibi va ogohlantirishlar"
 
-#: jobs/templates/jobs/base.html:87 jobs/templates/jobs/help.html:11
+#: jobs/templates/jobs/base.html:92 jobs/templates/jobs/help.html:11
 msgid "Йўриқнома"
 msgstr "Yoʻriqnoma"
 
-#: jobs/templates/jobs/base.html:105
+#: jobs/templates/jobs/base.html:110
 msgid "Текширув режими"
 msgstr "Tekshiruv rejimi"
 
-#: jobs/templates/jobs/base.html:105 jobs/templates/jobs/ofyorta.html:116
+#: jobs/templates/jobs/base.html:110 jobs/templates/jobs/ofyorta.html:116
 msgid "Бу"
 msgstr "Bu"
 
-#: jobs/templates/jobs/base.html:106
+#: jobs/templates/jobs/base.html:111
 msgid ""
 "({0}) иши — фақат кўриш ва юклаб олиш, ўзгартириб бўлмайди. Кўрганингиз журналга ёзилади."
 msgstr ""
 "({0}) ishi — faqat koʻrish va yuklab olish, oʻzgartirib boʻlmaydi. Koʻrganingiz jurnalga yoziladi."
 
-#: jobs/templates/jobs/base.html:107
+#: jobs/templates/jobs/base.html:112
 msgid "Панелга"
 msgstr "Panelga"
 
-#: jobs/templates/jobs/base.html:114
+#: jobs/templates/jobs/base.html:119
 msgid "Email тасдиқланмаган"
 msgstr "Email tasdiqlanmagan"
 
-#: jobs/templates/jobs/base.html:115
+#: jobs/templates/jobs/base.html:120
 msgid "{0} манзилини тасдиқланг — акс ҳолда паролни унутсангиз, тиклай олмайсиз."
 msgstr "{0} manzilini tasdiqlang — aks holda parolni unutsangiz, tiklay olmaysiz."
 
@@ -8799,7 +9317,7 @@ msgstr "papkaga qaytish"
 msgid "Ҳамма қисмлар · Всего с НДС"
 msgstr "Hamma qismlar · Vsego s NDS"
 
-#: jobs/templates/jobs/batch.html:119 jobs/templates/jobs/job.html:1574
+#: jobs/templates/jobs/batch.html:119 jobs/templates/jobs/job.html:1576
 msgid "{0} та қатор нархланмади"
 msgstr "{0} ta qator narxlanmadi"
 
@@ -8974,7 +9492,7 @@ msgstr "tuzatish"
 msgid "— йўқ —"
 msgstr "— yoʻq —"
 
-#: jobs/templates/jobs/batch.html:270
+#: jobs/templates/jobs/batch.html:270 jobs/templates/jobs/bozor_form.html:27
 msgid "— танланг —"
 msgstr "— tanlang —"
 
@@ -9068,7 +9586,7 @@ msgid ""
 msgstr ""
 "Tur yoki ustun oʻzgartirilgach — shu tugma bilan qayta tahlil qilinadi. Koʻrsatganingiz"
 
-#: jobs/templates/jobs/batch.html:291 jobs/templates/jobs/job.html:1551
+#: jobs/templates/jobs/batch.html:291 jobs/templates/jobs/job.html:1553
 msgid "эслаб қолинади"
 msgstr "eslab qolinadi"
 
@@ -9399,6 +9917,462 @@ msgstr "Shu boʻlimdagi boshqa videolar"
 #: jobs/templates/jobs/blog_video.html:27
 msgid "{0} марта кўрилди"
 msgstr "{0} marta koʻrildi"
+
+#: jobs/templates/jobs/bozor_detail.html:10
+msgid "Ҳамма буюртмалар"
+msgstr "Hamma buyurtmalar"
+
+#: jobs/templates/jobs/bozor_detail.html:10
+msgid "Ҳамма мутахассислар"
+msgstr "Hamma mutaxassislar"
+
+#: jobs/templates/jobs/bozor_detail.html:12
+#: jobs/templates/jobs/bozor_form.html:34
+msgid "Нархи"
+msgstr "Narxi"
+
+#: jobs/templates/jobs/bozor_detail.html:14
+msgid "келишилади"
+msgstr "kelishiladi"
+
+#: jobs/templates/jobs/bozor_detail.html:14
+msgid "Муддати"
+msgstr "Muddati"
+
+#: jobs/templates/jobs/bozor_detail.html:15
+msgid "Жойи"
+msgstr "Joyi"
+
+#: jobs/templates/jobs/bozor_detail.html:16
+msgid ", масофадан ҳам"
+msgstr ", masofadan ham"
+
+#: jobs/templates/jobs/bozor_detail.html:18
+msgid "Нима керак"
+msgstr "Nima kerak"
+
+#: jobs/templates/jobs/bozor_detail.html:18
+msgid "Нима қилади"
+msgstr "Nima qiladi"
+
+#: jobs/templates/jobs/bozor_detail.html:22
+#: jobs/templates/jobs/bozor_my.html:16
+msgid "Муддати тугаган"
+msgstr "Muddati tugagan"
+
+#: jobs/templates/jobs/bozor_detail.html:22
+#: jobs/templates/jobs/bozor_my.html:17
+msgid "Сайтда"
+msgstr "Saytda"
+
+#: jobs/templates/jobs/bozor_detail.html:22
+#: jobs/templates/jobs/bozor_my.html:17
+msgid "Рад этилган"
+msgstr "Rad etilgan"
+
+#: jobs/templates/jobs/bozor_detail.html:22
+#: jobs/templates/jobs/bozor_my.html:17
+msgid "Ёпилган"
+msgstr "Yopilgan"
+
+#: jobs/templates/jobs/bozor_detail.html:22
+msgid "— сайтда кўринмайди."
+msgstr "— saytda koʻrinmaydi."
+
+#: jobs/templates/jobs/bozor_detail.html:27
+msgid "Эълонни админ текширган"
+msgstr "Eʼlonni admin tekshirgan"
+
+#: jobs/templates/jobs/bozor_detail.html:32
+msgid "Telegram'да ёзиш"
+msgstr "Telegram'da yozish"
+
+#: jobs/templates/jobs/bozor_detail.html:34
+msgid "Телефонни кўриш"
+msgstr "Telefonni koʻrish"
+
+#: jobs/templates/jobs/bozor_detail.html:34
+msgid ""
+"Кириш керак (1 дақиқа) — телефон ва Telegram фақат рўйхатдан ўтганларга кўринади, спамдан ҳимоя."
+msgstr ""
+"Kirish kerak (1 daqiqa) — telefon va Telegram faqat roʻyxatdan oʻtganlarga koʻrinadi, spamdan himoya."
+
+#: jobs/templates/jobs/bozor_detail.html:36
+msgid "mhisobot пулни орада ушламайди — шартлар ва тўловни ўзингиз келишасиз."
+msgstr "mhisobot pulni orada ushlamaydi — shartlar va toʻlovni oʻzingiz kelishasiz."
+
+#: jobs/templates/jobs/bozor_detail.html:36
+msgid "Олдиндан тўлиқ тўламанг: аввал иш намунасини сўранг."
+msgstr "Oldindan toʻliq toʻlamang: avval ish namunasini soʻrang."
+
+#: jobs/templates/jobs/bozor_detail.html:44
+#: jobs/templates/jobs/bozor_list.html:30 jobs/templates/jobs/bozor_my.html:8
+msgid "Менинг эълонларим"
+msgstr "Mening eʼlonlarim"
+
+#: jobs/templates/jobs/bozor_detail.html:45
+msgid "Кейинги бепул кўтариш: {0}"
+msgstr "Keyingi bepul koʻtarish: {0}"
+
+#: jobs/templates/jobs/bozor_detail.html:45
+msgid "Рўйхат бошига кўтариш — бепул"
+msgstr "Roʻyxat boshiga koʻtarish — bepul"
+
+#: jobs/templates/jobs/bozor_detail.html:46
+msgid "{0} марта кўрилди · {1} киши алоқани кўрди"
+msgstr "{0} marta koʻrildi · {1} kishi aloqani koʻrdi"
+
+#: jobs/templates/jobs/bozor_detail.html:47
+msgid "Telegram гуруҳга ташлаш учун тайёр матн:"
+msgstr "Telegram guruhga tashlash uchun tayyor matn:"
+
+#: jobs/templates/jobs/bozor_detail.html:53
+msgid "Ўхшаш эълонлар"
+msgstr "Oʻxshash eʼlonlar"
+
+#: jobs/templates/jobs/bozor_detail.html:53 jobs/templates/jobs/index.html:258
+#: jobs/templates/jobs/qidiruv.html:52 jobs/templates/jobs/qidiruv.html:59
+#: jobs/templates/jobs/qidiruv.html:66
+msgid "Ҳаммаси →"
+msgstr "Hammasi →"
+
+#: jobs/templates/jobs/bozor_form.html:8 jobs/templates/jobs/bozor_my.html:8
+msgid "← Хизматлар"
+msgstr "← Xizmatlar"
+
+#: jobs/templates/jobs/bozor_form.html:9
+msgid "Эълонни ўзгартириш"
+msgstr "Eʼlonni oʻzgartirish"
+
+#: jobs/templates/jobs/bozor_form.html:9
+msgid "Эълон бериш"
+msgstr "Eʼlon berish"
+
+#: jobs/templates/jobs/bozor_form.html:9
+msgid "Қоидалар"
+msgstr "Qoidalar"
+
+#: jobs/templates/jobs/bozor_form.html:9
+msgid "Битта одам — {0} та «Хизмат кўрсатаман» эълони."
+msgstr "Bitta odam — {0} ta «Xizmat koʻrsataman» eʼloni."
+
+#: jobs/templates/jobs/bozor_form.html:13
+msgid "Ҳамма хизматларингизни (смета, Ф-2, АКТ…) битта эълонга ёзинг."
+msgstr "Hamma xizmatlaringizni (smeta, F-2, AKT…) bitta eʼlonga yozing."
+
+#: jobs/templates/jobs/bozor_form.html:13
+msgid "«Мутахассис керак» — бир вақтда {0} тагача."
+msgstr "«Mutaxassis kerak» — bir vaqtda {0} tagacha."
+
+#: jobs/templates/jobs/bozor_form.html:14
+msgid ""
+"Ҳар эълонни админ текширади. Эълон сиз танлаган муддатда туради (2–{0} кун), кейин ўзи ёпилади — узайтириш ёки ўчириш мумкин."
+msgstr ""
+"Har eʼlonni admin tekshiradi. Eʼlon siz tanlagan muddatda turadi (2–{0} kun), keyin oʻzi yopiladi — uzaytirish yoki oʻchirish mumkin."
+
+#: jobs/templates/jobs/bozor_form.html:15
+msgid "Ҳавола, реклама, бир хил эълонни қайта-қайта бериш — рад этилади."
+msgstr "Havola, reklama, bir xil eʼlonni qayta-qayta berish — rad etiladi."
+
+#: jobs/templates/jobs/bozor_form.html:15
+msgid "Телефон ва Telegram фақат рўйхатдан ўтганларга кўринади."
+msgstr "Telefon va Telegram faqat roʻyxatdan oʻtganlarga koʻrinadi."
+
+#: jobs/templates/jobs/bozor_form.html:20
+msgid "Сизда «Хизмат кўрсатаман» эълони бор"
+msgstr "Sizda «Xizmat koʻrsataman» eʼloni bor"
+
+#: jobs/templates/jobs/bozor_form.html:20
+msgid "«Керак» эълонлари чегарасига етдингиз"
+msgstr "«Kerak» eʼlonlari chegarasiga yetdingiz"
+
+#: jobs/templates/jobs/bozor_form.html:20
+msgid "янгисини эмас, ўшани тўлдиринг"
+msgstr "yangisini emas, oʻshani toʻldiring"
+
+#: jobs/templates/jobs/bozor_form.html:20
+msgid "эскисини ёпинг ёки ўзгартиринг"
+msgstr "eskisini yoping yoki oʻzgartiring"
+
+#: jobs/templates/jobs/bozor_form.html:21
+msgid "Ўзгартирсангиз, эълон яна текширишга тушади."
+msgstr "Oʻzgartirsangiz, eʼlon yana tekshirishga tushadi."
+
+#: jobs/templates/jobs/bozor_form.html:24
+#: jobs/templates/jobs/bozor_list.html:19
+msgid "Эълон тури"
+msgstr "Eʼlon turi"
+
+#: jobs/templates/jobs/bozor_form.html:27
+#: jobs/templates/jobs/bozor_list.html:45
+msgid "Хизмат тури"
+msgstr "Xizmat turi"
+
+#: jobs/templates/jobs/bozor_form.html:29
+msgid "Қандай хизмат?"
+msgstr "Qanday xizmat?"
+
+#: jobs/templates/jobs/bozor_form.html:29
+msgid "«Бошқа» танланса — ўзингиз ёзинг: масалан «Геодезия», «Электр лойиҳаси»"
+msgstr "«Boshqa» tanlansa — oʻzingiz yozing: masalan «Geodeziya», «Elektr loyihasi»"
+
+#: jobs/templates/jobs/bozor_form.html:31
+msgid "масалан: «Локал смета тузаман — Smeta.uz, ABC»"
+msgstr "masalan: «Lokal smeta tuzaman — Smeta.uz, ABC»"
+
+#: jobs/templates/jobs/bozor_form.html:33
+#: jobs/templates/jobs/shablon_detail.html:31
+msgid "Тавсиф"
+msgstr "Tavsif"
+
+#: jobs/templates/jobs/bozor_form.html:33
+msgid "нима қиласиз (ёки нима керак), тажриба, дастурлар, шартлар"
+msgstr "nima qilasiz (yoki nima kerak), tajriba, dasturlar, shartlar"
+
+#: jobs/templates/jobs/bozor_form.html:34
+msgid "масалан: «1 лист — 50 000 сўм», «келишилади»"
+msgstr "masalan: «1 list — 50 000 soʻm», «kelishiladi»"
+
+#: jobs/templates/jobs/bozor_form.html:36
+msgid "Иш муддати"
+msgstr "Ish muddati"
+
+#: jobs/templates/jobs/bozor_form.html:36
+msgid "масалан: «2–3 кун»"
+msgstr "masalan: «2–3 kun»"
+
+#: jobs/templates/jobs/bozor_form.html:40
+#: jobs/templates/jobs/bozor_list.html:38
+msgid "Вилоят"
+msgstr "Viloyat"
+
+#: jobs/templates/jobs/bozor_form.html:40
+#: jobs/templates/jobs/bozor_list.html:41
+msgid "Ҳамма вилоят"
+msgstr "Hamma viloyat"
+
+#: jobs/templates/jobs/bozor_form.html:42
+msgid "Масофадан ҳам бўлади"
+msgstr "Masofadan ham boʻladi"
+
+#: jobs/templates/jobs/bozor_form.html:46
+msgid "Эълон неча кун турсин?"
+msgstr "Eʼlon necha kun tursin?"
+
+#: jobs/templates/jobs/bozor_form.html:46
+msgid "тасдиқлангандан кейин; тугаса — узайтирасиз"
+msgstr "tasdiqlangandan keyin; tugasa — uzaytirasiz"
+
+#: jobs/templates/jobs/bozor_form.html:46
+msgid "Эълон муддати"
+msgstr "Eʼlon muddati"
+
+#: jobs/templates/jobs/bozor_form.html:51
+msgid "{0} кун"
+msgstr "{0} kun"
+
+#: jobs/templates/jobs/bozor_form.html:54
+msgid "Сақлаш ва текширишга юбориш"
+msgstr "Saqlash va tekshirishga yuborish"
+
+#: jobs/templates/jobs/bozor_form.html:54
+msgid "Текширишга юбориш"
+msgstr "Tekshirishga yuborish"
+
+#: jobs/templates/jobs/bozor_list.html:7
+msgid "Қурилиш хизматлари"
+msgstr "Qurilish xizmatlari"
+
+#: jobs/templates/jobs/bozor_list.html:13
+msgid "Нима кераклигини ёзинг — мутахассислар ўзи боғланади"
+msgstr "Nima kerakligini yozing — mutaxassislar oʻzi bogʻlanadi"
+
+#: jobs/templates/jobs/bozor_list.html:14
+msgid "Хизматингизни ёзинг — буюртмачилар сизни топади"
+msgstr "Xizmatingizni yozing — buyurtmachilar sizni topadi"
+
+#: jobs/templates/jobs/bozor_list.html:18
+msgid "Масалан: смета тузиш, Ф-2, ведомость…"
+msgstr "Masalan: smeta tuzish, F-2, vedomost…"
+
+#: jobs/templates/jobs/bozor_list.html:18
+msgid "Эълон қидириш"
+msgstr "Eʼlon qidirish"
+
+#: jobs/templates/jobs/bozor_list.html:28
+#: jobs/templates/jobs/bozor_list.html:67
+#: jobs/templates/jobs/bozor_list.html:80
+msgid "Буюртмалар"
+msgstr "Buyurtmalar"
+
+#: jobs/templates/jobs/bozor_list.html:29
+#: jobs/templates/jobs/bozor_list.html:67
+#: jobs/templates/jobs/bozor_list.html:92
+msgid "Мутахассислар"
+msgstr "Mutaxassislar"
+
+#: jobs/templates/jobs/bozor_list.html:30
+msgid "Панел → Функциялар"
+msgstr "Panel → Funktsiyalar"
+
+#: jobs/templates/jobs/bozor_list.html:30
+msgid "Сайтда ёпиқ — фақат админ кўряпти"
+msgstr "Saytda yopiq — faqat admin koʻryapti"
+
+#: jobs/templates/jobs/bozor_list.html:35
+msgid "Фильтр: вилоят, хизмат тури"
+msgstr "Filtr: viloyat, xizmat turi"
+
+#: jobs/templates/jobs/bozor_list.html:36
+msgid "· танланган"
+msgstr "· tanlangan"
+
+#: jobs/templates/jobs/bozor_list.html:45
+msgid "Фақат масофадан ишлайдиганлар"
+msgstr "Faqat masofadan ishlaydiganlar"
+
+#: jobs/templates/jobs/bozor_list.html:54
+msgid "Тозалаш"
+msgstr "Tozalash"
+
+#: jobs/templates/jobs/bozor_list.html:60
+#: support/templates/support/_widget.html:87
+msgid "Олиб ташлаш"
+msgstr "Olib tashlash"
+
+#: jobs/templates/jobs/bozor_list.html:68
+#: jobs/templates/jobs/bozor_list.html:81
+msgid "Кимга нима керак — мутахассис бўлсангиз, ёзинг ва боғланинг"
+msgstr "Kimga nima kerak — mutaxassis boʻlsangiz, yozing va bogʻlaning"
+
+#: jobs/templates/jobs/bozor_list.html:68
+#: jobs/templates/jobs/bozor_list.html:93
+msgid "Ким нима қилади — керакли мутахассисни танланг"
+msgstr "Kim nima qiladi — kerakli mutaxassisni tanlang"
+
+#: jobs/templates/jobs/bozor_list.html:68
+msgid "· энг янгиси юқорида"
+msgstr "· eng yangisi yuqorida"
+
+#: jobs/templates/jobs/bozor_list.html:69
+#: jobs/templates/jobs/bozor_list.html:82
+msgid "Буюртма бериш"
+msgstr "Buyurtma berish"
+
+#: jobs/templates/jobs/bozor_list.html:69
+#: jobs/templates/jobs/bozor_list.html:94
+msgid "Хизмат қўшиш"
+msgstr "Xizmat qoʻshish"
+
+#: jobs/templates/jobs/bozor_list.html:73
+msgid "← Олдинги"
+msgstr "← Oldingi"
+
+#: jobs/templates/jobs/bozor_list.html:74
+msgid "Бу фильтр бўйича эълон йўқ."
+msgstr "Bu filtr boʻyicha eʼlon yoʻq."
+
+#: jobs/templates/jobs/bozor_list.html:74
+msgid "Фильтрни тозалаш"
+msgstr "Filtrni tozalash"
+
+#: jobs/templates/jobs/bozor_list.html:74
+msgid "биринчи бўлиб ёзинг"
+msgstr "birinchi boʻlib yozing"
+
+#: jobs/templates/jobs/bozor_list.html:86
+msgid "Ҳамма буюртмалар ({0}) →"
+msgstr "Hamma buyurtmalar ({0}) →"
+
+#: jobs/templates/jobs/bozor_list.html:87
+msgid "Ҳозирча буюртма йўқ. Сизга мутахассис керакми?"
+msgstr "Hozircha buyurtma yoʻq. Sizga mutaxassis kerakmi?"
+
+#: jobs/templates/jobs/bozor_list.html:87
+msgid "Буюртма беринг"
+msgstr "Buyurtma bering"
+
+#: jobs/templates/jobs/bozor_list.html:87
+#: jobs/templates/jobs/bozor_list.html:99
+msgid "— бепул."
+msgstr "— bepul."
+
+#: jobs/templates/jobs/bozor_list.html:98
+msgid "Ҳамма мутахассислар ({0}) →"
+msgstr "Hamma mutaxassislar ({0}) →"
+
+#: jobs/templates/jobs/bozor_list.html:99
+msgid "Ҳозирча мутахассис йўқ. Смета, Ф-2 ёки АКТ қиласизми?"
+msgstr "Hozircha mutaxassis yoʻq. Smeta, F-2 yoki AKT qilasizmi?"
+
+#: jobs/templates/jobs/bozor_list.html:99
+msgid "Хизматингизни ёзинг"
+msgstr "Xizmatingizni yozing"
+
+#: jobs/templates/jobs/bozor_my.html:9
+msgid "Янги эълон"
+msgstr "Yangi eʼlon"
+
+#: jobs/templates/jobs/bozor_my.html:18
+#: billing/templates/billing/profile.html:154
+msgid "{0} гача · {1} кун қолди"
+msgstr "{0} gacha · {1} kun qoldi"
+
+#: jobs/templates/jobs/bozor_my.html:18
+msgid "{0} кўриш · {1} алоқа"
+msgstr "{0} koʻrish · {1} aloqa"
+
+#: jobs/templates/jobs/bozor_my.html:22
+msgid "Бепул кўтариш"
+msgstr "Bepul koʻtarish"
+
+#: jobs/templates/jobs/bozor_my.html:22
+msgid "Кўтариш: {0} дан"
+msgstr "Koʻtarish: {0} dan"
+
+#: jobs/templates/jobs/bozor_my.html:22
+msgid "Бепул — рўйхат бошига чиқади"
+msgstr "Bepul — roʻyxat boshiga chiqadi"
+
+#: jobs/templates/jobs/bozor_my.html:22
+msgid "Кўтариш"
+msgstr "Koʻtarish"
+
+#: jobs/templates/jobs/bozor_my.html:23
+msgid "Узайтириш"
+msgstr "Uzaytirish"
+
+#: jobs/templates/jobs/bozor_my.html:24
+msgid "Эълон ёпилсинми?"
+msgstr "Eʼlon yopilsinmi?"
+
+#: jobs/templates/jobs/bozor_my.html:25
+msgid "Эълон бутунлай ўчирилсинми? Қайтариб бўлмайди."
+msgstr "Eʼlon butunlay oʻchirilsinmi? Qaytarib boʻlmaydi."
+
+#: jobs/templates/jobs/bozor_my.html:25
+msgid "Бутунлай ўчириш"
+msgstr "Butunlay oʻchirish"
+
+#: jobs/templates/jobs/bozor_my.html:27
+msgid "Рад этилди: {0} — тузатиб, қайта юборинг."
+msgstr "Rad etildi: {0} — tuzatib, qayta yuboring."
+
+#: jobs/templates/jobs/bozor_my.html:29
+msgid "Эълонингиз йўқ"
+msgstr "Eʼloningiz yoʻq"
+
+#: jobs/templates/jobs/bozor_my.html:29
+msgid ""
+"Хизматингизни таклиф қилинг — смета, Ф-2, АКТ, ведомость… Ёки нима кераклигини ёзинг."
+msgstr ""
+"Xizmatingizni taklif qiling — smeta, F-2, AKT, vedomost… Yoki nima kerakligini yozing."
+
+#: jobs/templates/jobs/bozor_my.html:31
+msgid ""
+"Битта одам — {0} та «Хизмат кўрсатаман» ва {1} тагача «Керак» эълони. Эълон сиз танлаган муддатда туради (2–{2} кун); тугашига 1 кун қолганда узайтириш мумкин. Керак бўлмаса — ўчиринг. Эълонни рўйхат бошига кўтариш — бепул, {3} кунда бир марта."
+msgstr ""
+"Bitta odam — {0} ta «Xizmat koʻrsataman» va {1} tagacha «Kerak» eʼloni. Eʼlon siz tanlagan muddatda turadi (2–{2} kun); tugashiga 1 kun qolganda uzaytirish mumkin. Kerak boʻlmasa — oʻchiring. Eʼlonni roʻyxat boshiga koʻtarish — bepul, {3} kunda bir marta."
 
 #: jobs/templates/jobs/calc.html:3
 msgid "Калькулятор — mhisobot"
@@ -10670,7 +11644,8 @@ msgstr "Ish stoli — mhisobot"
 msgid "Фонда иш бор — саҳифа ўзи янгиланади"
 msgstr "Fonda ish bor — sahifa oʻzi yangilanadi"
 
-#: jobs/templates/jobs/dashboard.html:37
+#: jobs/templates/jobs/dashboard.html:37 jobs/templates/jobs/qidiruv.html:74
+#: jobs/templates/jobs/shablon_list.html:56
 msgid "Смета нархлаш"
 msgstr "Smeta narxlash"
 
@@ -11235,10 +12210,6 @@ msgstr "PDF, rasmlar va oldingi natijalar («…_narxlandi») oʻzi oʻtkazib yu
 msgid "Охирги ишлар"
 msgstr "Oxirgi ishlar"
 
-#: jobs/templates/jobs/index.html:258
-msgid "Ҳаммаси →"
-msgstr "Hammasi →"
-
 #: jobs/templates/jobs/index.html:270
 msgid "вақтинча файл"
 msgstr "vaqtincha fayl"
@@ -11377,9 +12348,9 @@ msgstr "Navbat keldi — fayllar ochilyapti…"
 msgid "Навбат келди — файллар очиляпти"
 msgstr "Navbat keldi — fayllar ochilyapti"
 
-#: jobs/templates/jobs/index.html:523 jobs/templates/jobs/job.html:525
-#: jobs/templates/jobs/job.html:648 jobs/templates/jobs/job.html:1239
-#: jobs/templates/jobs/job.html:1592 jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/index.html:523 jobs/templates/jobs/job.html:527
+#: jobs/templates/jobs/job.html:650 jobs/templates/jobs/job.html:1241
+#: jobs/templates/jobs/job.html:1594 jobs/templates/jobs/job.html:2349
 #: texnazor/templates/texnazor/my_detail.html:25
 msgid "хато"
 msgstr "xato"
@@ -11515,7 +12486,7 @@ msgid "Қўлда қўйилган нарх ўзгармайди."
 msgstr "Qoʻlda qoʻyilgan narx oʻzgarmaydi."
 
 #: jobs/templates/jobs/job.html:41 jobs/templates/jobs/job.html:174
-#: jobs/templates/jobs/job.html:229 jobs/templates/jobs/job.html:1748
+#: jobs/templates/jobs/job.html:229 jobs/templates/jobs/job.html:1750
 msgid "Қайта нархлаш"
 msgstr "Qayta narxlash"
 
@@ -11537,8 +12508,8 @@ msgid ""
 msgstr ""
 "Smetadagi jami qator va shulardan ishlov berilgani (resurs deb tanilib narxlashdan oʻtgani)"
 
-#: jobs/templates/jobs/job.html:68 jobs/templates/jobs/job.html:901
-#: jobs/templates/jobs/job.html:902
+#: jobs/templates/jobs/job.html:68 jobs/templates/jobs/job.html:903
+#: jobs/templates/jobs/job.html:904
 msgid "Нархланмади"
 msgstr "Narxlanmadi"
 
@@ -11554,7 +12525,7 @@ msgstr "ta narxlanmadi"
 msgid "ҳаммаси нархланган"
 msgstr "hammasi narxlangan"
 
-#: jobs/templates/jobs/job.html:76 jobs/templates/jobs/job.html:1580
+#: jobs/templates/jobs/job.html:76 jobs/templates/jobs/job.html:1582
 msgid "Юклаб олиш · Excel"
 msgstr "Yuklab olish · Excel"
 
@@ -11570,11 +12541,11 @@ msgid ""
 msgstr ""
 "Tenderga kiritiladigan 3 jadval: Vedomost obʼyemov rabot, Vedomost komponentov, Svodnaya tablitsa (ZIP)"
 
-#: jobs/templates/jobs/job.html:78 jobs/templates/jobs/job.html:1583
+#: jobs/templates/jobs/job.html:78 jobs/templates/jobs/job.html:1585
 msgid "Тендер жадваллари ·"
 msgstr "Tender jadvallari ·"
 
-#: jobs/templates/jobs/job.html:78 jobs/templates/jobs/job.html:1583
+#: jobs/templates/jobs/job.html:78 jobs/templates/jobs/job.html:1585
 msgid "3 та"
 msgstr "3 ta"
 
@@ -11610,35 +12581,35 @@ msgstr "boʻsh"
 msgid "жадвалда кўриш"
 msgstr "jadvalda koʻrish"
 
-#: jobs/templates/jobs/job.html:144 jobs/templates/jobs/job.html:1718
+#: jobs/templates/jobs/job.html:144 jobs/templates/jobs/job.html:1720
 msgid "· ресурс устунлари: ном {0}, бирлик {1}, нарх {2}"
 msgstr "· resurs ustunlari: nom {0}, birlik {1}, narx {2}"
 
-#: jobs/templates/jobs/job.html:144 jobs/templates/jobs/job.html:1718
+#: jobs/templates/jobs/job.html:144 jobs/templates/jobs/job.html:1720
 msgid "ўзгартириш учун очинг"
 msgstr "oʻzgartirish uchun oching"
 
-#: jobs/templates/jobs/job.html:150 jobs/templates/jobs/job.html:1724
+#: jobs/templates/jobs/job.html:150 jobs/templates/jobs/job.html:1726
 msgid "Локал лист (иш ҳажмлари)"
 msgstr "Lokal list (ish hajmlari)"
 
-#: jobs/templates/jobs/job.html:154 jobs/templates/jobs/job.html:1728
+#: jobs/templates/jobs/job.html:154 jobs/templates/jobs/job.html:1730
 msgid "Ресурс лист (нархлар)"
 msgstr "Resurs list (narxlar)"
 
-#: jobs/templates/jobs/job.html:160 jobs/templates/jobs/job.html:1734
+#: jobs/templates/jobs/job.html:160 jobs/templates/jobs/job.html:1736
 msgid "Режим"
 msgstr "Rejim"
 
-#: jobs/templates/jobs/job.html:166 jobs/templates/jobs/job.html:1740
+#: jobs/templates/jobs/job.html:166 jobs/templates/jobs/job.html:1742
 msgid "Таклиф учун ўхшашлик:"
 msgstr "Taklif uchun oʻxshashlik:"
 
-#: jobs/templates/jobs/job.html:174 jobs/templates/jobs/job.html:1748
+#: jobs/templates/jobs/job.html:174 jobs/templates/jobs/job.html:1750
 msgid "Ҳисобланяпти…"
 msgstr "Hisoblanyapti…"
 
-#: jobs/templates/jobs/job.html:177 jobs/templates/jobs/job.html:1751
+#: jobs/templates/jobs/job.html:177 jobs/templates/jobs/job.html:1753
 msgid ""
 "Лист алмашса — қўлда киритилган нарх ва устунлар тозаланади. Smart: фақат аниқ мос келган нарх ёзилади, қолгани қизил. «Эски дастур каби» — .pyw дастур билан бир хил натижа (солиштириш учун)."
 msgstr ""
@@ -11790,7 +12761,7 @@ msgstr "Har bir qator alohida"
 msgid "Қаторлар бўйича"
 msgstr "Qatorlar boʻyicha"
 
-#: jobs/templates/jobs/job.html:302 jobs/templates/jobs/job.html:877
+#: jobs/templates/jobs/job.html:302 jobs/templates/jobs/job.html:879
 msgid "Номи бўйича излаш…"
 msgstr "Nomi boʻyicha izlash…"
 
@@ -11799,7 +12770,7 @@ msgid "Номи бўйича излаш"
 msgstr "Nomi boʻyicha izlash"
 
 #: jobs/templates/jobs/job.html:302 jobs/templates/jobs/job.html:320
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Шифр / код"
 msgstr "Shifr / kod"
 
@@ -11867,1299 +12838,1303 @@ msgstr "Narx — hamma qatoriga"
 msgid "Жадвалда {0}-қаторни кўрсатиш"
 msgstr "Jadvalda {0}-qatorni koʻrsatish"
 
-#: jobs/templates/jobs/job.html:340 jobs/templates/jobs/job.html:837
+#: jobs/templates/jobs/job.html:340 jobs/templates/jobs/job.html:839
 #: texnazor/templates/texnazor/my_detail.html:84
 #: texnazor/templates/texnazor/my_detail.html:95
 msgid "… яна {0} та"
 msgstr "… yana {0} ta"
 
-#: jobs/templates/jobs/job.html:356
+#: jobs/templates/jobs/job.html:357
 msgid "H жами:"
 msgstr "H jami:"
 
-#: jobs/templates/jobs/job.html:356
+#: jobs/templates/jobs/job.html:357
 msgid "Шу нархни ҳамма {0} та қаторга ёзиш: {1}"
 msgstr "Shu narxni hamma {0} ta qatorga yozish: {1}"
 
-#: jobs/templates/jobs/job.html:359
+#: jobs/templates/jobs/job.html:360
 msgid "ҳаммасига қўйиш"
 msgstr "hammasiga qoʻyish"
 
-#: jobs/templates/jobs/job.html:361
+#: jobs/templates/jobs/job.html:362
 msgid "{0} та қаторда ҳар хил таклиф — «Қаторлар бўйича» кўринг"
 msgstr "{0} ta qatorda har xil taklif — «Qatorlar boʻyicha» koʻring"
 
-#: jobs/templates/jobs/job.html:362
+#: jobs/templates/jobs/job.html:363
 msgid "ўхшаши йўқ — нархни ўзингиз ёзинг"
 msgstr "oʻxshashi yoʻq — narxni oʻzingiz yozing"
 
-#: jobs/templates/jobs/job.html:366
+#: jobs/templates/jobs/job.html:367
 msgid "{0} — нарх"
 msgstr "{0} — narx"
 
-#: jobs/templates/jobs/job.html:368
+#: jobs/templates/jobs/job.html:369
 msgid "{0} та қаторга"
 msgstr "{0} ta qatorga"
 
-#: jobs/templates/jobs/job.html:368 jobs/templates/jobs/job.html:478
-#: jobs/templates/jobs/job.html:1772
+#: jobs/templates/jobs/job.html:369 jobs/templates/jobs/job.html:480
+#: jobs/templates/jobs/job.html:1774
 msgid "қўйиш"
 msgstr "qoʻyish"
 
-#: jobs/templates/jobs/job.html:372
+#: jobs/templates/jobs/job.html:373
 msgid "Излаш бўйича ресурс топилмади."
 msgstr "Izlash boʻyicha resurs topilmadi."
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Белгиланган ҳамма ресурсларга бир хил нарх"
 msgstr "Belgilangan hamma resurslarga bir xil narx"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Белгиланганлар ичида таклифи борларига RES нархини қўйиш"
 msgstr "Belgilanganlar ichida taklifi borlariga RES narxini qoʻyish"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Бошқа…"
 msgstr "Boshqa…"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Сариқ бўяш"
 msgstr "Sariq boʻyash"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "кўриб чиқилди, нарх кейин — G сариқ"
 msgstr "koʻrib chiqildi, narx keyin — G sariq"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Ёзувни олиб ташлаш"
 msgstr "Yozuvni olib tashlash"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "«ТОПИЛМАДИ» олинади, G бўш (бирлиги борида қизил қолади)"
 msgstr "«TOPILMADI» olinadi, G boʻsh (birligi borida qizil qoladi)"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Нарх G га ёзилади, сумма H ="
 msgstr "Narx G ga yoziladi, summa H ="
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "миқдор локал сметадан"
 msgstr "miqdor lokal smetadan"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid ""
 "(F, бўш бўлса E) × нарх. Таклиф нархи RES дан айнан кўчирилади. Қатор сметада қаерда — «Кўриш» устунида."
 msgstr ""
 "(F, boʻsh boʻlsa E) × narx. Taklif narxi RES dan aynan koʻchiriladi. Qator smetada qayerda — «Koʻrish» ustunida."
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "· сметадаги ўрни"
 msgstr "· smetadagi oʻrni"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Локал сметанинг E устуни"
 msgstr "Lokal smetaning E ustuni"
 
-#: jobs/templates/jobs/job.html:381 texnazor/templates/texnazor/_panel.html:45
+#: jobs/templates/jobs/job.html:382 texnazor/templates/texnazor/_panel.html:45
 msgid "на ед."
 msgstr "na yed."
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "локал · E"
 msgstr "lokal · E"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Локал сметанинг F устуни — H формуласи шуни олади (бўш бўлса E)"
 msgstr "Lokal smetaning F ustuni — H formulasi shuni oladi (boʻsh boʻlsa E)"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "по проекту"
 msgstr "po proyektu"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "локал · F"
 msgstr "lokal · F"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Яқин ресурс (RES)"
 msgstr "Yaqin resurs (RES)"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "· нархи ресурсдан айнан олинади"
 msgstr "· narxi resursdan aynan olinadi"
 
-#: jobs/templates/jobs/job.html:381
+#: jobs/templates/jobs/job.html:382
 msgid "Шу қаторни жадвалда ёки файлнинг ўзида (Excel кўринишида) очиш"
 msgstr "Shu qatorni jadvalda yoki faylning oʻzida (Excel koʻrinishida) ochish"
 
-#: jobs/templates/jobs/job.html:431
+#: jobs/templates/jobs/job.html:432
 msgid "остида"
 msgstr "ostida"
 
-#: jobs/templates/jobs/job.html:431
+#: jobs/templates/jobs/job.html:432
 msgid "остида қатор йўқ — кейингиси ҳам сарлавҳа"
 msgstr "ostida qator yoʻq — keyingisi ham sarlavha"
 
-#: jobs/templates/jobs/job.html:434
+#: jobs/templates/jobs/job.html:435
 msgid "Бўлим"
 msgstr "Boʻlim"
 
-#: jobs/templates/jobs/job.html:435
+#: jobs/templates/jobs/job.html:436
 msgid "Иш (норматив) — бу ресурс шу иш таркибида"
 msgstr "Ish (normativ) — bu resurs shu ish tarkibida"
 
-#: jobs/templates/jobs/job.html:438
+#: jobs/templates/jobs/job.html:439
 msgid "Бирлик катагида номнинг ўзи (C:D бирлаштирилган)"
 msgstr "Birlik katagida nomning oʻzi (C:D birlashtirilgan)"
 
-#: jobs/templates/jobs/job.html:441
+#: jobs/templates/jobs/job.html:442
 msgid "Excel'да G: {0}"
 msgstr "Excel'da G: {0}"
 
-#: jobs/templates/jobs/job.html:441
+#: jobs/templates/jobs/job.html:442
 msgid "ўхшаш · текширинг"
 msgstr "oʻxshash · tekshiring"
 
-#: jobs/templates/jobs/job.html:441
+#: jobs/templates/jobs/job.html:442
 msgid "2 та номзод"
 msgstr "2 ta nomzod"
 
-#: jobs/templates/jobs/job.html:441
+#: jobs/templates/jobs/job.html:442
 msgid "ресурсда нарх йўқ"
 msgstr "resursda narx yoʻq"
 
-#: jobs/templates/jobs/job.html:441 jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:442 jobs/templates/jobs/job.html:1241
 msgid "топилмади"
 msgstr "topilmadi"
 
-#: jobs/templates/jobs/job.html:442
+#: jobs/templates/jobs/job.html:443
 msgid "бўлим номи"
 msgstr "boʻlim nomi"
 
-#: jobs/templates/jobs/job.html:443
+#: jobs/templates/jobs/job.html:444
 msgid "№ ва шифр бор, лекин бирлик катагида номнинг ўзи — Excel'да текширинг"
 msgstr "№ va shifr bor, lekin birlik katagida nomning oʻzi — Excel'da tekshiring"
 
-#: jobs/templates/jobs/job.html:443
+#: jobs/templates/jobs/job.html:444
 msgid "иш · бирлиги йўқ"
 msgstr "ish · birligi yoʻq"
 
-#: jobs/templates/jobs/job.html:454
+#: jobs/templates/jobs/job.html:456
 msgid ""
 "H = миқдор (локал сметадан, {0} устуни) × нарх (RES дан). Ресурсдаги миқдор олинмайди."
 msgstr ""
 "H = miqdor (lokal smetadan, {0} ustuni) × narx (RES dan). Resursdagi miqdor olinmaydi."
 
-#: jobs/templates/jobs/job.html:455
+#: jobs/templates/jobs/job.html:457
 msgid "(локал {0})"
 msgstr "(lokal {0})"
 
-#: jobs/templates/jobs/job.html:456
+#: jobs/templates/jobs/job.html:458
 msgid "Локал миқдор «{0}» да, RES нархи «{1}» учун"
 msgstr "Lokal miqdor «{0}» da, RES narxi «{1}» uchun"
 
-#: jobs/templates/jobs/job.html:456
+#: jobs/templates/jobs/job.html:458
 msgid "· бирлик мос эмас"
 msgstr "· birlik mos emas"
 
-#: jobs/templates/jobs/job.html:459
+#: jobs/templates/jobs/job.html:461
 msgid "G га шу нархни ёзиш: {0} (ресурсдан айнан)"
 msgstr "G ga shu narxni yozish: {0} (resursdan aynan)"
 
-#: jobs/templates/jobs/job.html:460
+#: jobs/templates/jobs/job.html:462
 msgid "нархни қўйиш"
 msgstr "narxni qoʻyish"
 
-#: jobs/templates/jobs/job.html:462
+#: jobs/templates/jobs/job.html:464
 msgid "Батафсил — энг ўхшаш {0} та таклиф"
 msgstr "Batafsil — eng oʻxshash {0} ta taklif"
 
-#: jobs/templates/jobs/job.html:478
+#: jobs/templates/jobs/job.html:480
 msgid "G га шу нархни ёзиш: {0}"
 msgstr "G ga shu narxni yozish: {0}"
 
-#: jobs/templates/jobs/job.html:484
+#: jobs/templates/jobs/job.html:486
 msgid "ўхшаши йўқ — белгиланг ва тепада нархни ёзинг"
 msgstr "oʻxshashi yoʻq — belgilang va tepada narxni yozing"
 
-#: jobs/templates/jobs/job.html:489
+#: jobs/templates/jobs/job.html:491
 msgid "Жадвалда (2-босқич) шу қаторни кўрсатиш — нарх ва устун билан ишлаш"
 msgstr "Jadvalda (2-bosqich) shu qatorni koʻrsatish — narx va ustun bilan ishlash"
 
-#: jobs/templates/jobs/job.html:490
+#: jobs/templates/jobs/job.html:492
 msgid "Юкланган локал файлда {0}-қатор"
 msgstr "Yuklangan lokal faylda {0}-qator"
 
-#: jobs/templates/jobs/job.html:491
+#: jobs/templates/jobs/job.html:493
 msgid "Нархланган смета (натижа) файлида {0}-қатор"
 msgstr "Narxlangan smeta (natija) faylida {0}-qator"
 
-#: jobs/templates/jobs/job.html:492
+#: jobs/templates/jobs/job.html:494
 msgid "Ресурс файлида таклиф қилинган ресурс: {0}"
 msgstr "Resurs faylida taklif qilingan resurs: {0}"
 
-#: jobs/templates/jobs/job.html:497
+#: jobs/templates/jobs/job.html:499
 msgid "Излаш бўйича қатор топилмади."
 msgstr "Izlash boʻyicha qator topilmadi."
 
-#: jobs/templates/jobs/job.html:505
+#: jobs/templates/jobs/job.html:507
 msgid "Олиб ташланганлар:"
 msgstr "Olib tashlanganlar:"
 
-#: jobs/templates/jobs/job.html:507
+#: jobs/templates/jobs/job.html:509
 msgid "та қатор — қайтариш мумкин"
 msgstr "ta qator — qaytarish mumkin"
 
-#: jobs/templates/jobs/job.html:513
+#: jobs/templates/jobs/job.html:515
 msgid "бўш (бирлиги йўқ)"
 msgstr "boʻsh (birligi yoʻq)"
 
-#: jobs/templates/jobs/job.html:513
+#: jobs/templates/jobs/job.html:515
 msgid "қизил · {0}"
 msgstr "qizil · {0}"
 
-#: jobs/templates/jobs/job.html:513
+#: jobs/templates/jobs/job.html:515
 msgid "Ёзувни қайтариш"
 msgstr "Yozuvni qaytarish"
 
-#: jobs/templates/jobs/job.html:513
+#: jobs/templates/jobs/job.html:515
 msgid "белгиланганларга"
 msgstr "belgilanganlarga"
 
-#: jobs/templates/jobs/job.html:525
+#: jobs/templates/jobs/job.html:527
 msgid "топилди"
 msgstr "topildi"
 
-#: jobs/templates/jobs/job.html:525 jobs/templates/jobs/job.html:1239
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:527 jobs/templates/jobs/job.html:1241
+#: jobs/templates/jobs/job.html:2349
 msgid "сақланяпти, қайта ҳисобланяпти…"
 msgstr "saqlanyapti, qayta hisoblanyapti…"
 
-#: jobs/templates/jobs/job.html:525
+#: jobs/templates/jobs/job.html:527
 msgid "Сариқ бўялмоқда"
 msgstr "Sariq boʻyalmoqda"
 
-#: jobs/templates/jobs/job.html:525
+#: jobs/templates/jobs/job.html:527
 msgid "Ёзув қайтарилмоқда"
 msgstr "Yozuv qaytarilmoqda"
 
-#: jobs/templates/jobs/job.html:525
+#: jobs/templates/jobs/job.html:527
 msgid "«ТОПИЛМАДИ» олиб ташланмоқда"
 msgstr "«TOPILMADI» olib tashlanmoqda"
 
-#: jobs/templates/jobs/job.html:525 jobs/templates/jobs/job.html:648
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:527 jobs/templates/jobs/job.html:650
+#: jobs/templates/jobs/job.html:2349
 #: texnazor/templates/texnazor/_ofyorta_js.html:5
 #: texnazor/templates/texnazor/acts.html:911
 msgid "Сақланмади"
 msgstr "Saqlanmadi"
 
-#: jobs/templates/jobs/job.html:648
+#: jobs/templates/jobs/job.html:650
 msgid "нарх қўйиляпти, қайта ҳисобланяпти…"
 msgstr "narx qoʻyilyapti, qayta hisoblanyapti…"
 
-#: jobs/templates/jobs/job.html:648
+#: jobs/templates/jobs/job.html:650
 msgid "Нарх қўйилмоқда"
 msgstr "Narx qoʻyilmoqda"
 
-#: jobs/templates/jobs/job.html:648
+#: jobs/templates/jobs/job.html:650
 msgid "та нарх сиз учун эслаб қолинди — кейинги сметаларда таклиф бўлиб чиқади"
 msgstr "ta narx siz uchun eslab qolindi — keyingi smetalarda taklif boʻlib chiqadi"
 
-#: jobs/templates/jobs/job.html:699
+#: jobs/templates/jobs/job.html:701
 msgid "нархни рақам билан ёзинг, масалан 26 800"
 msgstr "narxni raqam bilan yozing, masalan 26 800"
 
-#: jobs/templates/jobs/job.html:699
+#: jobs/templates/jobs/job.html:701
 msgid "та бўлим номи ўтказиб юборилди — уларга нарх ёзилмайди"
 msgstr "ta boʻlim nomi oʻtkazib yuborildi — ularga narx yozilmaydi"
 
-#: jobs/templates/jobs/job.html:753
+#: jobs/templates/jobs/job.html:755
 msgid ""
 "Ҳаммасига нарх қўйиш шарт эмас — нархсиз қолганлари Excel'да қизил бўлиб туради, кейин ёзасиз."
 msgstr ""
 "Hammasiga narx qoʻyish shart emas — narxsiz qolganlari Excel'da qizil boʻlib turadi, keyin yozasiz."
 
-#: jobs/templates/jobs/job.html:754
+#: jobs/templates/jobs/job.html:756
 msgid "Ҳамма қаторга нарх қўйилди."
 msgstr "Hamma qatorga narx qoʻyildi."
 
-#: jobs/templates/jobs/job.html:754
+#: jobs/templates/jobs/job.html:756
 msgid "Кейинги қадам: 2. Жадвал"
 msgstr "Keyingi qadam: 2. Jadval"
 
-#: jobs/templates/jobs/job.html:763
+#: jobs/templates/jobs/job.html:765
 msgid "Устун таклифлари"
 msgstr "Ustun takliflari"
 
-#: jobs/templates/jobs/job.html:763
+#: jobs/templates/jobs/job.html:765
 msgid ""
 "Дастур ўзи ҳеч нарсани кўчирмайди. «Кўриб чиқиш» — қаторлар жадвалда белгиланади: кераксизини олиб ташланг, етишмаганини қўшинг ва пастдаги панелда тасдиқланг."
 msgstr ""
 "Dastur oʻzi hech narsani koʻchirmaydi. «Koʻrib chiqish» — qatorlar jadvalda belgilanadi: keraksizini olib tashlang, yetishmaganini qoʻshing va pastdagi panelda tasdiqlang."
 
-#: jobs/templates/jobs/job.html:774
+#: jobs/templates/jobs/job.html:776
 msgid "{0} бўлиши мумкин"
 msgstr "{0} boʻlishi mumkin"
 
-#: jobs/templates/jobs/job.html:776
+#: jobs/templates/jobs/job.html:778
 msgid "Таклиф: {0} · {1}"
 msgstr "Taklif: {0} · {1}"
 
-#: jobs/templates/jobs/job.html:776
+#: jobs/templates/jobs/job.html:778
 msgid "Кўриб чиқиш"
 msgstr "Koʻrib chiqish"
 
-#: jobs/templates/jobs/job.html:778
+#: jobs/templates/jobs/job.html:780
 msgid ""
 "Нархланган смета (Excel кўриниши)да таклиф қилинган қаторларни бирма-бир кўрсатиш"
 msgstr ""
 "Narxlangan smeta (Excel koʻrinishi)da taklif qilingan qatorlarni birma-bir koʻrsatish"
 
-#: jobs/templates/jobs/job.html:778
+#: jobs/templates/jobs/job.html:780
 msgid "Натижада кўриш"
 msgstr "Natijada koʻrish"
 
-#: jobs/templates/jobs/job.html:794
+#: jobs/templates/jobs/job.html:796
 msgid ""
 "Сметани юклашда танланган усул. Автоматикда тизим ишончли кабель/ускунани ўзи ўтказади; Қўлдада — фақат таклиф қилади"
 msgstr ""
 "Smetani yuklashda tanlangan usul. Avtomatikda tizim ishonchli kabel/uskunani oʻzi oʻtkazadi; Qoʻldada — faqat taklif qiladi"
 
-#: jobs/templates/jobs/job.html:794
+#: jobs/templates/jobs/job.html:796
 msgid "Усул:"
 msgstr "Usul:"
 
-#: jobs/templates/jobs/job.html:796
+#: jobs/templates/jobs/job.html:798
 msgid "Кабель ва ускуна йўқ"
 msgstr "Kabel va uskuna yoʻq"
 
-#: jobs/templates/jobs/job.html:801
+#: jobs/templates/jobs/job.html:803
 msgid "Устун {0} ·"
 msgstr "Ustun {0} ·"
 
-#: jobs/templates/jobs/job.html:801
+#: jobs/templates/jobs/job.html:803
 msgid "Жадвалда фақат {0} устунидагиларни кўрсатиш"
 msgstr "Jadvalda faqat {0} ustunidagilarni koʻrsatish"
 
-#: jobs/templates/jobs/job.html:804
+#: jobs/templates/jobs/job.html:806
 msgid "та ·"
 msgstr "ta ·"
 
-#: jobs/templates/jobs/job.html:805
+#: jobs/templates/jobs/job.html:807
 msgid "Автоматик: тизим ўзи ўтказди"
 msgstr "Avtomatik: tizim oʻzi oʻtkazdi"
 
-#: jobs/templates/jobs/job.html:805
+#: jobs/templates/jobs/job.html:807
 msgid "таклифни сиз қабул қилдингиз"
 msgstr "taklifni siz qabul qildingiz"
 
-#: jobs/templates/jobs/job.html:805
+#: jobs/templates/jobs/job.html:807
 msgid "ресурс базаси бўйича ўзи ўтди: {0}"
 msgstr "resurs bazasi boʻyicha oʻzi oʻtdi: {0}"
 
-#: jobs/templates/jobs/job.html:805
+#: jobs/templates/jobs/job.html:807
 msgid "ўзингиз: {0}"
 msgstr "oʻzingiz: {0}"
 
-#: jobs/templates/jobs/job.html:805
+#: jobs/templates/jobs/job.html:807
 msgid "сметанинг ўзида шу устунда эди"
 msgstr "smetaning oʻzida shu ustunda edi"
 
-#: jobs/templates/jobs/job.html:807 jobs/templates/jobs/job.html:840
+#: jobs/templates/jobs/job.html:809 jobs/templates/jobs/job.html:842
 msgid "кабель"
 msgstr "kabel"
 
-#: jobs/templates/jobs/job.html:807 jobs/templates/jobs/job.html:840
+#: jobs/templates/jobs/job.html:809 jobs/templates/jobs/job.html:842
 msgid "ускуна"
 msgstr "uskuna"
 
-#: jobs/templates/jobs/job.html:811
+#: jobs/templates/jobs/job.html:813
 msgid "Нархланмаган қаторлар ҳали бор"
 msgstr "Narxlanmagan qatorlar hali bor"
 
-#: jobs/templates/jobs/job.html:811
+#: jobs/templates/jobs/job.html:813
 msgid "1-босқич тугамаган"
 msgstr "1-bosqich tugamagan"
 
-#: jobs/templates/jobs/job.html:814
+#: jobs/templates/jobs/job.html:816
 msgid "қайта очиш"
 msgstr "qayta ochish"
 
-#: jobs/templates/jobs/job.html:814 jobs/templates/jobs/job.html:1495
+#: jobs/templates/jobs/job.html:816 jobs/templates/jobs/job.html:1497
 msgid "3-босқичга ўтиш →"
 msgstr "3-bosqichga oʻtish →"
 
-#: jobs/templates/jobs/job.html:818
+#: jobs/templates/jobs/job.html:820
 msgid "✓ Текширилди — 3-босқичга"
 msgstr "✓ Tekshirildi — 3-bosqichga"
 
-#: jobs/templates/jobs/job.html:831
+#: jobs/templates/jobs/job.html:833
 msgid "— тизим таклифи"
 msgstr "— tizim taklifi"
 
-#: jobs/templates/jobs/job.html:832
+#: jobs/templates/jobs/job.html:834
 msgid "та қатор · жами"
 msgstr "ta qator · jami"
 
-#: jobs/templates/jobs/job.html:832
+#: jobs/templates/jobs/job.html:834
 msgid "ишончсиз бўлгани учун ўзи ўтказилмади"
 msgstr "ishonchsiz boʻlgani uchun oʻzi oʻtkazilmadi"
 
-#: jobs/templates/jobs/job.html:832
+#: jobs/templates/jobs/job.html:834
 msgid "«Қўлда» усули: ўзи ўтказилмайди, сиз ҳал қиласиз"
 msgstr "«Qoʻlda» usuli: oʻzi oʻtkazilmaydi, siz hal qilasiz"
 
-#: jobs/templates/jobs/job.html:832
+#: jobs/templates/jobs/job.html:834
 msgid "· {0} устунида аллақачон"
 msgstr "· {0} ustunida allaqachon"
 
-#: jobs/templates/jobs/job.html:840
+#: jobs/templates/jobs/job.html:842
 msgid ""
 "Ҳозир бу қаторлар бошқа устунда (кўпинча K). {0} устунига ўтади, сводка фоизлари шунга қараб ҳисобланади"
 msgstr ""
 "Hozir bu qatorlar boshqa ustunda (koʻpincha K). {0} ustuniga oʻtadi, svodka foizlari shunga qarab hisoblanadi"
 
-#: jobs/templates/jobs/job.html:841
+#: jobs/templates/jobs/job.html:843
 msgid "Ҳаммасини {0} га ўтказиш"
 msgstr "Hammasini {0} ga oʻtkazish"
 
-#: jobs/templates/jobs/job.html:842
+#: jobs/templates/jobs/job.html:844
 msgid "Нархланган сметада таклиф қилинган қаторларни бирма-бир кўрсатиш"
 msgstr "Narxlangan smetada taklif qilingan qatorlarni birma-bir koʻrsatish"
 
-#: jobs/templates/jobs/job.html:842
+#: jobs/templates/jobs/job.html:844
 msgid "Бирма-бир"
 msgstr "Birma-bir"
 
-#: jobs/templates/jobs/job.html:843
+#: jobs/templates/jobs/job.html:845
 msgid "Кабелга"
 msgstr "Kabelga"
 
-#: jobs/templates/jobs/job.html:843
+#: jobs/templates/jobs/job.html:845
 msgid "Ускунага"
 msgstr "Uskunaga"
 
-#: jobs/templates/jobs/job.html:843
+#: jobs/templates/jobs/job.html:845
 msgid "ажратиладиганлар"
 msgstr "ajratiladiganlar"
 
-#: jobs/templates/jobs/job.html:843
+#: jobs/templates/jobs/job.html:845
 msgid "Жадвалда белгиланади — кераксизини олиб, қолганини пастки панелдан ажратасиз"
 msgstr "Jadvalda belgilanadi — keraksizini olib, qolganini pastki paneldan ajratasiz"
 
-#: jobs/templates/jobs/job.html:843
+#: jobs/templates/jobs/job.html:845
 msgid "Танлаб"
 msgstr "Tanlab"
 
-#: jobs/templates/jobs/job.html:854 texnazor/templates/texnazor/_panel.html:24
+#: jobs/templates/jobs/job.html:856 texnazor/templates/texnazor/_panel.html:24
 msgid "Жадвал кўриниши"
 msgstr "Jadval koʻrinishi"
 
-#: jobs/templates/jobs/job.html:858
+#: jobs/templates/jobs/job.html:860
 msgid ""
 "Ресурс (нархлар) файлидаги бўлимлар бўйича гуруҳлаш: иш ҳақи, машина, материал…"
 msgstr ""
 "Resurs (narxlar) faylidagi boʻlimlar boʻyicha guruhlash: ish haqi, mashina, material…"
 
-#: jobs/templates/jobs/job.html:860
+#: jobs/templates/jobs/job.html:862
 msgid "Ресурс бўлимлари"
 msgstr "Resurs boʻlimlari"
 
-#: jobs/templates/jobs/job.html:861
+#: jobs/templates/jobs/job.html:863
 msgid "Сметадаги асл тартиб — нарх ва устунлар билан ишлаш"
 msgstr "Smetadagi asl tartib — narx va ustunlar bilan ishlash"
 
-#: jobs/templates/jobs/job.html:863
+#: jobs/templates/jobs/job.html:865
 msgid "Смета тартиби"
 msgstr "Smeta tartibi"
 
-#: jobs/templates/jobs/job.html:866 jobs/templates/jobs/rassenka_rate.html:25
+#: jobs/templates/jobs/job.html:868 jobs/templates/jobs/rassenka_rate.html:25
 msgid "Excel файл"
 msgstr "Excel fayl"
 
-#: jobs/templates/jobs/job.html:867
+#: jobs/templates/jobs/job.html:869
 msgid "Excel файлнинг ўзи"
 msgstr "Excel faylning oʻzi"
 
-#: jobs/templates/jobs/job.html:871
+#: jobs/templates/jobs/job.html:873
 msgid "Нархланган натижа — юклаб олинадиган файл"
 msgstr "Narxlangan natija — yuklab olinadigan fayl"
 
-#: jobs/templates/jobs/job.html:871
+#: jobs/templates/jobs/job.html:873
 msgid "Сиз юклаган локал смета — ўзгаришсиз"
 msgstr "Siz yuklagan lokal smeta — oʻzgarishsiz"
 
-#: jobs/templates/jobs/job.html:871
+#: jobs/templates/jobs/job.html:873
 msgid "Нархлар олинган ресурс (RES) файли"
 msgstr "Narxlar olingan resurs (RES) fayli"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "Қандай ишлайди?"
 msgstr "Qanday ishlaydi?"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "(Сумма) қайси турга тегишли бўлса, шу устунга ёзилади:"
 msgstr "(Summa) qaysi turga tegishli boʻlsa, shu ustunga yoziladi:"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "иш ҳақи ·"
 msgstr "ish haqi ·"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "машина ·"
 msgstr "mashina ·"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "материал ·"
 msgstr "material ·"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "кабель ·"
 msgstr "kabel ·"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "ускуна."
 msgstr "uskuna."
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "Босиш"
 msgstr "Bosish"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "— қаторни белгилаш / белгини олиш."
 msgstr "— qatorni belgilash / belgini olish."
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "Босиб судраш"
 msgstr "Bosib sudrash"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "— бир нечта қаторни бирдан."
 msgstr "— bir nechta qatorni birdan."
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "Shift + босиш"
 msgstr "Shift + bosish"
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "— оралиқни белгилаш."
 msgstr "— oraliqni belgilash."
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "— кўриниб турганларнинг ҳаммаси."
 msgstr "— koʻrinib turganlarning hammasi."
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "— тозалаш."
 msgstr "— tozalash."
 
-#: jobs/templates/jobs/job.html:883
+#: jobs/templates/jobs/job.html:885
 msgid "Белгилангач пастда панел чиқади: устунга ўтказиш ёки нарх бериш."
 msgstr "Belgilangach pastda panel chiqadi: ustunga oʻtkazish yoki narx berish."
 
-#: jobs/templates/jobs/job.html:898
+#: jobs/templates/jobs/job.html:900
 msgid "Фильтр"
 msgstr "Filtr"
 
-#: jobs/templates/jobs/job.html:903 jobs/templates/jobs/job.html:904
+#: jobs/templates/jobs/job.html:905 jobs/templates/jobs/job.html:906
 msgid "Нарх таклифи бор"
 msgstr "Narx taklifi bor"
 
-#: jobs/templates/jobs/job.html:905 jobs/templates/jobs/job.html:906
+#: jobs/templates/jobs/job.html:907 jobs/templates/jobs/job.html:908
 msgid "Қўлда нархланган"
 msgstr "Qoʻlda narxlangan"
 
-#: jobs/templates/jobs/job.html:907 jobs/templates/jobs/job.html:908
+#: jobs/templates/jobs/job.html:909 jobs/templates/jobs/job.html:910
 msgid "Устун таклифи"
 msgstr "Ustun taklifi"
 
-#: jobs/templates/jobs/job.html:909
+#: jobs/templates/jobs/job.html:911
 msgid "Қўлда ўтказилган устун"
 msgstr "Qoʻlda oʻtkazilgan ustun"
 
-#: jobs/templates/jobs/job.html:911
+#: jobs/templates/jobs/job.html:913
 msgid "Қўлда ўтказилган"
 msgstr "Qoʻlda oʻtkazilgan"
 
-#: jobs/templates/jobs/job.html:912
+#: jobs/templates/jobs/job.html:914
 msgid "Устун"
 msgstr "Ustun"
 
-#: jobs/templates/jobs/job.html:916
+#: jobs/templates/jobs/job.html:918
 msgid "Устун {0} · {1}"
 msgstr "Ustun {0} · {1}"
 
-#: jobs/templates/jobs/job.html:916
+#: jobs/templates/jobs/job.html:918
 msgid "Фақат «{0} · {1}» устунидаги қаторлар"
 msgstr "Faqat «{0} · {1}» ustunidagi qatorlar"
 
-#: jobs/templates/jobs/job.html:919
+#: jobs/templates/jobs/job.html:921
 msgid "Фильтрни олиб ташлаш"
 msgstr "Filtrni olib tashlash"
 
-#: jobs/templates/jobs/job.html:929
+#: jobs/templates/jobs/job.html:931
 msgid "Устун таклифлари:"
 msgstr "Ustun takliflari:"
 
-#: jobs/templates/jobs/job.html:929
+#: jobs/templates/jobs/job.html:931
 msgid "тугмани босинг — кейинги таклиф қилинган қаторга ўтади"
 msgstr "tugmani bosing — keyingi taklif qilingan qatorga oʻtadi"
 
-#: jobs/templates/jobs/job.html:929
+#: jobs/templates/jobs/job.html:931
 msgid "Жадвалда белгилаб, пастдаги панелдан ўтказиш"
 msgstr "Jadvalda belgilab, pastdagi paneldan oʻtkazish"
 
-#: jobs/templates/jobs/job.html:929
+#: jobs/templates/jobs/job.html:931
 msgid "Ўтказиш учун жадвалга"
 msgstr "Oʻtkazish uchun jadvalga"
 
-#: jobs/templates/jobs/job.html:939
+#: jobs/templates/jobs/job.html:941
 msgid "Файлда излаш: ном, шифр, рақам…"
 msgstr "Faylda izlash: nom, shifr, raqam…"
 
-#: jobs/templates/jobs/job.html:939
+#: jobs/templates/jobs/job.html:941
 msgid "Олдингиси (Shift+Enter)"
 msgstr "Oldingisi (Shift+Enter)"
 
-#: jobs/templates/jobs/job.html:939
+#: jobs/templates/jobs/job.html:941
 msgid "Кейингиси (Enter)"
 msgstr "Keyingisi (Enter)"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Ctrl+босиш — алоҳида қатор; сариқ белгили G катагини босиш — нарх ёзиш"
 msgstr "Ctrl+bosish — alohida qator; sariq belgili G katagini bosish — narx yozish"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid ""
 "Қаторни босинг ёки юқори-пастга судранг — белгиланади, Shift — оралиқ · пастдаги панелдан ўтказинг"
 msgstr ""
 "Qatorni bosing yoki yuqori-pastga sudrang — belgilanadi, Shift — oraliq · pastdagi paneldan oʻtkazing"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Файл очиляпти…"
 msgstr "Fayl ochilyapti…"
 
-#: jobs/templates/jobs/job.html:948 jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:950 jobs/templates/jobs/job.html:1241
 msgid "Нарх ёзиш"
 msgstr "Narx yozish"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "нарх, масалан 4 600 000"
 msgstr "narx, masalan 4 600 000"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Ёзиш"
 msgstr "Yozish"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Қўлда нархни бекор қилиш"
 msgstr "Qoʻlda narxni bekor qilish"
 
-#: jobs/templates/jobs/job.html:948 jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:950 jobs/templates/jobs/job.html:1241
 msgid "Фақат шу қатор нархланади, сумма ва сводка қайта ҳисобланади"
 msgstr "Faqat shu qator narxlanadi, summa va svodka qayta hisoblanadi"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "<div class=\"p-6 text-sm text-slate-500\">Файл очиляпти…</div>"
 msgstr "<div class=\"p-6 text-sm text-slate-500\">Fayl ochilyapti…</div>"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Жадвал очилмоқда"
 msgstr "Jadval ochilmoqda"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Жадвал тайёр"
 msgstr "Jadval tayyor"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Excel файл ўқилмоқда"
 msgstr "Excel fayl oʻqilmoqda"
 
-#: jobs/templates/jobs/job.html:948 texnazor/templates/texnazor/acts.html:236
+#: jobs/templates/jobs/job.html:950 texnazor/templates/texnazor/acts.html:236
 msgid "Жадвал чизилмоқда"
 msgstr "Jadval chizilmoqda"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Қолган қаторлар юкланмоқда"
 msgstr "Qolgan qatorlar yuklanmoqda"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "Файлни кўрсатиб бўлмади:"
 msgstr "Faylni koʻrsatib boʻlmadi:"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "· лист «"
 msgstr "· list «"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "қатор ·"
 msgstr "qator ·"
 
-#: jobs/templates/jobs/job.html:948 jobs/templates/jobs/job.html:1463
+#: jobs/templates/jobs/job.html:950 jobs/templates/jobs/job.html:1465
 msgid "устун"
 msgstr "ustun"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "· бошидан"
 msgstr "· boshidan"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "таси, қолгани юкланмоқда…"
 msgstr "tasi, qolgani yuklanmoqda…"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "· фақат биринчи"
 msgstr "· faqat birinchi"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "қатор кўрсатилди"
 msgstr "qator koʻrsatildi"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "— таклиф:"
 msgstr "— taklif:"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "устунига таклиф қилинган қаторлар — босган сайин кейингисига ўтади"
 msgstr "ustuniga taklif qilingan qatorlar — bosgan sayin keyingisiga oʻtadi"
 
-#: jobs/templates/jobs/job.html:948
+#: jobs/templates/jobs/job.html:950
 msgid "-қатор:"
 msgstr "-qator:"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "Қўлда ёзилган нарх — ўзгартириш ёки бекор қилиш"
 msgstr "Qoʻlda yozilgan narx — oʻzgartirish yoki bekor qilish"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "· таклиф:"
 msgstr "· taklif:"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "нарх ёзиш"
 msgstr "narx yozish"
 
-#: jobs/templates/jobs/job.html:1239 texnazor/templates/texnazor/choose.html:92
+#: jobs/templates/jobs/job.html:1241 texnazor/templates/texnazor/choose.html:92
 #: texnazor/templates/texnazor/choose.html:93
 #: texnazor/templates/texnazor/mark.html:168
 msgid "-қатор"
 msgstr "-qator"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "· қўлда нархланган"
 msgstr "· qoʻlda narxlangan"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "· нархланмаган"
 msgstr "· narxlanmagan"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "миқдор"
 msgstr "miqdor"
 
-#: jobs/templates/jobs/job.html:1239
-msgid "<div class=\"text-amber-900\">Ресурсдаги энг яқини"
-msgstr "<div class=\"text-amber-900\">Resursdagi eng yaqini"
+#: jobs/templates/jobs/job.html:1241
+msgid "Завод каталогидан таклиф"
+msgstr "Zavod katalogidan taklif"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
+msgid "Ресурсдаги энг яқини"
+msgstr "Resursdagi eng yaqini"
+
+#: jobs/templates/jobs/job.html:1241
 msgid "% ўхшаш"
 msgstr "% oʻxshash"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid ""
 "<button type=\"button\" class=\"ml-auto rounded-md bg-amber-300 px-2 py-1 font-semibold text-amber-950 hover:bg-amber-400\">Шу нархни қўйиш</button></div>"
 msgstr ""
 "<button type=\"button\" class=\"ml-auto rounded-md bg-amber-300 px-2 py-1 font-semibold text-amber-950 hover:bg-amber-400\">Shu narxni qoʻyish</button></div>"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "Нарх рақам бўлиши керак (масалан 4 600 000)"
 msgstr "Narx raqam boʻlishi kerak (masalan 4 600 000)"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "Нарх сақланмоқда"
 msgstr "Narx saqlanmoqda"
 
-#: jobs/templates/jobs/job.html:1239
+#: jobs/templates/jobs/job.html:1241
 msgid "бу қаторда нарх таклифи йўқ"
 msgstr "bu qatorda narx taklifi yoʻq"
 
-#: jobs/templates/jobs/job.html:1457
+#: jobs/templates/jobs/job.html:1459
 msgid "Кўринганларнинг ҳаммасини белгилаш (Ctrl+A)"
 msgstr "Koʻringanlarning hammasini belgilash (Ctrl+A)"
 
-#: jobs/templates/jobs/job.html:1462
+#: jobs/templates/jobs/job.html:1464
 msgid ""
 "Янги устун қўшиш (кейинги ҳарф) — номини ўзингиз берасиз, қаторларни унга ўтказасиз"
 msgstr ""
 "Yangi ustun qoʻshish (keyingi harf) — nomini oʻzingiz berasiz, qatorlarni unga oʻtkazasiz"
 
-#: jobs/templates/jobs/job.html:1463
+#: jobs/templates/jobs/job.html:1465
 msgid "Нарх (G)"
 msgstr "Narx (G)"
 
-#: jobs/templates/jobs/job.html:1463
+#: jobs/templates/jobs/job.html:1465
 msgid "Сумма (H)"
 msgstr "Summa (H)"
 
-#: jobs/templates/jobs/job.html:1476
+#: jobs/templates/jobs/job.html:1478
 msgid "(бўш қолдирсангиз — асл номи)"
 msgstr "(boʻsh qoldirsangiz — asl nomi)"
 
-#: jobs/templates/jobs/job.html:1477
+#: jobs/templates/jobs/job.html:1479
 msgid "Устунни ўчириш (қаторлар асл устунига қайтади)"
 msgstr "Ustunni oʻchirish (qatorlar asl ustuniga qaytadi)"
 
-#: jobs/templates/jobs/job.html:1480
+#: jobs/templates/jobs/job.html:1482 jobs/templates/jobs/prochie.html:82
 msgid "Ҳолат"
 msgstr "Holat"
 
-#: jobs/templates/jobs/job.html:1495
+#: jobs/templates/jobs/job.html:1497
 msgid "2-босқич якунланган."
 msgstr "2-bosqich yakunlangan."
 
-#: jobs/templates/jobs/job.html:1498
+#: jobs/templates/jobs/job.html:1500
 msgid "✓ Жадвал текширилди — 3-босқичга"
 msgstr "✓ Jadval tekshirildi — 3-bosqichga"
 
-#: jobs/templates/jobs/job.html:1500
+#: jobs/templates/jobs/job.html:1502
 msgid "ҳали ажратилмаган — керак бўлмаса шундай қолдиринг."
 msgstr "hali ajratilmagan — kerak boʻlmasa shunday qoldiring."
 
-#: jobs/templates/jobs/job.html:1500
+#: jobs/templates/jobs/job.html:1502
 msgid "Кабель ва ускуна таклифлари кўриб чиқилди."
 msgstr "Kabel va uskuna takliflari koʻrib chiqildi."
 
-#: jobs/templates/jobs/job.html:1511
+#: jobs/templates/jobs/job.html:1513
 msgid "Жадвални текширгач, сводкага қайтинг"
 msgstr "Jadvalni tekshirgach, svodkaga qayting"
 
-#: jobs/templates/jobs/job.html:1511
+#: jobs/templates/jobs/job.html:1513
 msgid "2-босқич тугамаган →"
 msgstr "2-bosqich tugamagan →"
 
-#: jobs/templates/jobs/job.html:1540
+#: jobs/templates/jobs/job.html:1542
 msgid "Қайта ҳисоблаш"
 msgstr "Qayta hisoblash"
 
-#: jobs/templates/jobs/job.html:1551
+#: jobs/templates/jobs/job.html:1553
 msgid "Фоизлар"
 msgstr "Foizlar"
 
-#: jobs/templates/jobs/job.html:1551
+#: jobs/templates/jobs/job.html:1553
 msgid ": кейинги сметалар шу фоизлар билан бошланади."
 msgstr ": keyingi smetalar shu foizlar bilan boshlanadi."
 
-#: jobs/templates/jobs/job.html:1553
+#: jobs/templates/jobs/job.html:1555
 msgid "Эслаб қолинган (стандартдан фарқли):"
 msgstr "Eslab qolingan (standartdan farqli):"
 
-#: jobs/templates/jobs/job.html:1560
+#: jobs/templates/jobs/job.html:1562
 msgid "Эслаб қолинган фоизларни қўллаш"
 msgstr "Eslab qolingan foizlarni qoʻllash"
 
-#: jobs/templates/jobs/job.html:1563
+#: jobs/templates/jobs/job.html:1565
 msgid "Стандарт фоизлар"
 msgstr "Standart foizlar"
 
-#: jobs/templates/jobs/job.html:1565
+#: jobs/templates/jobs/job.html:1567
 msgid "Фоизларни ўзгартириш учун Smart режимда нархланг."
 msgstr "Foizlarni oʻzgartirish uchun Smart rejimda narxlang."
 
-#: jobs/templates/jobs/job.html:1568
+#: jobs/templates/jobs/job.html:1570
 msgid "Excel'да ҳам"
 msgstr "Excel'da ham"
 
-#: jobs/templates/jobs/job.html:1568
+#: jobs/templates/jobs/job.html:1570
 msgid "#ЗНАЧ!"
 msgstr "#ZNACH!"
 
-#: jobs/templates/jobs/job.html:1568
+#: jobs/templates/jobs/job.html:1570
 msgid "чиқади: G устунида рақам бўлмаган қийматлар бор."
 msgstr "chiqadi: G ustunida raqam boʻlmagan qiymatlar bor."
 
-#: jobs/templates/jobs/job.html:1568
+#: jobs/templates/jobs/job.html:1570
 msgid "режимда қайта нархланг."
 msgstr "rejimda qayta narxlang."
 
-#: jobs/templates/jobs/job.html:1574
+#: jobs/templates/jobs/job.html:1576
 msgid "— сумма тўлиқ эмас. Excel'да G қизил: нарх ёзилса, сводка ўзи ҳисобланади."
 msgstr ""
 "— summa toʻliq emas. Excel'da G qizil: narx yozilsa, svodka oʻzi hisoblanadi."
 
-#: jobs/templates/jobs/job.html:1578
+#: jobs/templates/jobs/job.html:1580
 msgid "Сметани очиш · жами ва НДС"
 msgstr "Smetani ochish · jami va NDS"
 
-#: jobs/templates/jobs/job.html:1581
+#: jobs/templates/jobs/job.html:1583
 msgid "Ведомость объемов работ, Ведомость компонентов, Сводная таблица (ZIP)"
 msgstr "Vedomost obʼyemov rabot, Vedomost komponentov, Svodnaya tablitsa (ZIP)"
 
-#: jobs/templates/jobs/job.html:1592
+#: jobs/templates/jobs/job.html:1594
 msgid "ўзгартирилди — «Қайта ҳисоблаш»ни босинг"
 msgstr "oʻzgartirildi — «Qayta hisoblash»ni bosing"
 
-#: jobs/templates/jobs/job.html:1592
+#: jobs/templates/jobs/job.html:1594
 msgid "ҳисобланяпти…"
 msgstr "hisoblanyapti…"
 
-#: jobs/templates/jobs/job.html:1592
+#: jobs/templates/jobs/job.html:1594
 msgid "сақланди, сводка қайта ҳисобланяпти…"
 msgstr "saqlandi, svodka qayta hisoblanyapti…"
 
-#: jobs/templates/jobs/job.html:1592
+#: jobs/templates/jobs/job.html:1594
 msgid "✓ ҳисобланди ва эслаб қолинди"
 msgstr "✓ hisoblandi va eslab qolindi"
 
-#: jobs/templates/jobs/job.html:1592 jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:1594 jobs/templates/jobs/job.html:2349
 msgid "Хато:"
 msgstr "Xato:"
 
-#: jobs/templates/jobs/job.html:1673
+#: jobs/templates/jobs/job.html:1675
 msgid "Жадвалда фақат шу қаторларни кўрсатиш"
 msgstr "Jadvalda faqat shu qatorlarni koʻrsatish"
 
-#: jobs/templates/jobs/job.html:1681
+#: jobs/templates/jobs/job.html:1683
 msgid "Муаммоли қаторлар"
 msgstr "Muammoli qatorlar"
 
-#: jobs/templates/jobs/job.html:1685
+#: jobs/templates/jobs/job.html:1687
 msgid ""
 "аниқ мос келмади — нарх ёзилмади, қўлда киритинг. «Таклиф» фақат маълумот учун"
 msgstr ""
 "aniq mos kelmadi — narx yozilmadi, qoʻlda kiriting. «Taklif» faqat maʼlumot uchun"
 
-#: jobs/templates/jobs/job.html:1685
+#: jobs/templates/jobs/job.html:1687
 msgid "G устунида рақам эмас — H формуласи хато беради"
 msgstr "G ustunida raqam emas — H formulasi xato beradi"
 
-#: jobs/templates/jobs/job.html:1687
+#: jobs/templates/jobs/job.html:1689
 msgid "Статус"
 msgstr "Status"
 
-#: jobs/templates/jobs/job.html:1693
+#: jobs/templates/jobs/job.html:1695
 msgid "Таклиф"
 msgstr "Taklif"
 
-#: jobs/templates/jobs/job.html:1698
+#: jobs/templates/jobs/job.html:1700
 msgid "ресурсда: {0}"
 msgstr "resursda: {0}"
 
-#: jobs/templates/jobs/job.html:1708
+#: jobs/templates/jobs/job.html:1710
 msgid "Ҳамма қаторларда нарх рақам"
 msgstr "Hamma qatorlarda narx raqam"
 
-#: jobs/templates/jobs/job.html:1761
+#: jobs/templates/jobs/job.html:1763
 msgid "Танланган қаторлар билан амаллар"
 msgstr "Tanlangan qatorlar bilan amallar"
 
-#: jobs/templates/jobs/job.html:1761
+#: jobs/templates/jobs/job.html:1763
 msgid "Белгиланган қаторлар. Қаторни қайта боссангиз — белги олинади"
 msgstr "Belgilangan qatorlar. Qatorni qayta bossangiz — belgi olinadi"
 
-#: jobs/templates/jobs/job.html:1765
+#: jobs/templates/jobs/job.html:1767
 msgid "Жадвалда фақат белгиланган қаторларни кўрсатиш"
 msgstr "Jadvalda faqat belgilangan qatorlarni koʻrsatish"
 
-#: jobs/templates/jobs/job.html:1765
+#: jobs/templates/jobs/job.html:1767
 msgid "фақат шулар"
 msgstr "faqat shular"
 
-#: jobs/templates/jobs/job.html:1765
+#: jobs/templates/jobs/job.html:1767
 msgid ""
 "Сумма қайси устунга тушсин? Иш ҳақи, машина, материал (I, J, K) ўзи тақсимланади"
 msgstr ""
 "Summa qaysi ustunga tushsin? Ish haqi, mashina, material (I, J, K) oʻzi taqsimlanadi"
 
-#: jobs/templates/jobs/job.html:1765
+#: jobs/templates/jobs/job.html:1767
 msgid "Устун:"
 msgstr "Ustun:"
 
-#: jobs/templates/jobs/job.html:1770
+#: jobs/templates/jobs/job.html:1772
 msgid "{0} · {1} устунига ўтказиш"
 msgstr "{0} · {1} ustuniga oʻtkazish"
 
-#: jobs/templates/jobs/job.html:1771
+#: jobs/templates/jobs/job.html:1773
 msgid "Дастур аниқлаган устунга қайтариш"
 msgstr "Dastur aniqlagan ustunga qaytarish"
 
-#: jobs/templates/jobs/job.html:1772
+#: jobs/templates/jobs/job.html:1774
 msgid "асл"
 msgstr "asl"
 
-#: jobs/templates/jobs/job.html:1772
+#: jobs/templates/jobs/job.html:1774
 msgid "Нарх:"
 msgstr "Narx:"
 
-#: jobs/templates/jobs/job.html:1772
+#: jobs/templates/jobs/job.html:1774
 msgid "Битта нарх — белгиланган ҳамма қаторларга (Enter — қўйиш, Esc — ёпиш)"
 msgstr "Bitta narx — belgilangan hamma qatorlarga (Enter — qoʻyish, Esc — yopish)"
 
-#: jobs/templates/jobs/job.html:1772
+#: jobs/templates/jobs/job.html:1774
 msgid "Enter — қўйиш, Esc — ёпиш"
 msgstr "Enter — qoʻyish, Esc — yopish"
 
-#: jobs/templates/jobs/job.html:1772
+#: jobs/templates/jobs/job.html:1774
 msgid "Тизим топган энг яқин нархни қўйиш"
 msgstr "Tizim topgan eng yaqin narxni qoʻyish"
 
-#: jobs/templates/jobs/job.html:1778
+#: jobs/templates/jobs/job.html:1780
 msgid "Қўлда қўйилган нархни олиб ташлаш"
 msgstr "Qoʻlda qoʻyilgan narxni olib tashlash"
 
-#: jobs/templates/jobs/job.html:1778
+#: jobs/templates/jobs/job.html:1780
 msgid "× нарх"
 msgstr "× narx"
 
-#: jobs/templates/jobs/job.html:1778
+#: jobs/templates/jobs/job.html:1780
 msgid "Ёпиш — белгилар олинади (Esc)"
 msgstr "Yopish — belgilar olinadi (Esc)"
 
-#: jobs/templates/jobs/job.html:1818
+#: jobs/templates/jobs/job.html:1820
 msgid "· очиш →"
 msgstr "· ochish →"
 
-#: jobs/templates/jobs/job.html:1997
+#: jobs/templates/jobs/job.html:1999
 msgid "· юкланмоқда"
 msgstr "· yuklanmoqda"
 
-#: jobs/templates/jobs/job.html:1997
+#: jobs/templates/jobs/job.html:1999
 msgid "· юкланмади:"
 msgstr "· yuklanmadi:"
 
-#: jobs/templates/jobs/job.html:1997
+#: jobs/templates/jobs/job.html:1999
 msgid "— саҳифани янгиланг"
 msgstr "— sahifani yangilang"
 
-#: jobs/templates/jobs/job.html:1997
+#: jobs/templates/jobs/job.html:1999
 msgid "Кейинги:"
 msgstr "Keyingi:"
 
-#: jobs/templates/jobs/job.html:2197
+#: jobs/templates/jobs/job.html:2199
 msgid "ф"
 msgstr "f"
 
-#: jobs/templates/jobs/job.html:2197
+#: jobs/templates/jobs/job.html:2199
 msgid "Ф"
 msgstr "F"
 
-#: jobs/templates/jobs/job.html:2197
+#: jobs/templates/jobs/job.html:2199
 msgid "фақат танланганлар"
 msgstr "faqat tanlanganlar"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Устунлар ўзгартирилмоқда"
 msgstr "Ustunlar oʻzgartirilmoqda"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Кейин қаторларни белгилаб, пастки панелдан шу устунга ўтказасиз."
 msgstr "Keyin qatorlarni belgilab, pastki paneldan shu ustunga oʻtkazasiz."
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Янги устун"
 msgstr "Yangi ustun"
 
-#: jobs/templates/jobs/job.html:2347 texnazor/templates/texnazor/object.html:96
+#: jobs/templates/jobs/job.html:2349 texnazor/templates/texnazor/object.html:96
 msgid "Қўшиш"
 msgstr "Qoʻshish"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "масалан «Монтаж ишлари»"
 msgstr "masalan «Montaj ishlari»"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "» устун номи"
 msgstr "» ustun nomi"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Ундаги қаторлар асл устунига қайтади."
 msgstr "Undagi qatorlar asl ustuniga qaytadi."
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid ") устуни ўчирилсинми?"
 msgstr ") ustuni oʻchirilsinmi?"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "та қаторда нарх таклифи йўқ — улар ўзгармади."
 msgstr "ta qatorda narx taklifi yoʻq — ular oʻzgarmadi."
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Баъзи қаторлар ўзгармади"
 msgstr "Baʼzi qatorlar oʻzgarmadi"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Нархни ёзинг"
 msgstr "Narxni yozing"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "жадвал юкланмоқда…"
 msgstr "jadval yuklanmoqda…"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid ""
 "та қаторда нарх RES'дан аниқ топилган эди. Улар ҳам сиз ёзган нарх билан алмаштирилади."
 msgstr ""
 "ta qatorda narx RES'dan aniq topilgan edi. Ular ham siz yozgan narx bilan almashtiriladi."
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Устидан ёзилсинми?"
 msgstr "Ustidan yozilsinmi?"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Ҳа, алмаштириш"
 msgstr "Ha, almashtirish"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Кабель / ускунага ўтказилмоқда"
 msgstr "Kabel / uskunaga oʻtkazilmoqda"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "устунига ўтади. Сумма ва сводка қайта ҳисобланади."
 msgstr "ustuniga oʻtadi. Summa va svodka qayta hisoblanadi."
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Ҳа, ажратиш"
 msgstr "Ha, ajratish"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "устунига ўтказилади. Сумма ва сводка қайта ҳисобланади."
 msgstr "ustuniga oʻtkaziladi. Summa va svodka qayta hisoblanadi."
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "устунига ўтказилсинми?"
 msgstr "ustuniga oʻtkazilsinmi?"
 
-#: jobs/templates/jobs/job.html:2347
+#: jobs/templates/jobs/job.html:2349
 msgid "Ҳа, ўтказиш"
 msgstr "Ha, oʻtkazish"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<p>Тепада: смета номи, қайси локал ва ресурс билан нархлангани, жами сумма (Всего с НДС).</p>"
 msgstr ""
 "<p>Tepada: smeta nomi, qaysi lokal va resurs bilan narxlangani, jami summa (Vsego s NDS).</p>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<p><span class='rounded bg-rose-50 px-1 text-rose-800'>N та нархланмади</span> — нархи топилмаган қаторлар. Улар суммага кирмаган.</p>"
 msgstr ""
 "<p><span class='rounded bg-rose-50 px-1 text-rose-800'>N ta narxlanmadi</span> — narxi topilmagan qatorlar. Ular summaga kirmagan.</p>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid "Смета 3 босқичда тайёр бўлади"
 msgstr "Smeta 3 bosqichda tayyor boʻladi"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<ol><li><b>Топилмаганлар</b> — нархи топилмаган қаторлар</li><li><b>Жадвал</b> — натижани кўриш, кабель ва ускунани ўз устунига ажратиш</li>"
 msgstr ""
 "<ol><li><b>Topilmaganlar</b> — narxi topilmagan qatorlar</li><li><b>Jadval</b> — natijani koʻrish, kabel va uskunani oʻz ustuniga ajratish</li>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<li><b>Сводка ва фоизлар</b> — устамалар ва юклаб олиш</li></ol><div class='tip'>Яшил ✓ — босқич тайёр. «Қўшимча»да — статистика ва созламалар.</div>"
 msgstr ""
 "<li><b>Svodka va foizlar</b> — ustamalar va yuklab olish</li></ol><div class='tip'>Yashil ✓ — bosqich tayyor. «Qoʻshimcha»da — statistika va sozlamalar.</div>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid "1-босқич: топилмаганлар"
 msgstr "1-bosqich: topilmaganlar"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<p>Ҳар бир қаторда сабаби ёзилган: <b>топилмади</b>, <b>ўхшаш</b>, <b>2 та номзод</b>, <b>бирлик бошқа</b>, <b>нарх йўқ</b>.</p>"
 msgstr ""
 "<p>Har bir qatorda sababi yozilgan: <b>topilmadi</b>, <b>oʻxshash</b>, <b>2 ta nomzod</b>, <b>birlik boshqa</b>, <b>narx yoʻq</b>.</p>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<p>Нима қилиш керак:</p><ol><li>Турини танланг</li><li>Кераксизини белгидан чиқаринг</li>"
 msgstr ""
 "<p>Nima qilish kerak:</p><ol><li>Turini tanlang</li><li>Keraksizini belgidan chiqaring</li>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<li><b class='text-amber-700'>«Яқин нархни қўйиш»</b> ёки <b class='text-rose-700'>ёзувни олиб ташлаш</b> (бўлим номлари учун)</li></ol>"
 msgstr ""
 "<li><b class='text-amber-700'>«Yaqin narxni qoʻyish»</b> yoki <b class='text-rose-700'>yozuvni olib tashlash</b> (boʻlim nomlari uchun)</li></ol>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<div class='tip'>Сабаб ёнидаги <span class='help-q'>?</span> — нимани билдиришини айтади.</div>"
 msgstr ""
 "<div class='tip'>Sabab yonidagi <span class='help-q'>?</span> — nimani bildirishini aytadi.</div>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid "2-босқич: кабель ва ускунани ажратиш"
 msgstr "2-bosqich: kabel va uskunani ajratish"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<p>Тизим кабель (L) ва ускуна (M) бўлиши мумкин бўлган материалларни <b>таклиф қилади</b> — ўзи кўчирмайди.</p>"
 msgstr ""
 "<p>Tizim kabel (L) va uskuna (M) boʻlishi mumkin boʻlgan materiallarni <b>taklif qiladi</b> — oʻzi koʻchirmaydi.</p>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<ul><li><b>«Кўриб чиқиш»</b> — жадвалда белгиланади</li><li><b>«Ҳаммасини ажратиш»</b> — ўз устунига ўтказади</li></ul><div class='tip'>Тугагач — «текширилди»ни босинг.</div>"
 msgstr ""
 "<ul><li><b>«Koʻrib chiqish»</b> — jadvalda belgilanadi</li><li><b>«Hammasini ajratish»</b> — oʻz ustuniga oʻtkazadi</li></ul><div class='tip'>Tugagach — «tekshirildi»ni bosing.</div>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid "Жадвал — натижанинг ўзи"
 msgstr "Jadval — natijaning oʻzi"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid "<p>Excel'дагидек кўриниш. Тепадаги чиплар билан фильтрланг:</p>"
 msgstr "<p>Excel'dagidek koʻrinish. Tepadagi chiplar bilan filtrlang:</p>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<ul><li><span class='tour-dot bg-rose-500'></span> нархланмади</li><li><span class='tour-dot bg-amber-400'></span> нарх таклифи бор</li><li><span class='tour-dot bg-sky-500'></span> қўлда нархланган</li></ul>"
 msgstr ""
 "<ul><li><span class='tour-dot bg-rose-500'></span> narxlanmadi</li><li><span class='tour-dot bg-amber-400'></span> narx taklifi bor</li><li><span class='tour-dot bg-sky-500'></span> qoʻlda narxlangan</li></ul>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<div class='tip'>Қаторни босинг — пастда панел чиқади. Қизил G катагини боссангиз — нархни шу ерда ёзасиз.</div>"
 msgstr ""
 "<div class='tip'>Qatorni bosing — pastda panel chiqadi. Qizil G katagini bossangiz — narxni shu yerda yozasiz.</div>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid "3-босқич: сводка ва фоизлар"
 msgstr "3-bosqich: svodka va foizlar"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<p>Устама фоизлар: накладные, прибыль, НДС ва бошқалар. Ўзгартирсангиз — сумма дарҳол қайта ҳисобланади.</p>"
 msgstr ""
 "<p>Ustama foizlar: nakladniye, pribil, NDS va boshqalar. Oʻzgartirsangiz — summa darhol qayta hisoblanadi.</p>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<ul><li><b>сариқ</b> — стандартдан ўзгартирилган</li><li><b>«Эслаб қолинган фоизлар»</b> — олдинги сметангиздагилар</li></ul>"
 msgstr ""
 "<ul><li><b>sariq</b> — standartdan oʻzgartirilgan</li><li><b>«Eslab qolingan foizlar»</b> — oldingi smetangizdagilar</li></ul>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<p>Тайёр Excel: нархлар, сводка ва «LOG» листи. Ҳамма ўзгаришларингиз (нарх, устун, фоиз) киради.</p>"
 msgstr ""
 "<p>Tayyor Excel: narxlar, svodka va «LOG» listi. Hamma oʻzgarishlaringiz (narx, ustun, foiz) kiradi.</p>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<div class='tip'>Нархсиз қаторлар Excel'да қизил бўлиб қолади — у ерда нарх ёзсангиз, сумма ўзи ҳисобланади.</div>"
 msgstr ""
 "<div class='tip'>Narxsiz qatorlar Excel'da qizil boʻlib qoladi — u yerda narx yozsangiz, summa oʻzi hisoblanadi.</div>"
 
-#: jobs/templates/jobs/job.html:2570
+#: jobs/templates/jobs/job.html:2572
 msgid ""
 "<ul><li>Статистика</li><li>Муаммоли қаторлар рўйхати</li><li>Созламалар — бошқа лист ёки режимда қайта нархлаш</li></ul>"
 msgstr ""
 "<ul><li>Statistika</li><li>Muammoli qatorlar roʻyxati</li><li>Sozlamalar — boshqa list yoki rejimda qayta narxlash</li></ul>"
 
-#: jobs/templates/jobs/katalog.html:10 jobs/templates/jobs/landing.html:239
+#: jobs/templates/jobs/katalog.html:10 jobs/templates/jobs/landing.html:241
 msgid "Қурилиш материаллари нархлари каталоги"
 msgstr "Qurilish materiallari narxlari katalogi"
 
@@ -13183,7 +14158,7 @@ msgstr "«Katalog sen RUz» · bepul qidiruv"
 msgid "Маҳсулот номи: цемент, ВВГнг 3х2,5, арматура А500С…"
 msgstr "Mahsulot nomi: sement, VVGng 3x2,5, armatura A500S…"
 
-#: jobs/templates/jobs/katalog.html:17 jobs/templates/jobs/landing.html:242
+#: jobs/templates/jobs/katalog.html:17 jobs/templates/jobs/landing.html:244
 msgid "Маҳсулот номи"
 msgstr "Mahsulot nomi"
 
@@ -13249,20 +14224,6 @@ msgid ""
 msgstr ""
 "Manba: «Katalog sen RUz» — Qurilish Iqtisodiyoti Instituti choraklik katalogi. Asosiy narx — NDS'siz (smetada NDS yigʻma smetada oxirida qoʻshiladi); «NDS bilan» — zavod hisob-fakturasidagi narx. Faylda faqat biri berilgan boʻlsa, ikkinchisi zavodning NDS stavkasidan hisoblangan. «Zavodlar» tugmasini bosing — har zavodning oylar boʻyicha narxi ochiladi. Smetada ishlatishdan oldin rasmiy manba bilan tekshiring."
 
-#: jobs/templates/jobs/katalog.html:41
-msgid "Сметангизни шу нархлар билан текширмоқчимисиз?"
-msgstr "Smetangizni shu narxlar bilan tekshirmoqchimisiz?"
-
-#: jobs/templates/jobs/katalog.html:41
-msgid "mhisobot сметани ресурс базаси бўйича ўзи нархлайди ва Ф-2, офёрта тузади."
-msgstr ""
-"mhisobot smetani resurs bazasi boʻyicha oʻzi narxlaydi va F-2, ofyorta tuzadi."
-
-#: jobs/templates/jobs/katalog.html:42 jobs/templates/jobs/ofyorta.html:62
-#: billing/templates/billing/profile.html:229
-msgid "Батафсил"
-msgstr "Batafsil"
-
 #: jobs/templates/jobs/landing.html:6
 msgid ""
 "/* ===== нархлар каталоги блоки ===== */ .kband { border-bottom: 1px solid var(--line); background: var(--acc-soft); } .kband-in { display: grid; gap: 18px 48px; padding-block: clamp(28px, 4vw, 44px); } @media (min-width: 1000px) { .kband-in { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; } } .kband h2 { margin-top: 10px; font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); line-height: 1.15; font-weight: 700; letter-spacing: -.015em; } .kband p:not(.eyebrow) { margin-top: 8px; color: var(--ink-2); line-height: 1.6; } .kband-f { display: flex; gap: 8px; } .kband-f input { flex: 1; min-width: 0; height: 54px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; padding: 0 16px; font: 500 16px var(--ff); outline: none; } .kband-f input:focus { border-color: var(--acc); } .kband-f .btn { height: 54px; } .kband-t { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 14px; } .kband-t th { padding: 8px 12px; text-align: right; font: 600 11px var(--fm); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); background: #f3f5f7; white-space: nowrap; } .kband-t td { border-top: 1px solid var(--line); padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .kband-t th:first-child, .kband-t td:first-child { text-align: left; white-space: normal; } .kband-t td b { font-weight: 700; } .kband-t td:first-child span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .kband-t small { color: var(--mute); } .kband-cap { margin-top: 10px; font-size: 13px; color: var(--ink-2); } .kband-cap a { color: var(--acc-ink); font-weight: 600; } .kband-tw { overflow-x: auto; } .kpill { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin-top: clamp(20px, 3vw, 32px); border: 1px solid var(--line-2); background: #fff; padding: 6px 8px 6px 6px; font-size: 14px; line-height: 1.35; color: var(--ink-2); text-decoration: none; box-shadow: 0 1px 2px rgb(13 21 34 / .05); transition: border-color .15s; } .kpill:hover { border-color: var(--acc); } .kpill i { flex: none; font-style: normal; display: inline-flex; height: 24px; align-items: center; padding: 0 8px; background: var(--acc); color: #fff; font: 600 11px var(--fm); letter-spacing: .05em; } .kpill b { color: var(--ink); font-weight: 650; } .kpill svg { flex: none; width: 16px !important; height: 16px !important; color: var(--acc-ink); transition: transform .15s; } .kpill:hover svg { transform: translateX(3px); } @media (max-width: 560px) { .kpill { font-size: 13px; } .kpill .x { display: none; } } /* ===== бош қисм: тепада сарлавҳа ва тушунтириш, пастда — смета «расми» ҳошия изоҳлари билан ===== */ .hero { position: relative; isolation: isolate; overflow-x: clip; border-bottom: 1px solid var(--line); } .hero::before { content: \"\"; position: absolute; inset: 280px 0 0; z-index: -1; background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 25%, #000 70%, transparent); } .hero-top { display: grid; gap: 24px; padding-top: clamp(40px, 6vw, 88px); } @media (min-width: 1100px) { .hero-top { grid-template-columns: minmax(0, 13fr) minmax(0, 9fr); gap: 72px; align-items: end; } } .hero h1 { font-size: clamp(2.3rem, 1.1rem + 3.4vw, 4.5rem); line-height: .98; font-weight: 650; letter-spacing: -.038em; text-wrap: balance; } .hero h1 em { font-style: normal; color: var(--acc); } .hero-side { display: grid; gap: 22px; padding-bottom: 6px; } .hero .lead { font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 34em; } .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; } .hero-note { font: 500 12px/1.5 var(--fm); color: var(--mute); } .shot { position: relative; margin-top: clamp(40px, 5vw, 72px); display: grid; gap: 22px; } @media (min-width: 1100px) { .shot { grid-template-columns: minmax(0, 1fr) 248px; gap: 0; } } .sheet { min-width: 0; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 30px 60px -36px rgba(13, 21, 34, .35); } .sheet-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font: 500 12px var(--fm); color: var(--ink-2); } .sheet-bar .xl { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 3px; background: #1d6f42; color: #fff; font: 700 10px var(--ff); } .sheet-bar .fn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sheet-bar .st { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--acc); } .sheet-bar .st::before { content: \"\"; width: 6px; height: 6px; border-radius: 50%; background: currentColor; } .sheet-scroll { overflow-x: auto; } .xt { width: 100%; min-width: 600px; border-collapse: collapse; font: 13px/1.35 var(--ff); color: var(--ink); } .xt th, .xt td { border: 1px solid #e6e9ed; padding: 7px 10px; white-space: nowrap; } .xt thead th { background: #f5f6f8; color: #6a7380; font: 500 11px var(--fm); text-align: center; } .xt thead th.l { text-align: left; } .xt td.rn { background: #f5f6f8; color: #8a929d; font: 500 11px var(--fm); text-align: center; width: 36px; } .xt td.n { text-align: right; font-family: var(--fm); font-size: 12.5px; } .xt tr.w td:not(.rn) { font-weight: 600; background: #fafbfc; } .xt td.pr { background: var(--acc-soft); color: var(--acc-ink); font-weight: 600; } .xt td.nf { background: var(--bad-soft); color: var(--bad); font: 600 11.5px var(--fm); text-align: center; } .xt td.dim { color: #9aa2ad; } /* белги: катакдаги ва ҳошиядаги рақам бир хил — кўз уларни дарҳол боғлайди */ .mk { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 7px; border-radius: 2px; background: var(--ink); color: #fff; font: 600 10px/1 var(--fm); font-style: normal; vertical-align: 1px; } .nf .mk { background: var(--bad); } .sheet-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); } .sheet-foot div { padding: 11px 14px; font-size: 12px; color: var(--mute); min-width: 0; } .sheet-foot div + div { border-left: 1px solid var(--line); } .sheet-foot b { display: block; font: 600 16px var(--fm); color: var(--ink); } .sheet-foot .bad { color: var(--bad); } .notes { position: relative; display: grid; gap: 14px; list-style: none; } @media (min-width: 640px) { .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } } .notes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); } .notes li b { color: var(--ink); font-weight: 600; } .notes .mk { margin-top: 2px; } .notes li:nth-child(2) .mk { background: var(--bad); } /* катта экранда изоҳ ўз қаторининг рўпарасида туради (JS жойлайди), сметагача узуқ чизиқ */ @media (min-width: 1100px) { .notes { display: block; padding-left: 40px; } .notes li { position: relative; margin-bottom: 18px; } .notes.is-placed li { position: absolute; left: 40px; right: 0; margin: 0; } .notes li::before { content: \"\"; position: absolute; left: -40px; top: 10px; width: 32px; border-top: 1px solid var(--line-2); } } .facts { display: grid; gap: 14px; padding-block: 28px clamp(44px, 5vw, 72px); } @media (min-width: 1100px) { .facts { grid-template-columns: minmax(0, 1fr) 248px; } .facts-k { order: 2; padding: 14px 0 0 40px; } } .facts-k { font: 500 12px/1.6 var(--fm); color: var(--mute); } .measure { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); } @media (min-width: 800px) { .measure { grid-template-columns: repeat(4, minmax(0, 1fr)); } } .measure div { padding: 14px 16px 0 0; min-width: 0; } .measure b { display: block; font: 600 clamp(1.5rem, 1.1rem + 1vw, 2.1rem)/1 var(--fm); letter-spacing: -.03em; } .measure span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; } /* ===== қадамлар ===== */ .chain { display: grid; gap: 28px; counter-reset: st; } @media (min-width: 900px) { .chain { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 0; } } .chain li { list-style: none; position: relative; padding-top: 34px; min-width: 0; } @media (min-width: 900px) { .chain li { padding-right: 32px; } } .chain li::before { content: \"\"; position: absolute; left: 0; right: 0; top: 10px; height: 1px; background: var(--ink); } .chain li::after { counter-increment: st; content: \"0\" counter(st); position: absolute; top: 0; left: 8px; padding: 0 8px; background: var(--paper); font: 600 13px/20px var(--fm); color: var(--ink); } .chain .tk, .chain .tk-end { position: absolute; top: 3px; width: 1px; height: 15px; background: var(--ink); } .chain .tk { left: 0; } .chain .tk-end { right: 0; } .chain h3 { font-size: 1.15rem; font-weight: 600; } .chain p { margin-top: 8px; color: var(--ink-2); line-height: 1.6; font-size: 15px; max-width: 26em; } .sec-h .lnk { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px; } .sec-h .lnk svg { width: 15px; height: 15px; } /* ===== икки бўлим ===== */ .mods { display: grid; gap: 48px; } @media (min-width: 1000px) { .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 96px); } } .mod { border-top: 2px solid var(--ink); padding-top: 22px; display: grid; gap: 16px; align-content: start; min-width: 0; } .mod-k { display: flex; justify-content: space-between; font: 500 12px var(--fm); letter-spacing: .05em; text-transform: uppercase; color: var(--mute); } .mod h3 { font-size: clamp(1.4rem, 1.1rem + .8vw, 1.9rem); font-weight: 600; letter-spacing: -.015em; } .mod p { color: var(--ink-2); line-height: 1.65; max-width: 36em; } .ticks { display: grid; border-top: 1px solid var(--line); } .ticks li { list-style: none; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; } .ticks li::before { content: \"\"; width: 12px; height: 7px; margin-top: 6px; border-left: 2px solid var(--acc); border-bottom: 2px solid var(--acc); transform: rotate(-45deg); } .mini { border: 1px solid var(--line-2); background: #fff; overflow-x: auto; } .mini table { width: 100%; min-width: 440px; border-collapse: collapse; font-size: 13px; } .mini th, .mini td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; } .mini th { font: 500 11px var(--fm); text-transform: uppercase; letter-spacing: .04em; color: var(--mute); background: #f7f8f9; } .mini th:first-child, .mini td:first-child { text-align: left; white-space: normal; } .mini td.n { font-family: var(--fm); } .mini td.now { background: var(--acc-soft); color: var(--acc-ink); font-weight: 600; } .mini tr.r td { color: var(--mute); font-size: 12.5px; } .mini tr.r td:first-child { padding-left: 26px; } .mini caption { caption-side: bottom; text-align: left; padding: 9px 12px; font-size: 12px; color: var(--mute); border-top: 1px solid var(--line); } /* ===== хавфсизлик: битта ихчам банд ===== */ .secu { padding-block: clamp(48px, 6vw, 80px); border-bottom: 1px solid var(--line); background: #f1f3f5; } .secu-in { display: grid; gap: 28px 48px; } @media (min-width: 1000px) { .secu-in { grid-template-columns: minmax(0, 4fr) repeat(3, minmax(0, 3fr)); } } .secu h2 { font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2.1rem); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; margin-top: 12px; max-width: 12em; } .secu article { display: grid; gap: 8px; align-content: start; padding-top: 16px; border-top: 1px solid var(--line-2); } .secu article svg { width: 18px; height: 18px; color: var(--acc); } .secu h3 { font-size: 15.5px; font-weight: 600; } .secu p { font-size: 14px; line-height: 1.6; color: var(--ink-2); } /* ===== саволлар ===== */ .faq-in { display: grid; gap: 28px 48px; } @media (min-width: 1000px) { .faq-in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } } .faq { border-top: 1px solid var(--ink); } .faq details { border-bottom: 1px solid var(--line); } .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; cursor: var(--cur-hand, pointer); list-style: none; font-size: 1.05rem; font-weight: 600; } .faq summary::-webkit-details-marker { display: none; } .faq summary svg { flex: none; width: 16px; height: 16px; color: var(--mute); transition: transform .15s; } .faq details[open] summary svg { transform: rotate(45deg); color: var(--ink); } .faq summary:hover { color: var(--acc); } .faq details p { max-width: 42em; padding: 0 0 20px; color: var(--ink-2); line-height: 1.65; } .faq-more { margin-top: 18px; font-size: 14.5px; color: var(--ink-2); } /* ===== якун ===== */ .final { background: var(--ink); color: #fff; } .final-in { display: grid; gap: 40px; padding-block: clamp(56px, 7vw, 100px); } @media (min-width: 1000px) { .final-in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; } } .final h2 { font-size: clamp(1.9rem, 1.2rem + 2vw, 3.1rem); font-weight: 600; line-height: 1.06; letter-spacing: -.024em; max-width: 18em; text-wrap: balance; } .final p { margin-top: 14px; color: #a9b3c1; max-width: 40em; line-height: 1.6; } .final .cta { margin-top: 28px; } .final .btn-p { background: #fff; color: var(--ink); } .final .btn-p:hover { background: #e9f5ef; } .final .lnk { color: #fff; } .contact { border-top: 1px solid rgba(255, 255, 255, .2); padding-top: 18px; display: grid; gap: 10px; } .contact h3 { font: 500 12px/1.5 var(--fm); letter-spacing: .05em; text-transform: uppercase; color: #8f9bab; } .contact a { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 500; } .contact a:hover { text-decoration: underline; text-underline-offset: 4px; } .contact svg { width: 16px; height: 16px; color: #6ee7b7; }"
@@ -13277,9 +14238,9 @@ msgstr "BEPUL"
 msgid "· {0} йил {1}-чорак, ҳамма вилоятлар"
 msgstr "· {0} yil {1}-chorak, hamma viloyatlar"
 
-#: jobs/templates/jobs/landing.html:187
-msgid "Техник назоратга ўтиш"
-msgstr "Texnik nazoratga oʻtish"
+#: jobs/templates/jobs/landing.html:187 jobs/templates/jobs/landing.html:189
+msgid "Техназор: Ф-2 / Ф-3"
+msgstr "Texnazor: F-2 / F-3"
 
 #: jobs/templates/jobs/landing.html:193
 msgid "Нархланган смета намунаси"
@@ -13393,53 +14354,53 @@ msgstr "— transport, ustama, sugʻurta va QQS bilan."
 msgid "Ҳақиқий объектда ўлчанган натижа"
 msgstr "Haqiqiy obʼyektda oʻlchangan natija"
 
-#: jobs/templates/jobs/landing.html:235
+#: jobs/templates/jobs/landing.html:237
 msgid "Бепул · {0} йил, {1}-чорак"
 msgstr "Bepul · {0} yil, {1}-chorak"
 
-#: jobs/templates/jobs/landing.html:239
+#: jobs/templates/jobs/landing.html:241
 msgid ""
 "«Каталог цен РУз»ни файлдан қидириш шарт эмас: номини ёзинг — вилоят ва чорак бўйича ҳар заводнинг нархи чиқади, номи ва нархини бир босишда нусхалайсиз."
 msgstr ""
 "«Katalog sen RUz»ni fayldan qidirish shart emas: nomini yozing — viloyat va chorak boʻyicha har zavodning narxi chiqadi, nomi va narxini bir bosishda nusxalaysiz."
 
-#: jobs/templates/jobs/landing.html:242
+#: jobs/templates/jobs/landing.html:244
 msgid "Масалан: цемент, ВВГнг 3х2,5"
 msgstr "Masalan: sement, VVGng 3x2,5"
 
-#: jobs/templates/jobs/landing.html:250
+#: jobs/templates/jobs/landing.html:252
 msgid "Ўрта нарх"
 msgstr "Oʻrta narx"
 
-#: jobs/templates/jobs/landing.html:251
+#: jobs/templates/jobs/landing.html:253
 msgid "НДС'сиз, сўм · {0} йил {1}-чорак ·"
 msgstr "NDS'siz, soʻm · {0} yil {1}-chorak ·"
 
-#: jobs/templates/jobs/landing.html:253
+#: jobs/templates/jobs/landing.html:255
 msgid "ҳамма нархлар ва вилоятлар →"
 msgstr "hamma narxlar va viloyatlar →"
 
-#: jobs/templates/jobs/landing.html:266
+#: jobs/templates/jobs/landing.html:268
 msgid "Ҳар бир қадам видеода"
 msgstr "Har bir qadam videoda"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "Иш ва ресурс"
 msgstr "Ish va resurs"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "Шартномада"
 msgstr "Shartnomada"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "1-далолатнома"
 msgstr "1-dalolatnoma"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "2-далолатнома"
 msgstr "2-dalolatnoma"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 #: texnazor/templates/texnazor/_panel.html:45
 #: texnazor/templates/texnazor/_panel.html:53
 #: texnazor/templates/texnazor/_summary.html:18
@@ -13448,39 +14409,39 @@ msgstr "2-dalolatnoma"
 msgid "Қолдиқ"
 msgstr "Qoldiq"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "Разборка деревянных заполнений проемов"
 msgstr "Razborka derevyannix zapolneniy proyemov"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid ", 100 м2"
 msgstr ", 100 m2"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "Затраты труда рабочих, чел.-ч"
 msgstr "Zatrati truda rabochix, chel.-ch"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "Подъемники мачтовые 0,5 т, маш.-ч"
 msgstr "Podʼyemniki machtoviye 0,5 t, mash.-ch"
 
-#: jobs/templates/jobs/landing.html:294
+#: jobs/templates/jobs/landing.html:296
 msgid "Ресурс сарфи = меъёр × бажарилган иш ҳажми."
 msgstr "Resurs sarfi = meʼyor × bajarilgan ish hajmi."
 
-#: jobs/templates/jobs/landing.html:331
+#: jobs/templates/jobs/landing.html:333
 msgid "Батафсил —"
 msgstr "Batafsil —"
 
-#: jobs/templates/jobs/landing.html:333
+#: jobs/templates/jobs/landing.html:335
 msgid "блогда"
 msgstr "blogda"
 
-#: jobs/templates/jobs/landing.html:333
+#: jobs/templates/jobs/landing.html:335
 msgid "видео қўлланмада"
 msgstr "video qoʻllanmada"
 
-#: jobs/templates/jobs/landing.html:350
+#: jobs/templates/jobs/landing.html:352
 msgid "Ҳисобим бор, кириш"
 msgstr "Hisobim bor, kirish"
 
@@ -13915,6 +14876,11 @@ msgid "Нархланган сметалар шу тартибда битта Ex
 msgstr "Narxlangan smetalar shu tartibda bitta Excel varagʻiga yigʻiladi."
 
 #: jobs/templates/jobs/ofyorta.html:62
+#: billing/templates/billing/profile.html:229
+msgid "Батафсил"
+msgstr "Batafsil"
+
+#: jobs/templates/jobs/ofyorta.html:62
 msgid "Сметалар орасида"
 msgstr "Smetalar orasida"
 
@@ -14060,6 +15026,215 @@ msgstr "Savollar boʻlsa —"
 msgid "биз билан боғланинг"
 msgstr "biz bilan bogʻlaning"
 
+#: jobs/templates/jobs/prochie.html:58
+msgid "Сайтда ёпиқ — фақат админ кўряпти (панел → Функциялар)"
+msgstr "Saytda yopiq — faqat admin koʻryapti (panel → Funktsiyalar)"
+
+#: jobs/templates/jobs/prochie.html:58
+msgid "Прочие затраты ва зарурий фойда"
+msgstr "Prochiye zatrati va zaruriy foyda"
+
+#: jobs/templates/jobs/prochie.html:63
+msgid "{0} дан кучда"
+msgstr "{0} dan kuchda"
+
+#: jobs/templates/jobs/prochie.html:64
+msgid "{0} дан кучга киради"
+msgstr "{0} dan kuchga kiradi"
+
+#: jobs/templates/jobs/prochie.html:70
+msgid "Прочие {0}% + зарурий фойда {1}% — тўғридан-тўғри харажатлардан"
+msgstr "Prochiye {0}% + zaruriy foyda {1}% — toʻgʻridan-toʻgʻri xarajatlardan"
+
+#: jobs/templates/jobs/prochie.html:71
+msgid "Янги ташкилот (1 йилгача, баланси йўқ): {0}% + {1}%"
+msgstr "Yangi tashkilot (1 yilgacha, balansi yoʻq): {0}% + {1}%"
+
+#: jobs/templates/jobs/prochie.html:72 jobs/templates/jobs/prochie.html:97
+#: jobs/templates/jobs/prochie.html:137
+msgid "Ишлаб чиқариш билан боғлиқ прочие"
+msgstr "Ishlab chiqarish bilan bogʻliq prochiye"
+
+#: jobs/templates/jobs/prochie.html:72
+msgid "; тоғли, чўл ва бориш қийин ҳудудда — {0}%"
+msgstr "; togʻli, choʻl va borish qiyin hududda — {0}%"
+
+#: jobs/templates/jobs/prochie.html:73
+msgid "1 киши-соат иш ҳақи — энг кам иш ҳақининг (ижтимоий солиқ билан)"
+msgstr "1 kishi-soat ish haqi — eng kam ish haqining (ijtimoiy soliq bilan)"
+
+#: jobs/templates/jobs/prochie.html:73
+msgid "Кимга татбиқ этилади"
+msgstr "Kimga tatbiq etiladi"
+
+#: jobs/templates/jobs/prochie.html:77
+msgid "Пп = (См + Сзп + Сэм) × {0}%"
+msgstr "Pp = (Sm + Szp + Sem) × {0}%"
+
+#: jobs/templates/jobs/prochie.html:78
+msgid ""
+"См — материаллар, Сзп — асосий ишчилар иш ҳақи, Сэм — машина ва механизмлар (тўғридан-тўғри харажатлар)."
+msgstr ""
+"Sm — materiallar, Szp — asosiy ishchilar ish haqi, Sem — mashina va mexanizmlar (toʻgʻridan-toʻgʻri xarajatlar)."
+
+#: jobs/templates/jobs/prochie.html:78
+msgid "Ҳисоблагич"
+msgstr "Hisoblagich"
+
+#: jobs/templates/jobs/prochie.html:82
+msgid "Тўғридан-тўғри харажатлар, сўм"
+msgstr "Toʻgʻridan-toʻgʻri xarajatlar, soʻm"
+
+#: jobs/templates/jobs/prochie.html:82
+msgid "Материаллар (См)"
+msgstr "Materiallar (Sm)"
+
+#: jobs/templates/jobs/prochie.html:82
+msgid "Иш ҳақи (Сзп)"
+msgstr "Ish haqi (Szp)"
+
+#: jobs/templates/jobs/prochie.html:82
+msgid "Машина ва механизмлар (Сэм)"
+msgstr "Mashina va mexanizmlar (Sem)"
+
+#: jobs/templates/jobs/prochie.html:82
+msgid "Тендер / бошланғич қиймат — {0}% + {1}%"
+msgstr "Tender / boshlangʻich qiymat — {0}% + {1}%"
+
+#: jobs/templates/jobs/prochie.html:93
+msgid "Янги ташкилот (1 йилгача) — {0}% + {1}%"
+msgstr "Yangi tashkilot (1 yilgacha) — {0}% + {1}%"
+
+#: jobs/templates/jobs/prochie.html:93
+msgid "Тўғридан-тўғри шартнома — α + {0}%"
+msgstr "Toʻgʻridan-toʻgʻri shartnoma — α + {0}%"
+
+#: jobs/templates/jobs/prochie.html:94
+msgid "α, % («Шаффоф қурилиш» МАТ ҳисоблагани)"
+msgstr "α, % («Shaffof qurilish» MAT hisoblagani)"
+
+#: jobs/templates/jobs/prochie.html:94
+msgid "масалан 14,5"
+msgstr "masalan 14,5"
+
+#: jobs/templates/jobs/prochie.html:97
+msgid "Қўшилмасин"
+msgstr "Qoʻshilmasin"
+
+#: jobs/templates/jobs/prochie.html:97
+msgid "Оддий ҳудуд — {0}%"
+msgstr "Oddiy hudud — {0}%"
+
+#: jobs/templates/jobs/prochie.html:101
+msgid "Тоғли, чўл, бориш қийин — {0}%"
+msgstr "Togʻli, choʻl, borish qiyin — {0}%"
+
+#: jobs/templates/jobs/prochie.html:102
+msgid "Тўғридан-тўғри харажатлар"
+msgstr "Toʻgʻridan-toʻgʻri xarajatlar"
+
+#: jobs/templates/jobs/prochie.html:102
+msgid "Прочие ("
+msgstr "Prochiye ("
+
+#: jobs/templates/jobs/prochie.html:108
+msgid "Зарурий фойда ({0}%)"
+msgstr "Zaruriy foyda ({0}%)"
+
+#: jobs/templates/jobs/prochie.html:109
+msgid "Ишлаб чиқариш билан боғлиқ ("
+msgstr "Ishlab chiqarish bilan bogʻliq ("
+
+#: jobs/templates/jobs/prochie.html:109
+msgid "Жами (харажатлар + прочие + фойда)"
+msgstr "Jami (xarajatlar + prochiye + foyda)"
+
+#: jobs/templates/jobs/prochie.html:109
+msgid ""
+"Ҳисоб браузерингизда бажарилади — рақамлар ҳеч қаерга юборилмайди. Йиғма сметада ҚҚС ва бошқа бандлар алоҳида қўшилади."
+msgstr ""
+"Hisob brauzeringizda bajariladi — raqamlar hech qayerga yuborilmaydi. Yigʻma smetada QQS va boshqa bandlar alohida qoʻshiladi."
+
+#: jobs/templates/jobs/prochie.html:115
+msgid "1 киши-соат иш ҳақи"
+msgstr "1 kishi-soat ish haqi"
+
+#: jobs/templates/jobs/prochie.html:115
+msgid "Энг кам иш ҳақи, сўм"
+msgstr "Eng kam ish haqi, soʻm"
+
+#: jobs/templates/jobs/prochie.html:115
+msgid "1 киши-соат ({0}%)"
+msgstr "1 kishi-soat ({0}%)"
+
+#: jobs/templates/jobs/prochie.html:124
+msgid "{0}% нималардан иборат (2-илова)"
+msgstr "{0}% nimalardan iborat (2-ilova)"
+
+#: jobs/templates/jobs/prochie.html:124
+msgid "Модда"
+msgstr "Modda"
+
+#: jobs/templates/jobs/prochie.html:127
+msgid "Жами прочие"
+msgstr "Jami prochiye"
+
+#: jobs/templates/jobs/prochie.html:130
+msgid "Муҳим қоидалар"
+msgstr "Muhim qoidalar"
+
+#: jobs/templates/jobs/prochie.html:130
+msgid "Зарурий фойда — доим {0}%"
+msgstr "Zaruriy foyda — doim {0}%"
+
+#: jobs/templates/jobs/prochie.html:134
+msgid ", тўғридан-тўғри шартномаларда ҳам ўзгармас."
+msgstr ", toʻgʻridan-toʻgʻri shartnomalarda ham oʻzgarmas."
+
+#: jobs/templates/jobs/prochie.html:135
+msgid "Янги ташкилот"
+msgstr "Yangi tashkilot"
+
+#: jobs/templates/jobs/prochie.html:135
+msgid ""
+"— ташкил топганига 1 йилдан ошмаган ва баланс, молиявий ҳисобот бермаган бўлса — прочие {0}%."
+msgstr ""
+"— tashkil topganiga 1 yildan oshmagan va balans, moliyaviy hisobot bermagan boʻlsa — prochiye {0}%."
+
+#: jobs/templates/jobs/prochie.html:135
+msgid "Тендерсиз тўғридан-тўғри шартнома"
+msgstr "Tendersiz toʻgʻridan-toʻgʻri shartnoma"
+
+#: jobs/templates/jobs/prochie.html:135
+msgid "— прочие ташкилотнинг ўзига «Шаффоф қурилиш» МАТ да ҳисобланган α бўйича."
+msgstr ""
+"— prochiye tashkilotning oʻziga «Shaffof qurilish» MAT da hisoblangan α boʻyicha."
+
+#: jobs/templates/jobs/prochie.html:137
+msgid "(вақтинчалик бино ва иншоотлар, қишки қимматлашув, вахта усули ва б.) — {0}%"
+msgstr ""
+"(vaqtinchalik bino va inshootlar, qishki qimmatlashuv, vaxta usuli va b.) — {0}%"
+
+#: jobs/templates/jobs/prochie.html:137
+msgid ", тоғли, чўл ва бориш қийин ҳудудларда {0}%"
+msgstr ", togʻli, choʻl va borish qiyin hududlarda {0}%"
+
+#: jobs/templates/jobs/prochie.html:138
+msgid "Манба: {0}"
+msgstr "Manba: {0}"
+
+#: jobs/templates/jobs/prochie.html:141
+msgid ". Сметада ишлатишдан олдин расмий матн билан текширинг."
+msgstr ". Smetada ishlatishdan oldin rasmiy matn bilan tekshiring."
+
+#: jobs/templates/jobs/prochie.html:141
+msgid "Олдинги таҳрирлар:"
+msgstr "Oldingi tahrirlar:"
+
+#: jobs/templates/jobs/prochie.html:142
+msgid "Ҳужжат фоизлари ҳозир киритилмоқда."
+msgstr "Hujjat foizlari hozir kiritilmoqda."
+
 #: jobs/templates/jobs/project.html:120
 msgid "<div class=\"pp-loading\">Листлар очиляпти…</div>"
 msgstr "<div class=\"pp-loading\">Listlar ochilyapti…</div>"
@@ -14192,6 +15367,68 @@ msgstr "<p>Tayyor qismlar fonda narxlanadi, jarayon shu sahifada koʻrinadi.</p>
 msgid "<p>Ҳамма натижалар битта ZIP файлда, папкалар тузилиши сақланади.</p>"
 msgstr "<p>Hamma natijalar bitta ZIP faylda, papkalar tuzilishi saqlanadi.</p>"
 
+#: jobs/templates/jobs/qidiruv.html:29
+msgid "Қурилиш маълумотлари бир жойда"
+msgstr "Qurilish maʼlumotlari bir joyda"
+
+#: jobs/templates/jobs/qidiruv.html:29
+msgid "Расценка, материал нархи ёки ҳужжат шаблони — бир сўров билан ҳаммасидан"
+msgstr "Rastsenka, material narxi yoki hujjat shabloni — bir soʻrov bilan hammasidan"
+
+#: jobs/templates/jobs/qidiruv.html:37
+msgid "Масалан: стяжка, цемент М400, яширин ишлар…"
+msgstr "Masalan: styajka, sement M400, yashirin ishlar…"
+
+#: jobs/templates/jobs/qidiruv.html:37
+#: texnazor/templates/texnazor/_panel.html:1
+msgid "Қидирув"
+msgstr "Qidiruv"
+
+#: jobs/templates/jobs/qidiruv.html:45
+#: jobs/templates/jobs/rassenka_rate.html:31
+#: jobs/templates/jobs/shablon_detail.html:12
+msgid "Жуда кўп сўров бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг."
+msgstr "Juda koʻp soʻrov boʻldi. Bir necha daqiqadan keyin qayta urinib koʻring."
+
+#: jobs/templates/jobs/qidiruv.html:47
+msgid "«{0}» бўйича · {1} та натижа"
+msgstr "«{0}» boʻyicha · {1} ta natija"
+
+#: jobs/templates/jobs/qidiruv.html:53
+#: jobs/templates/jobs/rassenka_rate.html:20
+msgid "{0} та сметада"
+msgstr "{0} ta smetada"
+
+#: jobs/templates/jobs/qidiruv.html:54
+msgid "Расценка топилмади."
+msgstr "Rastsenka topilmadi."
+
+#: jobs/templates/jobs/qidiruv.html:58
+msgid "· {0} йил {1}-чорак"
+msgstr "· {0} yil {1}-chorak"
+
+#: jobs/templates/jobs/qidiruv.html:60
+msgid "ва яна {0} вилоят"
+msgstr "va yana {0} viloyat"
+
+#: jobs/templates/jobs/qidiruv.html:61
+msgid "Нарх топилмади."
+msgstr "Narx topilmadi."
+
+#: jobs/templates/jobs/qidiruv.html:68
+msgid "Шаблон топилмади."
+msgstr "Shablon topilmadi."
+
+#: jobs/templates/jobs/qidiruv.html:71
+msgid "Смета ва Ф-2 ни қўлда қилманг"
+msgstr "Smeta va F-2 ni qoʻlda qilmang"
+
+#: jobs/templates/jobs/qidiruv.html:71
+msgid ""
+"Расценка ва нархни битта-битта қидириш ўрнига сметани юкланг — mhisobot ҳамма ресурсларни ўзи нархлайди, Техназор эса Ф-2/Ф-3 ни ўзи тузади."
+msgstr ""
+"Rastsenka va narxni bitta-bitta qidirish oʻrniga smetani yuklang — mhisobot hamma resurslarni oʻzi narxlaydi, Texnazor esa F-2/F-3 ni oʻzi tuzadi."
+
 #: jobs/templates/jobs/rassenka.html:11
 msgid "иш таркиби ва нормалари · бепул қидирув"
 msgstr "ish tarkibi va normalari · bepul qidiruv"
@@ -14250,11 +15487,11 @@ msgid ""
 msgstr ""
 "Manba: mhisobot'da narxlangan smetalar (norma shifri va uning ostidagi resurslar). Norma — smeta­chilar ishlatgan qiymat; smetada ishlatishdan oldin rasmiy normativ (SHNK) bilan tekshiring. Kimning smetasidan olingani koʻrsatilmaydi."
 
-#: jobs/templates/jobs/rassenka.html:37
+#: jobs/templates/jobs/rassenka.html:38
 msgid "Ҳамма расценкалар ва Excel керакми?"
 msgstr "Hamma rastsenkalar va Excel kerakmi?"
 
-#: jobs/templates/jobs/rassenka.html:37
+#: jobs/templates/jobs/rassenka.html:38
 msgid ""
 "Кирсангиз, ҳали битта смета­чида учраганлари ҳам кўринади ва таркибни Excel'га оласиз. mhisobot сметани ўзи нархлайди, Ф-2 ва офёрта тузади."
 msgstr ""
@@ -14268,10 +15505,6 @@ msgstr "Boshqacha yozilishi:"
 msgid "бирлиги:"
 msgstr "birligi:"
 
-#: jobs/templates/jobs/rassenka_rate.html:20
-msgid "{0} та сметада"
-msgstr "{0} ta smetada"
-
 #: jobs/templates/jobs/rassenka_rate.html:21
 msgid "текширилмаган — сайтда фақат кирганларга"
 msgstr "tekshirilmagan — saytda faqat kirganlarga"
@@ -14283,10 +15516,6 @@ msgstr "{0} ta resurs normasi farqli"
 #: jobs/templates/jobs/rassenka_rate.html:26
 msgid "Кириб, Excel файл олинг"
 msgstr "Kirib, Excel fayl oling"
-
-#: jobs/templates/jobs/rassenka_rate.html:31
-msgid "Жуда кўп сўров бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг."
-msgstr "Juda koʻp soʻrov boʻldi. Bir necha daqiqadan keyin qayta urinib koʻring."
 
 #: jobs/templates/jobs/rassenka_rate.html:33
 msgid "Бу расценка ҳали текширилмаган"
@@ -14423,11 +15652,11 @@ msgid ""
 msgstr ""
 ". Sariq belgi — boshqa smetalardagi norma va necha baravar farqi (koʻpincha koeffitsiyent: taʼmir, qishki sharoit va h.k.). Smetada ishlatishdan oldin rasmiy normativ (SHNK) bilan tekshiring."
 
-#: jobs/templates/jobs/rassenka_rate.html:93
+#: jobs/templates/jobs/rassenka_rate.html:94
 msgid "← Орқага"
 msgstr "← Orqaga"
 
-#: jobs/templates/jobs/rassenka_rate.html:93
+#: jobs/templates/jobs/rassenka_rate.html:94
 msgid "Ҳамма расценкалар"
 msgstr "Hamma rastsenkalar"
 
@@ -14593,6 +15822,145 @@ msgstr ""
 #: jobs/templates/jobs/settings.html:126
 msgid "Ўзгариш бор — сақлашни унутманг"
 msgstr "Oʻzgarish bor — saqlashni unutmang"
+
+#: jobs/templates/jobs/shablon_detail.html:21
+msgid "Бу файл турининг кўриниши йўқ — юклаб олиб очинг."
+msgstr "Bu fayl turining koʻrinishi yoʻq — yuklab olib oching."
+
+#: jobs/templates/jobs/shablon_detail.html:23
+msgid "{0} — ҳужжат матни. Жадвал ва безаклари юклаб олинган файлда."
+msgstr "{0} — hujjat matni. Jadval va bezaklari yuklab olingan faylda."
+
+#: jobs/templates/jobs/shablon_detail.html:24
+msgid "— бошидаги қисми"
+msgstr "— boshidagi qismi"
+
+#: jobs/templates/jobs/shablon_detail.html:29
+msgid "{0} марта кўрилди · {1} марта юкланди · {2}"
+msgstr "{0} marta koʻrildi · {1} marta yuklandi · {2}"
+
+#: jobs/templates/jobs/shablon_detail.html:31
+msgid ""
+"Шаблон намуна сифатида берилади. Ишлатишдан олдин амалдаги ШНК ва буюртмачи талаблари билан солиштиринг."
+msgstr ""
+"Shablon namuna sifatida beriladi. Ishlatishdan oldin amaldagi SHNK va buyurtmachi talablari bilan solishtiring."
+
+#: jobs/templates/jobs/shablon_detail.html:40
+msgid "· {0}-версия"
+msgstr "· {0}-versiya"
+
+#: jobs/templates/jobs/shablon_detail.html:43
+msgid "Файлни юклаб олиш учун бепул рўйхатдан ўтинг — кейин шу саҳифага қайтасиз."
+msgstr ""
+"Faylni yuklab olish uchun bepul roʻyxatdan oʻting — keyin shu sahifaga qaytasiz."
+
+#: jobs/templates/jobs/shablon_detail.html:44
+msgid "Бепул рўйхатдан ўтиш"
+msgstr "Bepul roʻyxatdan oʻtish"
+
+#: jobs/templates/jobs/shablon_detail.html:48
+#: jobs/templates/jobs/shablon_list.html:52
+msgid "Ф-2 ва Ф-3 ни қўлда ёзманг"
+msgstr "F-2 va F-3 ni qoʻlda yozmang"
+
+#: jobs/templates/jobs/shablon_detail.html:48
+msgid "Техназор офёртадан бажарилган ишлар далолатномасини ўзи тузади."
+msgstr "Texnazor ofyortadan bajarilgan ishlar dalolatnomasini oʻzi tuzadi."
+
+#: jobs/templates/jobs/shablon_detail.html:51
+msgid "Смета қўлда нархланмайди"
+msgstr "Smeta qoʻlda narxlanmaydi"
+
+#: jobs/templates/jobs/shablon_detail.html:51
+msgid "Локал сметани юкланг — ресурслар бир неча дақиқада нархланади."
+msgstr "Lokal smetani yuklang — resurslar bir necha daqiqada narxlanadi."
+
+#: jobs/templates/jobs/shablon_detail.html:56
+msgid "Ўхшаш шаблонлар"
+msgstr "Oʻxshash shablonlar"
+
+#: jobs/templates/jobs/shablon_detail.html:58
+msgid "· {0} марта юкланди"
+msgstr "· {0} marta yuklandi"
+
+#: jobs/templates/jobs/shablon_list.html:8
+msgid "Қурилиш ҳужжатлари шаблонлари"
+msgstr "Qurilish hujjatlari shablonlari"
+
+#: jobs/templates/jobs/shablon_list.html:8
+msgid ""
+"Яширин ишлар далолатномаси, Ф-2, Ф-3, М-29, ижро ҳужжатлари — Word ва Excel намуналари"
+msgstr ""
+"Yashirin ishlar dalolatnomasi, F-2, F-3, M-29, ijro hujjatlari — Word va Excel namunalari"
+
+#: jobs/templates/jobs/shablon_list.html:16
+msgid "Масалан: яширин ишлар далолатномаси, Ф-2, М-29…"
+msgstr "Masalan: yashirin ishlar dalolatnomasi, F-2, M-29…"
+
+#: jobs/templates/jobs/shablon_list.html:16
+msgid "Шаблон номи"
+msgstr "Shablon nomi"
+
+#: jobs/templates/jobs/shablon_list.html:21
+msgid "та шаблон"
+msgstr "ta shablon"
+
+#: jobs/templates/jobs/shablon_list.html:21
+msgid "кўриш — ҳаммага бепул"
+msgstr "koʻrish — hammaga bepul"
+
+#: jobs/templates/jobs/shablon_list.html:21
+msgid "Тоифалар"
+msgstr "Toifalar"
+
+#: jobs/templates/jobs/shablon_list.html:35
+msgid "«{0}» бўйича"
+msgstr "«{0}» boʻyicha"
+
+#: jobs/templates/jobs/shablon_list.html:35
+msgid "Танланганлар"
+msgstr "Tanlanganlar"
+
+#: jobs/templates/jobs/shablon_list.html:35
+msgid "фильтрни тозалаш"
+msgstr "filtrni tozalash"
+
+#: jobs/templates/jobs/shablon_list.html:44
+msgid "{0} та файл"
+msgstr "{0} ta fayl"
+
+#: jobs/templates/jobs/shablon_list.html:44
+msgid "{0} марта юкланди"
+msgstr "{0} marta yuklandi"
+
+#: jobs/templates/jobs/shablon_list.html:50
+#: texnazor/templates/texnazor/_panel.html:72
+msgid "Ҳеч нарса топилмади"
+msgstr "Hech narsa topilmadi"
+
+#: jobs/templates/jobs/shablon_list.html:50
+msgid "Шаблонлар тез орада қўшилади"
+msgstr "Shablonlar tez orada qoʻshiladi"
+
+#: jobs/templates/jobs/shablon_list.html:51
+msgid "Бошқа сўз билан қидириб кўринг ёки фильтрни тозаланг."
+msgstr "Boshqa soʻz bilan qidirib koʻring yoki filtrni tozalang."
+
+#: jobs/templates/jobs/shablon_list.html:51
+msgid "Ҳозирча сайтда чоп этилган шаблон йўқ."
+msgstr "Hozircha saytda chop etilgan shablon yoʻq."
+
+#: jobs/templates/jobs/shablon_list.html:52
+msgid ""
+"mhisobot Техназор офёртадан бажарилган ишлар далолатномасини ўзи тузади, смета эса бир неча дақиқада нархланади."
+msgstr ""
+"mhisobot Texnazor ofyortadan bajarilgan ishlar dalolatnomasini oʻzi tuzadi, smeta esa bir necha daqiqada narxlanadi."
+
+#: jobs/templates/jobs/shablon_list.html:56
+msgid ""
+"Шаблонлар намуна сифатида берилади. Ишлатишдан олдин амалдаги ШНК ва буюртмачи талаблари билан солиштиринг."
+msgstr ""
+"Shablonlar namuna sifatida beriladi. Ishlatishdan oldin amaldagi SHNK va buyurtmachi talablari bilan solishtiring."
 
 #: jobs/templates/jobs/tender.html:3
 msgid "Объект таҳлили — {0} — mhisobot"
@@ -15499,10 +16867,6 @@ msgstr ""
 msgid "Бўлимни 100% белгилаш"
 msgstr "Boʻlimni 100% belgilash"
 
-#: texnazor/templates/texnazor/_panel.html:1
-msgid "Қидирув"
-msgstr "Qidiruv"
-
 #: texnazor/templates/texnazor/_panel.html:4
 msgid "— {0} та иш"
 msgstr "— {0} ta ish"
@@ -15776,10 +17140,6 @@ msgstr "Qoʻllash"
 #: texnazor/templates/texnazor/_panel.html:61
 msgid "етмаган қисми {0}га ёзилади"
 msgstr "yetmagan qismi {0}ga yoziladi"
-
-#: texnazor/templates/texnazor/_panel.html:72
-msgid "Ҳеч нарса топилмади"
-msgstr "Hech narsa topilmadi"
 
 #: texnazor/templates/texnazor/_panel.html:72
 msgid "Офёртада иш йўқ"
@@ -18305,10 +19665,6 @@ msgid "Администратор шу ерда жавоб беради"
 msgstr "Administrator shu yerda javob beradi"
 
 #: support/templates/support/_widget.html:87
-msgid "Олиб ташлаш"
-msgstr "Olib tashlash"
-
-#: support/templates/support/_widget.html:87
 msgid "Скриншот, расм ёки файл (энг кўпи 10 МБ)"
 msgstr "Skrinshot, rasm yoki fayl (eng koʻpi 10 MB)"
 
@@ -18687,10 +20043,6 @@ msgid "· {0} ой"
 msgstr "· {0} oy"
 
 #: billing/templates/billing/profile.html:154
-msgid "{0} гача · {1} кун қолди"
-msgstr "{0} gacha · {1} kun qoldi"
-
-#: billing/templates/billing/profile.html:154
 msgid "· совға"
 msgstr "· sovgʻa"
 
@@ -18725,10 +20077,6 @@ msgstr "Shu oyda · {0} – {1}"
 #: billing/templates/billing/profile.html:165
 msgid "Смета қаторлари"
 msgstr "Smeta qatorlari"
-
-#: billing/templates/billing/profile.html:168
-msgid "Техназор объектлари"
-msgstr "Texnazor obʼyektlari"
 
 #: billing/templates/billing/profile.html:172
 msgid "Тугаса: ҳар қатор {0} сўм, ҳар объект ойига {1} сўм — балансдан"

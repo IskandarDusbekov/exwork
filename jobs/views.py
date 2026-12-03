@@ -1755,7 +1755,8 @@ def job_detail(request, job_id):
             sugg_price_count=sum(1 for r in res["rows"] if r.get("suggested_price") is not None and not r.get("manual")),
             manual_count=sum(1 for r in res["rows"] if r.get("manual")),
             sugg_cat_count=sum(1 for r in res["rows"] if r.get("suggested_category")),
-            nf=(_add_memo_suggestions(res["rows"], job.owner_id), _not_found_stage(res["rows"]))[1] if mode == "smart" else None,
+            nf=(_add_catalog_suggestions(res["rows"], job, request.user), _add_memo_suggestions(res["rows"], job.owner_id),
+                _not_found_stage(res["rows"]))[2] if mode == "smart" else None,
             lm=lm_early,
         )
         ctx["lock"] = {**res["_lock"], "url": reverse("job_open", args=[job.id])} if locked else None
@@ -1868,7 +1869,8 @@ def _price_marks(rows):
                     "g": r.get("g") if isinstance(r.get("g"), (int, float, str)) else None,
                     "manual": bool(r.get("manual")), "sugg": r.get("suggested_price"),
                     "near": {"name": near.get("name"), "unit": near.get("unit"), "price": near.get("price"),
-                             "score": near.get("score"), "same_unit": near.get("same_unit", True)} if near else None})
+                             "score": near.get("score"), "same_unit": near.get("same_unit", True),
+                             "catalog": bool(near.get("catalog")), "src": near.get("src") or ""} if near else None})
     return out
 
 
@@ -2021,8 +2023,15 @@ def job_prices(request, job_id):
             prices[str(r)] = price
     elif action == "accept":
         memo = price_memo_of(job.owner_id)
+        from katalog import suggest as KS
+        catalog = {}
+        if KS.allowed(request.user):  # админ: базада йўқлари — шу йилги завод каталогидан (саҳифадаги таклиф)
+            targets = _catalog_targets(list(known.values()), only=set(rows))
+            catalog = KS.suggest(targets, _catalog_period(job)) if targets else {}
         for r in rows:
             price = _as_price(known[r].get("suggested_price"))
+            if price is None and r in catalog:
+                price = _as_price(catalog[r]["price"])
             if price is None:  # RES'да таклиф йўқ — аввал ўзи ёзган нарх (эслаб қолинган)
                 price = _as_price(memo_price(memo, known[r]))
             if price is None:
@@ -2094,6 +2103,36 @@ def _nf_groups(rows) -> list:
         })
     out.sort(key=lambda g: (-g["count"], g["first"]))
     return out
+
+
+def _catalog_targets(rows, only=None) -> list:
+    """Каталогдан таклиф оладиган қаторлар: нархланмаган, бирлиги бор, RES'да таклифи йўқ."""
+    return [r for r in rows if (only is None or r.get("row") in only) and r.get("status") in UNPRICED_STATUSES
+            and not r.get("cleared") and not r.get("near") and r.get("suggested_price") is None and _has_unit(r)]
+
+
+def _catalog_period(job) -> dict:
+    from resbase.services import period_complete
+    return job.base_period if period_complete(job.base_period) else base_period_of(job.owner_id)
+
+
+def _add_catalog_suggestions(rows, job, user):
+    """Админ учун: базада (танланган вилоят ва йил) нархи йўқ қолган қаторларга — шу йилги завод каталогидан
+    таклиф (``katalog.suggest``). Нархни админ ўзи қўяди; бошқа фойдаланувчиларга ҳозирча кўринмайди."""
+    from katalog import suggest as KS
+    if not KS.allowed(user):
+        return
+    targets = _catalog_targets(rows)
+    if not targets:
+        return
+    try:
+        found = KS.suggest(targets, _catalog_period(job))
+    except Exception:  # noqa: BLE001 — таклиф бўлмаса ҳам саҳифа очилсин
+        logger.exception("catalog suggest: %s", job.pk)
+        return
+    for r in targets:
+        if r["row"] in found:
+            r["near"] = found[r["row"]]
 
 
 def _add_memo_suggestions(rows, owner_id):

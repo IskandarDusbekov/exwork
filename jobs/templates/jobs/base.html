@@ -29,6 +29,10 @@
     .side-nav .side-link.is-on svg { color: rgb(var(--ok-600)); }
     .side-nav .side-link.is-on::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--ok-500)); }
     .side-badge { margin-left: auto; min-width: 1.25rem; border-radius: 999px; background: rgb(var(--bad-600)); padding: 0 .4rem; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.25rem; color: #fff; }
+    .top-link { display: inline-flex; align-items: center; gap: .4rem; border-radius: .5rem; padding: .4rem .6rem; font-size: .875rem; font-weight: 500; color: rgb(var(--ink-600)); white-space: nowrap; }
+    .top-link:hover { background: rgb(var(--ink-100)); color: rgb(var(--ink-900)); }
+    .top-link .side-new { margin-left: .1rem; }
+    .side-new { margin-left: auto; border-radius: 999px; background: rgb(var(--ok-100)); padding: 0 .45rem; font-size: 11px; font-weight: 700; line-height: 1.2rem; color: rgb(var(--ok-800)); }
     html[data-side=rail] .app-side .side-badge { position: absolute; top: 2px; right: 6px; min-width: 1rem; font-size: 10px; line-height: 1rem; }
     .side-cap { display: flex; align-items: center; gap: .5rem; padding: 1rem .7rem .4rem; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--ink-500)); }
     .side-cap::after { content: ""; flex: 1; height: 1px; background: rgb(var(--ink-200)); }
@@ -83,7 +87,8 @@
       {% if user.is_authenticated %}
       {% if crumbs %}{% include "jobs/_crumbs.html" %}{% endif %}
       {% block header_extra %}{% endblock %}
-      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
+      {% include "jobs/_top_links.html" %}
+      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="ml-auto lg:ml-0 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
         {% icon "help" "h-4 w-4" %}<span class="hidden sm:inline">Йўриқнома</span></a>
       {% page_videos %}
       {% include "jobs/_plan_chip.html" %}

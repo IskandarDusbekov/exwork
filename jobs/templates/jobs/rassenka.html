@@ -34,6 +34,7 @@ jobs/views_rassenka.py. Нарх йўқ — фақат норма (миқдор)
   {% if note %}<p class="rs-note">Ҳозир очиқ рўйхатда <b>{{ kpi.open|som }}</b> та. Рўйхатдан ўтсангиз — <b>{{ kpi.all|som }}</b> та, ҳар бирини Excel'га оласиз.</p>{% endif %}
 <div id="kres" aria-live="polite">{% include "jobs/_rassenka_results.html" %}</div>
   <p class="ksrc">Манба: mhisobot'да нархланган сметалар (норма шифри ва унинг остидаги ресурслар). Норма — смета­чилар ишлатган қиймат; сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг. Кимнинг сметасидан олингани кўрсатилмайди.</p>
+  {% include "jobs/_bridge.html" with kind="rassenka" %}
   {% if not user.is_authenticated %}
   <div class="kcta"><p><b>Ҳамма расценкалар ва Excel керакми?</b> Кирсангиз, ҳали битта смета­чида учраганлари ҳам кўринади ва таркибни Excel'га оласиз. mhisobot сметани ўзи нархлайди, Ф-2 ва офёрта тузади.</p><a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириш {% icon "arrow-right" %}</a></div>
   {% endif %}

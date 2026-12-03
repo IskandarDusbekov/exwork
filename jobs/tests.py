@@ -548,6 +548,55 @@ class FlowTests(LoggedInTestCase):
         self.assertEqual(job.prices[str(row)], 105000)
         self.assertEqual(next(r for r in job.result["rows"] if r["row"] == row)["status"], "MANUAL")
 
+    def test_catalog_suggestion_admin_only(self):
+        """Базада йўқ қатор — админга шу йил ва вилоятнинг завод каталогидан таклиф; оддий фойдаланувчига йўқ."""
+        import datetime
+
+        from core.normalize import name_unit_key
+        from katalog import params as P
+        from katalog import services as K
+        from katalog.models import Edition, Firm, Offer, Product, Sheet
+        name = "Кабели силовые ВВГнг(А)LS 3х2,5 на напряжение до 0,66 кв"
+        sg = P.signature(name)
+        prod = Product.objects.create(key=name_unit_key(name, "км"), name=name, unit="км", search=K.search_text(name),
+                                      sig_key=sg["key"], sig=sg)
+        ed = Edition.objects.create(title="k", year=2026, quarter=2, status=Edition.Status.READY)
+        sh = Sheet.objects.create(edition=ed, order=0, file="a.xls", sheet="Тошкент", region="toshkent_sh")
+        for n, price in enumerate((10_000_000, 12_000_000, 14_000_000)):
+            Offer.objects.create(edition=ed, sheet=sh, product=prod, firm=Firm.objects.create(key=str(n), name=str(n)),
+                                 region="toshkent_sh", row=n + 1, name=name, net=price, date=datetime.date(2026, 6, 1))
+        wb = load_workbook(self.local)
+        ws = wb.active
+        row = next(r for r in range(1, ws.max_row + 1) if ws.cell(r, 3).value == "НЕСУЩЕСТВУЮЩИЙ МАТЕРИАЛ")
+        ws.cell(row, 3).value, ws.cell(row, 4).value = "КАБЕЛЬ ВВГНГ(А)-LS 3Х2,5", "м"
+        local = self.src / "cat.xlsx"
+        wb.save(local)
+        self._upload(local=local, res=self.res)
+        job = Job.objects.get()
+        self.client.post(reverse("job_run", args=[job.id]), {
+            "local_sheet": job.local_sheet, "res_sheet": job.res_sheet, "fuzzy": "95", "mode": "smart"})
+        job.refresh_from_db()
+        job.base_period = {"region": "toshkent_sh", "year": 2026}
+        job.save(update_fields=["base_period"])
+        x = next(r for r in job.result["rows"] if r["row"] == row)
+        self.assertIn(x["status"], UNPRICED_STATUSES)
+        self.assertFalse(x.get("near"))
+        page = self.client.get(reverse("job", args=[job.id]))
+        self.assertFalse(next(r for r in page.context["nf"]["rows"] if r["row"] == row).get("near"))
+        url = reverse("job_prices", args=[job.id])
+        post = lambda: self.client.post(url, json.dumps({"rows": [row], "action": "accept"}), content_type="application/json")
+        self.assertEqual(post().json()["skipped"], 1)  # оддий фойдаланувчи — каталогдан олинмайди
+
+        self.user.is_superuser = self.user.is_staff = True
+        self.user.save()
+        page = self.client.get(reverse("job", args=[job.id]))
+        near = next(r for r in page.context["nf"]["rows"] if r["row"] == row)["near"]
+        self.assertEqual((near["price"], near["catalog"]), (12_000, True))
+        self.assertContains(page, "Каталог 2026 · 2-чорак")
+        self.assertEqual(post().json()["changed"], 1)
+        job.refresh_from_db()
+        self.assertEqual(job.prices[str(row)], 12_000)
+
     def test_file_view_like_excel(self):
         """2-босқич «Файл» кўриниши: нархланган смета, юкланган локал ва ресурс — листлари билан."""
         self._upload(local=self.local, res=self.res)

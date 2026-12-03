@@ -351,8 +351,9 @@
                 <div class="mt-0.5 flex flex-wrap items-center gap-x-2">
                   <span class="{% if g.near.same_unit %}text-slate-500{% else %}font-semibold text-amber-700{% endif %}">{{ g.near.unit }}{% if not g.near.same_unit %} ≠ {{ g.unit }}{% endif %}</span>
                   <b class="num text-slate-900">{{ g.near.price|som }}</b>
-                  <span class="rounded px-1 {% if g.near.score >= 0.8 %}bg-emerald-100 text-emerald-800{% elif g.near.score >= 0.65 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Номлар ўхшашлиги">{% widthratio g.near.score 1 100 %}%</span>
+                  {% if g.near.catalog %}<span class="rounded bg-violet-100 px-1 font-semibold text-violet-800" title="{{ g.near.src }}">каталог</span>{% else %}<span class="rounded px-1 {% if g.near.score >= 0.8 %}bg-emerald-100 text-emerald-800{% elif g.near.score >= 0.65 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Номлар ўхшашлиги">{% widthratio g.near.score 1 100 %}%</span>{% endif %}
                 </div>
+                {% if g.near.catalog %}<div class="mt-0.5 text-violet-700">{{ g.near.src }}</div>{% endif %}
                 {% if g.near_sum is not None %}<div class="mt-0.5 text-slate-500">H жами: <span class="num font-semibold text-slate-800">{{ g.near_sum|som }}</span></div>{% endif %}
               </div>
               <button type="button" class="nf-grp-accept shrink-0 rounded-md bg-amber-300 px-2 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-400"
@@ -449,10 +450,11 @@
               <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
                 <span class="{% if r.near.same_unit %}text-slate-500{% else %}font-semibold text-amber-700{% endif %}" {% if not r.near.same_unit %}title="Бирлик бошқа — нарх бошқа бирлик учун"{% endif %}>{{ r.near.unit }}{% if not r.near.same_unit %} ≠ {{ r.unit }}{% endif %}</span>
                 <span class="num font-semibold text-slate-900">{{ r.near.price|som }}</span>
-                <span class="rounded px-1 {% if r.near.score >= 0.8 %}bg-emerald-100 text-emerald-800{% elif r.near.score >= 0.65 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Номлар ўхшашлиги">{% widthratio r.near.score 1 100 %}%</span>
+                {% if r.near.catalog %}<span class="rounded bg-violet-100 px-1 font-semibold text-violet-800" title="{{ r.near.src }}">каталог</span>{% else %}<span class="rounded px-1 {% if r.near.score >= 0.8 %}bg-emerald-100 text-emerald-800{% elif r.near.score >= 0.65 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Номлар ўхшашлиги">{% widthratio r.near.score 1 100 %}%</span>{% endif %}
               </div>
+              {% if r.near.catalog %}<div class="mt-0.5 text-xs text-violet-700">{{ r.near.src }}</div>{% endif %}
               {% if r.near_sum is not None %}<div class="mt-0.5 text-xs text-slate-500" title="H = миқдор (локал сметадан, {{ r.qty_col }} устуни) × нарх (RES дан). Ресурсдаги миқдор олинмайди.">
-                H: <span class="num">{{ r.qty|qty }}</span> <span class="text-slate-400">(локал {{ r.qty_col }})</span> × <span class="num">{{ r.near.price|som }}</span> <span class="text-slate-400">(RES)</span> = <span class="num font-semibold text-slate-800">{{ r.near_sum|som }}</span>
+                H: <span class="num">{{ r.qty|qty }}</span> <span class="text-slate-400">(локал {{ r.qty_col }})</span> × <span class="num">{{ r.near.price|som }}</span> <span class="text-slate-400">({% if r.near.catalog %}каталог{% else %}RES{% endif %})</span> = <span class="num font-semibold text-slate-800">{{ r.near_sum|som }}</span>
                 {% if not r.near.same_unit %}<span class="font-semibold text-amber-700" title="Локал миқдор «{{ r.unit }}» да, RES нархи «{{ r.near.unit }}» учун">· бирлик мос эмас</span>{% endif %}
               </div>{% endif %}
             </div>
@@ -1270,7 +1272,7 @@
       var near = document.getElementById("xs-price-near");
       near.classList.toggle("hidden", !(p.near && p.near.price != null));
       if (p.near && p.near.price != null) {
-        near.innerHTML = '<div class="text-amber-900">Ресурсдаги энг яқини' + (p.near.score != null ? " · " + Math.round(p.near.score * 100) + "% ўхшаш" : "") + ":</div>" +
+        near.innerHTML = '<div class="text-amber-900">' + (p.near.catalog ? "Завод каталогидан таклиф" : "Ресурсдаги энг яқини" + (p.near.score != null ? " · " + Math.round(p.near.score * 100) + "% ўхшаш" : "")) + ":</div>" +
           '<div class="mt-0.5 line-clamp-3 font-medium text-slate-900"></div>' +
           '<div class="mt-1 flex items-center gap-2"><span class="num font-semibold">' + money(p.near.price) + "</span>" +
           '<span class="' + (p.near.same_unit === false ? "font-semibold text-amber-700" : "text-slate-500") + '"></span>' +

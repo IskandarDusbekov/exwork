@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import (views, views_access, views_help, views_katalog, views_lm, views_mail, views_memo, views_narx, views_rassenka,
-               views_blog, views_seo, views_site,
+               views_blog, views_bozor, views_prochie, views_shablon, views_seo, views_site,
                views_settings, views_support, views_tender, views_tn, views_track, views_usage, views_billing, views_news, views_pages, views_tizim)
 
 app_name = "panel"
@@ -175,6 +175,25 @@ urlpatterns = [
     path("rassenka/stats/", views_rassenka.rassenka_stats, name="rassenka_stats"),
     path("rassenka/site/", views_rassenka.rassenka_site, name="rassenka_site"),
     path("rassenka/config/", views_rassenka.rassenka_config, name="rassenka_config"),
+    path("bozor/", views_bozor.bozor_list, name="bozor_list"),
+    path("bozor/new/", views_bozor.bozor_item, name="bozor_new"),
+    path("bozor/stats/", views_bozor.bozor_stats, name="bozor_stats"),
+    path("bozor/toggle/", views_bozor.bozor_toggle, name="bozor_toggle"),
+    path("bozor/<int:pk>/", views_bozor.bozor_item, name="bozor_item"),
+    path("bozor/<int:pk>/act/", views_bozor.bozor_act, name="bozor_act"),
+    path("prochie/", views_prochie.prochie_list, name="prochie_list"),
+    path("prochie/new/", views_prochie.prochie_edit, name="prochie_new"),
+    path("prochie/<int:pk>/", views_prochie.prochie_edit, name="prochie_edit"),
+    path("shablon/", views_shablon.shablon_list, name="shablon_list"),
+    path("shablon/new/", views_shablon.shablon_new, name="shablon_new"),
+    path("shablon/stats/", views_shablon.shablon_stats, name="shablon_stats"),
+    path("shablon/cats/", views_shablon.shablon_cats, name="shablon_cats"),
+    path("shablon/<int:pk>/", views_shablon.shablon_item, name="shablon_item"),
+    path("shablon/<int:pk>/status/", views_shablon.shablon_status, name="shablon_status"),
+    path("shablon/<int:pk>/delete/", views_shablon.shablon_delete, name="shablon_delete"),
+    path("shablon/<int:pk>/f/<int:fid>/", views_shablon.shablon_file_get, name="shablon_file_get"),
+    path("shablon/<int:pk>/f/<int:fid>/version/", views_shablon.shablon_file_version, name="shablon_file_version"),
+    path("shablon/<int:pk>/f/<int:fid>/archive/", views_shablon.shablon_file_archive, name="shablon_file_archive"),
     path("lm/", views_lm.lm_page, name="lm"),
     path("lm/teach/", views_lm.lm_teach, name="lm_teach"),
     path("lm/upload/", views_lm.lm_upload, name="lm_upload"),

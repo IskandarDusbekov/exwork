@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_katalog, views_ofyorta, views_rassenka, views_site, views_tender
+from . import views, views_bozor, views_katalog, views_ofyorta, views_prochie, views_rassenka, views_search, views_shablon, views_site, views_tender
 
 urlpatterns = [
     path("", views.index, name="index"),
@@ -16,6 +16,17 @@ urlpatterns = [
     path("rassenka/", views_rassenka.rassenka_public, name="rassenka_public"),
     path("rassenka/<str:shifr>/", views_rassenka.rassenka_rate, name="rassenka_rate"),
     path("rassenka/<str:shifr>/excel/", views_rassenka.rassenka_excel, name="rassenka_excel"),
+    path("qidiruv/", views_search.qidiruv, name="qidiruv"),
+    path("prochie/", views_prochie.prochie_page, name="prochie"),
+    path("xizmatlar/", views_bozor.bozor_list, name="bozor_list"),
+    path("xizmatlar/new/", views_bozor.bozor_edit, name="bozor_new"),
+    path("xizmatlar/my/", views_bozor.bozor_my, name="bozor_my"),
+    path("xizmatlar/<int:pk>/", views_bozor.bozor_detail, name="bozor_detail"),
+    path("xizmatlar/<int:pk>/edit/", views_bozor.bozor_edit, name="bozor_edit"),
+    path("xizmatlar/<int:pk>/act/", views_bozor.bozor_action, name="bozor_action"),
+    path("shablonlar/", views_shablon.shablon_list, name="shablon_list"),
+    path("shablonlar/<slug:slug>/", views_shablon.shablon_detail, name="shablon_detail"),
+    path("shablonlar/<slug:slug>/f/<int:fid>/", views_shablon.shablon_file, name="shablon_file"),
     path("blog/", views_site.blog_index, name="blog"),
     path("blog/video/<str:video_id>/", views_site.blog_video, name="blog_video"),
     path("blog/c/<slug:slug>/", views_site.blog_category, name="blog_category"),

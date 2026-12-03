@@ -1,0 +1,9 @@
+{% load narx shablon_tags bozor_tags %}{% shablon_open as sh_on %}{% bozor_open as bz_on %}
+{# Иловадаги юқори қатор: базалар ва маълумот бўлимлари (катта экранда). Телефонда — чап менюда (jobs/_side.html). #}
+<nav class="ml-auto hidden shrink-0 items-center gap-0.5 lg:flex" aria-label="{{ _('Базалар') }}">
+  {% if "katalog" not in side.off %}<a href="{% url 'katalog_public' %}" title="{{ _('Нархлар каталоги') }}" class="top-link">{% icon "tag" "h-4 w-4 shrink-0" %}<span class="hidden xl:inline">{{ _("Каталог") }}</span></a>{% endif %}
+  {% if "rassenka" not in side.off %}<a href="{% url 'rassenka_public' %}" title="{{ _('Расценкалар') }}" class="top-link">{% icon "layers" "h-4 w-4 shrink-0" %}<span class="hidden xl:inline">{{ _("Расценкалар") }}</span></a>{% endif %}
+  {% if sh_on and "shablon" not in side.off %}<a href="{% url 'shablon_list' %}" title="{{ _('Шаблонлар') }}" class="top-link">{% icon "file" "h-4 w-4 shrink-0" %}<span class="hidden xl:inline">{{ _("Шаблонлар") }}</span></a>{% endif %}
+  {% if bz_on and "bozor" not in side.off %}<a href="{% url 'bozor_list' %}" title="{{ _('Хизматлар: мутахассис топиш ёки хизмат таклиф қилиш') }}" class="top-link">{% icon "briefcase" "h-4 w-4 shrink-0" %}<span class="hidden xl:inline">{{ _("Хизматлар") }}</span><span class="side-new">{{ _("янги") }}</span></a>{% endif %}
+  <span class="mx-1.5 h-5 w-px bg-slate-200" aria-hidden="true"></span>
+</nav>

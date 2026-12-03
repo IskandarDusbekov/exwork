@@ -1,0 +1,61 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Очиқ «Шаблонлар» (/shablonlar/): марказий қидирув, тоифа ва аудитория чиплари, муқовали карточкалар. jobs/views_shablon.py. {% endcomment %}
+{% block seo %}{% url 'shablon_list' as here %}{% seo_head title=_("Қурилиш ҳужжатлари шаблонлари: АКТ, Ф-2, Ф-3, М-29 — mhisobot") canonical=here description=description %}{% endblock %}
+{% block css %}
+{% include "jobs/_shablon_css.html" %}
+{% endblock %}
+{% block content %}
+<div class="sh-page">
+<section class="sh-hero">
+  <div class="wrap">
+    <h1>Қурилиш ҳужжатлари шаблонлари</h1>
+    <p>Яширин ишлар далолатномаси, Ф-2, Ф-3, М-29, ижро ҳужжатлари — Word ва Excel намуналари</p>
+    <form class="sh-search" method="get" action="{% url 'shablon_list' %}" role="search">
+      {% icon "search" %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Масалан: яширин ишлар далолатномаси, Ф-2, М-29…" aria-label="Шаблон номи" autocomplete="off">
+      {% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}
+      {% if aud %}<input type="hidden" name="aud" value="{{ aud }}">{% endif %}
+      <button type="submit">Топиш</button>
+    </form>
+    <div class="sh-stats"><span><b>{{ total }}</b> та шаблон</span><span>кўриш — ҳаммага бепул</span><span>Word · Excel · PDF</span></div>
+  </div>
+</section>
+
+<nav class="sh-chips" aria-label="Тоифалар">
+  <div class="wrap sh-chips-in">
+    <a class="chip {% if not cat %}on{% endif %}" href="{{ all_url }}">Ҳаммаси</a>
+    {% for c in cats %}<a class="chip {% if c.on %}on{% endif %}" href="{{ c.url }}">{{ c.name }} <small>{{ c.n }}</small></a>{% endfor %}
+    <span class="chip-sep" aria-hidden="true"></span>
+    {% for a in auds %}<a class="chip aud {% if a.on %}on{% endif %}" href="{{ a.url }}">{{ a.label }}</a>{% endfor %}
+  </div>
+</nav>
+
+<div class="wrap sh-body">
+  {% if q or cat or aud %}<div class="sh-bar"><h2>{% if q %}«{{ q }}» бўйича{% else %}Танланганлар{% endif %} · {{ total }}</h2><a href="{{ clear_url }}">фильтрни тозалаш</a></div>{% endif %}
+  {% if items %}
+  <div class="sh-grid">
+    {% for s in items %}
+    <a class="card" href="{% url 'shablon_detail' s.slug %}">
+      {% include "jobs/_shablon_cover.html" %}
+      <div>
+        {% if s.category %}<div class="card-cat">{{ s.category.name }}</div>{% endif %}
+        <h3>{{ s.title }}</h3>
+        <div class="card-meta">{% if s.kinds %}<span>{{ s.kinds|join:", " }}</span>{% endif %}{% if s.n_files > 1 %}<span class="dot">{{ s.n_files }} та файл</span>{% endif %}{% if s.downloads %}<span class="dot">{{ s.downloads|som }} марта юкланди</span>{% endif %}</div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="sh-empty"><h2>{% if q or cat or aud %}Ҳеч нарса топилмади{% else %}Шаблонлар тез орада қўшилади{% endif %}</h2>
+    <p>{% if q or cat or aud %}Бошқа сўз билан қидириб кўринг ёки фильтрни тозаланг.{% else %}Ҳозирча сайтда чоп этилган шаблон йўқ.{% endif %}</p></div>
+  {% endif %}
+
+  <section class="sh-tool">
+    <div><h2>Ф-2 ва Ф-3 ни қўлда ёзманг</h2><p>mhisobot Техназор офёртадан бажарилган ишлар далолатномасини ўзи тузади, смета эса бир неча дақиқада нархланади.</p></div>
+    <div class="acts"><a class="btn btn-w" href="{% if user.is_authenticated %}{% url 'texnazor:index' %}{% else %}{% url 'landing' %}{% endif %}">Техназор {% icon "arrow-right" %}</a><a class="btn btn-o" href="{% if user.is_authenticated %}{% url 'index' %}{% else %}{% url 'landing' %}{% endif %}">Смета нархлаш</a></div>
+  </section>
+  <p class="sh-note">Шаблонлар намуна сифатида берилади. Ишлатишдан олдин амалдаги ШНК ва буюртмачи талаблари билан солиштиринг.</p>
+</div>
+</div>
+{% endblock %}

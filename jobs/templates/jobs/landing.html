@@ -184,10 +184,10 @@
         <div class="cta">
           {% if user.is_authenticated %}
           <a class="btn btn-p" href="{% url 'index' %}">Смета юклаш {% icon "arrow-right" "h-4 w-4" %}</a>
-          <a class="lnk" href="{% url 'texnazor:index' %}">Техник назоратга ўтиш</a>
+          <a class="btn btn-o2" href="{% url 'texnazor:index' %}">Техназор: Ф-2 / Ф-3</a>
           {% else %}
-          <a class="btn btn-p" href="{% if signup_open %}{% url 'register' %}{% else %}{% url 'login' %}{% endif %}">{% if signup_open %}Ҳисоб очиш{% else %}Тизимга кириш{% endif %} {% icon "arrow-right" "h-4 w-4" %}</a>
-          <a class="lnk" href="#how">Қандай ишлайди</a>
+          <a class="btn btn-p" href="{% if signup_open %}{% url 'register' %}{% else %}{% url 'login' %}{% endif %}">Смета юклаш {% icon "arrow-right" "h-4 w-4" %}</a>
+          <a class="btn btn-o2" href="#modules">Техназор: Ф-2 / Ф-3</a>
           {% endif %}
         </div>
         <p class="hero-note">{{ h.note }}</p>
@@ -231,6 +231,8 @@
   </div>
 </section>
 {% endwith %}
+
+{% include "jobs/_hub.html" %}
 
 {% if katalog %}{% with ked=katalog.ed %}
 <section class="kband" id="katalog" aria-labelledby="kb-h">

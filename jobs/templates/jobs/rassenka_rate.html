@@ -90,6 +90,7 @@
     <p class="rnote"><b>Норма</b> — ишнинг бир бирлиги ({{ rate.unit }}) учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Ёзув ранги: <span class="xk xk-I">меҳнат</span> <span class="xk xk-J">машиналар</span> <span class="xk xk-K">материаллар</span>. Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг.</p>
   {% endif %}
   </div>
+  {% if not blocked %}{% include "jobs/_bridge.html" with kind="rassenka" %}{% endif %}
   <p class="ksrc"><a href="{% url 'rassenka_public' %}{{ book_url }}" data-back>← Орқага</a> · <a href="{% url 'rassenka_public' %}">Ҳамма расценкалар</a></p>
 </div></div>
 {% include "jobs/_rassenka_js.html" %}

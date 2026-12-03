@@ -1,0 +1,24 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Тоифалар — Шаблонлар — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_shablon_tabs.html" %}
+<p class="mb-3 max-w-3xl text-sm text-slate-600">Сайтдаги фильтрда шу тартибда чиқади (кичик рақам — юқорида). Шаблони йўқ тоифа сайтда кўринмайди. Тоифа ўчирилса, шаблонлари ўчмайди — тоифасиз қолади.</p>
+<form method="post" class="mb-4 max-w-2xl rounded-xl border border-slate-200 bg-white shadow-sm">{% csrf_token %}<input type="hidden" name="act" value="save">
+  <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-1.5 w-20">Тартиб</th><th class="px-3 py-1.5">Номи</th><th class="px-3 py-1.5 text-right">Шаблон</th><th></th></tr></thead>
+  <tbody>{% for c in cats %}<tr class="border-t border-slate-100">
+    <td class="px-3 py-1.5"><input name="order_{{ c.pk }}" value="{{ c.order }}" inputmode="numeric" class="w-16 rounded border border-slate-300 px-2 py-1" {% if not can_act %}disabled{% endif %}></td>
+    <td class="px-3 py-1.5"><input name="name_{{ c.pk }}" value="{{ c.name }}" maxlength="120" class="w-full rounded border border-slate-300 px-2 py-1" {% if not can_act %}disabled{% endif %}><div class="text-[11px] text-slate-400">?cat={{ c.slug }}</div></td>
+    <td class="num px-3 py-1.5 text-right">{{ c.n }}</td>
+    <td class="px-3 py-1.5 text-right">{% if can_act %}<button form="del-{{ c.pk }}" class="text-xs text-rose-700 hover:underline">ўчириш</button>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="4" class="px-3 py-4 text-slate-500">Тоифа йўқ. Масалан: АКТ ва далолатномалар · Ф-2/Ф-3 · М-29 · Ижро ҳужжатлари · Смета намуналари · Бухгалтерия</td></tr>{% endfor %}</tbody></table>
+  {% if can_act and cats %}<div class="border-t border-slate-100 px-3 py-2"><button class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700">Сақлаш</button></div>{% endif %}
+</form>
+{% if can_act %}
+{% for c in cats %}<form id="del-{{ c.pk }}" method="post" onsubmit="return confirm('«{{ c.name|escapejs }}» тоифаси ўчирилсинми? Шаблонлари тоифасиз қолади.')">{% csrf_token %}<input type="hidden" name="act" value="delete"><input type="hidden" name="pk" value="{{ c.pk }}"></form>{% endfor %}
+<form method="post" class="flex max-w-2xl gap-2">{% csrf_token %}<input type="hidden" name="act" value="add">
+  <input name="name" required maxlength="120" placeholder="Янги тоифа номи" class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+  <button class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">+ Қўшиш</button></form>
+{% endif %}
+{% endblock %}

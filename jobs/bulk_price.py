@@ -67,10 +67,15 @@ def groups(project: Project, user=None) -> list:
     Пулли режимда ``user`` нинг очилмаган сметаси: очиқ қисмдан (бошидаги 25%) кейинги қаторларда таклиф нархи
     берилмайди (сохтаси ҳам — хато нарх қўйиб юбормасин), billing/lock.py."""
     from billing import lock
+    from katalog import suggest as KS
     by_key = {}
+    catalog_on = KS.allowed(user)  # админ: базада йўқ қаторларга шу йилги завод каталогидан таклиф
     for job in _jobs(project).filter(sum_not_priced__gt=0):
         hide_after = lock.cut(job.result)[0] if lock.locked(user, job) else None
-        for r in open_rows(job).values():
+        rows = open_rows(job)
+        if catalog_on:
+            _add_catalog(job, rows)
+        for r in rows.values():
             g = by_key.setdefault(_key(r), {"name": str(r["name"]).strip(), "unit": str(r.get("unit") or "").strip(),
                                             "codes": set(), "files": {}, "status": Counter(), "suggest": {},
                                             "cats": Counter()})
@@ -93,9 +98,11 @@ def groups(project: Project, user=None) -> list:
             if price is not None:
                 f["near"][r["row"]] = price
                 k = (norm_name(near.get("name")), norm_unit(near.get("unit")), price)
+                k += (bool(near.get("catalog")),)
                 s = g["suggest"].setdefault(k, {"name": str(near.get("name") or "").strip(),
                                                 "unit": str(near.get("unit") or "").strip(), "price": price,
                                                 "score": 0, "same_unit": bool(near.get("same_unit", True)),
+                                                "catalog": bool(near.get("catalog")), "src": near.get("src") or "",
                                                 "rows": 0, "files": set()})
                 s["score"] = max(s["score"], near.get("score") or 0)
                 s["rows"] += 1
@@ -114,6 +121,26 @@ def groups(project: Project, user=None) -> list:
                     "near_rows": sum(len(f["near"]) for f in files)})
     out.sort(key=lambda g: (-len(g["files"]), -g["rows"], g["name"].lower()))
     return out
+
+
+def _add_catalog(job: Job, rows: dict):
+    """Нархсиз, RES таклифи йўқ қаторларга каталог таклифи (``katalog.suggest``) — смета саҳифасидагидек."""
+    import logging
+
+    from katalog.suggest import suggest
+
+    from .views import _catalog_period
+    targets = [r for r in rows.values() if not r.get("near") and r.get("suggested_price") is None]
+    if not targets:
+        return
+    try:
+        found = suggest(targets, _catalog_period(job))
+    except Exception:  # noqa: BLE001 — таклиф бўлмаса ҳам рўйхат очилсин
+        logging.getLogger(__name__).exception("catalog suggest: %s", job.pk)
+        return
+    for r in targets:
+        if r["row"] in found:
+            r["near"] = found[r["row"]]
 
 
 def pending(project: Project) -> int:

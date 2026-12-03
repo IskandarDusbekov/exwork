@@ -57,9 +57,10 @@ def compare_job(job, *, region="", edition=None) -> dict:
     return compare_rows(material_rows(job), region=region, edition=edition)
 
 
-def compare_rows(rows, *, region, edition=None) -> dict:
-    """``rows``: [{row, name, unit, price, qty, amount}] — нарх НДС'сиз; ҳар бири шу вилоят заводлари нархи билан."""
-    edition = edition or latest_edition()
+def best_matches(rows, *, region, edition) -> list:
+    """``rows``: [{name, unit, …}] → ҳар бирига (имзо, энг яхши мослик ёки None) — шу вилоят, шу нашр.
+    Мослик: {"quality", "used": [{offer, product, price (сметадаги бирликда, НДС'сиз), why}], "unknown"}
+    ёки бошқа вилоятдагина бўлса {"quality", "used": [], "elsewhere"}."""
     sigs = [P.signature(r["name"]) for r in rows]
     nkeys = {name_unit_key(r["name"], r["unit"]) for r in rows}
     skeys = {s["key"] for s in sigs if s}
@@ -84,7 +85,7 @@ def compare_rows(rows, *, region, edition=None) -> dict:
                 offers[o.product_id].append(o)
             else:
                 elsewhere[o.product_id].add(o.region)
-    out, totals = [], defaultdict(lambda: {"rows": 0, "smeta": 0.0, "catalog": 0.0})
+    found = []
     for r, sg in zip(rows, sigs):
         cands = []  # (сифат, маҳсулот, номаълум белгилар)
         p = by_key.get(name_unit_key(r["name"], r["unit"]))
@@ -120,6 +121,17 @@ def compare_rows(rows, *, region, edition=None) -> dict:
                 break
             if best is None and other:
                 best = {"quality": rank, "used": [], "elsewhere": sorted(REGION_LABELS.get(x, x) for x in other)}
+        found.append((sg, best))
+    return found
+
+
+def compare_rows(rows, *, region, edition=None) -> dict:
+    """``rows``: [{row, name, unit, price, qty, amount}] — нарх НДС'сиз; ҳар бири шу вилоят заводлари нархи билан."""
+    edition = edition or latest_edition()
+    found = best_matches(rows, region=region, edition=edition)
+    sigs = [sg for sg, _b in found]
+    out, totals = [], defaultdict(lambda: {"rows": 0, "smeta": 0.0, "catalog": 0.0})
+    for r, (sg, best) in zip(rows, found):
         item = {**r, "sig": sg, "match": best}
         if best and best.get("used"):
             st = _stats([u["price"] for u in best["used"]])

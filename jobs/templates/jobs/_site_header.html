@@ -1,16 +1,36 @@
-{% load narx %}{% icon_sprite %}
+{% load narx shablon_tags prochie_tags bozor_tags %}{% icon_sprite %}{% shablon_open as sh_on %}{% prochie_open as pz_on %}{% bozor_open as bz_on %}{% with u=request.resolver_match.url_name %}
+{# Сайт менюси: воситалар (Нархлаш, Техназор), кейин маълумот базалари очиқ ҳолда (фойдаланувчи кўриб турсин), Қўлланма ва Тизим ҳақида — гуруҳда. #}
 <header class="site-h">
   <div class="wrap site-h-in">
     {% include "jobs/_brand.html" %}
     <nav class="site-nav" aria-label="Саҳифа бўлимлари">
-      <a href="{% url 'landing' %}#how">Қандай ишлайди</a>
-      <a href="{% url 'landing' %}#modules">Имкониятлар</a>
-      <a href="{% url 'katalog_public' %}"{% if request.resolver_match.url_name == "katalog_public" %} aria-current="page"{% endif %}>Нархлар каталоги</a>
-      <a href="{% url 'rassenka_public' %}"{% if request.resolver_match.url_name == "rassenka_public" or request.resolver_match.url_name == "rassenka_rate" %} aria-current="page"{% endif %}>Расценкалар</a>
-      <a href="{% url 'guide' %}"{% if request.resolver_match.url_name == "guide" or request.resolver_match.url_name == "blog_video" %} aria-current="page"{% endif %}>Видео қўлланма</a>
-      <a href="{% url 'blog' %}"{% if request.resolver_match.url_name == "blog" or request.resolver_match.url_name == "blog_post" or request.resolver_match.url_name == "blog_category" %} aria-current="page"{% endif %}>Блог</a>
-      <a class="nav-x" href="{% url 'landing' %}#faq">Саволлар</a>
-      <a class="nav-x" href="{% url 'about_us' %}"{% if request.resolver_match.url_name == "about_us" %} aria-current="page"{% endif %}>Биз ҳақимизда</a>
+      <a href="{% if user.is_authenticated %}{% url 'index' %}{% else %}{% url 'landing' %}#how{% endif %}">Нархлаш</a>
+      <a href="{% if user.is_authenticated %}{% url 'texnazor:index' %}{% else %}{% url 'landing' %}#modules{% endif %}">Техназор</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a href="{% url 'rassenka_public' %}"{% if u == "rassenka_public" or u == "rassenka_rate" %} aria-current="page"{% endif %}>Расценкалар</a>
+      <a href="{% url 'katalog_public' %}"{% if u == "katalog_public" %} aria-current="page"{% endif %}>Нархлар</a>
+      {% if sh_on %}<a href="{% url 'shablon_list' %}"{% if u == "shablon_list" or u == "shablon_detail" %} aria-current="page"{% endif %}>Шаблонлар</a>{% endif %}
+      {% if pz_on %}<a href="{% url 'prochie' %}"{% if u == "prochie" %} aria-current="page"{% endif %}>Прочие</a>{% endif %}
+      {% if bz_on %}<a href="{% url 'bozor_list' %}"{% if u == "bozor_list" or u == "bozor_detail" %} aria-current="page"{% endif %}>Хизматлар</a>{% endif %}
+      <a class="nav-q" href="{% url 'qidiruv' %}" title="Ҳамма базадан қидириш" aria-label="Ҳамма базадан қидириш"{% if u == "qidiruv" %} aria-current="page"{% endif %}>{% icon "search" %}</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <div class="dd{% if u == 'guide' or u == 'blog_video' or u == 'blog' or u == 'blog_post' or u == 'blog_category' %} on{% endif %}">
+        <button type="button" class="dd-b" aria-haspopup="true">Қўлланма {% icon "chevron-down" %}</button>
+        <div class="dd-m">
+          <a href="{% url 'guide' %}"{% if u == "guide" or u == "blog_video" %} aria-current="page"{% endif %}><b>Видео қўлланма</b><small>қадамма-қадам дарслар</small></a>
+          <a href="{% url 'blog' %}"{% if u == "blog" or u == "blog_post" or u == "blog_category" %} aria-current="page"{% endif %}><b>Блог</b><small>мақолалар ва янгиликлар</small></a>
+        </div>
+      </div>
+      <div class="dd{% if u == 'about_us' or u == 'landing' %} on{% endif %}">
+        <button type="button" class="dd-b" aria-haspopup="true">Тизим ҳақида {% icon "chevron-down" %}</button>
+        <div class="dd-m">
+          <a href="{% url 'landing' %}#how">Қандай ишлайди</a>
+          <a href="{% url 'landing' %}#modules">Имкониятлар</a>
+          <a href="{% url 'landing' %}#security">Хавфсизлик</a>
+          <a href="{% url 'landing' %}#faq">Саволлар</a>
+          <a href="{% url 'about_us' %}"{% if u == "about_us" %} aria-current="page"{% endif %}>Биз ҳақимизда</a>
+        </div>
+      </div>
     </nav>
     <div class="site-act">
       {% include "jobs/_lang.html" %}
@@ -25,17 +45,26 @@
       <details class="m-nav">
         <summary aria-label="Меню">{% icon "menu" "h-5 w-5" %}</summary>
         <nav aria-label="Саҳифа бўлимлари (меню)">
-          <a href="{% url 'landing' %}#how">Қандай ишлайди</a>
-          <a href="{% url 'landing' %}#modules">Имкониятлар</a>
-          <a href="{% url 'landing' %}#security">Хавфсизлик</a>
-          <a href="{% url 'katalog_public' %}">Нархлар каталоги</a>
+          <a href="{% if user.is_authenticated %}{% url 'index' %}{% else %}{% url 'landing' %}#how{% endif %}"><b>Нархлаш</b></a>
+          <a href="{% if user.is_authenticated %}{% url 'texnazor:index' %}{% else %}{% url 'landing' %}#modules{% endif %}"><b>Техназор</b></a>
+          <span class="m-h">Маълумот</span>
           <a href="{% url 'rassenka_public' %}">Расценкалар</a>
+          <a href="{% url 'katalog_public' %}">Нархлар каталоги</a>
+          {% if sh_on %}<a href="{% url 'shablon_list' %}">Шаблонлар</a>{% endif %}
+          {% if pz_on %}<a href="{% url 'prochie' %}">Прочие затраты</a>{% endif %}
+          {% if bz_on %}<a href="{% url 'bozor_list' %}">Хизматлар (смета, Ф-2, АКТ…)</a>{% endif %}
+          <a href="{% url 'qidiruv' %}">Ҳаммасидан қидириш</a>
+          <span class="m-h">Қўлланма</span>
           <a href="{% url 'guide' %}">Видео қўлланма</a>
           <a href="{% url 'blog' %}">Блог</a>
+          <span class="m-h">Тизим ҳақида</span>
+          <a href="{% url 'landing' %}#how">Қандай ишлайди</a>
           <a href="{% url 'landing' %}#faq">Саволлар</a>
+          <a href="{% url 'about_us' %}">Биз ҳақимизда</a>
           {% if not user.is_authenticated and signup_open %}<a href="{% url 'register' %}"><b>Ҳисоб очиш</b></a>{% endif %}
         </nav>
       </details>
     </div>
   </div>
 </header>
+{% endwith %}

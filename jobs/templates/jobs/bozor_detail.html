@@ -1,0 +1,58 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Эълон саҳифаси (/xizmatlar/<id>/): асосийлари тепада (нарх, муддат, жой), тавсиф; ўнгда ким ва алоқа
+(фақат кирганларга); пастда ўхшаш эълонлар. jobs/views_bozor.py. {% endcomment %}
+{% block seo %}{% url 'bozor_detail' l.pk as here %}{% seo_head title=l.title|add:" — mhisobot" canonical=here description=description %}{% endblock %}
+{% block css %}{% include "jobs/_bozor_css.html" %}{% endblock %}
+{% block content %}
+<div class="wrap bz-page">
+  <article>
+    <a class="lnk" href="{% url 'bozor_list' %}?kind={{ l.kind }}">← {% if l.kind == "need" %}Ҳамма буюртмалар{% else %}Ҳамма мутахассислар{% endif %}</a>
+    <div class="bz-top bz-mt"><span class="bz-k {{ l.kind }}">{{ l.kind_label }}</span><span class="bz-c">{{ l.cat_label }}</span><span class="when">{{ l.ago }}</span></div>
+    <h1>{{ l.title }}</h1>
+    <div class="bz-facts-big">
+      <div><small>Нархи</small><b>{% if l.price %}{{ l.price }}{% else %}келишилади{% endif %}</b></div>
+      <div><small>Муддати</small><b>{{ l.term|default:"келишилади" }}</b></div>
+      <div><small>Жойи</small><b>{{ l.region_label|default:"Ҳамма вилоят" }}{% if l.remote %}, масофадан ҳам{% endif %}</b></div>
+    </div>
+    <h2 class="bz-h2">{% if l.kind == "need" %}Нима керак{% else %}Нима қилади{% endif %}</h2>
+    <div class="bz-desc">{{ l.description }}</div>
+  </article>
+  <aside class="bz-side">
+    {% if mine or user.is_staff %}{% if not l.live %}<div class="bz-own"><span class="bz-st {% if l.expired and l.status == 'approved' %}expired{% else %}{{ l.status }}{% endif %}">{% if l.expired and l.status == 'approved' %}Муддати тугаган{% elif l.status == "pending" %}Текширишда{% elif l.status == "approved" %}Сайтда{% elif l.status == "rejected" %}Рад этилган{% else %}Ёпилган{% endif %}</span> — сайтда кўринмайди.{% if l.reject_reason %}<br>Сабаби: {{ l.reject_reason }}{% endif %}</div>{% endif %}{% endif %}
+    <div class="bz-who">
+      <small class="bz-note">{% if l.kind == "need" %}Буюртмачи{% else %}Мутахассис{% endif %}</small>
+      <b>{{ l.name|default:"—" }}</b>
+      {% if l.works %}<span class="bz-works">{% icon "check" %} сайт орқали {{ l.works }} та иш</span>{% endif %}
+      <span class="bz-ok">{% icon "check" %} Эълонни админ текширган</span>
+    </div>
+    <div class="bz-contact">
+      {% if user.is_authenticated %}
+        {% if l.phone %}<a class="btn btn-p" href="tel:{{ l.phone }}">{% icon "phone" %} {{ l.phone }}</a>{% endif %}
+        {% if l.telegram %}<a class="btn btn-o2" href="https://t.me/{{ l.telegram }}" target="_blank" rel="noopener nofollow">{% icon "send" %} Telegram'да ёзиш</a>{% endif %}
+      {% else %}
+        <a class="btn btn-p" href="{{ login_url }}">Телефонни кўриш</a>
+        <p class="bz-note">Кириш керак (1 дақиқа) — телефон ва Telegram фақат рўйхатдан ўтганларга кўринади, спамдан ҳимоя.</p>
+      {% endif %}
+      <ul class="bz-tips">
+        <li>mhisobot пулни орада ушламайди — шартлар ва тўловни ўзингиз келишасиз.</li>
+        <li>Олдиндан тўлиқ тўламанг: аввал иш намунасини сўранг.</li>
+      </ul>
+    </div>
+    {% if mine %}
+    <div class="bz-own">
+      <a class="lnk" href="{% url 'bozor_edit' l.pk %}">Ўзгартириш</a> · <a class="lnk" href="{% url 'bozor_my' %}">Менинг эълонларим</a>
+      {% if l.live %}{% with nb=l.next_bump %}<div class="bz-mt6">{% if nb %}<span class="bz-note">Кейинги бепул кўтариш: {{ nb|date:"d.m.Y H:i" }}</span>{% else %}<form method="post" action="{% url 'bozor_action' l.pk %}">{% csrf_token %}<input type="hidden" name="act" value="bump"><input type="hidden" name="next" value="detail"><button class="btn btn-p bz-bump">{% icon "arrow-up" %} Рўйхат бошига кўтариш — бепул</button></form>{% endif %}</div>{% endwith %}{% endif %}
+      {% if l.live %}<div class="bz-note bz-mt6">{{ l.views }} марта кўрилди · {{ l.contact_views }} киши алоқани кўрди</div>{% endif %}
+      {% if tg_text %}<label class="bz-note bz-tg">Telegram гуруҳга ташлаш учун тайёр матн:<textarea rows="6" readonly onclick="this.select()">{{ tg_text }}</textarea></label>{% endif %}
+    </div>
+    {% endif %}
+  </aside>
+  {% if similar %}
+  <section class="bz-sim">
+    <div class="bz-sec-h"><h2><i class="{{ l.kind }}"></i>Ўхшаш эълонлар</h2><a href="{% url 'bozor_list' %}?kind={{ l.kind }}&amp;cat={{ l.category }}">Ҳаммаси →</a></div>
+    <div class="bz-list">{% for l in similar %}{% include "jobs/_bozor_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

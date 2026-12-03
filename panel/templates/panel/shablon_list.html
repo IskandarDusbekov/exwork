@@ -1,0 +1,47 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Шаблонлар — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_shablon_tabs.html" %}
+
+<div class="mb-4 grid grid-cols-3 gap-3">
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Жами шаблон</div><div class="num text-2xl font-semibold text-slate-900">{{ kpi.all }}</div></div>
+  <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3"><div class="text-xs text-emerald-800">Сайтда (чоп этилган)</div><div class="num text-2xl font-semibold text-emerald-800">{{ kpi.pub }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Жорий файллар</div><div class="num text-2xl font-semibold text-slate-900">{{ kpi.files }}</div></div>
+</div>
+
+<form method="get" class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+  <input type="search" name="q" value="{{ f.q }}" placeholder="Номи ёки тавсифи…" class="w-64 rounded-lg border border-slate-300 px-3 py-1.5">
+  <select name="cat" class="rounded-lg border border-slate-300 px-2 py-1.5"><option value="">тоифа: ҳаммаси</option><option value="-" {% if f.cat == "-" %}selected{% endif %}>тоифасиз</option>{% for c in cats %}<option value="{{ c.slug }}" {% if f.cat == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+  <select name="status" class="rounded-lg border border-slate-300 px-2 py-1.5"><option value="">ҳолат: ҳаммаси</option>{% for k, l in statuses %}<option value="{{ k }}" {% if f.status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="access" class="rounded-lg border border-slate-300 px-2 py-1.5"><option value="">кириш: ҳаммаси</option>{% for k, l in accesses %}<option value="{{ k }}" {% if f.access == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700">Кўрсатиш</button>
+  {% if qd %}<a href="{% url 'panel:shablon_list' %}" class="text-slate-500 hover:underline">тозалаш</a>{% endif %}
+</form>
+
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500"><tr>
+      <th class="px-3 py-2">Номи</th><th class="px-3 py-2">Тоифа</th><th class="px-3 py-2">Кириш</th><th class="px-3 py-2">Ҳолат</th>
+      <th class="px-3 py-2 text-right">Файл</th><th class="px-3 py-2 text-right">Кўрилди</th><th class="px-3 py-2 text-right">Юкланди</th><th class="px-3 py-2">Ўзгарди</th></tr></thead>
+    <tbody>
+    {% for s in page %}
+      <tr class="border-t border-slate-100 hover:bg-slate-50">
+        <td class="px-3 py-2"><a href="{% url 'panel:shablon_item' s.pk %}" class="font-medium text-slate-900 hover:underline">{{ s.title }}</a><div class="text-xs text-slate-400">/shablonlar/{{ s.slug }}/</div></td>
+        <td class="px-3 py-2 text-slate-600">{{ s.category.name|default:"—" }}</td>
+        <td class="px-3 py-2">{% if s.access == "all" %}<span class="text-emerald-700">ҳаммага</span>{% else %}<span class="text-amber-700">кирганларга</span>{% endif %}</td>
+        <td class="px-3 py-2">{% if s.status == "published" %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-800">чоп этилган</span>{% else %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">қоралама</span>{% endif %}</td>
+        <td class="num px-3 py-2 text-right">{{ s.n_files }}</td>
+        <td class="num px-3 py-2 text-right">{{ s.views|som }}</td>
+        <td class="num px-3 py-2 text-right">{{ s.downloads|som }}</td>
+        <td class="px-3 py-2 text-xs text-slate-500">{{ s.updated|date:"d.m.Y H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="px-3 py-8 text-center text-slate-500">Шаблон йўқ. {% if can_act %}<a href="{% url 'panel:shablon_new' %}" class="text-emerald-700 hover:underline">Биринчисини қўшинг</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}<div class="mt-3 flex gap-2 text-sm">{% if page.has_previous %}<a class="rounded border px-2 py-1" href="?{{ qd }}&page={{ page.previous_page_number }}">←</a>{% endif %}<span class="px-2 py-1">{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="rounded border px-2 py-1" href="?{{ qd }}&page={{ page.next_page_number }}">→</a>{% endif %}</div>{% endif %}
+{% endblock %}

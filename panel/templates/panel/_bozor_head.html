@@ -1,0 +1,19 @@
+{# Бозор панели боши: сарлавҳа, «Эълонлар / Статистика» ва сайтда очиш-ёпиш калити (panel/views_bozor.py) #}
+<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-lg font-semibold">Хизматлар бозори</h1>
+  <div class="flex gap-2 text-sm"><a href="{% url 'bozor_list' %}" target="_blank" rel="noopener" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">Сайтда кўриш ↗</a>
+  {% if can_act %}<a href="{% url 'panel:bozor_new' %}" class="rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700">+ Эълон қўшиш</a>{% endif %}</div>
+</div>
+<div class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border p-3 shadow-sm {% if is_open %}border-emerald-200 bg-emerald-50{% else %}border-amber-200 bg-amber-50{% endif %}">
+  <span class="inline-flex h-2.5 w-2.5 rounded-full {% if is_open %}bg-emerald-500{% else %}bg-amber-500{% endif %}"></span>
+  <div class="min-w-0 flex-1 text-sm">
+    <b>{% if is_open %}Бозор сайтда очиқ{% else %}Бозор сайтда ёпиқ{% endif %}</b>
+    <span class="text-slate-600">— {% if is_open %}менюда ва бош саҳифада кўринади, ҳамма эълон бера олади.{% else %}фақат админ кўради; оддий фойдаланувчига /xizmatlar/ 404.{% endif %}</span>
+  </div>
+  {% if can_act %}<form method="post" action="{% url 'panel:bozor_toggle' %}">{% csrf_token %}<input type="hidden" name="open" value="{% if is_open %}0{% else %}1{% endif %}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="rounded-lg px-3 py-1.5 text-sm font-semibold {% if is_open %}border border-slate-300 bg-white text-slate-800 hover:bg-slate-50{% else %}bg-emerald-600 text-white hover:bg-emerald-700{% endif %}">{% if is_open %}Сайтда ёпиш{% else %}Сайтда очиш{% endif %}</button></form>{% endif %}
+</div>
+<div class="mb-4 flex gap-1 border-b border-slate-200 text-sm">
+  <a href="{% url 'panel:bozor_list' %}" class="-mb-px border-b-2 px-3 py-2 {% if btab == 'list' %}border-slate-900 font-semibold text-slate-900{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Эълонлар</a>
+  <a href="{% url 'panel:bozor_stats' %}" class="-mb-px border-b-2 px-3 py-2 {% if btab == 'stats' %}border-slate-900 font-semibold text-slate-900{% else %}border-transparent text-slate-500 hover:text-slate-800{% endif %}">Статистика: ким кирди, нима қидирди</a>
+</div>

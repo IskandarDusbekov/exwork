@@ -36,6 +36,21 @@ def public_pages():
         pages.append((reverse("rassenka_public"), "0.9"))
         pages += [(reverse("rassenka_rate", args=[s]), "0.5") for s in
                   pub.order_by("-n_smeta").values_list("shifr", flat=True)[:5000]]
+    from shablon.models import Shablon
+    sh = Shablon.objects.filter(status=Shablon.Status.PUBLISHED)
+    if sh.exists():  # шаблонлар кутубхонаси: рўйхат ва фақат чоп этилганлари
+        pages.append((reverse("shablon_list"), "0.8"))
+        pages += [(reverse("shablon_detail", args=[slug]), "0.6", upd.date().isoformat())
+                  for slug, upd in sh.values_list("slug", "updated")]
+    from prochie.templatetags.prochie_tags import is_open as prochie_open
+    if prochie_open():
+        pages.append((reverse("prochie"), "0.8"))
+    from bozor.models import live_qs
+    from bozor.services import is_open as bozor_open
+    if bozor_open():
+        pages.append((reverse("bozor_list"), "0.8"))
+        pages += [(reverse("bozor_detail", args=[pk]), "0.5", upd.date().isoformat())
+                  for pk, upd in live_qs().values_list("pk", "updated")[:2000]]
     pages += [(reverse("guide"), "0.8"), (reverse("blog"), "0.8"), (reverse("about_us"), "0.6"), (reverse("terms"), "0.3"), (reverse("privacy"), "0.3")]
     for sec in site.video_sections():
         pages += [(reverse("blog_video", args=[v["id"]]), "0.6", v.get("added") or "") for v in sec["videos"]]

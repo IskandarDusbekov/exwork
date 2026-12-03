@@ -38,6 +38,9 @@ INSTALLED_APPS = [
     "support",
     "news",
     "billing",
+    "shablon",
+    "prochie",
+    "bozor",
 ]
 
 MIDDLEWARE = [
@@ -333,6 +336,9 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024
 NARXLASH_MAX_UPLOAD = 30 * 1024 * 1024  # bitta fayl uchun
 TEXNAZOR_MAX_UPLOAD = 60 * 1024 * 1024  # техназор офёрта файли
+SHABLON_MAX_UPLOAD = 20 * 1024 * 1024  # шаблонлар кутубхонаси: битта файл (панелда ўзгаради)
+# «Прочие затраты» (/prochie/): ВМҚ № 583 2027-01-01 дан кучга киради, матни ҳали текширилмоқда — бошида ёпиқ
+PROCHIE_OPEN = os.environ.get("PROCHIE_OPEN", "0") == "1"
 # Захира нусхалар (deploy/backup.sh ва панелдаги «Захира нусха»): db/ — база, media/<сана>/ — файллар
 NARXLASH_BACKUP_DIR = Path(os.environ.get("NARXLASH_BACKUP_DIR", (BASE_DIR / "backups") if DEBUG else (BASE_DIR.parent / "backups")))
 NARXLASH_MAX_ARCHIVE = 700 * 1024 * 1024  # ZIP/RAR arxiv (ichida PDF, chizmalar ham bo'ladi)
@@ -368,3 +374,11 @@ if NARXLASH_SIGNUP not in ("open", "closed"):
     raise ImproperlyConfigured("NARXLASH_SIGNUP: open yoki closed")
 DATA_UPLOAD_MAX_NUMBER_FILES = 1000  # butun papka yuklanadi
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 3000
+
+# Хизматлар бозори (/xizmatlar/): бошида ёпиқ — 20 та карточка йиғилгач панелда очилади
+BOZOR_OPEN = os.environ.get("BOZOR_OPEN", "0") == "1"
+BOZOR_DAYS = 5  # эски эълонлар учун захира; эгаси 2…BOZOR_MAX_DAYS кун танлайди
+BOZOR_MAX_DAYS = 5  # эълон энг кўпи шунча кун туради (панелда ўзгаради)
+BOZOR_MAX_OFFER = 1  # битта одам: «Хизмат кўрсатаман» эълонлари (ҳамма хизматлари битта эълонда)
+BOZOR_MAX_NEED = 2  # битта одам: «Керак» эълонлари бир вақтда
+BOZOR_BUMP_DAYS = 3  # бепул кўтариш: эгаси шунча кунда бир марта (панелда ўзгаради)

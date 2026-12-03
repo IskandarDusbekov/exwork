@@ -1,0 +1,11 @@
+{% load narx %}<a class="bz-card {{ l.kind }}" href="{% url 'bozor_detail' l.pk %}">
+  <div class="bz-top"><span class="bz-k {{ l.kind }}">{{ l.kind_label }}</span><span class="bz-c">{{ l.cat_label }}</span><span class="when">{{ l.ago }}</span></div>
+  <h3>{{ l.title }}</h3>
+  <p>{{ l.description }}</p>
+  <div class="bz-facts">
+    <span class="price">{% if l.price %}{{ l.price }}{% else %}нархи келишилади{% endif %}</span>
+    {% if l.term %}<span>{% icon "clock" %}{{ l.term }}</span>{% endif %}
+    {% if l.region_label or l.remote %}<span>{% icon "map-pin" %}{{ l.region_label|default:"ҳамма вилоят" }}{% if l.remote %} · масофадан ҳам{% endif %}</span>{% endif %}
+  </div>
+  <div class="bz-by">{% if l.name %}<span>{{ l.name }}</span>{% endif %}{% if l.works %}<span class="bz-works">{% icon "check" %} сайт орқали {{ l.works }} та иш</span>{% endif %}<span class="more">Батафсил →</span></div>
+</a>

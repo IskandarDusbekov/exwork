@@ -38,9 +38,7 @@ jobs/views_katalog.py. Файлни юклаб олиш йўқ — фақат қ
   </section>
 <div id="kres" aria-live="polite">{% include "jobs/_katalog_results.html" %}</div>
   <p class="ksrc">Манба: «Каталог цен РУз» — Qurilish Iqtisodiyoti Instituti чораклик каталоги. Асосий нарх — НДС'сиз (сметада НДС йиғма сметада охирида қўшилади); «НДС билан» — завод ҳисоб-фактурасидаги нарх. Файлда фақат бири берилган бўлса, иккинчиси заводнинг НДС ставкасидан ҳисобланган. «Заводлар» тугмасини босинг — ҳар заводнинг ойлар бўйича нархи очилади. Сметада ишлатишдан олдин расмий манба билан текширинг.</p>
-  {% if not user.is_authenticated %}
-  <div class="kcta"><p><b>Сметангизни шу нархлар билан текширмоқчимисиз?</b> mhisobot сметани ресурс базаси бўйича ўзи нархлайди ва Ф-2, офёрта тузади.</p><a class="btn" href="{% url 'landing' %}">Батафсил {% icon "arrow-right" %}</a></div>
-  {% endif %}
+  {% include "jobs/_bridge.html" with kind="katalog" %}
 </div></div>
 {% endif %}
 
