@@ -158,3 +158,109 @@ def ai_questions(request):
         lost=lost, t=t, t_ready=t in router.READY, t_label=router.INTENTS[t],
         n_picked=n_picked, took_top=took_top, took_other=took_other, bad=bad, top_vals=top_vals,
         silent=max(n_picked - took_top - took_other, 0)))
+
+
+# ===================== Билим китоблари =====================
+def _book_queue(days=30, limit=40) -> list:
+    """Китобда жавоби йўқ умумий саволлар (бир хиллари бирлашган, кўпи тепада) — кейинги бўлим навбати."""
+    from ai.models import Call
+    since = timezone.now() - dt.timedelta(days=days)
+    rows = {}
+    for c in (Call.objects.filter(created__gte=since, intent__in=["savol", "hisob", "resurs"])
+              .exclude(task="kitob").order_by("-created").values("query", "answer", "created")[:3000]):
+        if (c["answer"] or {}).get("books"):
+            continue
+        k = " ".join((c["query"] or "").lower().split())
+        if not k:
+            continue
+        r = rows.setdefault(k, {"query": c["query"], "n": 0, "last": c["created"]})
+        r["n"] += 1
+    return sorted(rows.values(), key=lambda r: (-r["n"], -r["last"].timestamp()))[:limit]
+
+
+@staff_required
+def ai_books(request):
+    """Китоблар ва бўлимлар рўйхати; янги китоб; китобда жавоби йўқ саволлар (навбат)."""
+    from django.shortcuts import redirect
+    from ai.models import Bolim, Kitob
+    if request.method == "POST":
+        p = request.POST
+        if p.get("act") == "kitob":
+            title = " ".join(p.get("title", "").split())[:120]
+            if title:
+                kid = p.get("id", "")
+                k = Kitob.objects.filter(pk=kid).first() if kid.isdigit() else Kitob()
+                k.title, k.about = title, " ".join(p.get("about", "").split())[:300]
+                k.order = int(p.get("order") or 0) if str(p.get("order", "")).isdigit() else 0
+                k.save()
+        elif p.get("act") == "kitob_del" and str(p.get("id", "")).isdigit():
+            Kitob.objects.filter(pk=int(p["id"]), bolimlar__isnull=True).delete()  # бўлими бор китоб ўчмайди
+        return redirect("panel:ai_books")
+    books = list(Kitob.objects.annotate(n=Count("bolimlar"), n_ok=Count("bolimlar", filter=Q(bolimlar__status="ok"))))
+    secs = Bolim.objects.select_related("kitob").order_by("kitob__order", "kitob__title", "-status", "title")
+    by = {}
+    for b in secs:
+        by.setdefault(b.kitob_id, []).append(b)
+    for k in books:
+        k.secs = by.get(k.pk, [])
+    return render(request, "panel/ai_books.html", _actx(
+        request, "books", books=books, queue=_book_queue(),
+        n_ok=Bolim.objects.filter(status="ok").count(), n_draft=Bolim.objects.filter(status="draft").count()))
+
+
+@staff_required
+def ai_bolim(request, pk=None):
+    """Бўлим ёзиш / таҳрир: матн, калит сўзлар, манба, муаллиф, ҳолат; «AI қоралама» (қоралама бўлиб сақланади);
+    «Синаш» — қайси саволда шу бўлим топилишини текшириш. ``?q=`` — навбатдаги саволдан янги бўлим."""
+    from django.contrib import messages
+    from django.shortcuts import get_object_or_404, redirect
+    from ai import kitob as KB
+    from ai import service as AI
+    from ai.models import Bolim, Kitob
+    b = get_object_or_404(Bolim.objects.select_related("kitob"), pk=pk) if pk else None
+    kitoblar = list(Kitob.objects.all())
+    test_q, test_hits = request.GET.get("test", "")[:200], None
+    if request.method == "POST":
+        p = request.POST
+        if p.get("act") == "delete" and b:
+            b.delete()
+            messages.success(request, "Бўлим ўчирилди.")
+            return redirect("panel:ai_books")
+        k = Kitob.objects.filter(pk=p.get("kitob")).first() if str(p.get("kitob", "")).isdigit() else None
+        title = " ".join(p.get("title", "").split())[:160]
+        if not k or not title:
+            messages.error(request, "Китоб ва сарлавҳа шарт.")
+            return redirect(request.get_full_path())
+        b = b or Bolim()
+        b.kitob, b.title = k, title
+        b.body = p.get("body", "").replace("\r\n", "\n").strip()[:20000]
+        b.keywords = " ".join(p.get("keywords", "").split())[:400]
+        b.source = " ".join(p.get("source", "").split())[:200]
+        b.author = " ".join(p.get("author", "").split())[:120]
+        b.status = Bolim.Status.OK if p.get("status") == "ok" else Bolim.Status.DRAFT
+        if p.get("act") == "draft":  # AI қоралама: матн бўш бўлса ёки одам сўраса — фақат қоралама бўлиб сақланади
+            try:
+                d = KB.draft(request.user, k.title, title, p.get("hint", ""))
+            except AI.Refused as e:
+                messages.error(request, str(e))
+                return redirect(request.get_full_path())
+            if d.get("body"):
+                b.body, b.by_ai, b.status = d["body"], True, Bolim.Status.DRAFT
+                b.keywords = b.keywords or d.get("keywords", "")[:400]
+                messages.success(request, "AI қоралама ёзди. Текширинг, манбасини ёзинг ва тасдиқланг.")
+            else:
+                messages.error(request, "AI қоралама ёза олмади.")
+        elif len(b.body) < 40:
+            messages.error(request, "Матн жуда қисқа.")
+            return redirect(request.get_full_path())
+        else:
+            messages.success(request, "Сақланди." + (" Бўлим энди AI жавобларида ишлатилади." if b.status == "ok" else
+                                                     " Қоралама — сайтда кўринмайди."))
+        b.save()
+        return redirect("panel:ai_bolim", pk=b.pk)
+    if test_q:
+        test_hits = [(h.bolim, h.score) for h in KB.find(test_q, limit=5)]
+    return render(request, "panel/ai_bolim.html", _actx(
+        request, "books", b=b, kitoblar=kitoblar, new_title=request.GET.get("q", "")[:160],
+        new_kitob=request.GET.get("kitob", ""), preview=KB.render(b.body) if b else "",
+        test_q=test_q, test_hits=test_hits, author_default=request.user.get_full_name()))

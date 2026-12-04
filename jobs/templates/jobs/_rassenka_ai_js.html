@@ -85,24 +85,51 @@
   // жавоб келганда — саволнинг бошига (жавоб тепадан ўқилсин)
   function reveal(el) { scroller.scrollTop = el ? scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16 : scroller.scrollHeight; }
 
+  // ўйлаш пайтидаги сўзлар — савол турига қараб (сервердаги ai/router.py нинг соддаси; фақат кўриниш учун)
+  var SAY = {
+    narx: ["Нархларни қидиряпман…", "Завод каталогини кўряпман…", "Вилоятлар бўйича солиштиряпман…", "Сметалардаги нархларни йиғяпман…", "Хулоса чиқаряпман…"],
+    shablon: ["Кутубхонадан қидиряпман…", "Мос шаблонни топяпман…", "Файлларини текширяпман…"],
+    savol: ["Ўйлаяпман…", "Саволни таҳлил қиляпман…", "Билим китобларидан қараяпман…", "Иш кетма-кетлигини тузяпман…", "Чизмага солаяпман…", "Жавобни текширяпман…"],
+    rassenka: ["Ўйлаяпман…", "Иш турини аниқлаяпман…", "Базадан расценкаларни қидиряпман…", "Номзодларни солиштиряпман…", "Таркибини текширяпман…", "Энг мосини танлаяпман…"]
+  };
+  function guess(t) {
+    t = t.toLowerCase();
+    if (/расцен|rasцен|rassen|rasten|шифр|shifr|[еeцc]\d{2}/.test(t)) return "rassenka";
+    if (/шаблон|shablon|намуна|namuna|бланк|blank|образец|(^|\s)акт|\bakt|далолатнома|dalolatnoma|ф-?[23](\s|$)|f-?[23]\b|кс-?2|ks-?2/.test(t)) return "shablon";
+    if (/нима учун|nima uchun|нима ўзи|nima ozi|nima o'zi|қандай|qanday|qnd|кетма|ketma|жараён|jarayon|jaryon|фарқи|farqi|нега|nega|тушунтир|tushuntir|что такое|зачем|почему|как /.test(t)) return "savol";
+    if (/нарх|narx|цена|стоим|қанча|qancha|сум(\s|$)|so'm|som\b|каталог|katalog|ойлик|oylik|ҳаққи|haqqi/.test(t)) return "narx";
+    return "rassenka";
+  }
+  function thinking(el, kind) {
+    var list = SAY[kind] || SAY.rassenka, i = 0, t;
+    el.textContent = list[0];
+    t = setInterval(function () {
+      if (i >= list.length - 1) return;
+      el.classList.add("fade");
+      setTimeout(function () { i++; el.textContent = list[i]; el.classList.remove("fade"); }, 250);
+    }, 1600);
+    return function () { clearInterval(t); };
+  }
+
   function ask(text, skill) {
     text = (text || "").replace(/\s+/g, " ").trim();
     if (busy || text.length < 3) { if (q) q.focus(); return; }
     if (!form) return;
     busy = true; empty.hidden = true; touch(text);
     var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + esc(text) + "</span>";
-    var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> Энг мосини танлаяпман…";
+    var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> <span></span>";
     log.appendChild(me); log.appendChild(wait); reveal();
+    var stop = thinking(wait.querySelector("span"), skill || guess(text));
     post(app.dataset.url, skill ? { q: text, chat: store.cur || "", skill: skill } : { q: text, chat: store.cur || "" })
       .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
       .then(function (html) {
-        wait.remove(); if (html === null) return;
+        stop(); wait.remove(); if (html === null) return;
         var box = document.createElement("div"); box.innerHTML = html;
         var ans = box.firstElementChild || box; log.appendChild(ans);
         if (left && ans.dataset && ans.dataset.left) left.innerHTML = ans.dataset.left;
         keep(); reveal(me);
       })
-      .catch(function () { wait.className = "aiw"; wait.textContent = "Уланиб бўлмади. Қайта уриниб кўринг."; })
+      .catch(function () { stop(); wait.className = "aiw"; wait.textContent = "Уланиб бўлмади. Қайта уриниб кўринг."; })
       .then(function () { busy = false; });
   }
 
@@ -134,7 +161,7 @@
     }
     var op = t.closest("[data-open]"); if (op) { show(op.dataset.open); return; }
     var ex = t.closest("[data-ex]"); if (ex) { ask(ex.dataset.ex); return; }
-    var fo = t.closest("[data-force]"); if (fo) { ask(fo.dataset.force, "rassenka"); return; }
+    var fo = t.closest("[data-force]"); if (fo) { ask(fo.dataset.force, fo.dataset.skill || "rassenka"); return; }
     var sg = t.closest("a[data-sig]"); if (sg) signal(sg, "open", sg.dataset.sig);
     var sl = t.closest("a[data-sigl]"); if (sl) signal(sl, "open", sl.dataset.sigl);
     var sd = t.closest("a[data-sigd]"); if (sd) signal(sd, "down", sd.dataset.sigd);

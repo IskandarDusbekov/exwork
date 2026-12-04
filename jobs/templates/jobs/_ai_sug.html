@@ -1,0 +1,14 @@
+{% load narx %}{% comment %} Муҳандис AI жавоби остида: кейинги савол таклифлари (sug — босса шу савол юборилади) ва топилмаганда
+«бошқа йўл билан» (switch — савол турини одам ўзи танлайди). jobs/views_rassenka.py → rassenka_ai. {% endcomment %}
+{% if sug %}
+<div class="aisug">
+  <small>{% icon "sparkles" %} Яна сўраш мумкин</small>
+  <div>{% for s in sug %}<button type="button" data-ex="{{ s }}">{{ s }} {% icon "arrow-right" %}</button>{% endfor %}</div>
+</div>
+{% endif %}
+{% if switch %}
+<div class="aisw">
+  <small>Бошқа йўл билан қидирайми?</small>
+  <div>{% for w in switch %}<button type="button" data-force="{{ q }}" data-skill="{{ w.skill }}">{% icon w.icon %} {{ w.label }}</button>{% endfor %}</div>
+</div>
+{% endif %}

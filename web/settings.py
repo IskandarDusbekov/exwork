@@ -382,6 +382,7 @@ BOZOR_OPEN = os.environ.get("BOZOR_OPEN", "0") == "1"
 # AI ёрдамчи (ai/): калит ва модель — фақат .env да; ёқиш ва чекловлар — панелда
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_MODEL_PRO = os.environ.get("OPENAI_MODEL_PRO", "")  # кўргазмали тушунтириш (Pro) учун кучлироқ модель; бўш — асосийси
 OPENAI_MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS", "800"))
 OPENAI_PRICE_IN = os.environ.get("OPENAI_PRICE_IN", "0")  # USD, 1 млн кирувчи токен учун (журналдаги нарх учун)
 OPENAI_PRICE_OUT = os.environ.get("OPENAI_PRICE_OUT", "0")

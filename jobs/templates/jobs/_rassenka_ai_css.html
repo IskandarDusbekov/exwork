@@ -35,12 +35,14 @@
 
   /* ---- ўнг: чат ---- */
   .aimain { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-  .aitop { display: flex; align-items: center; gap: 10px; height: 52px; flex: none; padding: 0 16px; border-bottom: 1px solid var(--line); }
-  .aitop h1 { margin: 0; min-width: 0; flex: 1; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* тепа ихчам: сайт сарлавҳаси шу саҳифада 56 px, суҳбат номи — ингичка қатор (жой чатга қолсин) */
+  body:has(.aiapp) .site-h-in { height: 56px; }
+  .aitop { display: flex; align-items: center; gap: 10px; height: 38px; flex: none; padding: 0 16px; border-bottom: 1px solid #f0f2f1; }
+  .aitop h1 { margin: 0; min-width: 0; flex: 1; font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .aimenu { display: none; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); cursor: pointer; }
   .aiscroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .aithread { max-width: 800px; margin: 0 auto; padding: 24px 20px 28px 58px; display: grid; gap: 18px; }
-  .aiempty { display: grid; justify-items: center; gap: 10px; max-width: 640px; margin: 0 auto; padding: clamp(32px, 12vh, 110px) 20px 24px; text-align: center; }
+  .aiempty { display: grid; justify-items: center; gap: 10px; max-width: 640px; margin: 0 auto; padding: clamp(16px, 6vh, 56px) 20px 20px; text-align: center; }
   .aiempty[hidden] { display: none; }
   .aiempty .aii { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 15px; color: #fff; background: linear-gradient(135deg, var(--acc), var(--acc-ink)); }
   .aiempty .aii svg { width: 26px; height: 26px; }
@@ -251,7 +253,7 @@
   .tutable td { color: var(--ink-2); }
   .tutable tbody tr:last-child > * { border-bottom: 0; }
   .tulayers { display: flex; gap: 14px; align-items: flex-start; }
-  .aiapp .tulayers svg { width: 120px; height: auto; flex: none; border-radius: 6px; overflow: hidden; }
+  .aiapp .tulayers svg { width: 150px; height: auto; flex: none; border-radius: 6px; overflow: hidden; }
   .tulayers rect { stroke: #fff; stroke-width: 1; }
   .tulayers .c0 { fill: #d9e6f2; } .tulayers .c1 { fill: #c9b79c; } .tulayers .c2 { fill: #b9c4c9; } .tulayers .c3 { fill: #e8d8a8; }
   .tulayers .c4 { fill: #a9b8a3; } .tulayers .c5 { fill: #d4a89a; } .tulayers .c6 { fill: #9fb0c4; } .tulayers .c7 { fill: #cfc6b8; }
@@ -275,9 +277,61 @@
   .tu-tip.warn { background: var(--warn-soft); }
   .tu-tip p { display: flex; gap: 8px; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
   .tu-tip svg { flex: none; margin-top: 2px; color: var(--acc-ink); } .tu-tip.warn svg { color: var(--warn); }
-  .tufu { display: flex; flex-wrap: wrap; gap: 6px; }
-  .tufu button { border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer; }
-  .tufu button:hover { border-color: var(--acc); color: var(--ink); background: var(--acc-soft); }
+  .tulead { border-left: 3px solid var(--acc); padding: 2px 0 2px 14px; }
+  .tulead .tuh + .tua { margin-top: 6px; }
+  .tusteps li > div { min-width: 0; flex: 1; }
+  .tum { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .tum span { border-radius: 6px; background: #f1f4f3; border: 1px solid var(--line); padding: 1px 8px; font-size: 12px; color: var(--ink-2); }
+  .tuchk { display: flex; gap: 6px; margin: 6px 0 0 !important; font-size: 12.5px !important; color: var(--ok-800, #166534) !important; }
+  .aiapp .tuchk svg { width: 14px; height: 14px; margin-top: 2px; color: var(--ok-700, #15803d); }
+  .tuflow .node { position: relative; }
+  .tuflow .node i { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-bottom: 4px; border-radius: 50%; background: var(--acc); color: #fff; font: 600 11px var(--fm); font-style: normal; }
+  .tucheck { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .tucheck li { display: flex; gap: 8px; border-radius: 10px; background: #f3faf6; border: 1px solid #d9efe2; padding: 8px 10px; }
+  .aiapp .tucheck svg { width: 15px; height: 15px; margin-top: 2px; color: var(--ok-700, #15803d); }
+  .tucheck b { display: block; font-size: 13.5px; color: var(--ink); } .tucheck span { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  .tupc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tupc ul { list-style: none; margin: 0; padding: 10px 12px; border-radius: 10px; display: grid; gap: 6px; align-content: start; }
+  .tupc .plus { background: #f0f9f3; } .tupc .minus { background: #fdf3f2; }
+  .tupc li { display: flex; gap: 7px; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+  .aiapp .tupc svg { width: 14px; height: 14px; margin-top: 3px; } .tupc .plus svg { color: #15803d; } .tupc .minus svg { color: var(--warn); }
+  .tu-tip.warn b { color: var(--warn); }
+  .tusrc { display: flex; gap: 10px; border-radius: 12px; background: #f5f3ff; border: 1px solid #e4defc; padding: 10px 12px; }
+  .aiapp .tusrc > svg { width: 18px; height: 18px; color: #6d28d9; margin-top: 2px; }
+  .tusrc small { display: block; font: 500 11px var(--fm); letter-spacing: .05em; text-transform: uppercase; color: #6d28d9; }
+  .tusrc p { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-2); }
+
+  /* кейинги савол таклифлари ва «бошқа йўл билан» (_ai_sug.html) */
+  .aisug, .aisw { margin-top: 14px; }
+  .aisug small, .aisw small { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; font: 500 11px var(--fm); letter-spacing: .05em; text-transform: uppercase; color: var(--mute); }
+  .aiapp .aisug small svg { width: 12px; height: 12px; color: var(--acc); }
+  .aisug > div { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .aisug button { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 7px 12px;
+                  font: inherit; font-size: 13.5px; text-align: left; color: var(--ink); cursor: pointer; }
+  .aiapp .aisug button svg { width: 13px; height: 13px; color: var(--mute); }
+  .aisug button:hover { border-color: var(--acc); background: var(--acc-soft); } .aisug button:hover svg { color: var(--acc-ink); }
+  .aisw > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .aisw button { display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--ink-200, #cbd5d1); border-radius: 999px; background: #fff; padding: 5px 12px;
+                 font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .aiapp .aisw button svg { width: 14px; height: 14px; }
+  .aisw button:hover { border-style: solid; border-color: var(--acc); color: var(--ink); }
+
+  /* билим китобидан жавоб (_ai_kitob.html) */
+  .kb { display: grid; gap: 12px; }
+  .kbc { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 14px 16px; }
+  .kbc-h { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .kbi { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #f5f3ff; color: #6d28d9; flex: none; }
+  .kbc-h small { font: 500 11px var(--fm); letter-spacing: .05em; text-transform: uppercase; color: #6d28d9; }
+  .kbc-h h3 { margin: 1px 0 0; font-size: 16px; color: var(--ink); }
+  .kbbody { font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+  .kbbody p, .kbbody ul, .kbbody ol { margin: 0 0 8px; } .kbbody ul, .kbbody ol { padding-left: 20px; }
+  .kbbody h4 { margin: 12px 0 4px; font-size: 14.5px; }
+  .kbsrc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--mute); }
+  .kbsrc span { display: inline-flex; align-items: center; gap: 5px; } .aiapp .kbsrc svg { width: 13px; height: 13px; }
+
+  /* ўйлаш ҳолати: вазиятга мос алмашадиган сўзлар (JS) */
+  .aiload span { transition: opacity .25s; } .aiload span.fade { opacity: 0; }
+  @media (max-width: 560px) { .tupc { grid-template-columns: 1fr; } .tulayers svg { width: 96px !important; } }
   @media (max-width: 560px) { .tuflow .arr { transform: rotate(90deg); width: 100%; } .tuflow .node { flex-basis: 100%; } }
 
   @media (max-width: 899px) {

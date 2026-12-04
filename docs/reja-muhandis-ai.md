@@ -186,6 +186,23 @@ eski raqamlar ko'rsa — shu jadvalga qarang.
 - Kesh: savol matni (norm) + til + model + `VERSION`; `ai.Call`: task `tushuntir`, intent `savol`, answer — blok turlari.
 - Keyin: kitoblar kelganda — kitobdan topilgan parcha promptga qo'shiladi va manba ko'rsatiladi.
 
+### Sifat va bilim kitoblari (2026-12-04, foydalanuvchi sinovidan keyin)
+- **Router:** «қандай бўлади / қилинади», «кетма-кетлиги», «жараёни», «нархлаш», «qnd», «порядок» — `savol`
+  (shablondan keyin: «Ф-2 қандай тўлдирилади» — avval fayl). «ish chi haqqi» → «ишчи», «шу йилдаги», bir harfli so'z tashlanadi.
+- **Takliflar** (`_ai_sug.html`): har javob ostida «Яна сўраш мумкин» (tushuntir — AI followups; narx — boshqa viloyat /
+  katalogdagi yaqin nomlar, `narx._suggest`) va topilmaganda «Бошқа йўл билан» (rassenka / narx / shablon / Pro'ga
+  «Тушунтириб бер») — `skill` POST bilan.
+- **O'ylash matni** (JS `SAY`): savol turiga qarab almashadi («Нархларни қидиряпман…», «Билим китобларидан қараяпман…»).
+- **Dizayn:** AI sahifasida sayt sarlavhasi 56 px, suhbat nomi 38 px ingichka qator.
+- **Tushuntir `t2`:** kuchliroq prompt (bo'sh gap taqiqlangan, steps 5–8 qadam `m` — material/mexanizm, `chk` — nazorat),
+  yangi bloklar `check`, `pc`; `ask` + `options` — aniqlashtiruvchi savol; kesimda material shtrixi (`_mat` → SVG pattern).
+  `.env` `OPENAI_MODEL_PRO` — Pro uchun alohida (kuchliroq) model, bo'sh bo'lsa asosiy model. `MAX_TOKENS` 1800.
+- **Bilim kitoblari** (`ai.Kitob`, `ai.Bolim`, migratsiya `0006`; `ai/kitob.py`): panel → Муҳандис AI → «Китоблар»:
+  kitob, bo'lim (matn `## / - / 1. / **`, kalit so'zlar, manba, muallif, holat), «AI қоралама» (doim qoralama bo'lib
+  saqlanadi), «Синаш» (qaysi savolda topiladi), kitobda javobi yo'q savollar navbati. Faqat tasdiqlangan bo'lim ishlatiladi.
+  Savol (`savol`/`hisob`/`resurs`): bo'lim topilsa — Pro'da AI shunga asoslanadi va manba ko'rsatiladi; boshqalarga bo'lim
+  matni AI'siz. Qidiruv: so'z boshi (5 harf), sarlavha/kalit ×3, matn ×1, kamida yarmi mos.
+
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
 - Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.

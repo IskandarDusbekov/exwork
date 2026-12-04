@@ -77,7 +77,7 @@ def cost_of(tin: int, tout: int) -> Decimal:
 
 
 def run(task: str, *, user, key: str, query: str, system: str, prompt: str, check=None, guest="", chat="",
-        max_tokens=None) -> dict:
+        max_tokens=None, model=None) -> dict:
     """Жавоб (dict) ва ``_cached`` белгиси. ``check(data) -> data`` — жавобни текшириб тозалайди (масалан, рўйхатда
     йўқ шифрни ташлаб юборади); бўш қайтарса — кешга ёзилмайди. Меҳмон: ``user`` — None/аноним, ``guest`` — белгиси."""
     member = _member(user)
@@ -104,9 +104,9 @@ def run(task: str, *, user, key: str, query: str, system: str, prompt: str, chec
         Call.objects.create(**who, task=task, status=Call.Status.LIMIT, error="умумий кунлик чеклов")
         raise Refused("AI ёрдамчи бугунга банд. Эртага уриниб кўринг.")
     try:
-        r = provider.complete(system, prompt, max_tokens=max_tokens)
+        r = provider.complete(system, prompt, max_tokens=max_tokens, **({"model": model} if model else {}))
     except provider.AIError as e:
-        Call.objects.create(**who, task=task, model=provider.model_name(), status=Call.Status.ERROR,
+        Call.objects.create(**who, task=task, model=model or provider.model_name(), status=Call.Status.ERROR,
                             error=str(e)[:200])
         raise Refused("AI ҳозир жавоб бермади. Бироздан кейин уриниб кўринг.") from None
     c = Call.objects.create(**who, task=task, model=r.model, status=Call.Status.OK, tokens_in=r.tokens_in,

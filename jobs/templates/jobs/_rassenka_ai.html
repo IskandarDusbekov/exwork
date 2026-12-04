@@ -5,6 +5,7 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
   <div class="aiwho"><b>Муҳандис AI</b>
     {% if res.picks %}<span class="aisrc{% if res.source == 'algo' %} algo{% endif %}">{% if res.source == "algo" %}{% icon "check" %} базадан аниқ топилди{% elif res.source == "cache" %}{% icon "sparkles" %} AI танлади · аввалги жавоб{% else %}{% icon "sparkles" %} AI танлади{% endif %}</span>{% endif %}
     {% if tu.blocks or tu.answer %}<span class="aisrc">{% icon "sparkles" %} AI тушунтирди{% if tu.source == "cache" %} · аввалги жавоб{% endif %} · Pro</span>{% endif %}
+    {% if kb %}<span class="aisrc algo">{% icon "book" %} билим китобидан</span>{% endif %}
     {% if hj.cards %}<span class="aisrc algo">{% icon "file" %} шаблонлар кутубхонаси</span>{% endif %}
     {% if nx.cards or nx.nb %}<span class="aisrc algo">{% icon "tag" %} нарх · {% if nx.cards %}каталог{% endif %}{% if nx.cards and nx.nb %} + {% endif %}{% if nx.nb %}сметалар{% endif %}</span>{% endif %}
   </div>
@@ -17,6 +18,8 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
   {% include "jobs/_ai_shablon.html" %}
 {% elif tu %}
   {% include "jobs/_ai_tushuntir.html" %}
+{% elif kb %}
+  {% include "jobs/_ai_kitob.html" %}
 {% elif route %}
   <div class="airoute">
     <p class="ailead"><span class="aitype">{{ route.label }}</span>
@@ -24,7 +27,7 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
     {% elif route.intent == "shablon" %}Шаблонни шу ернинг ўзида топиб беришни ўрганяпман. Ҳозирча кутубхонадан топинг:
     {% elif route.intent == "hisob" %}Материал ҳисоб-китобини (нечта ғишт, қанча цемент) ўрганяпман — нормалар билан тез орада.
     {% elif route.intent == "resurs" %}Ресурс кодини топишни ўрганяпман — тез орада.
-    {% else %}Умумий саволларга (қурилиш, смета, ҳужжатлар) манбаси билан жавоб беришни ўрганяпман — тез орада.{% endif %}</p>
+    {% else %}Бу савол бўйича билим китобларида ҳали бўлим йўқ — муҳандисларимиз ёзяпти. Саволингиз навбатга қўшилди.{% endif %}</p>
     {% if links %}<div class="ailinks">{% for l in links %}<a class="btn btn-p" href="{{ l.url }}" target="_blank" rel="noopener">{% icon l.icon %} {{ l.label }}</a>{% endfor %}</div>{% endif %}
     <p class="ainote">{% icon "help" %}<span>Бу иш номи бўлса — расценкасини қидирай: <button type="button" class="ailink" data-force="{{ q }}">Расценка сифатида қидириш</button></span></p>
     <p class="aidisc">Саволингиз сақланди — қайси саволлар кўп бўлса, шуни биринчи ўргатамиз.</p>
@@ -75,4 +78,5 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
   {% endif %}
   {% if res.picks or res.ask %}<p class="aidisc">Муҳандис AI mhisobot базасидан қидириб топади ва адашиши мумкин. Охирги танлов — ўзингизда: сметада расмий норматив билан текширинг.</p>{% endif %}
 {% endif %}
+{% include "jobs/_ai_sug.html" %}
 </div>

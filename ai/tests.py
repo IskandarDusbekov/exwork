@@ -351,7 +351,7 @@ class TushuntirTests(Base):
         self.client.force_login(admin)
         with mock.patch.object(provider, "complete", return_value=reply(SAMPLE)) as m:
             r = self.client.post(reverse("rassenka_ai"), {"q": "гидроизоляция нима учун керак", "chat": "t1"})
-            self.assertEqual(m.call_args.kwargs["max_tokens"], 1400)
+            self.assertEqual(m.call_args.kwargs["max_tokens"], 1800)
             r2 = self.client.post(reverse("rassenka_ai"), {"q": "Гидроизоляция нима учун керак?", "chat": "t2"})
             self.assertEqual(m.call_count, 1)  # иккинчиси — кешдан
         self.assertContains(r, "Гидроизоляция қатламлари")
@@ -368,7 +368,7 @@ class TushuntirTests(Base):
         self.client.force_login(self.user)
         with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
             r = self.client.post(reverse("rassenka_ai"), {"q": "гидроизоляция нима учун керак"})
-        self.assertContains(r, "Умумий саволларга")
+        self.assertContains(r, "билим китобларида ҳали бўлим йўқ")
 
     def test_access_modes(self):
         from ai import tushuntir
@@ -383,3 +383,110 @@ class TushuntirTests(Base):
             self.assertFalse(tushuntir.allowed(admin))
         with mock.patch.object(C, "get", side_effect=lambda k: "paid"):
             self.assertFalse(tushuntir.allowed(self.user))  # обунаси йўқ
+
+
+class RouterProcessTests(TestCase):
+    """Фойдаланувчи синовидан: «қандай бўлади», «кетма-кетлиги» — тушунтириш, нарх ёки расценка эмас."""
+
+    def test_process_questions_are_savol(self):
+        for q in ["smeta narxlash qanday boladi", "menga katlavan qazish ishi ketma ketligi qnd",
+                  "гидроизоляция қандай қилинади", "порядок производства работ", "massa oborudvnya nima ozi"]:
+            self.assertEqual(router.route(q).intent, "savol", q)
+        self.assertEqual(router.route("бетон М200 нархи қандай").intent, "narx")
+        self.assertEqual(router.route("Ф-2 қандай тўлдирилади").intent, "shablon")
+
+    def test_split_worker_word(self):
+        _r, _a, w = narx._region_and_words("menga samarqand viloatini shu yildagi ish chi haqqi narxi kerak qancha u")
+        self.assertEqual(narx._terms(w)[:1], narx._terms("затраты труда рабочих")[:1])
+        self.assertNotIn("йилдаги", " ".join(narx._terms(w)))
+
+
+RICH = {
+    "title": "Котлован", "answer": "Котлован белгилашдан бошланади.",
+    "blocks": [
+        {"type": "steps", "items": [{"t": "Белгилаш", "d": "Геодезист ўқларни чиқаради", "m": ["нивелир", "қозиқ"], "chk": "ўқлар"},
+                                    {"t": "Қазиш", "d": "Экскаватор", "m": "экскаватор, самосвал"}]},
+        {"type": "layers", "items": [{"t": "Бетон тайёрлов", "mm": 100}, {"t": "Шағал", "mm": 150}, {"t": "Тупроқ"}]},
+        {"type": "pc", "plus": ["тез"], "minus": ["қиммат"]},
+        {"type": "check", "items": [{"t": "Чуқурлик", "d": "лойиҳа бўйича"}]},
+    ],
+    "ask": "Қайси грунт?", "options": ["Қумли", "Лойли", ""], "followups": ["Ҳажмини қандай ҳисоблайман?"],
+}
+
+
+@override_settings(**AI_ON)
+class KitobTests(Base):
+    """Билим китоблари: қидирув, AI'сиз жавоб, Pro жавобига манба, панелда ёзиш."""
+
+    def setUp(self):
+        super().setUp()
+        from ai.models import Bolim, Kitob
+        self.k = Kitob.objects.create(title="Ер ишлари")
+        self.b = Bolim.objects.create(kitob=self.k, title="Котлован қазиш кетма-кетлиги", status="ok",
+                                      keywords="котлован, kotlovan, қазиш, разработка грунта", source="амалиёт",
+                                      body="## Кетма-кетлик\n1. Геодезик **белгилаш**\n2. Қазиш\n\n<script>x</script>")
+        Bolim.objects.create(kitob=self.k, title="Котлован қоралама", status="draft", keywords="котлован", body="x" * 50)
+
+    def test_find_and_render(self):
+        from ai import kitob
+        hits = kitob.find("menga katlavan qazish ishi ketma ketligi qnd")
+        self.assertEqual(kitob.find("kotlovan qazish ketma ketligi")[0].bolim, self.b)
+        self.assertEqual([h.bolim for h in kitob.find("котлован")], [self.b])  # қоралама чиқмайди
+        self.assertEqual(kitob.find("розетка ўрнатиш"), [])
+        html = kitob.render(self.b.body)
+        self.assertIn("<ol><li>Геодезик <b>белгилаш</b></li>", html)
+        self.assertNotIn("<script>", html)
+        self.assertIsInstance(hits, list)
+
+    def test_member_gets_book_without_ai(self):
+        self.client.force_login(self.user)
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "kotlovan qazish ketma ketligi qanday", "chat": "k1"})
+        self.assertContains(r, "Котлован қазиш кетма-кетлиги")
+        self.assertContains(r, "билим китобидан")
+        self.assertContains(r, "Манба: амалиёт")
+        c = Call.objects.get(chat="k1")
+        self.assertEqual((c.task, c.found), ("kitob", True))
+        self.b.refresh_from_db()
+        self.assertEqual(self.b.hits, 1)
+
+    def test_pro_answer_uses_book_and_shows_source(self):
+        admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
+        self.client.force_login(admin)
+        with mock.patch.object(provider, "complete", return_value=reply(RICH)) as m:
+            r = self.client.post(reverse("rassenka_ai"), {"q": "kotlovan qazish ketma ketligi qanday"})
+        self.assertIn("КИТОБ «Ер ишлари»", m.call_args.args[1])
+        self.assertContains(r, "Манба — билим китоби")
+        self.assertContains(r, 'class="tum"')  # қадам материаллари
+        self.assertContains(r, "url(#tup-concrete)")  # кесимда бетон штрихи
+        self.assertContains(r, 'class="tupc"')
+        self.assertContains(r, 'class="tucheck"')
+        self.assertContains(r, 'data-opt="Қумли"')
+        self.assertContains(r, 'data-ex="Ҳажмини қандай ҳисоблайман?"')
+
+    def test_not_found_price_offers_switch(self):
+        self.client.force_login(self.user)
+        r = self.client.post(reverse("rassenka_ai"), {"q": "ғалати-нарса-йўқ нархи"})
+        self.assertContains(r, 'data-skill="rassenka"')
+        self.assertNotContains(r, 'data-skill="savol"')  # Pro эмас
+
+    def test_panel_write_and_queue(self):
+        from ai.models import Bolim
+        admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
+        Call.objects.create(task="router", status="algo", intent="savol", query="ертўла гидроизоляцияси нима учун керак")
+        self.client.force_login(admin)
+        r = self.client.get(reverse("panel:ai_books"))
+        self.assertContains(r, "ертўла гидроизоляцияси")
+        r = self.client.post(reverse("panel:ai_bolim_new"), {"kitob": self.k.pk, "title": "Гидроизоляция",
+                             "body": "Ертўла деворини сувдан ҳимоя қилиш учун " * 3, "status": "ok", "act": "save"})
+        b = Bolim.objects.get(title="Гидроизоляция")
+        self.assertRedirects(r, reverse("panel:ai_bolim", args=[b.pk]))
+        self.assertEqual(b.status, "ok")
+        r = self.client.get(reverse("panel:ai_bolim", args=[b.pk]) + "?test=gidroizolyatsiya")
+        self.assertContains(r, "Ер ишлари → Гидроизоляция")
+        with mock.patch.object(provider, "complete", return_value=reply({"body": "## Қисқа\n" + "матн " * 40, "keywords": "a, b"})):
+            self.client.post(reverse("panel:ai_bolim", args=[b.pk]), {"kitob": self.k.pk, "title": "Гидроизоляция",
+                             "body": "", "status": "ok", "act": "draft"})
+        b.refresh_from_db()
+        self.assertEqual((b.status, b.by_ai), ("draft", True))  # AI ёзгани — доим қоралама
+        self.assertEqual(self.client.get(reverse("panel:ai_books"), HTTP_HOST="x").status_code in (200, 400), True)

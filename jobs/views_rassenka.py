@@ -268,6 +268,29 @@ def _ai_narx_log(request, q, nx, chat) -> int:
     return c.pk
 
 
+SKILLS = ("rassenka", "narx", "shablon", "savol")
+
+
+def _switch(request, current) -> list:
+    """Топилмаганда «бошқа йўл билан» тугмалари: савол турини одам ўзи танлайди (йўналтирувчи адашган бўлса)."""
+    from ai import tushuntir
+    out = [("rassenka", "Расценка сифатида", "search"), ("narx", "Нархини қидириш", "tag"),
+           ("shablon", "Шаблон сифатида", "file")]
+    if tushuntir.allowed(request.user):
+        out.append(("savol", "Тушунтириб бер", "sparkles"))
+    return [{"skill": k, "label": lb, "icon": ic} for k, lb, ic in out if k != current]
+
+
+def _ai_kitob_log(request, q, route, books, chat) -> int:
+    from ai.models import Call
+    member = request.user if request.user.is_authenticated else None
+    c = Call.objects.create(user=member, guest="" if member else _guest(request), task="kitob", status=Call.Status.ALGO,
+                            query=q[:300], chat=chat, intent=route.intent, found=True,
+                            answer={"source": "kitob", "books": [h.bolim.pk for h in books],
+                                    "titles": [h.bolim.title for h in books]})
+    return c.pk
+
+
 def _route_links(route, q) -> list:
     """Тайёр саҳифаларга ҳавола (савол белгилари ташланган қидирув билан)."""
     from ai import router
@@ -309,12 +332,17 @@ def rassenka_ai(request):
         return _ai_msg(request, q, "Жуда кўп сўров бўлди. Бироздан кейин уриниб кўринг.", status=429)
     chat = request.POST.get("chat", "")
     chat = chat if re.fullmatch(r"[a-z0-9]{1,16}", chat) else ""
-    route = router.route(q) if request.POST.get("skill") != "rassenka" else router.Route("rassenka", True)
+    skill = request.POST.get("skill", "")
+    # «Бошқа йўл билан» тугмаси: одам савол турини ўзи танлади
+    route = router.Route(skill, skill in router.READY) if skill in SKILLS else router.route(q)
     if route.intent == "narx":  # нарх — каталог ва нарх базасидан, AI'сиз (чеклов ейилмайди)
         from ai import narx
         nx = narx.answer(request.user, q)
         call = _ai_narx_log(request, q, nx, chat)
-        return render(request, "jobs/_rassenka_ai.html", {"nx": nx, "q": q, "call_id": call, **_ai_left(request)})
+        found = bool(nx.cards or nx.nb)
+        return render(request, "jobs/_rassenka_ai.html", {"nx": nx, "q": q, "call_id": call, "sug": nx.sug,
+                                                          "switch": [] if found else _switch(request, "narx"),
+                                                          **_ai_left(request)})
     if route.intent == "shablon":  # шаблон — кутубхонадан, AI'сиз (чеклов ейилмайди)
         from ai import hujjat
         hj = hujjat.answer(request.user, q)
@@ -323,23 +351,40 @@ def rassenka_ai(request):
         call = Call.objects.create(user=member, guest="" if member else _guest(request), task="shablon",
                                    status=Call.Status.ALGO, query=q[:300], chat=chat, intent="shablon",
                                    found=bool(hj.cards) if hj.words else None, answer=hj.log()).pk
-        return render(request, "jobs/_rassenka_ai.html", {"hj": hj, "q": q, "call_id": call, **_ai_left(request)})
-    if route.intent == "savol":  # умумий савол — Pro'га кўргазмали жавоб (AI), бошқаларга ҳавола
-        from ai import tushuntir
-        if tushuntir.allowed(request.user):
-            tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat)
+        return render(request, "jobs/_rassenka_ai.html", {"hj": hj, "q": q, "call_id": call,
+                                                          "switch": [] if hj.cards else _switch(request, "shablon"),
+                                                          **_ai_left(request)})
+    if route.intent in ("savol", "hisob", "resurs"):  # умумий савол: китоб бўлими ва/ёки Pro кўргазмали жавоби
+        from ai import kitob, tushuntir
+        books = kitob.find(q)
+        if route.intent == "savol" and tushuntir.allowed(request.user):
+            tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat,
+                                  books=books)
             from ai.models import Call
             call = tu.call_id
             if call:
                 Call.objects.filter(pk=call).update(answer=tu.log(), intent="savol", found=bool(tu.blocks or tu.answer))
-            return render(request, "jobs/_rassenka_ai.html", {"tu": tu, "q": q, "call_id": call, **_ai_left(request)})
+            if not tu.error:
+                kitob.mark_used(books)
+            return render(request, "jobs/_rassenka_ai.html", {"tu": tu, "q": q, "call_id": call, "sug": tu.followups,
+                                                              **_ai_left(request)})
+        if books:  # китобда бор — бўлимнинг ўзи, AI'сиз ва пулсиз
+            kitob.mark_used(books)
+            call = _ai_kitob_log(request, q, route, books, chat)
+            kb = [{"b": h.bolim, "html": kitob.render(kitob.excerpt(h.bolim.body))} for h in books]
+            return render(request, "jobs/_rassenka_ai.html", {"kb": kb, "q": q, "call_id": call,
+                                                              "sug": [f"{h.bolim.title} ҳақида батафсил" for h in books[1:]],
+                                                              **_ai_left(request)})
     if not route.ready:  # шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
         call = _ai_route_log(request, q, route, chat)
         return render(request, "jobs/_rassenka_ai.html", {"route": route, "links": _route_links(route, q), "q": q,
                                                           "call_id": call, **_ai_left(request)})
     res = aipick.choose(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), guest=_guest(request), chat=chat)
     call = _ai_log(request, res, chat)
-    return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, "call_id": call, **_ai_left(request)})
+    lost = not res.picks and not res.ask and not res.error and res.source != "intro"
+    return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, "call_id": call,
+                                                      "switch": _switch(request, "rassenka") if lost else [],
+                                                      **_ai_left(request)})
 
 
 def _save_signal(request, call_id, kind, value) -> bool:

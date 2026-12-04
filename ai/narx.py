@@ -108,6 +108,7 @@ class Result:
     loose: bool = False  # ҳамма сўз мос келмади — бир сўзсиз топилди
     elsewhere: bool = False  # сўралган вилоятда йўқ — бошқа вилоятлардан
     weak: bool = False  # каталогда фақат ўхшаши («цементная штукатурка») — нарх базаси олдин кўрсатилади
+    sug: list = field(default_factory=list)  # кейинги савол таклифлари (босса — шу савол юборилади)
 
     def log(self) -> dict:
         """Панел учун жавоб қисқаси (``ai.Call.answer``)."""
@@ -131,12 +132,12 @@ def _region_and_words(text: str):
 def _terms(words: str) -> list:
     """Қидирув сўзлари каталог шаклида: лотин → кирилл, халқ номи → русча, ``search_text``."""
     out = []
-    t = router.norm(words)
+    t = re.sub(r"\bиш чи(лар)?\b", r"ишчи\1", router.norm(words))  # «ish chi haqqi» — бўлиб ёзилган «ишчи»
     for rx, to in _PHRASES:
         t = rx.sub(to, t)
     for w in t.split():
         w = w.strip("?.,!")
-        if not w or w in _FILL or _YEAR.fullmatch(w):
+        if not w or w in _FILL or w.startswith("йил") or _YEAR.fullmatch(w) or (len(w) < 2 and not w.isdigit()):
             continue
         w = FOLK.get(w, FOLK.get(w.rstrip("и"), w))
         out += [x for x in K.search_text(w).split() if x and x not in _UNITS]
@@ -360,4 +361,34 @@ def answer(user, text: str) -> Result:
         res.note = ("Бу ном билан нарх топилмади. Номини каталогдагидек ёзиб кўринг (масалан, «Цемент М400», "
                     "«ВВГнг 3х2,5», «Арматура А500С»).")
     res.summary = _summary(res)
+    res.sug = _suggest(res, terms, eds)
     return res
+
+
+def _short(name: str, n=4) -> str:
+    out = " ".join(name.replace(",", " ").split()[:n])
+    return out if len(out) <= 40 else out[:40].rsplit(" ", 1)[0].rstrip("-")
+
+
+def _suggest(res, terms, eds) -> list:
+    """Кейинги савол таклифлари: топилса — бошқа вилоятлардаги нархи; топилмаса — каталогдаги яқин номлар
+    (ҳар сўз алоҳида қидирилади). Ҳаммаси алгоритмдан, пулсиз."""
+    out = []
+    if res.weak:  # фақат ўхшаши топилган — бошқа вилоятдаги нархини таклиф қилиш чалғитади
+        return out
+    if res.cards:
+        c = res.cards[0]
+        for r in [x for x in c.regions if not x["on"]][:2]:
+            out.append(f"{_short(c.name)} нархи {r['label']}")
+        if len(res.cards) > 1:
+            out.append(f"{_short(res.cards[1].name)} нархи {res.region_label}")
+    elif eds and not res.nb:
+        seen = set()
+        for t in terms[:3]:
+            items = _find(eds[0], [t], "", eds)[0]
+            for it in items[:2]:
+                s = _short(it["name"])
+                if s.lower() not in seen:
+                    seen.add(s.lower())
+                    out.append(f"{s} нархи")
+    return out[:4]

@@ -93,3 +93,46 @@ class Vote(models.Model):
     class Meta:
         ordering = ["-created"]
         constraints = [models.UniqueConstraint(fields=["task", "query", "pick", "user"], name="ai_vote_once")]
+
+
+class Kitob(models.Model):
+    """Билим китоби: мавзу бўйича қисқа бўлимлар тўплами («Ғишт терими», «Ф-2/Ф-3 тўлдириш»…). Панелда ёзилади;
+    Муҳандис AI умумий саволга мос бўлимни топиб, жавобни шунга асослайди ва манбасини кўрсатади (``ai.kitob``)."""
+    title = models.CharField("Номи", max_length=120)
+    about = models.CharField("Қисқача", max_length=300, blank=True)
+    order = models.PositiveSmallIntegerField("Тартиб", default=0)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "title"]
+
+    def __str__(self):
+        return self.title
+
+
+class Bolim(models.Model):
+    """Китоб бўлими (150–400 сўз). Фақат «Тасдиқланган» бўлим AI'га ва сайтга чиқади; AI қоралама ёзса — «Қоралама»,
+    одам текшириб тасдиқлагач чиқади. Норматив рақамлар фақат манбадан (``source``)."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Қоралама"
+        OK = "ok", "Тасдиқланган"
+
+    kitob = models.ForeignKey(Kitob, on_delete=models.CASCADE, related_name="bolimlar", verbose_name="Китоб")
+    title = models.CharField("Сарлавҳа", max_length=160)
+    body = models.TextField("Матн", help_text="## сарлавҳа, - рўйхат, 1. рақамли рўйхат, **қалин**")
+    keywords = models.CharField("Калит сўзлар", max_length=400, blank=True,
+                                help_text="вергул билан: ўзбекча, русча, лотинча (гидроизоляция, ертўла, подвал)")
+    source = models.CharField("Манба", max_length=200, blank=True, help_text="ШНК банди, қарор рақами ёки «амалиёт»")
+    author = models.CharField("Муаллиф", max_length=120, blank=True)
+    status = models.CharField("Ҳолат", max_length=5, choices=Status.choices, default=Status.DRAFT, db_index=True)
+    by_ai = models.BooleanField("AI қораламаси", default=False)
+    hits = models.PositiveIntegerField("Ишлатилди", default=0)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["kitob__order", "title"]
+
+    def __str__(self):
+        return self.title
