@@ -393,6 +393,7 @@ AI_USER_DAILY = int(os.environ.get("AI_USER_DAILY", "10"))
 AI_DAILY_CALLS = int(os.environ.get("AI_DAILY_CALLS", "300"))
 AI_ANON_DAILY = int(os.environ.get("AI_ANON_DAILY", "2"))  # рўйхатдан ўтмаган меҳмонга (IP бўйича)
 AI_ANON_CALLS = int(os.environ.get("AI_ANON_CALLS", "100"))  # ҳамма меҳмонларга жами
+NDS_RATE = float(os.environ.get("NDS_RATE", "12"))  # НДС ставкаси, % (Муҳандис AI ҳисоби — ai/hisob.py)
 AI_QUICK = os.environ.get("AI_QUICK", "members")  # тезкор AI жавоби (арзон модель): off / members / all
 AI_VISUAL = os.environ.get("AI_VISUAL", "admin")  # кўргазмали тушунтириш: off / admin / paid / members
 BOZOR_DAYS = 5  # эски эълонлар учун захира; эгаси 2…BOZOR_MAX_DAYS кун танлайди

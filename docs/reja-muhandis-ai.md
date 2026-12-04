@@ -260,6 +260,17 @@ Pro narxi — keyin.
   Savolda «батафсил / подробно» bo'lsa — darhol batafsil.
 - Variant tugmasi (`data-opt`) endi oldingi savol turini (`skill`) saqlaydi — rasценkaga adashib ketmaydi.
 
+### 2-bosqich: hisob kalkulyatorlari (qilindi, 2026-12-04)
+- `ai/hisob.py` — hisobni kod qiladi: `parse` (AI'siz) savoldan tur va raqamlarni ajratadi: «10×3», «uzunligi 10»,
+  «12 m²», «380 mm», «1,5 g'isht», «Ø12», «500 metr», «1 tonna», «M200», «1 200 000 so'm», «15%».
+- Turlar: `brick` (394 dona/m³, qorishma 0,24 m³/m³), `block` (600×200 yuza, 5% zaxira, elim 25–30 kg/m³),
+  `concrete` (B×E×Q, 100 dan katta — mm; M marka — sement jadvali), `rebar` (GOST kg/m, m ↔ kg/t, 11,7 m sterjen),
+  `room` (devor/pol yuzasi, bo'yoq 0,15 l/m² × 2, suvoq hajmi), `nds` (`settings.NDS_RATE`, sukut 12%).
+- Raqam yetishmasa — savol va variant tugmalari (`data-skill="hisob"`), limit yeyilmaydi.
+- Tur topilmasa va router «hisob» desa — `extract`: arzon AI faqat JSON parametr (150 token), hisobni kod qiladi.
+- «armatura 12 mm narxi» — narx (hisob emas): `hisob.strong` narx so'zida yo'q.
+- Natija: «Тушундим» qatori (nimani tushundi), katta raqam, normalar, nusxa (`h1` signal), 👍/👎.
+
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
 - Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.

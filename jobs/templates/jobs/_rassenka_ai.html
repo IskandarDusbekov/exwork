@@ -1,11 +1,12 @@
 {% load narx %}{% comment %} Муҳандис AI жавоби (/rastsenka/ai/ask/, POST): энг мос 1–3 расценка (биринчиси — «энг мос»),
 аниқлаштирувчи савол ва вариантлар, изоҳ, бошқа номзодлар, пастда кичик огоҳлантириш.
 jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
-<div class="aians" data-q="{{ q }}"{% if tu or tz %} data-skill="savol"{% endif %}{% if call_id %} data-call="{{ call_id }}"{% endif %}{% if ai_limit or ai_closed %} data-left="{% filter force_escape %}{% include "jobs/_rassenka_ai_left.html" %}{% endfilter %}"{% endif %}>
+<div class="aians" data-q="{{ q }}"{% if tu or tz %} data-skill="savol"{% elif calc %} data-skill="hisob"{% endif %}{% if call_id %} data-call="{{ call_id }}"{% endif %}{% if ai_limit or ai_closed %} data-left="{% filter force_escape %}{% include "jobs/_rassenka_ai_left.html" %}{% endfilter %}"{% endif %}>
   <div class="aiwho"><b>Муҳандис AI</b>
     {% if res.picks %}<span class="aisrc{% if res.source == 'algo' %} algo{% endif %}">{% if res.source == "algo" %}{% icon "check" %} базадан аниқ топилди{% elif res.source == "cache" %}{% icon "sparkles" %} AI танлади · аввалги жавоб{% else %}{% icon "sparkles" %} AI танлади{% endif %}</span>{% endif %}
     {% if tu.blocks or tu.answer %}<span class="aisrc">{% icon "sparkles" %} AI тушунтирди{% if tu.source == "cache" %} · аввалги жавоб{% endif %} · Pro</span>{% endif %}
     {% if tz.answer %}<span class="aisrc">{% icon "sparkles" %} {% if tz.deep %}батафсил{% else %}тезкор жавоб{% endif %}{% if tz.source == "cache" %} · аввалги жавоб{% endif %}</span>{% endif %}
+    {% if calc.kind %}<span class="aisrc algo">{% icon "calculator" %} ҳисоб · формула{% if calc.by_ai %} · рақамлар AI'дан{% endif %}</span>{% endif %}
     {% if kb %}<span class="aisrc algo">{% icon "book" %} билим китобидан</span>{% endif %}
     {% if hj.cards %}<span class="aisrc algo">{% icon "file" %} шаблонлар кутубхонаси</span>{% endif %}
     {% if nx.cards or nx.nb %}<span class="aisrc algo">{% icon "tag" %} нарх · {% if nx.cards %}каталог{% endif %}{% if nx.cards and nx.nb %} + {% endif %}{% if nx.nb %}сметалар{% endif %}</span>{% endif %}
@@ -17,6 +18,8 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
   {% include "jobs/_ai_narx.html" %}
 {% elif hj %}
   {% include "jobs/_ai_shablon.html" %}
+{% elif calc %}
+  {% include "jobs/_ai_hisob.html" %}
 {% elif tz %}
   {% include "jobs/_ai_tezkor.html" %}
 {% elif tu %}

@@ -1,0 +1,25 @@
+{% load narx %}{% comment %} Муҳандис AI — ҳисоб-китоб (ai/hisob.py → Calc). Ҳисобни код қилади; AI (бўлса) фақат рақамларни ажратган.
+inputs — нимани тушунди (одам текширади), results — натижа (биринчиси катта), notes — норма ва изоҳ, ask/options — етишмаган рақам.
+Кейинги савол таклифлари — _ai_sug.html (sug = calc.followups). {% endcomment %}
+{% if calc.error %}<div class="aiw">{{ calc.error }}</div>{% else %}
+<div class="hc">
+  <div class="hc-h">{% icon "calculator" %}<b>{{ calc.title }}</b></div>
+  {% if calc.inputs %}<div class="hcin"><small>Тушундим:</small>{% for k, v in calc.inputs %}<span>{{ k }} <b>{{ v }}</b></span>{% endfor %}</div>{% endif %}
+  {% if calc.results %}
+  <div class="hcres">{% for r in calc.results %}<div class="hcr{% if r.big %} big{% endif %}"><small>{{ r.t }}</small><b>{{ r.v }}</b> <span>{{ r.u }}</span></div>{% endfor %}</div>
+  {% if calc.notes %}<ul class="hcn">{% for n in calc.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
+  <div class="tzact">
+    <button type="button" class="tzdeep" data-copy="{{ calc.copy }}" data-sigv="h1">{% icon "copy" %} Нусхалаш</button>
+    <div class="aifb" data-fb="h1"><span>Тўғри ҳисобладими?</span><button type="button" data-g="good" aria-label="Тўғри">👍</button><button type="button" data-g="bad" aria-label="Нотўғри">👎</button><em hidden>Раҳмат!</em></div>
+  </div>
+  {% endif %}
+  {% if calc.ask %}
+  <div class="aiask">
+    <div class="aiask-h">{% icon "help" %}<div><small>Ҳисоблаш учун</small><b>{{ calc.ask }}</b></div></div>
+    {% if calc.options %}<div class="aiopts">{% for o in calc.options %}<button type="button" data-opt="{{ o }}">{{ o }}</button>{% endfor %}</div>{% endif %}
+    <p class="aiask-n">Вариантни босинг ёки рақамини ёзинг.</p>
+  </div>
+  {% endif %}
+  <p class="aidisc">Ҳисоб формула билан{% if calc.by_ai %}, рақамларни AI саволдан ажратди — «Тушундим» қаторини текширинг{% endif %}. Норма тахминий; аниқ сарф — расценка таркиби ва лойиҳада.</p>
+</div>
+{% endif %}

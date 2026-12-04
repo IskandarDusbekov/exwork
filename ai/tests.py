@@ -57,14 +57,22 @@ class RouterTests(TestCase):
 
 @override_settings(**AI_ON)
 class RouteViewTests(Base):
-    def test_not_ready_intent_gets_note_no_ai(self):
+    def test_calc_asks_missing_number_no_ai(self):
+        """Ҳисоб саволида рақам етишмаса — AI'сиз савол ва вариантлар; вариант билан — натижа (чеклов ейилмайди)."""
         self.client.force_login(self.user)
+        url = reverse("rassenka_ai")
         with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
-            r = self.client.post(reverse("rassenka_ai"), {"q": "10 m2 devorga nechta g'isht ketadi", "chat": "c1"})
-        self.assertContains(r, "Материал ҳисоб-китобини")
-        self.assertContains(r, "data-force=")
-        c = Call.objects.get(chat="c1")
-        self.assertEqual((c.intent, c.task, c.status), ("hisob", "router", "algo"))
+            r = self.client.post(url, {"q": "10 m2 devorga nechta g'isht ketadi", "chat": "c1"})
+            self.assertContains(r, "Девор қалинлиги қанча?")
+            self.assertContains(r, 'data-opt="380 мм (1,5 ғишт)"')
+            self.assertContains(r, 'data-skill="hisob"')
+            r = self.client.post(url, {"q": "10 m2 devorga nechta g'isht ketadi — 380 мм (1,5 ғишт)", "chat": "c1",
+                                       "skill": "hisob"})
+        self.assertContains(r, "1 498")  # 10 м² × 0,38 × 394 = 1497,2 → юқорига
+        self.assertContains(r, 'data-sigv="h1"')
+        c = Call.objects.filter(chat="c1").order_by("-pk").first()
+        self.assertEqual((c.intent, c.task, c.status, c.found), ("hisob", "hisob", "algo", True))
+        self.assertEqual(self.client.post(reverse("rassenka_ai_signal"), {"call": c.pk, "kind": "copy", "value": "h1"}).status_code, 200)
         self.assertEqual(self.client.get(reverse("rassenka_ai_page")).context["ai_left"], 5)  # чеклов ейилмади
 
     def test_force_rassenka(self):
@@ -724,3 +732,68 @@ class TezkorTests(Base):
             self.assertTrue(tezkor.allowed(AnonymousUser()))
         with override_settings(AI_QUICK="off"):
             self.assertFalse(tezkor.allowed(self.user))
+
+
+
+class HisobTests(TestCase):
+    """Ҳисоб-китоб: формула билан, AI'сиз; саволдан рақамларни ажратиш."""
+
+    def test_calculations(self):
+        from ai import hisob
+
+        def res(q):
+            c = hisob.parse(q)
+            return c.kind, {r["t"]: r["v"] for r in c.results}, c.ask
+
+        cases = {
+            "10x3 metr 380 mm g'isht devorga nechta g'isht ketadi": ("brick", "Ғишт", "4 492"),
+            "1,5 ғишт девор 12 м2": ("brick", "Ғишт", "1 797"),
+            "uzunligi 10 balandligi 3 g'isht 250 mm": ("brick", "Ғишт", "2 955"),
+            "12 mm armatura 500 metr necha kg": ("rebar", "Оғирлиги", "444"),
+            "1 tonna 12 armatura necha metr": ("rebar", "Узунлиги", "1 126"),
+            "beton 6x0.4x0.5 necha kub": ("concrete", "Бетон", "1,2"),
+            "10x400x600 fundament beton": ("concrete", "Бетон", "2,4"),
+            "1 200 000 so'm ndc siz qancha": ("nds", "НДС'сиз", "1 071 429"),
+            "500 000 ga ndc qo'shib": ("nds", "НДС билан", "560 000"),
+            "gazoblok 300 mm 20 m2 nechta blok": ("block", "Газоблок", "176"),
+            "xona 4x5x3 bo'yoq qancha ketadi": ("room", "Девор юзаси", "54"),
+        }
+        for q, (kind, key, val) in cases.items():
+            with self.subTest(q=q):
+                k, r, _a = res(q)
+                self.assertEqual((k, r.get(key)), (kind, val))
+        self.assertEqual(res("1 kub beton M200 qancha sement")[1]["Цемент М400 (М200 учун)"], "250")
+        self.assertEqual(res("gazoblok 10x3 devor")[2], "Газоблок қалинлиги (девор қалинлиги) қанча?")
+        self.assertEqual(res("ғишт нархи")[0], "brick")
+
+    def test_price_question_is_not_calc(self):
+        from ai import hisob
+        self.assertFalse(hisob.strong("armatura 12 mm narxi", hisob.parse("armatura 12 mm narxi")))
+        self.assertTrue(hisob.strong("12 mm armatura 500 metr necha kg", hisob.parse("12 mm armatura 500 metr necha kg")))
+        self.assertEqual(hisob.parse("салом").kind, "")
+
+    def test_extract_cleans_ai_json(self):
+        from ai import hisob
+        self.assertEqual(hisob._clean_extract({"kind": "x"}), {})
+        self.assertEqual(hisob._clean_extract({"kind": "rebar", "mm": 12, "length": "500", "kg": True}),
+                         {"kind": "rebar", "mm": 12.0})
+
+
+@override_settings(**{**AI_ON, "AI_QUICK": "members"})
+class HisobViewTests(Base):
+    def test_price_still_goes_to_narx(self):
+        self.client.force_login(self.user)
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "12 mm armatura 500 metr necha kg"})
+        self.assertContains(r, "444")
+        self.assertContains(r, "ҳисоб · формула")
+
+    def test_ai_extracts_numbers_when_rules_fail(self):
+        self.client.force_login(self.user)
+        data = {"kind": "concrete", "L": 8, "W": 0.4, "H": 0.6}
+        with mock.patch.object(provider, "complete", return_value=reply(data)) as m:
+            r = self.client.post(reverse("rassenka_ai"), {"q": "саккиз метрлик, қирқ сантиметр энли, олтмиш баландли пойдеворга қанча қоришма кетади"})
+            self.assertEqual(m.call_args.kwargs["max_tokens"], 150)
+        self.assertContains(r, "1,92")
+        self.assertContains(r, "рақамлар AI")
+        self.assertEqual(Call.objects.get(task="hisob").intent, "hisob")

@@ -268,7 +268,22 @@ def _ai_narx_log(request, q, nx, chat) -> int:
     return c.pk
 
 
-SKILLS = ("rassenka", "narx", "shablon", "savol")
+SKILLS = ("rassenka", "narx", "shablon", "savol", "hisob")
+
+
+def _calc_resp(request, q, chat, calc):
+    """Ҳисоб жавоби (ai/hisob.py): формула билан, AI'сиз (ёки AI фақат рақамларни ажратган — унинг ёзуви янгиланади)."""
+    from ai.models import Call
+    if calc.call_id:
+        Call.objects.filter(pk=calc.call_id).update(answer=calc.log(), intent="hisob", found=calc.ready)
+        call = calc.call_id
+    else:
+        member = request.user if request.user.is_authenticated else None
+        call = Call.objects.create(user=member, guest="" if member else _guest(request), task="hisob",
+                                   status=Call.Status.ALGO, query=q[:300], chat=chat, intent="hisob",
+                                   found=calc.ready, answer=calc.log()).pk
+    return render(request, "jobs/_rassenka_ai.html", {"calc": calc, "q": q, "call_id": call, "sug": calc.followups,
+                                                      **_ai_left(request)})
 
 
 def _general(request, q, route, chat, books, rassenka=None, deep=False):
@@ -385,6 +400,15 @@ def rassenka_ai(request):
     deep = request.POST.get("mode", "") == "deep"  # «Батафсил» тугмаси
     # «Бошқа йўл билан» тугмаси: одам савол турини ўзи танлади
     route = router.Route(skill, skill in router.READY) if skill in SKILLS else router.route(q)
+    if skill in ("", "hisob"):  # ҳисоб-китоб: формула билан, AI'сиз; тур топилмаса — арзон AI фақат рақамларни ажратади
+        from ai import hisob, tezkor
+        calc = hisob.parse(q)
+        if skill == "hisob" or hisob.strong(q, calc) or (route.intent == "hisob" and calc.kind):
+            return _calc_resp(request, q, chat, calc)
+        if route.intent == "hisob" and not calc.kind and tezkor.allowed(request.user):
+            calc = hisob.extract(request.user, q, guest=_guest(request), chat=chat)
+            if calc.kind or calc.error:
+                return _calc_resp(request, q, chat, calc)
     if route.intent == "narx":  # нарх — каталог ва нарх базасидан, AI'сиз (чеклов ейилмайди)
         from ai import narx
         nx = narx.answer(request.user, q)
@@ -441,13 +465,15 @@ def _save_signal(request, call_id, kind, value) -> bool:
     shown += [f"c{i}" for i in range(1, len(ans.get("cards", [])) + 1)]
     nb = [f"n{i}" for i in range(1, len(ans.get("nb", [])) + 1)]
     nb += [f"s{i}" for i in range(1, len(ans.get("docs", [])) + 1)]  # шаблон жавоби: «s1» — 1-шаблон
+    if ans.get("source") == "hisob":
+        nb.append("h1")  # ҳисоб натижаси (нусха, баҳо)
     if ans.get("source") in ("tushuntir", "tezkor"):
         nb.append("t1")  # тушунтириш жавобининг ўзи
     nb += [f"k{pk}" for pk in ans.get("books", [])]  # китоб бўлими (id)
     if value in shown:
         rank = int(value[1:]) if value[:1] == "c" and value[1:].isdigit() else shown.index(value) + 1
     elif value in nb:
-        rank = 1 if value[:1] in "tk" else int(value[1:])
+        rank = 1 if value[:1] in "tkh" else int(value[1:])
     elif value in ans.get("others", []):
         rank = 0
     else:
