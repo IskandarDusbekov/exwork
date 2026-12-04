@@ -490,3 +490,69 @@ class KitobTests(Base):
         b.refresh_from_db()
         self.assertEqual((b.status, b.by_ai), ("draft", True))  # AI ёзгани — доим қоралама
         self.assertEqual(self.client.get(reverse("panel:ai_books"), HTTP_HOST="x").status_code in (200, 400), True)
+
+
+@override_settings(**AI_ON)
+class KitobSeedTests(Base):
+    """Тайёр китоблар: юклаш, одатий саволларда топилиши, расценка топилмаса — китобга ўтиш, баҳо сигнали."""
+
+    def test_seed_and_typical_questions(self):
+        from ai import kitob, kitob_seed
+        n = kitob_seed.load("ok")
+        self.assertGreaterEqual(n["bolim"], 20)
+        self.assertEqual(kitob_seed.load("ok")["bolim"], 0)  # қайта юкланмайди
+        cases = {
+            "ertula gidroizolyatsiyasi nima uchun kerak": "Ертўла гидроизоляцияси",
+            "прочие затраты нима": "Прочие затраты нима",
+            "Ф-2 ва Ф-3 фарқи нима": "Ф-2 ва Ф-3 нима, фарқи",
+            "beton markasi va sinfi farqi": "Бетон маркаси ва синфи (М ва B)",
+            "katlavan qazish ketma ketligi qanday": "Котлован қазиш кетма-кетлиги",
+            "380 mm g'isht devorga nechta g'isht ketadi": "Ғишт девор қалинлиги ва сарфи",
+            "яширин ишлар далолатномаси нима учун керак": "Яширин ишлар далолатномаси",
+            "ndc bilan narxni ndc siz qilish": "НДС билан ва НДС'сиз нарх",
+        }
+        for q, title in cases.items():
+            hits = kitob.find(q)
+            self.assertTrue(hits, q)
+            self.assertEqual(hits[0].bolim.title, title, q)
+
+    def test_about_question_and_lost_rassenka_go_to_book(self):
+        from ai.models import Bolim, Kitob
+        k = Kitob.objects.create(title="MuxandisAI")
+        Bolim.objects.create(kitob=k, title="MuxandisAI nimlar qila oladi", status="ok",
+                             keywords="mhisobot, kim yasagan, qila olasan",
+                             body="MuxandisAI mhisobot jamoasi tomonidan ishlab chiqilgan. Narx, rassenka, shablon topadi.")
+        self.assertEqual(router.route("mhisobot va MuhxandisAi kim tomonidan nima maqsadd yasalgan").intent, "savol")
+        self.assertFalse(router.route("розетка накладной").sure)
+        self.client.force_login(self.user)
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "mhisobot va MuhxandisAi kim tomonidan nima maqsadd yasalgan"})
+            self.assertContains(r, "MuxandisAI nimlar qila oladi")
+            r = self.client.post(reverse("rassenka_ai"), {"q": "mhisobot jamoasi haqida gapir"})  # белгисиз → расценка йўқ → китоб
+            self.assertContains(r, "MuxandisAI nimlar qila oladi")
+            self.assertContains(r, 'data-fb="k')
+
+    def test_feedback_signal_on_book_answer(self):
+        from ai import kitob_seed
+        kitob_seed.load("ok")
+        self.client.force_login(self.user)
+        self.client.post(reverse("rassenka_ai"), {"q": "прочие затраты нима", "chat": "s1"})
+        c = Call.objects.get(chat="s1")
+        pk = c.answer["books"][0]
+        r = self.client.post(reverse("rassenka_ai_signal"), {"call": c.pk, "kind": "bad", "value": f"k{pk}"})
+        self.assertEqual(r.json(), {"ok": True})
+        self.assertEqual(Signal.objects.get(call=c).kind, "bad")
+        r = self.client.post(reverse("rassenka_ai_signal"), {"call": c.pk, "kind": "good", "value": "k99999"})
+        self.assertEqual(r.status_code, 400)  # жавобда кўрсатилмаган бўлим
+
+    def test_panel_seed_and_approve(self):
+        from ai.models import Bolim
+        admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
+        self.client.force_login(admin)
+        self.client.post(reverse("panel:ai_books"), {"act": "seed"})
+        self.assertFalse(Bolim.objects.filter(status="ok").exists())
+        r = self.client.get(reverse("panel:ai_books"))
+        self.assertContains(r, "та бўлим қоралама")
+        k = Bolim.objects.first().kitob
+        self.client.post(reverse("panel:ai_books"), {"act": "approve", "id": k.pk})
+        self.assertFalse(k.bolimlar.filter(status="draft").exists())

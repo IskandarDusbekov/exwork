@@ -43,19 +43,22 @@ def _words(text: str) -> list:
     return list(dict.fromkeys(out))
 
 
-def find(text: str, limit: int = 2) -> list:
-    """Саволга мос тасдиқланган бўлимлар (энг мосидан). Бўлимлар кам (юзлаб) — Python'да ҳисобланади."""
+def find(text: str, limit: int = 2, drafts: bool = False) -> list:
+    """Саволга мос тасдиқланган бўлимлар (энг мосидан). Бўлимлар кам (юзлаб) — Python'да ҳисобланади.
+    ``drafts`` — панелдаги «Синаш» учун қораламалар ҳам (сайтда ҳеч қачон)."""
     from .models import Bolim
     words = _words(text)
     if not words:
         return []
     need = max(1, round(len(words) * MIN_SHARE))
     hits = []
-    for b in Bolim.objects.filter(status=Bolim.Status.OK).select_related("kitob"):
+    qs = Bolim.objects.all() if drafts else Bolim.objects.filter(status=Bolim.Status.OK)
+    for b in qs.select_related("kitob"):
         head = set(_words(f"{b.title} {b.keywords.replace(',', ' ')}"))
         body = set(_words(b.body[:4000]))
-        strong = [w for w in words if w in head]
-        found = [w for w in words if w in head or w in body]
+        near = {x[:4] for x in head | body if len(x) >= 5}  # хато ёзилгани: «ясалган» ≈ «ясаган», «максадд» ≈ «максад»
+        strong = [w for w in words if w in head or (len(w) >= 5 and w[:4] in {x[:4] for x in head if len(x) >= 5})]
+        found = [w for w in words if w in head or w in body or (len(w) >= 5 and w[:4] in near)]
         if not strong or len(found) < need:
             continue
         score = (3 * len(strong) + len(found)) / len(words)

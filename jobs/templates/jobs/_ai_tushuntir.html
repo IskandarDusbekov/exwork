@@ -62,6 +62,7 @@
     <p class="aiask-n">Вариантни босинг ёки ўзингиз аниқроқ ёзинг — шунга қараб батафсил тушунтираман.</p>{% endif %}
   </div>
   {% endif %}
+  <div class="aifb" data-fb="t1"><span>Жавоб фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат — баҳоингиз жавобларни яхшилайди.</em></div>
   {% if tu.sources %}
   <div class="tusrc">{% icon "book" %}<div><small>Манба — билим китоби</small>{% for x in tu.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}{% if x.author %} · {{ x.author }}{% endif %}</p>{% endfor %}</div></div>
   <p class="aidisc">Жавоб билим китобига асосланган, AI шакллантирган. Ишда амалдаги ШНК, лойиҳа ва буюртмачи талаблари устун.</p>

@@ -193,6 +193,15 @@ def ai_books(request):
                 k.title, k.about = title, " ".join(p.get("about", "").split())[:300]
                 k.order = int(p.get("order") or 0) if str(p.get("order", "")).isdigit() else 0
                 k.save()
+        elif p.get("act") in ("seed", "seed_ok"):  # тайёр китоблар (ai/kitob_seed.py): бор сарлавҳалар ўзгармайди
+            from django.contrib import messages
+            from ai import kitob_seed
+            n = kitob_seed.load("ok" if p["act"] == "seed_ok" else "draft")
+            messages.success(request, f"Қўшилди: {n['kitob']} та китоб, {n['bolim']} та бўлим."
+                             + (" Тасдиқланган — AI жавобларида ишлатилади." if p["act"] == "seed_ok" else
+                                " Қоралама — текшириб тасдиқланг."))
+        elif p.get("act") == "approve" and str(p.get("id", "")).isdigit():  # китобдаги ҳамма қораламаларни тасдиқлаш
+            Bolim.objects.filter(kitob_id=int(p["id"]), status="draft").update(status="ok")
         elif p.get("act") == "kitob_del" and str(p.get("id", "")).isdigit():
             Kitob.objects.filter(pk=int(p["id"]), bolimlar__isnull=True).delete()  # бўлими бор китоб ўчмайди
         return redirect("panel:ai_books")
@@ -201,10 +210,19 @@ def ai_books(request):
     by = {}
     for b in secs:
         by.setdefault(b.kitob_id, []).append(b)
+    from ai import kitob_seed
+    from ai.models import Signal
+    votes = {}
+    for v in Signal.objects.filter(kind__in=["good", "bad"], value__regex=r"^(k\d+|t1)$").values("value", "kind").annotate(n=Count("id")):
+        votes.setdefault(v["value"], {"good": 0, "bad": 0})[v["kind"]] = v["n"]
     for k in books:
         k.secs = by.get(k.pk, [])
+        k.n_draft = k.n - k.n_ok
+        for b in k.secs:
+            b.votes = votes.get(f"k{b.pk}", {"good": 0, "bad": 0})
     return render(request, "panel/ai_books.html", _actx(
-        request, "books", books=books, queue=_book_queue(),
+        request, "books", books=books, queue=_book_queue(), tu_votes=votes.get("t1", {"good": 0, "bad": 0}),
+        seed_n=sum(len(x["sections"]) for x in kitob_seed.BOOKS),
         n_ok=Bolim.objects.filter(status="ok").count(), n_draft=Bolim.objects.filter(status="draft").count()))
 
 
@@ -237,7 +255,7 @@ def ai_bolim(request, pk=None):
         b.keywords = " ".join(p.get("keywords", "").split())[:400]
         b.source = " ".join(p.get("source", "").split())[:200]
         b.author = " ".join(p.get("author", "").split())[:120]
-        b.status = Bolim.Status.OK if p.get("status") == "ok" else Bolim.Status.DRAFT
+        b.status = Bolim.Status.OK if p.get("status") == "ok" or p.get("act") == "save_ok" else Bolim.Status.DRAFT
         if p.get("act") == "draft":  # AI қоралама: матн бўш бўлса ёки одам сўраса — фақат қоралама бўлиб сақланади
             try:
                 d = KB.draft(request.user, k.title, title, p.get("hint", ""))
@@ -259,7 +277,7 @@ def ai_bolim(request, pk=None):
         b.save()
         return redirect("panel:ai_bolim", pk=b.pk)
     if test_q:
-        test_hits = [(h.bolim, h.score) for h in KB.find(test_q, limit=5)]
+        test_hits = [(h.bolim, h.score) for h in KB.find(test_q, limit=5, drafts=True)]
     return render(request, "panel/ai_bolim.html", _actx(
         request, "books", b=b, kitoblar=kitoblar, new_title=request.GET.get("q", "")[:160],
         new_kitob=request.GET.get("kitob", ""), preview=KB.render(b.body) if b else "",

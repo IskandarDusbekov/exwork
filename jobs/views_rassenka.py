@@ -271,6 +271,33 @@ def _ai_narx_log(request, q, nx, chat) -> int:
 SKILLS = ("rassenka", "narx", "shablon", "savol")
 
 
+def _general(request, q, route, chat, books, rassenka=None):
+    """Умумий савол: Pro — кўргазмали AI жавоби (китоб бўлими бўлса — шунга асосланади, манба кўрсатилади);
+    бошқаларга — китоб бўлимининг ўзи (AI'сиз). Иккаласи ҳам бўлмаса — None (чақирган жой ўз жавобини беради).
+    ``rassenka`` — аввал расценка қидирилиб топилмаган бўлса (журналда шу савол битта ёзув бўлиб қолади)."""
+    from ai import kitob, tushuntir
+    if route.intent == "savol" and tushuntir.allowed(request.user):
+        tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat, books=books)
+        if tu.error and rassenka is not None:
+            return None
+        from ai.models import Call
+        call = tu.call_id
+        if call:
+            Call.objects.filter(pk=call).update(answer=tu.log(), intent="savol", found=bool(tu.blocks or tu.answer))
+        if not tu.error:
+            kitob.mark_used(books)
+        return render(request, "jobs/_rassenka_ai.html", {"tu": tu, "q": q, "call_id": call, "sug": tu.followups,
+                                                          **_ai_left(request)})
+    if books:  # китобда бор — бўлимнинг ўзи, AI'сиз ва пулсиз
+        kitob.mark_used(books)
+        call = _ai_kitob_log(request, q, route, books, chat)
+        kb = [{"b": h.bolim, "html": kitob.render(kitob.excerpt(h.bolim.body))} for h in books]
+        return render(request, "jobs/_rassenka_ai.html", {"kb": kb, "q": q, "call_id": call,
+                                                          "sug": [f"{h.bolim.title} ҳақида батафсил" for h in books[1:]],
+                                                          **_ai_left(request)})
+    return None
+
+
 def _switch(request, current) -> list:
     """Топилмаганда «бошқа йўл билан» тугмалари: савол турини одам ўзи танлайди (йўналтирувчи адашган бўлса)."""
     from ai import tushuntir
@@ -355,26 +382,10 @@ def rassenka_ai(request):
                                                           "switch": [] if hj.cards else _switch(request, "shablon"),
                                                           **_ai_left(request)})
     if route.intent in ("savol", "hisob", "resurs"):  # умумий савол: китоб бўлими ва/ёки Pro кўргазмали жавоби
-        from ai import kitob, tushuntir
-        books = kitob.find(q)
-        if route.intent == "savol" and tushuntir.allowed(request.user):
-            tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat,
-                                  books=books)
-            from ai.models import Call
-            call = tu.call_id
-            if call:
-                Call.objects.filter(pk=call).update(answer=tu.log(), intent="savol", found=bool(tu.blocks or tu.answer))
-            if not tu.error:
-                kitob.mark_used(books)
-            return render(request, "jobs/_rassenka_ai.html", {"tu": tu, "q": q, "call_id": call, "sug": tu.followups,
-                                                              **_ai_left(request)})
-        if books:  # китобда бор — бўлимнинг ўзи, AI'сиз ва пулсиз
-            kitob.mark_used(books)
-            call = _ai_kitob_log(request, q, route, books, chat)
-            kb = [{"b": h.bolim, "html": kitob.render(kitob.excerpt(h.bolim.body))} for h in books]
-            return render(request, "jobs/_rassenka_ai.html", {"kb": kb, "q": q, "call_id": call,
-                                                              "sug": [f"{h.bolim.title} ҳақида батафсил" for h in books[1:]],
-                                                              **_ai_left(request)})
+        from ai import kitob
+        resp = _general(request, q, route, chat, kitob.find(q))
+        if resp:
+            return resp
     if not route.ready:  # шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
         call = _ai_route_log(request, q, route, chat)
         return render(request, "jobs/_rassenka_ai.html", {"route": route, "links": _route_links(route, q), "q": q,
@@ -382,6 +393,11 @@ def rassenka_ai(request):
     res = aipick.choose(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), guest=_guest(request), chat=chat)
     call = _ai_log(request, res, chat)
     lost = not res.picks and not res.ask and not res.error and res.source != "intro"
+    if lost and not route.sure:  # иш номи эмас экан: китобдан ёки Pro'га тушунтириш («mhisobot'ни ким яратган?»)
+        from ai import kitob
+        resp = _general(request, q, router.Route("savol", False), chat, kitob.find(q), rassenka=res)
+        if resp:
+            return resp
     return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, "call_id": call,
                                                       "switch": _switch(request, "rassenka") if lost else [],
                                                       **_ai_left(request)})
@@ -402,10 +418,13 @@ def _save_signal(request, call_id, kind, value) -> bool:
     shown += [f"c{i}" for i in range(1, len(ans.get("cards", [])) + 1)]
     nb = [f"n{i}" for i in range(1, len(ans.get("nb", [])) + 1)]
     nb += [f"s{i}" for i in range(1, len(ans.get("docs", [])) + 1)]  # шаблон жавоби: «s1» — 1-шаблон
+    if ans.get("source") == "tushuntir":
+        nb.append("t1")  # тушунтириш жавобининг ўзи
+    nb += [f"k{pk}" for pk in ans.get("books", [])]  # китоб бўлими (id)
     if value in shown:
         rank = int(value[1:]) if value[:1] == "c" and value[1:].isdigit() else shown.index(value) + 1
     elif value in nb:
-        rank = int(value[1:])
+        rank = 1 if value[:1] in "tk" else int(value[1:])
     elif value in ans.get("others", []):
         rank = 0
     else:
@@ -425,7 +444,7 @@ def rassenka_ai_signal(request):
     from ai.models import Signal
     p = request.POST
     kind, value = p.get("kind", ""), p.get("value", "")[:40]
-    if kind not in (Signal.Kind.COPY, Signal.Kind.OPEN, Signal.Kind.DOWN):
+    if kind not in (Signal.Kind.COPY, Signal.Kind.OPEN, Signal.Kind.DOWN, Signal.Kind.GOOD, Signal.Kind.BAD):
         return JsonResponse({"ok": False}, status=400)
     if _limited(request):
         return JsonResponse({"ok": False}, status=429)

@@ -203,6 +203,17 @@ eski raqamlar ko'rsa — shu jadvalga qarang.
   Savol (`savol`/`hisob`/`resurs`): bo'lim topilsa — Pro'da AI shunga asoslanadi va manba ko'rsatiladi; boshqalarga bo'lim
   matni AI'siz. Qidiruv: so'z boshi (5 harf), sarlavha/kalit ×3, matn ×1, kamida yarmi mos.
 
+### Kitob ishlamagan holat va tayyor kitoblar (2026-12-04, ikkinchi sinov)
+- Sabab: bo'lim «Қоралама» edi (AI'ga berilmaydi) va savol rassenka deb ketgan. Endi: qoralama bo'lsa panelda sariq
+  ogohlantirish, «Сақлаш ва тасдиқлаш» tugmasi, «Синаш» qoralamalarni ham belgi bilan ko'rsatadi.
+- Router: «mhisobot», «Муҳандис AI», «ким томонидан», «мақсад», «кто создал» — `savol`. Hech bir belgi bo'lmasa
+  `Route.sure=False`: avval rassenka, topilmasa — kitob (Pro'da tushuntirish kitob bilan) — `views_rassenka._general`.
+- Kitob qidiruvi xato yozilgan so'zga chidamli (4 harf boshi: «ясалган» ≈ «ясаган»).
+- 👍/👎: tushuntirish (`t1`) va kitob bo'limi (`k<id>`) javoblarida; signal faqat o'z javobiga. Panel «Китоблар»da
+  har bo'lim bahosi va tushuntirish bahosi.
+- Tayyor kitoblar `ai/kitob_seed.py` (9 kitob, 21 bo'lim — guruhlar mavzulari): panel → «Тайёр китобларни юклаш»
+  (qoralama yoki darhol tasdiqlash); bor sarlavhalar o'zgarmaydi. Normativ raqamlar o'ylab topilmagan — «[манбадан текширинг]».
+
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
 - Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.

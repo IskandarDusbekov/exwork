@@ -7,6 +7,8 @@
 {% comment %} panel/views_ai.py → ai_books. Китоб — мавзу; бўлим — 150–400 сўзли қисқа матн (ai.models.Bolim).
 Фақат «Тасдиқланган» бўлим AI'га ва сайтга чиқади (ai/kitob.py → find). {% endcomment %}
 
+{% if messages %}<div class="mb-3 space-y-1">{% for m in messages %}<div class="rounded-lg px-3 py-2 text-sm {% if m.tags == 'error' %}bg-rose-50 text-rose-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% if n_draft %}<div class="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"><b>{{ n_draft }} та бўлим қоралама</b> — улар сайтда ва AI жавобларида <b>ишлатилмайди</b>. Текшириб, ҳолатини «Тасдиқланган» қилинг (ёки китоб ёнидаги «Қораламаларни тасдиқлаш»).</div>{% endif %}
 <div class="mb-4 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-slate-700">
   <b class="text-violet-800">Қандай ишлайди.</b> Умумий саволда (жараён, фарқи, қатламлар, ҳужжат) Муҳандис AI аввал шу ердаги
   <b>тасдиқланган</b> бўлимни қидиради. Топса: Pro — жавобни бўлимга асослаб, чизма билан тушунтиради ва манбани кўрсатади;
@@ -14,10 +16,11 @@
   Норматив рақамни фақат манбадан ёзинг.
 </div>
 
-<div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+<div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
   <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Китоблар</div><div class="num text-2xl font-semibold text-slate-900">{{ books|length }}</div></div>
   <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Тасдиқланган бўлим</div><div class="num text-2xl font-semibold text-emerald-700">{{ n_ok }}</div></div>
   <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Қоралама</div><div class="num text-2xl font-semibold text-amber-700">{{ n_draft }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3" title="Pro кўргазмали тушунтириш жавобларига фойдаланувчи баҳоси"><div class="text-xs text-slate-500">Тушунтириш баҳоси</div><div class="num text-2xl font-semibold text-slate-900">👍 {{ tu_votes.good }} · 👎 {{ tu_votes.bad }}</div></div>
   <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Жавобсиз саволлар (30 кун)</div><div class="num text-2xl font-semibold text-violet-700">{{ queue|length }}</div></div>
 </div>
 
@@ -29,7 +32,8 @@
         {% icon "book" "h-5 w-5 text-violet-600" %}
         <h2 class="font-semibold text-slate-900">{{ k.title }}</h2>
         <span class="text-xs text-slate-500">{{ k.n_ok }} тасдиқланган · {{ k.n }} жами</span>
-        <a href="{% url 'panel:ai_bolim_new' %}?kitob={{ k.pk }}" class="ml-auto inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700">{% icon "plus" %} Бўлим ёзиш</a>
+        {% if k.n_draft %}<form method="post" class="ml-auto">{% csrf_token %}<input type="hidden" name="act" value="approve"><input type="hidden" name="id" value="{{ k.pk }}"><button class="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-100" onclick="return confirm('Бу китобдаги {{ k.n_draft }} та қоралама текширилдими? Тасдиқлансинми?')">Қораламаларни тасдиқлаш ({{ k.n_draft }})</button></form>{% endif %}
+        <a href="{% url 'panel:ai_bolim_new' %}?kitob={{ k.pk }}" class="{% if not k.n_draft %}ml-auto {% endif %} inline-flex items-center gap-1 rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700">{% icon "plus" %} Бўлим ёзиш</a>
         <details class="relative">
           <summary class="cursor-pointer list-none rounded-md border border-slate-300 px-2.5 py-1.5 text-sm hover:bg-slate-50" title="Китобни таҳрирлаш">{% icon "pencil" %}</summary>
           <form method="post" class="absolute right-0 z-10 mt-1 w-72 space-y-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">{% csrf_token %}
@@ -49,6 +53,7 @@
           <a href="{% url 'panel:ai_bolim' b.pk %}" class="flex-1 font-medium text-slate-800 hover:underline">{{ b.title }}</a>
           {% if b.status == "ok" %}<span class="rounded bg-emerald-100 px-1.5 text-[11px] text-emerald-800">тасдиқланган</span>{% else %}<span class="rounded bg-amber-100 px-1.5 text-[11px] text-amber-800">қоралама{% if b.by_ai %} · AI{% endif %}</span>{% endif %}
           {% if b.source %}<span class="max-w-[220px] truncate text-xs text-slate-500" title="{{ b.source }}">{{ b.source }}</span>{% else %}<span class="text-xs text-rose-600">манбасиз</span>{% endif %}
+          {% if b.votes.good or b.votes.bad %}<span class="num text-xs {% if b.votes.bad > b.votes.good %}text-rose-700{% else %}text-slate-500{% endif %}" title="Фойдаланувчи баҳоси">👍 {{ b.votes.good }} · 👎 {{ b.votes.bad }}</span>{% endif %}
           <span class="num w-16 text-right text-xs text-slate-500" title="Жавобларда ишлатилди">{{ b.hits }} марта</span>
         </li>
         {% empty %}<li class="px-4 py-3 text-slate-500">Ҳали бўлим йўқ.</li>{% endfor %}
@@ -60,6 +65,14 @@
   </div>
 
   <div class="space-y-4">
+    <section class="rounded-xl border border-violet-200 bg-white p-4 shadow-sm">
+      <h2 class="mb-1 flex items-center gap-2 font-semibold text-slate-900">{% icon "sparkles" "h-4 w-4 text-violet-600" %} Тайёр китоблар</h2>
+      <p class="mb-2 text-xs text-slate-500">Гуруҳларда кўп сўраладиган мавзулар бўйича {{ seed_n }} та бўлим: расценка, прочие, нарх ва НДС, иш ҳақи, Ф-2/Ф-3, яширин ишлар, ер ишлари, бетон, гидроизоляция, ғишт, пардоз, электр. Норматив рақамлар ўйлаб топилмаган — «[манбадан текширинг]» жойларини тўлдиринг. Бор сарлавҳалар ўзгармайди.</p>
+      <form method="post" class="flex flex-wrap gap-2">{% csrf_token %}
+        <button name="act" value="seed" class="rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Қоралама сифатида юклаш</button>
+        <button name="act" value="seed_ok" class="rounded-md bg-violet-700 px-3 py-2 text-sm font-medium text-white hover:bg-violet-800" onclick="return confirm('Бўлимлар дарҳол AI жавобларида ишлатилади. Юклансинми?')">Юклаш ва тасдиқлаш</button>
+      </form>
+    </section>
     <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 class="mb-2 font-semibold text-slate-900">Янги китоб</h2>
       <form method="post" class="space-y-2">{% csrf_token %}<input type="hidden" name="act" value="kitob">

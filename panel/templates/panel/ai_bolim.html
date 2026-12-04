@@ -8,6 +8,7 @@
 «AI қоралама» — фақат қоралама бўлиб сақланади; одам текшириб, манбасини ёзиб тасдиқлайди. {% endcomment %}
 {% if messages %}<div class="mb-3 space-y-1">{% for m in messages %}<div class="rounded-lg px-3 py-2 text-sm {% if m.tags == 'error' %}bg-rose-50 text-rose-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">{{ m }}</div>{% endfor %}</div>{% endif %}
 
+{% if b and b.status == "draft" %}<div class="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900"><b>Қоралама</b> — бу бўлим сайтда ва AI жавобларида ишлатилмайди. Текшириб, «Сақлаш ва тасдиқлаш»ни босинг.</div>{% endif %}
 <div class="mb-3 flex items-center gap-2 text-sm"><a href="{% url 'panel:ai_books' %}" class="text-slate-500 hover:underline">← Китоблар</a>
   {% if b %}<span class="text-slate-300">/</span><span class="text-slate-700">{{ b.kitob.title }}</span>{% endif %}</div>
 
@@ -38,6 +39,7 @@
     </div>
     <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
       <button name="act" value="save" class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Сақлаш</button>
+      {% if not b or b.status == "draft" %}<button name="act" value="save_ok" class="rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">Сақлаш ва тасдиқлаш</button>{% endif %}
       {% if b %}<button name="act" value="delete" formnovalidate class="ml-auto rounded-md border border-rose-300 px-3 py-2 text-sm text-rose-700 hover:bg-rose-50" onclick="return confirm('Бўлим бутунлай ўчирилсинми? Қайтариб бўлмайди.')">Ўчириш</button>{% endif %}
     </div>
   </section>
@@ -61,9 +63,9 @@
 
 <section class="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
   <h2 class="mb-1 font-semibold text-slate-900">Синаш: қайси саволда топилади?</h2>
-  <p class="mb-2 text-xs text-slate-500">Фойдаланувчи ёзадигандек савол ёзинг (лотин ёки кирилл). Фақат тасдиқланган бўлимлар қидирилади.</p>
+  <p class="mb-2 text-xs text-slate-500">Фойдаланувчи ёзадигандек савол ёзинг (лотин ёки кирилл). Қораламалар ҳам кўрсатилади (белги билан), лекин сайтда фақат тасдиқланганлари ишлатилади.</p>
   <form method="get" class="flex gap-2"><input name="test" value="{{ test_q }}" placeholder="kotlovan qazish ketma ketligi qanday" class="flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm"><button class="rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">Синаш</button></form>
-  {% if test_q %}<ul class="mt-2 divide-y divide-slate-100 text-sm">{% for x, sc in test_hits %}<li class="flex gap-2 py-1.5"><a class="flex-1 hover:underline" href="{% url 'panel:ai_bolim' x.pk %}">{{ x.kitob.title }} → {{ x.title }}</a><span class="num text-slate-500">{{ sc }}</span></li>{% empty %}<li class="py-1.5 text-slate-500">Ҳеч бир бўлим топилмади — калит сўзларга шу саволдаги сўзларни қўшинг.</li>{% endfor %}</ul>{% endif %}
+  {% if test_q %}<ul class="mt-2 divide-y divide-slate-100 text-sm">{% for x, sc in test_hits %}<li class="flex gap-2 py-1.5"><a class="flex-1 hover:underline" href="{% url 'panel:ai_bolim' x.pk %}">{{ x.kitob.title }} → {{ x.title }}</a>{% if x.status == "draft" %}<span class="rounded bg-amber-100 px-1.5 text-[11px] text-amber-800">қоралама — сайтда ишлатилмайди</span>{% endif %}<span class="num text-slate-500">{{ sc }}</span></li>{% empty %}<li class="py-1.5 text-slate-500">Ҳеч бир бўлим топилмади — калит сўзларга шу саволдаги сўзларни қўшинг.</li>{% endfor %}</ul>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

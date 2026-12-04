@@ -165,6 +165,13 @@
     var sg = t.closest("a[data-sig]"); if (sg) signal(sg, "open", sg.dataset.sig);
     var sl = t.closest("a[data-sigl]"); if (sl) signal(sl, "open", sl.dataset.sigl);
     var sd = t.closest("a[data-sigd]"); if (sd) signal(sd, "down", sd.dataset.sigd);
+    var fb = t.closest("[data-fb] button[data-g]");  // тушунтириш ва китоб жавобига баҳо (кўринмас баҳодан ташқари)
+    if (fb) {
+      var box = fb.closest("[data-fb]");
+      signal(box, fb.dataset.g, box.dataset.fb);
+      box.querySelectorAll("button").forEach(function (x) { x.disabled = true; x.style.opacity = x === fb ? "1" : ".35"; });
+      box.querySelector("em").hidden = false; keep(); return;
+    }
     var o = t.closest("[data-opt]");
     if (o) { var prev = o.closest(".aians"); ask(((prev && prev.dataset.q) || "") + " " + o.dataset.opt); return; }
     var cp = t.closest("[data-copy]");
