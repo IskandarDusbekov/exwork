@@ -26,6 +26,13 @@ _STOP = {
     "что", "как", "для", "это", "такое", "нужно", "нужен", "зачем", "почему", "какой", "какая", "где", "или", "при",
     "про", "мне", "чем", "ли", "надо", "делать", "сделать", "объясни", "расскажи", "кнд", "плиз", "илтимос",
 }
+# солиштириш сўзлари — мавзу эмас (мавзу — солиштирилаётган нарсалар); бошқа сўз қолмаса («Ф-2 ва Ф-3 фарқи») — қолади
+_CMP_STOP = {
+    "яхши", "яхширок", "яхшиси", "кайсиси", "фарк", "фарки", "фаркли", "еки", "солиштир", "солиштириш", "лучше",
+    "разница", "отличие", "отличается", "или", "сравнение", "сравни", "versus",
+}
+# солиштириш саволи: «A ёки B», «қайси яхши», «фарқи», «A vs B» — ҳамма нарса бўлимда бўлиши шарт
+_CMP = re.compile(r"(^|\s)(кайси(си)? яхши|фарк\w*|еки|или|vs|вс|versus|солиштир\w*|сравн\w*|разниц\w*|отлич\w*|лучше)(\s|$)")
 
 
 @dataclass
@@ -34,13 +41,14 @@ class Hit:
     score: float
 
 
-def _words(text: str) -> list:
+def _words(text: str, cmp_stop: bool = True) -> list:
     t = router.norm(text).replace("ё", "е")
     out = []
     for w in re.split(r"[^\w]+", t):
-        if len(w) >= 3 and w not in _STOP and not w.isdigit():
+        if len(w) >= 3 and w not in _STOP and not (cmp_stop and w in _CMP_STOP) and not w.isdigit():
             out.append(w[:STEM])
-    return list(dict.fromkeys(out))
+    out = list(dict.fromkeys(out))
+    return out if out or not cmp_stop else _words(text, False)
 
 
 def find(text: str, limit: int = 2, drafts: bool = False) -> list:
@@ -51,11 +59,13 @@ def find(text: str, limit: int = 2, drafts: bool = False) -> list:
     if not words:
         return []
     need = max(1, round(len(words) * MIN_SHARE))
+    if _CMP.search(router.norm(text).replace("ё", "е")):  # «ғишт ёки газоблок» — фақат ғишт ҳақидаги бўлим чиқмасин
+        need = len(words) if len(words) <= 4 else len(words) - 1
     hits = []
     qs = Bolim.objects.all() if drafts else Bolim.objects.filter(status=Bolim.Status.OK)
     for b in qs.select_related("kitob"):
-        head = set(_words(f"{b.title} {b.keywords.replace(',', ' ')}"))
-        body = set(_words(b.body[:4000]))
+        head = set(_words(f"{b.title} {b.keywords.replace(',', ' ')}", False))
+        body = set(_words(b.body[:4000], False))
         near = {x[:4] for x in head | body if len(x) >= 5}  # хато ёзилгани: «ясалган» ≈ «ясаган», «максадд» ≈ «максад»
         strong = [w for w in words if w in head or (len(w) >= 5 and w[:4] in {x[:4] for x in head if len(x) >= 5})]
         found = [w for w in words if w in head or w in body or (len(w) >= 5 and w[:4] in near)]

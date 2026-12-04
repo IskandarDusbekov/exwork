@@ -146,6 +146,64 @@ def _terms(words: str) -> list:
 
 _UNITS = {"мм", "см", "м", "кг", "т", "тн", "шт", "м2", "м3", "л", "п", "пм"}
 
+# бошқа хил маҳсулотни билдирувчи сўзлар: сўровда бўлмаса — шу номлар пастга («арматура 12» → аввал пўлат,
+# «базальтовая / стеклокомпозитная арматура» — кейин). Бу сўзлар бор номлар бошқа товар ва кўпинча бошқа бирликда.
+_ALT_WORDS = ("базальт", "стекл", "композит", "пластик", "полимер", "фибр", "углепласт", "пвх", "полиэтилен")
+_ALT = None
+
+
+def _alt_words():
+    global _ALT
+    if _ALT is None:
+        _ALT = tuple(K.search_text(w) for w in _ALT_WORDS)
+    return _ALT
+
+
+def _is_alt(toks, terms) -> bool:
+    """Номда сўровда йўқ «бошқа хил» сўзи борми (масалан, «базальтовая», «стеклокомпозитная»)."""
+    alt = [a for a in _alt_words() if not any(a in t or t.startswith(a[:4]) for t in terms)]
+    return any(a in tok for tok in toks for a in alt)
+
+
+# бирликларни солиштириш учун бир шаклга
+_UNIT_KEY = {"т": "т", "тн": "т", "тонна": "т", "тонн": "т", "кг": "кг", "м": "м", "пм": "м", "мп": "м", "погм": "м",
+             "шт": "шт", "дона": "шт", "м2": "м2", "квм": "м2", "м3": "м3", "кубм": "м3", "куб": "м3", "л": "л"}
+
+
+def unit_key(unit: str) -> str:
+    u = re.sub(r"[\s.\-]+", "", (unit or "").lower()).replace("²", "2").replace("³", "3")
+    return _UNIT_KEY.get(u, u)
+
+
+# пўлат арматура: 1 м оғирлиги, кг (ГОСТ 34028 / 5781, номинал диаметр, мм)
+REBAR_KG_M = {6: 0.222, 8: 0.395, 10: 0.617, 12: 0.888, 14: 1.21, 16: 1.58, 18: 2.0, 20: 2.47, 22: 2.98, 25: 3.85,
+              28: 4.83, 32: 6.31, 36: 7.99, 40: 9.87}
+
+
+def _rebar_dia(name: str, words: str = ""):
+    for src in (words, name):
+        for m in re.finditer(r"(?<![\d.,])(\d{1,2})(?![\d.,])", src or ""):
+            d = int(m.group(1))
+            if d in REBAR_KG_M:
+                return d
+    return None
+
+
+def rebar_line(name: str, unit: str, mid, cur: str = "сўм", words: str = "") -> str:
+    """Пўлат арматура нархини тонна ↔ метрга ўгириш (ГОСТ оғирлиги бўйича). Композит ва бошқа товарга — йўқ."""
+    n = router.norm(name)
+    if mid is None or "арматур" not in n or any(w in n for w in ("базальт", "стекл", "композит", "пластик")):
+        return ""
+    u, d = unit_key(unit), _rebar_dia(name, words)
+    if not d or u not in ("т", "м"):
+        return ""
+    kg = REBAR_KG_M[d]
+    if u == "т":
+        return (f"Пўлат арматура Ø{d}: 1 м ≈ {str(kg).replace('.', ',')} кг → 1 т ≈ {_num(1000 / kg)} м; "
+                f"{_num(mid)} {cur}/т ≈ {_num(mid * kg / 1000)} {cur}/м.")
+    return (f"Пўлат арматура Ø{d}: 1 м ≈ {str(kg).replace('.', ',')} кг; {_num(mid)} {cur}/м ≈ "
+            f"{_num(mid * 1000 / kg)} {cur}/т.")
+
 
 def _score(name_tokens, terms):
     """Ҳар сўз учун: сўзнинг ўзи — 3, сўз боши — 2, ичида — 1, йўқ — 0 (рўйхат)."""
@@ -184,7 +242,7 @@ def _find(ed, terms, region, eds):
         toks = _tokens(meta[it["pk"]]["search"])
         sc = _score(toks, terms)
         hit = [x >= 2 for x in sc]
-        scored.append((it, toks, sc, sum(hit)))
+        scored.append((it, toks, sc, sum(hit), _is_alt(toks, terms)))
     need = len(terms)
     for want, loose in ((need, False), (need - 1, True)):
         if want < 1 or (loose and need < 2):
@@ -195,7 +253,7 @@ def _find(ed, terms, region, eds):
 
             def pos(r):  # биринчи сўз номнинг қаерида (олдинда — асосий нарса: «Кирпич…», «(на кирпич)» эмас)
                 return next((i for i, tok in enumerate(r[1]) if tok.startswith(first)), 99)
-            rows.sort(key=lambda r: (pos(r) > 2, -sum(r[2]), pos(r), -r[0]["st"]["firms"], len(r[1])))
+            rows.sort(key=lambda r: (pos(r) > 2, r[4], -sum(r[2]), pos(r), -r[0]["st"]["firms"], len(r[1])))
             return [r[0] for r in rows], loose, rows[0][2][0] == 3 and pos(rows[0]) <= 2 and not loose
     return [], False, False
 
@@ -322,6 +380,16 @@ def _summary(res) -> list:
             out.append(f"{res.region_label} бўйича сметалардан нарх ҳали йўқ — {r.region_label}, {r.year} кўрсатилди.")
         elif res.year and r.year != res.year:
             out.append(f"{res.year} йил учун нарх ҳали йўқ — энг янгиси ({r.year}) кўрсатилди.")
+    if c and c.mid is not None:
+        rb = rebar_line(c.name, c.unit, c.mid, "сўм" if c.currency == "UZS" else c.currency, res.words)
+        if rb:
+            out.append(rb)
+    units = list(dict.fromkeys(unit_key(x.unit) for x in res.cards if x.unit))
+    if len(units) > 1:
+        out.append(f"Карталарда бирлик ҳар хил ({', '.join(x.unit for x in res.cards[:3])}) — нархни бирлиги билан солиштиринг.")
+    if c and res.nb and unit_key(res.nb[0].unit) != unit_key(c.unit):
+        out.append(f"Диққат: каталог нархи «{c.unit}» учун, сметалардаги — «{res.nb[0].unit}» учун; "
+                   f"бевосита солиштириб бўлмайди.")
     if res.elsewhere and c:
         out.insert(0, f"{res.region_label}да каталогда топилмади — бошқа вилоятлардан кўрсатяпман.")
     if res.weak:

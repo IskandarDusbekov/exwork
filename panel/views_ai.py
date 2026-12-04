@@ -55,12 +55,19 @@ def ai_home(request):
     top = (qs.filter(status=Call.Status.OK).values("user", "user__email", "guest")
            .annotate(n=Count("id"), cost=Sum("cost"), t_in=Sum("tokens_in"), t_out=Sum("tokens_out"))
            .order_by("-cost")[:15])
+    by_model = []
+    for m in (qs.filter(status=Call.Status.OK).values("model")
+              .annotate(n=Count("id"), cost=Sum("cost"), t_in=Sum("tokens_in"), t_out=Sum("tokens_out")).order_by("-cost")):
+        p_in, p_out, known = AI.price_for(m["model"])
+        by_model.append({**m, "p_in": p_in, "p_out": p_out, "known": known})
+    pro = provider.model_name("pro")
     return render(request, "panel/ai_home.html", _actx(
         request, "home", periods=PERIODS, d=str(days), total=_sum(qs), rows=rows, top=top,
         on=AI.is_on(), key_ok=provider.ready(), model=provider.model_name(),
         limits={"user": AI.conf("ai_user_daily"), "all": AI.conf("ai_daily_calls"), "anon": AI.conf("ai_anon_daily"),
                 "anon_all": AI.conf("ai_anon_calls")},
-        price_in=settings.OPENAI_PRICE_IN, price_out=settings.OPENAI_PRICE_OUT))
+        price=AI.price_for(provider.model_name()), pro=pro if pro != provider.model_name() else "",
+        pro_price=AI.price_for(pro), by_model=by_model))
 
 
 def _who_filter(who: str) -> Q:

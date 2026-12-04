@@ -24,7 +24,7 @@ def reply(data, tin=900, tout=60):
 
 
 AI_ON = dict(OPENAI_API_KEY="test", AI_ON=True, AI_USER_DAILY=5, AI_DAILY_CALLS=100, OPENAI_MODEL="test-model",
-             OPENAI_PRICE_IN="1", OPENAI_PRICE_OUT="2")
+             OPENAI_PRICE_IN="1", OPENAI_PRICE_OUT="2", AI_QUICK="off")  # тезкор жавоб — ai.tests.TezkorTests
 
 
 class Base(TestCase):

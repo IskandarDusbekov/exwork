@@ -214,6 +214,52 @@ eski raqamlar ko'rsa — shu jadvalga qarang.
 - Tayyor kitoblar `ai/kitob_seed.py` (9 kitob, 21 bo'lim — guruhlar mavzulari): panel → «Тайёр китобларни юклаш»
   (qoralama yoki darhol tasdiqlash); bor sarlavhalar o'zgarmaydi. Normativ raqamlar o'ylab topilmagan — «[манбадан текширинг]».
 
+## 6. Katta reja: «oshpazga pichoq» darajasi (2026-12-04)
+
+**Maqsad.** PTO, smetachi va quruvchi uchun kun bo'yi qo'l ostidagi asbob: kuniga 10–20 ta qisqa savol
+(«rasценkasi qaysi», «armatura qancha», «nechta g'isht», «akt shabloni») — 3 soniyada aniq javob. Kundalik
+ish bepul va tez; chuqur ish (smeta tekshiruvi, fayl tahlili, chizmali tushuntirish) — pullik.
+
+**Javob qoidasi (hamma uchun):**
+1. Tepada 1–3 gapli **tezkor javob**: raqam, nom, shifr, qadam. Kirish gaplari yo'q.
+2. Pastda tugmalar: «Батафсил» (Pro'da — chizma bilan), keyingi savollar.
+3. Aniqlashtiruvchi savol — faqat savol ikki ma'noli yoki muhim raqam yo'q bo'lsa; 2–4 variant tugmasi.
+4. Suhbat konteksti (viloyat, obyekt, oldingi savol) eslab qolinadi.
+
+**Tariflar:**
+| | Oddiy (ro'yxatdan o'tgan) | Pro |
+|---|---|---|
+| Model | arzon (`OPENAI_MODEL`) | kuchli (`OPENAI_MODEL_PRO`) |
+| Javob | tezkor + matnli «Батафсил» | tezkor + chizmali «Батафсил» |
+| Limit | kuniga 10 (`ai_user_daily`) | ko'p |
+| Qo'shimcha | — | smeta tekshiruvi, fayl tahlili |
+
+Taxminiy narx: tezkor javob ~2 000 kirish + ~200 chiqish tokeni ≈ $0,0003 (luna 0,10/0,50);
+1 000 kishi × 10 savol ≈ $3/kun.
+
+**Bosqichlar:**
+1. **Oddiy foydalanuvchiga tezkor AI** — arzon model, qisqa javob birinchi, «Батафсил» limitdan, kitob bo'limiga tayanadi.
+2. **Hisob kalkulyatorlari** — devor hajmi va g'isht/blok, beton, armatura og'irligi (t ↔ m), maydon, bo'yoq/suvoq,
+   NDS. AI faqat raqamlarni ajratadi, hisobni kod qiladi.
+3. **Suhbat konteksti** — viloyat/obyekt eslab qolinadi, «yana qancha?» tushuniladi, variant bosilganda yo'nalish adashmaydi.
+4. **Sifat nazorati** — guruhlardagi haqiqiy savollardan 50–100 ta imtihon to'plami; panelda 👍 ulushi, «Батафсил»
+   bosilishi, javobsizlar, qaytib kelish (D7).
+5. **Pro paketi** — smeta tekshiruvi (reja tayyor), fayl bo'yicha savol-javob, chizmali tushuntirish; billing'ga ulanadi.
+6. **Telegram bot** — narx va shablon chatning o'zida.
+7. **Muhandislar yozgan kitoblar** — muallif nomi, evaziga Pro.
+
+**Qarorlar (foydalanuvchi, 2026-12-04):** oddiy foydalanuvchiga kuniga 10 ta; «Батафсил» ham limitdan;
+Pro narxi — keyin.
+
+### 1-bosqich: tezkor javob (qilindi, 2026-12-04)
+- `ai/tezkor.py` — arzon model (`provider.model_name()`), JSON: `answer` (1–3 gap), `points` (≤5), `ask`/`options`,
+  `followups`. Kitob bo'limi topilsa — javob shunga asoslanadi, manba ko'rsatiladi. `deep=True` — matnli batafsil
+  (bo'limlar bilan), oddiy foydalanuvchi uchun.
+- `views_rassenka._general`: umumiy savol → avval tezkor javob (hamma kirganlar, panel `ai_quick`).
+  «Батафсил» tugmasi (`mode=deep`): Pro → `tushuntir` (chizmali), boshqalar → `tezkor` deep. Ikkalasi ham limitdan.
+  Savolda «батафсил / подробно» bo'lsa — darhol batafsil.
+- Variant tugmasi (`data-opt`) endi oldingi savol turini (`skill`) saqlaydi — rasценkaga adashib ketmaydi.
+
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
 - Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.

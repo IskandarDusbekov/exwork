@@ -386,11 +386,14 @@ OPENAI_MODEL_PRO = os.environ.get("OPENAI_MODEL_PRO", "")  # кўргазмал�
 OPENAI_MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS", "800"))
 OPENAI_PRICE_IN = os.environ.get("OPENAI_PRICE_IN", "0")  # USD, 1 млн кирувчи токен учун (журналдаги нарх учун)
 OPENAI_PRICE_OUT = os.environ.get("OPENAI_PRICE_OUT", "0")
+# ҳар модельга нарх: «gpt-6-luna:0.10/0.50,gpt-6-sol:2/10» (рўйхатда йўғига — OPENAI_PRICE_IN/OUT)
+OPENAI_PRICES = os.environ.get("OPENAI_PRICES", "")
 AI_ON = os.environ.get("AI_ON", "0") == "1"
-AI_USER_DAILY = int(os.environ.get("AI_USER_DAILY", "5"))
+AI_USER_DAILY = int(os.environ.get("AI_USER_DAILY", "10"))
 AI_DAILY_CALLS = int(os.environ.get("AI_DAILY_CALLS", "300"))
 AI_ANON_DAILY = int(os.environ.get("AI_ANON_DAILY", "2"))  # рўйхатдан ўтмаган меҳмонга (IP бўйича)
 AI_ANON_CALLS = int(os.environ.get("AI_ANON_CALLS", "100"))  # ҳамма меҳмонларга жами
+AI_QUICK = os.environ.get("AI_QUICK", "members")  # тезкор AI жавоби (арзон модель): off / members / all
 AI_VISUAL = os.environ.get("AI_VISUAL", "admin")  # кўргазмали тушунтириш: off / admin / paid / members
 BOZOR_DAYS = 5  # эски эълонлар учун захира; эгаси 2…BOZOR_MAX_DAYS кун танлайди
 BOZOR_MAX_DAYS = 5  # эълон энг кўпи шунча кун туради (панелда ўзгаради)

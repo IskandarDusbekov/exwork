@@ -231,6 +231,30 @@ class NarxTests(TestCase):
         self.assertIn("ҳали йўқ", nx.summary[0])
         self.assertEqual(narx._nb_score(narx._terms("бетон"), K.search_text("Затраты труда рабочих")), (1, 0))
 
+    def test_alt_product_and_units(self):
+        """«арматура 12» — аввал пўлат (т), композит (п.м.) пастда; бирлик фарқи ва т ↔ м очиқ айтилади."""
+        t = narx._terms("armatura 12 mm")
+        steel = narx._tokens(K.search_text("Пруток (арматура) 2Ф 12х11700 мм, класс стали А500С"))
+        bas = narx._tokens(K.search_text("Базальтовая арматура диам. 12 мм"))
+        self.assertFalse(narx._is_alt(steel, t))
+        self.assertTrue(narx._is_alt(bas, t))
+        self.assertFalse(narx._is_alt(bas, narx._terms("базальтовая арматура 12")))  # сўралса — пастга тушмайди
+        self.assertEqual((narx.unit_key("тн"), narx.unit_key("п.м."), narx.unit_key("Т")), ("т", "м", "т"))
+        line = narx.rebar_line("Пруток (арматура) 2Ф 12х11700 мм", "тн", 7455359, words="armatura 12 mm")
+        self.assertIn("1 т ≈ 1 126 м", line)
+        self.assertIn("6 620 сўм/м", line)
+        self.assertEqual(narx.rebar_line("Базальтовая арматура диам. 12 мм", "п.м.", 8438), "")
+        card = lambda name, unit, mid: narx.Card(name=name, unit=unit, region="toshkent_sh", region_label="Тошкент",
+                                                 currency="UZS", low=mid, mid=mid, high=mid, firms_n=1, date=None, growth=None)
+        res = narx.Result(query="q", words="armatura 12 mm", edition=mock.Mock(period="2026 · 2-чорак"),
+                          cards=[card("Базальтовая арматура диам. 12 мм", "п.м.", 8438),
+                                 card("Пруток (арматура) 12 мм", "тн", 7455359)],
+                          nb=[narx.NbRow(name="АРМАТУРА А3 12ММ", unit="ТН", low=1, mid=7800000, high=9, n=3, year=2026,
+                                         region_label="Тошкент")])
+        out = " ".join(narx._summary(res))
+        self.assertIn("бирлик ҳар хил", out)
+        self.assertIn("бевосита солиштириб бўлмайди", out)
+
     def test_not_found(self):
         self.client.force_login(self.user)
         r = self.client.post(reverse("rassenka_ai"), {"q": "олтин қошиқ нархи", "chat": "p2"})
@@ -394,6 +418,8 @@ class RouterProcessTests(TestCase):
             self.assertEqual(router.route(q).intent, "savol", q)
         self.assertEqual(router.route("бетон М200 нархи қандай").intent, "narx")
         self.assertEqual(router.route("Ф-2 қандай тўлдирилади").intent, "shablon")
+        for q in ("ғишт ва газоблок девор: қайси яхши", "кирпич или газоблок что лучше"):
+            self.assertEqual(router.route(q).intent, "savol", q)
 
     def test_split_worker_word(self):
         _r, _a, w = narx._region_and_words("menga samarqand viloatini shu yildagi ish chi haqqi narxi kerak qancha u")
@@ -512,11 +538,23 @@ class KitobSeedTests(Base):
             "яширин ишлар далолатномаси нима учун керак": "Яширин ишлар далолатномаси",
             "ndc bilan narxni ndc siz qilish": "НДС билан ва НДС'сиз нарх",
             "smeta narxlash qanday boladi": "Смета қандай нархланади (кетма-кетлик)",
+            "ғишт ва газоблок девор: қайси яхши": "Ғишт ёки газоблок: қайси яхши",
+            "g'isht yoki gazoblok qaysi yaxshi": "Ғишт ёки газоблок: қайси яхши",
+            "кирпич или газоблок что лучше": "Ғишт ёки газоблок: қайси яхши",
         }
         for q, title in cases.items():
             hits = kitob.find(q)
             self.assertTrue(hits, q)
             self.assertEqual(hits[0].bolim.title, title, q)
+
+    def test_comparison_needs_both_things(self):
+        """«ғишт ёки газоблок» — фақат ғишт ҳақидаги бўлим жавоб бўлмайди (иккаласи ҳам бўлимда бўлиши шарт)."""
+        from ai import kitob, kitob_seed
+        from ai.models import Bolim
+        kitob_seed.load("ok")
+        Bolim.objects.filter(title="Ғишт ёки газоблок: қайси яхши").delete()
+        self.assertEqual(kitob.find("ғишт ва газоблок девор: қайси яхши"), [])
+        self.assertEqual(kitob.find("ғишт девор қалинлиги")[0].bolim.title, "Ғишт девор қалинлиги ва сарфи")
 
     def test_about_question_and_lost_rassenka_go_to_book(self):
         from ai.models import Bolim, Kitob
@@ -558,3 +596,131 @@ class KitobSeedTests(Base):
         k = Bolim.objects.first().kitob
         self.client.post(reverse("panel:ai_books"), {"act": "approve", "id": k.pk})
         self.assertFalse(k.bolimlar.filter(status="draft").exists())
+
+
+class CostTests(TestCase):
+    """Нарх ҳар модельга алоҳида: жавобдаги версияли ном ҳам топилади; эски ёзувлар ai_recost билан қайта ҳисобланади."""
+
+    @override_settings(OPENAI_PRICES="gpt-6-luna:0.10/0.50, gpt-6-sol:2/10, xato:abc", OPENAI_PRICE_IN="1", OPENAI_PRICE_OUT="1")
+    def test_price_per_model_and_recost(self):
+        from decimal import Decimal
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from ai import service as AI
+        self.assertEqual(AI.price_for("gpt-4o-2024-08-06")[:2], (Decimal("2.50"), Decimal("10.00")))
+        self.assertEqual(AI.price_for("gpt-4o-mini-2024-07-18")[:2], (Decimal("0.15"), Decimal("0.60")))
+        self.assertEqual(AI.price_for("gpt-6-sol")[:2], (Decimal(2), Decimal(10)))
+        self.assertEqual(AI.price_for("boshqa-model"), (Decimal(1), Decimal(1), False))
+        self.assertEqual(AI.cost_of(1_000_000, 100_000, "gpt-6-luna"), Decimal("0.15"))
+        c = Call.objects.create(task="t", model="gpt-6-sol", tokens_in=1_000_000, tokens_out=0, cost=Decimal("0.10"))
+        out = StringIO()
+        call_command("ai_recost", stdout=out)
+        self.assertIn("$0.1000 → $2.0000", out.getvalue())
+        c.refresh_from_db()
+        self.assertEqual(c.cost, Decimal("0.10"))  # --apply'сиз ёзилмайди
+        call_command("ai_recost", "--apply", stdout=StringIO())
+        c.refresh_from_db()
+        self.assertEqual(c.cost, Decimal("2"))
+
+    def test_run_logs_cost_of_answer_model(self):
+        from decimal import Decimal
+
+        from ai import service as AI
+        with override_settings(OPENAI_PRICES="gpt-6-sol:2/10"),                 mock.patch.object(provider, "complete", return_value=provider.Reply(
+                    data={"a": 1}, tokens_in=1000, tokens_out=100, model="gpt-6-sol", ms=5)):
+            with mock.patch.object(AI, "is_on", return_value=True):
+                AI.run("t", user=User.objects.create_superuser("c@test.uz", "Kuchli-parol-2026", first_name="C", last_name="T"), key="k-cost", query="q", system="s", prompt="p")
+        self.assertEqual(Call.objects.get(task="t").cost, Decimal("0.003"))
+
+    @override_settings(OPENAI_PRICES="gpt-6-sol:2/10")
+    def test_panel_shows_cost_by_model(self):
+        from decimal import Decimal
+        admin = User.objects.create_superuser("p@test.uz", "Kuchli-parol-2026", first_name="P", last_name="T")
+        Call.objects.create(task="t", model="gpt-6-sol", tokens_in=1000, tokens_out=0, cost=Decimal("0.002"))
+        Call.objects.create(task="t", model="nomalum-model", tokens_in=1000, tokens_out=0, cost=Decimal("0"))
+        self.client.force_login(admin)
+        r = self.client.get(reverse("panel:ai"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Модель бўйича")
+        self.assertContains(r, "gpt-6-sol")
+        self.assertContains(r, "nomalum-model")
+
+
+QUICK = {"answer": "Юк кўтарувчи деворга ғишт, тўсиқ деворга газоблок <b>яхши</b>.", "points": ["Газоблок иссиқ", "Ғишт мустаҳкам"],
+         "ask": "", "options": ["бекор"], "followups": ["Газоблок девор расценкаси қайси?"]}
+DEEPD = {"title": "Ғишт ва газоблок", "answer": "Иккаласи ҳам ишлатилади.",
+         "sections": [{"t": "Мустаҳкамлик", "items": ["Ғишт М100–М150"]}, {"t": "бўш", "items": []}],
+         "tip": "Газоблокни сувоқсиз қолдирманг.", "followups": []}
+
+
+@override_settings(**{**AI_ON, "AI_QUICK": "members"})
+class TezkorTests(Base):
+    """Тезкор жавоб: ҳамма кирганларга арзон модель, аввал қисқа; «Батафсил» — Pro'га чизмали, бошқаларга матнли."""
+
+    def test_clean(self):
+        from ai import tezkor
+        d = tezkor.clean(QUICK)
+        self.assertEqual(d["points"], ["Газоблок иссиқ", "Ғишт мустаҳкам"])
+        self.assertEqual(d["options"], [])  # ask бўлмаса — вариант ҳам йўқ
+        self.assertNotIn("<b>", d["answer"])
+        self.assertEqual([x["t"] for x in tezkor.clean(DEEPD)["sections"]], ["Мустаҳкамлик"])
+        self.assertEqual(tezkor.clean({"points": ["бир"]}), {})
+        self.assertTrue(tezkor.wants_deep("ғишт терими батафсил тушунтир"))
+        self.assertFalse(tezkor.wants_deep("ғишт терими"))
+
+    def test_member_gets_quick_then_deep_both_from_limit(self):
+        self.client.force_login(self.user)
+        url = reverse("rassenka_ai")
+        with mock.patch.object(provider, "complete", return_value=reply(QUICK)) as m:
+            r = self.client.post(url, {"q": "ғишт ва газоблок девор: қайси яхши", "chat": "z1"})
+            self.assertEqual(m.call_args.kwargs["max_tokens"], 450)
+            self.assertEqual(m.call_args.kwargs["model"], "test-model")
+        self.assertContains(r, "тезкор жавоб")
+        self.assertContains(r, "Газоблок иссиқ")
+        self.assertContains(r, 'data-deep="ғишт ва газоблок девор: қайси яхши"')
+        self.assertNotContains(r, "чизма билан")  # Pro эмас
+        self.assertContains(r, 'data-ex="Газоблок девор расценкаси қайси?"')
+        self.assertContains(r, 'data-skill="savol"')
+        c = Call.objects.get(chat="z1")
+        self.assertEqual((c.task, c.answer["source"]), ("tezkor", "tezkor"))
+        self.assertEqual(self.client.post(reverse("rassenka_ai_signal"), {"call": c.pk, "kind": "good", "value": "t1"}).status_code, 200)
+        with mock.patch.object(provider, "complete", return_value=reply(DEEPD)) as m:
+            r = self.client.post(url, {"q": "ғишт ва газоблок девор: қайси яхши", "chat": "z1", "skill": "savol", "mode": "deep"})
+            self.assertEqual(m.call_args.kwargs["max_tokens"], 1200)
+        self.assertContains(r, "Мустаҳкамлик")
+        self.assertContains(r, "Газоблокни сувоқсиз")
+        self.assertNotContains(r, "data-deep=")
+        self.assertEqual(Call.objects.filter(task="tezkor", status=Call.Status.OK).count(), 2)
+        self.assertEqual(self.client.get(reverse("rassenka_ai_page")).context["ai_left"], 3)
+
+    def test_pro_deep_is_visual(self):
+        admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
+        self.client.force_login(admin)
+        with mock.patch.object(provider, "complete", return_value=reply(QUICK)):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "гидроизоляция нима учун керак"})
+        self.assertContains(r, "Батафсил · чизма билан")
+        with mock.patch.object(provider, "complete", return_value=reply(SAMPLE)) as m:
+            r = self.client.post(reverse("rassenka_ai"), {"q": "гидроизоляция нима учун керак", "skill": "savol", "mode": "deep"})
+            self.assertEqual(m.call_args.kwargs["max_tokens"], 1800)
+        self.assertContains(r, 'class="tub tu-layers"')
+
+    def test_limit_over_falls_back_to_book(self):
+        from ai import kitob_seed
+        kitob_seed.load("ok")
+        self.client.force_login(self.user)
+        with override_settings(AI_USER_DAILY=0), \
+                mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            r = self.client.post(reverse("rassenka_ai"), {"q": "ғишт ва газоблок девор: қайси яхши"})
+        self.assertContains(r, "билим китобидан")
+        self.assertContains(r, "Ғишт ёки газоблок: қайси яхши")
+
+    def test_quick_off_and_guest(self):
+        from ai import tezkor
+        self.assertTrue(tezkor.allowed(self.user))
+        self.assertFalse(tezkor.allowed(AnonymousUser()))
+        with override_settings(AI_QUICK="all"):
+            self.assertTrue(tezkor.allowed(AnonymousUser()))
+        with override_settings(AI_QUICK="off"):
+            self.assertFalse(tezkor.allowed(self.user))

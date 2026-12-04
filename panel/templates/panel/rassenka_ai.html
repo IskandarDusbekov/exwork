@@ -17,7 +17,7 @@
   <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Бугун: AI сўрови</div><div class="num text-2xl font-semibold text-slate-900">{{ today.ok }}</div><div class="text-[11px] text-slate-400">кешдан: {{ today.cache }} · хато: {{ today.err }} · чеклов: {{ today.limit }}</div></div>
   <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Бугун: токен</div><div class="num text-lg font-semibold text-slate-900">{{ today.t_in|som }} / {{ today.t_out|som }}</div><div class="text-[11px] text-slate-400">кирувчи / чиқувчи · ${{ today.cost|floatformat:4 }}</div></div>
   <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">7 кун: AI сўрови</div><div class="num text-2xl font-semibold text-slate-900">{{ week.ok }}</div><div class="text-[11px] text-slate-400">кешдан: {{ week.cache }} · хато: {{ week.err }}</div></div>
-  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">7 кун: харажат</div><div class="num text-2xl font-semibold text-slate-900">${{ week.cost|floatformat:3 }}</div><div class="text-[11px] text-slate-400">нарх .env даги OPENAI_PRICE_IN/OUT бўйича</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">7 кун: харажат</div><div class="num text-2xl font-semibold text-slate-900">${{ week.cost|floatformat:3 }}</div><div class="text-[11px] text-slate-400">ҳар модель ўз нархи бўйича (OPENAI_PRICES)</div></div>
 </div>
 
 <div class="grid gap-4 lg:grid-cols-2">

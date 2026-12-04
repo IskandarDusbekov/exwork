@@ -111,16 +111,19 @@
     return function () { clearInterval(t); };
   }
 
-  function ask(text, skill) {
+  function ask(text, skill, mode) {
     text = (text || "").replace(/\s+/g, " ").trim();
     if (busy || text.length < 3) { if (q) q.focus(); return; }
     if (!form) return;
     busy = true; empty.hidden = true; touch(text);
-    var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + esc(text) + "</span>";
+    var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + (mode === "deep" ? "<b>Батафсил:</b> " : "") + esc(text) + "</span>";
     var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> <span></span>";
     log.appendChild(me); log.appendChild(wait); reveal();
     var stop = thinking(wait.querySelector("span"), skill || guess(text));
-    post(app.dataset.url, skill ? { q: text, chat: store.cur || "", skill: skill } : { q: text, chat: store.cur || "" })
+    var data = { q: text, chat: store.cur || "" };
+    if (skill) data.skill = skill;
+    if (mode) data.mode = mode;
+    post(app.dataset.url, data)
       .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
       .then(function (html) {
         stop(); wait.remove(); if (html === null) return;
@@ -173,7 +176,9 @@
       box.querySelector("em").hidden = false; keep(); return;
     }
     var o = t.closest("[data-opt]");
-    if (o) { var prev = o.closest(".aians"); ask(((prev && prev.dataset.q) || "") + " " + o.dataset.opt); return; }
+    // вариант — олдинги савол давоми: савол тури сақланади (тушунтириш жавобидан расценкага адашиб кетмасин)
+    if (o) { var prev = o.closest(".aians"); ask(((prev && prev.dataset.q) || "") + " — " + o.dataset.opt, (prev && prev.dataset.skill) || ""); return; }
+    var dp = t.closest("[data-deep]"); if (dp) { ask(dp.dataset.deep, "savol", "deep"); return; }
     var cp = t.closest("[data-copy]");
     if (cp) { ev.preventDefault(); signal(cp, "copy", cp.dataset.sigv || cp.dataset.copy); copy(cp.dataset.copy).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1400); }); return; }
     var b = t.closest("[data-vote] button[data-good]");

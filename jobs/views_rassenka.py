@@ -271,12 +271,32 @@ def _ai_narx_log(request, q, nx, chat) -> int:
 SKILLS = ("rassenka", "narx", "shablon", "savol")
 
 
-def _general(request, q, route, chat, books, rassenka=None):
-    """Умумий савол: Pro — кўргазмали AI жавоби (китоб бўлими бўлса — шунга асосланади, манба кўрсатилади);
-    бошқаларга — китоб бўлимининг ўзи (AI'сиз). Иккаласи ҳам бўлмаса — None (чақирган жой ўз жавобини беради).
+def _general(request, q, route, chat, books, rassenka=None, deep=False):
+    """Умумий савол. Аввал **тезкор жавоб** (``ai.tezkor``, арзон модель, ҳамма кирганларга) — 1–3 гап ва «Батафсил»
+    тугмаси. «Батафсил» (``deep``): Pro — кўргазмали ``ai.tushuntir`` (чизма), бошқаларга — матнли батафсил.
+    Китоб бўлими топилса — AI жавоби шунга асосланади; AI ёпиқ ёки чеклов тугаган бўлса — бўлимнинг ўзи (AI'сиз).
+    Ҳеч бири бўлмаса — None (чақирган жой ўз жавобини беради).
     ``rassenka`` — аввал расценка қидирилиб топилмаган бўлса (журналда шу савол битта ёзув бўлиб қолади)."""
-    from ai import kitob, tushuntir
-    if route.intent == "savol" and tushuntir.allowed(request.user):
+    from ai import kitob, tezkor, tushuntir
+    pro = tushuntir.allowed(request.user)
+    deep = deep or tezkor.wants_deep(q)
+    if not (deep and pro and route.intent == "savol") and tezkor.allowed(request.user):
+        tz = tezkor.answer(request.user, q, deep=deep, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"),
+                           guest=_guest(request), chat=chat, books=books)
+        if not tz.error or (not books and rassenka is None):
+            from ai.models import Call
+            call = tz.call_id
+            if call:
+                Call.objects.filter(pk=call).update(answer=tz.log(), intent=route.intent,
+                                                    found=bool(tz.answer or tz.sections))
+            if not tz.error:
+                kitob.mark_used(books)
+            kb = [{"b": h.bolim, "html": kitob.render(kitob.excerpt(h.bolim.body, 1600))} for h in books[:1]] if not tz.error else []
+            return render(request, "jobs/_rassenka_ai.html", {"tz": tz, "kb_more": kb, "q": q, "call_id": call, "pro": pro,
+                                                              "sug": tz.followups, **_ai_left(request)})
+        if rassenka is not None and not books:
+            return None
+    if route.intent == "savol" and pro and (deep or not tezkor.allowed(request.user)):
         tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat, books=books)
         if tu.error and rassenka is not None:
             return None
@@ -362,6 +382,7 @@ def rassenka_ai(request):
     chat = request.POST.get("chat", "")
     chat = chat if re.fullmatch(r"[a-z0-9]{1,16}", chat) else ""
     skill = request.POST.get("skill", "")
+    deep = request.POST.get("mode", "") == "deep"  # «Батафсил» тугмаси
     # «Бошқа йўл билан» тугмаси: одам савол турини ўзи танлади
     route = router.Route(skill, skill in router.READY) if skill in SKILLS else router.route(q)
     if route.intent == "narx":  # нарх — каталог ва нарх базасидан, AI'сиз (чеклов ейилмайди)
@@ -385,7 +406,7 @@ def rassenka_ai(request):
                                                           **_ai_left(request)})
     if route.intent in ("savol", "hisob", "resurs"):  # умумий савол: китоб бўлими ва/ёки Pro кўргазмали жавоби
         from ai import kitob
-        resp = _general(request, q, route, chat, kitob.find(q))
+        resp = _general(request, q, route, chat, kitob.find(q), deep=deep)
         if resp:
             return resp
     if not route.ready:  # шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
@@ -420,7 +441,7 @@ def _save_signal(request, call_id, kind, value) -> bool:
     shown += [f"c{i}" for i in range(1, len(ans.get("cards", [])) + 1)]
     nb = [f"n{i}" for i in range(1, len(ans.get("nb", [])) + 1)]
     nb += [f"s{i}" for i in range(1, len(ans.get("docs", [])) + 1)]  # шаблон жавоби: «s1» — 1-шаблон
-    if ans.get("source") == "tushuntir":
+    if ans.get("source") in ("tushuntir", "tezkor"):
         nb.append("t1")  # тушунтириш жавобининг ўзи
     nb += [f"k{pk}" for pk in ans.get("books", [])]  # китоб бўлими (id)
     if value in shown:
