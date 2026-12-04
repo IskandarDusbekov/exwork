@@ -457,6 +457,7 @@ class KitobTests(Base):
             r = self.client.post(reverse("rassenka_ai"), {"q": "kotlovan qazish ketma ketligi qanday"})
         self.assertIn("КИТОБ «Ер ишлари»", m.call_args.args[1])
         self.assertContains(r, "Манба — билим китоби")
+        self.assertContains(r, "Китобдаги текширилган матн: Котлован қазиш кетма-кетлиги")
         self.assertContains(r, 'class="tum"')  # қадам материаллари
         self.assertContains(r, "url(#tup-concrete)")  # кесимда бетон штрихи
         self.assertContains(r, 'class="tupc"')
@@ -510,6 +511,7 @@ class KitobSeedTests(Base):
             "380 mm g'isht devorga nechta g'isht ketadi": "Ғишт девор қалинлиги ва сарфи",
             "яширин ишлар далолатномаси нима учун керак": "Яширин ишлар далолатномаси",
             "ndc bilan narxni ndc siz qilish": "НДС билан ва НДС'сиз нарх",
+            "smeta narxlash qanday boladi": "Смета қандай нархланади (кетма-кетлик)",
         }
         for q, title in cases.items():
             hits = kitob.find(q)

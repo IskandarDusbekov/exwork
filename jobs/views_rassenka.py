@@ -286,8 +286,10 @@ def _general(request, q, route, chat, books, rassenka=None):
             Call.objects.filter(pk=call).update(answer=tu.log(), intent="savol", found=bool(tu.blocks or tu.answer))
         if not tu.error:
             kitob.mark_used(books)
-        return render(request, "jobs/_rassenka_ai.html", {"tu": tu, "q": q, "call_id": call, "sug": tu.followups,
-                                                          **_ai_left(request)})
+        # AI жавоби остида китобнинг ўз матни ҳам: AI қайта ёзганда адашса ҳам, текширилган матн кўриниб турсин
+        kb = [{"b": h.bolim, "html": kitob.render(kitob.excerpt(h.bolim.body, 1600))} for h in books[:1]] if not tu.error else []
+        return render(request, "jobs/_rassenka_ai.html", {"tu": tu, "kb_more": kb, "q": q, "call_id": call,
+                                                          "sug": tu.followups, **_ai_left(request)})
     if books:  # китобда бор — бўлимнинг ўзи, AI'сиз ва пулсиз
         kitob.mark_used(books)
         call = _ai_kitob_log(request, q, route, books, chat)

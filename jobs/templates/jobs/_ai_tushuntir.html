@@ -65,6 +65,12 @@
   <div class="aifb" data-fb="t1"><span>Жавоб фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат — баҳоингиз жавобларни яхшилайди.</em></div>
   {% if tu.sources %}
   <div class="tusrc">{% icon "book" %}<div><small>Манба — билим китоби</small>{% for x in tu.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}{% if x.author %} · {{ x.author }}{% endif %}</p>{% endfor %}</div></div>
+  {% for x in kb_more %}
+  <details class="kbmore"{% if forloop.first %} open{% endif %}><summary>{% icon "book" %} Китобдаги текширилган матн: {{ x.b.title }}</summary>
+    <div class="kbbody">{{ x.html }}</div>
+    <p class="kbsrc">{% if x.b.source %}<span>{% icon "check-circle" %} Манба: {{ x.b.source }}</span>{% endif %}{% if x.b.author %}<span>{% icon "user" %} {{ x.b.author }}</span>{% endif %}</p>
+  </details>
+  {% endfor %}
   <p class="aidisc">Жавоб билим китобига асосланган, AI шакллантирган. Ишда амалдаги ШНК, лойиҳа ва буюртмачи талаблари устун.</p>
   {% else %}
   <p class="aidisc">Тушунтириш — AI'нинг умумий билимидан, билим китобида бу мавзу ҳали йўқ. Ишда амалдаги ШНК, лойиҳа ва буюртмачи талаблари билан текширинг.</p>

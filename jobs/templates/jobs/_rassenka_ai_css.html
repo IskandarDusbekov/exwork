@@ -334,6 +334,11 @@
   .aifb button:hover:not(:disabled) { border-color: var(--acc); background: var(--acc-soft); }
   .aifb em { font-style: normal; color: var(--ok-800, #166534); }
   .kbc .aifb { margin-top: 8px; }
+  .kbmore { border: 1px solid #e4defc; border-radius: 12px; background: #fff; padding: 0 14px; }
+  .kbmore summary { display: flex; align-items: center; gap: 7px; padding: 10px 0; cursor: pointer; font-size: 13.5px; font-weight: 600; color: #5b21b6; }
+  .aiapp .kbmore summary svg { width: 15px; height: 15px; }
+  .kbmore[open] summary { border-bottom: 1px dashed var(--line); margin-bottom: 8px; }
+  .kbmore .kbsrc { margin-bottom: 10px; }
   /* ўйлаш ҳолати: вазиятга мос алмашадиган сўзлар (JS) */
   .aiload span { transition: opacity .25s; } .aiload span.fade { opacity: 0; }
   @media (max-width: 560px) { .tupc { grid-template-columns: 1fr; } .tulayers svg { width: 96px !important; } }
