@@ -271,6 +271,19 @@ Pro narxi — keyin.
 - «armatura 12 mm narxi» — narx (hisob emas): `hisob.strong` narx so'zida yo'q.
 - Natija: «Тушундим» qatori (nimani tushundi), katta raqam, normalar, nusxa (`h1` signal), 👍/👎.
 
+### 3-bosqich: suhbat konteksti (qilindi, 2026-12-04)
+- `ai/kontekst.py` — AI'siz. Brauzer har savolda `chat` yuboradi; oldingi savollar `ai.Call` da (faqat shu odamniki:
+  `user` yoki mehmon IP xeshi), oxirgi 12 tasi o'qiladi.
+- **Viloyat eslab qolinadi:** suhbatda bir marta aytilgan viloyat keyingi narx savollarida ham (`narx.answer(region_hint=)`),
+  xulosada «Вилоят — суҳбатдан». `Call.answer["asked"]` shunga yoziladi. «Тошкентда» (viloyat deyilmasa) — shahar.
+- **Davomli savol** (`followup`), qisqa (≤7 so'z) va o'z mavzusiz bo'lsa:
+  1. narx → faqat viloyat/yil: «Samarqandda-chi?» → «<oldingi material> Samarqandda»;
+  2. hisob → faqat raqam: «16 mm bo'lsa-chi» → «16 mm — <oldingi hisob savoli>» (yangi raqam oldinda);
+  3. «narxi qancha?» / «rasценkasi» yolg'iz → oldingi mavzu (hisob turi + diametr/marka/qalinlik, narx so'zlari,
+     tushuntirish savoli); rasценka/shablon javobidan mavzu taxmin qilinmaydi;
+  4. tushuntirish → «yana», «-chi», «unda», «а если» → «<oldingi savol> — <yangi>».
+- Javobda «давоми: …» belgisi — nima tushunilgani ko'rinadi. Variant tugmasi savol turini saqlaydi (1-bosqichdan).
+
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
 - Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.

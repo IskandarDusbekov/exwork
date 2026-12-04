@@ -97,6 +97,7 @@ class Result:
     region: str = ""
     region_label: str = ""
     region_asked: bool = False
+    region_from_chat: bool = False  # вилоят саволда эмас — суҳбатда аввал айтилган
     year: int | None = None  # сўровда айтилган йил (нарх базаси учун)
     edition: object = None
     cards: list = field(default_factory=list)
@@ -112,7 +113,7 @@ class Result:
 
     def log(self) -> dict:
         """Панел учун жавоб қисқаси (``ai.Call.answer``)."""
-        return {"source": "narx", "words": self.words, "region": self.region, "total": self.total,
+        return {"source": "narx", "words": self.words, "region": self.region, "asked": self.region_asked, "total": self.total,
                 "cards": [{"name": c.name[:120], "unit": c.unit, "mid": c.mid, "region": c.region} for c in self.cards],
                 "nb": [{"name": r.name[:120], "mid": r.mid} for r in self.nb], "note": self.note}
 
@@ -120,10 +121,13 @@ class Result:
 def _region_and_words(text: str):
     """(вилоят калити, сўровда айтилганми, қидирув сўзлари)."""
     region, _why = guess_region([router.norm(text), (text or "").lower()])
+    tosh = False
+    if not region and re.search(r"(^|\s)тошкент", router.norm(text)):  # «Тошкентда» (вилоят деб айтилмаса) — шаҳар
+        region, tosh = "toshkent_sh", True
     words = []
     for w in router.search_words(text).split():
         n = router.norm(w).strip("?.,!")
-        if n in _PLACE or _PLACE_RX.match(n) or (region and guess_region([n, w.lower()])[0]):
+        if n in _PLACE or _PLACE_RX.match(n) or (region and guess_region([n, w.lower()])[0]) or (tosh and n.startswith("тошкент")):
             continue
         words.append(w)
     return (region or DEFAULT_REGION), bool(region), " ".join(words)
@@ -390,6 +394,8 @@ def _summary(res) -> list:
     if c and res.nb and unit_key(res.nb[0].unit) != unit_key(c.unit):
         out.append(f"Диққат: каталог нархи «{c.unit}» учун, сметалардаги — «{res.nb[0].unit}» учун; "
                    f"бевосита солиштириб бўлмайди.")
+    if res.region_from_chat and out:
+        out.insert(0, f"Вилоят — суҳбатдан: {res.region_label} (бошқаси керак бўлса, номини ёзинг).")
     if res.elsewhere and c:
         out.insert(0, f"{res.region_label}да каталогда топилмади — бошқа вилоятлардан кўрсатяпман.")
     if res.weak:
@@ -400,13 +406,18 @@ def _summary(res) -> list:
     return out
 
 
-def answer(user, text: str) -> Result:
-    """Асосий кириш нуқтаси (пулсиз)."""
+def answer(user, text: str, region_hint: str = "") -> Result:
+    """Асосий кириш нуқтаси (пулсиз). ``region_hint`` — суҳбатда аввал айтилган вилоят (``ai.kontekst``):
+    саволда вилоят бўлмаса — шу ишлатилади ва хулосада «суҳбатдан» деб айтилади."""
     from jobs.views_katalog import public_editions
     region, asked, words = _region_and_words(text)
+    from_chat = False
+    if not asked and region_hint in REGION_LABELS:
+        region, asked, from_chat = region_hint, True, True
     y = _YEAR.search(words)
     res = Result(query=" ".join((text or "").split())[:300], words=words, region=region,
-                 region_label=REGION_LABELS.get(region, region), region_asked=asked, year=int(y.group(1)) if y else None)
+                 region_label=REGION_LABELS.get(region, region), region_asked=asked, year=int(y.group(1)) if y else None,
+                 region_from_chat=from_chat)
     terms = _terms(words)
     if not terms:
         res.note = "Қайси материал нархини билмоқчисиз? Номини ёзинг: масалан, «цемент М400 нархи»."

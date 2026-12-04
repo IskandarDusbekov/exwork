@@ -398,6 +398,13 @@ def rassenka_ai(request):
     chat = chat if re.fullmatch(r"[a-z0-9]{1,16}", chat) else ""
     skill = request.POST.get("skill", "")
     deep = request.POST.get("mode", "") == "deep"  # «Батафсил» тугмаси
+    # суҳбат контексти: вилоят эслаб қолинади; «Самарқандда-чи?», «380 мм бўлса-чи», «нархи қанча?» — олдингиси билан
+    from ai import kontekst
+    ctx = kontekst.load(request.user, _guest(request), chat)
+    if not skill:
+        fu = kontekst.followup(q, ctx)
+        if fu:
+            q, skill, request.ai_followup = fu
     # «Бошқа йўл билан» тугмаси: одам савол турини ўзи танлади
     route = router.Route(skill, skill in router.READY) if skill in SKILLS else router.route(q)
     if skill in ("", "hisob"):  # ҳисоб-китоб: формула билан, AI'сиз; тур топилмаса — арзон AI фақат рақамларни ажратади
@@ -411,7 +418,7 @@ def rassenka_ai(request):
                 return _calc_resp(request, q, chat, calc)
     if route.intent == "narx":  # нарх — каталог ва нарх базасидан, AI'сиз (чеклов ейилмайди)
         from ai import narx
-        nx = narx.answer(request.user, q)
+        nx = narx.answer(request.user, q, region_hint=ctx.region)
         call = _ai_narx_log(request, q, nx, chat)
         found = bool(nx.cards or nx.nb)
         return render(request, "jobs/_rassenka_ai.html", {"nx": nx, "q": q, "call_id": call, "sug": nx.sug,

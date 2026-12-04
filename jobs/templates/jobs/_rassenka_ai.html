@@ -3,6 +3,7 @@
 jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
 <div class="aians" data-q="{{ q }}"{% if tu or tz %} data-skill="savol"{% elif calc %} data-skill="hisob"{% endif %}{% if call_id %} data-call="{{ call_id }}"{% endif %}{% if ai_limit or ai_closed %} data-left="{% filter force_escape %}{% include "jobs/_rassenka_ai_left.html" %}{% endfilter %}"{% endif %}>
   <div class="aiwho"><b>Муҳандис AI</b>
+    {% if request.ai_followup %}<span class="aisrc ctx" title="Олдинги савол давоми деб тушундим">{% icon "undo" %} давоми: {{ request.ai_followup|truncatechars:48 }}</span>{% endif %}
     {% if res.picks %}<span class="aisrc{% if res.source == 'algo' %} algo{% endif %}">{% if res.source == "algo" %}{% icon "check" %} базадан аниқ топилди{% elif res.source == "cache" %}{% icon "sparkles" %} AI танлади · аввалги жавоб{% else %}{% icon "sparkles" %} AI танлади{% endif %}</span>{% endif %}
     {% if tu.blocks or tu.answer %}<span class="aisrc">{% icon "sparkles" %} AI тушунтирди{% if tu.source == "cache" %} · аввалги жавоб{% endif %} · Pro</span>{% endif %}
     {% if tz.answer %}<span class="aisrc">{% icon "sparkles" %} {% if tz.deep %}батафсил{% else %}тезкор жавоб{% endif %}{% if tz.source == "cache" %} · аввалги жавоб{% endif %}</span>{% endif %}

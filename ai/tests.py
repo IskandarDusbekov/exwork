@@ -263,6 +263,17 @@ class NarxTests(TestCase):
         self.assertIn("бирлик ҳар хил", out)
         self.assertIn("бевосита солиштириб бўлмайди", out)
 
+    def test_region_remembered_in_chat(self):
+        self.client.force_login(self.user)
+        url = reverse("rassenka_ai")
+        self.client.post(url, {"q": "плиты 63.12 нархи Самарқандда", "chat": "rg"})
+        nx = self.client.post(url, {"q": "плиты 1ПК 63.12 нархи", "chat": "rg"}).context["nx"]
+        self.assertEqual((nx.region, nx.region_from_chat), ("samarqand", True))
+        nx = self.client.post(url, {"q": "Тошкентда-чи?", "chat": "rg"}).context["nx"]
+        self.assertEqual((nx.region, nx.region_from_chat, nx.words), ("toshkent_sh", False, "плиты 1ПК 63.12"))
+        nx = self.client.post(url, {"q": "плиты 1ПК 63.12 нархи", "chat": "yangi"}).context["nx"]
+        self.assertFalse(nx.region_from_chat)
+
     def test_not_found(self):
         self.client.force_login(self.user)
         r = self.client.post(reverse("rassenka_ai"), {"q": "олтин қошиқ нархи", "chat": "p2"})
@@ -797,3 +808,65 @@ class HisobViewTests(Base):
         self.assertContains(r, "1,92")
         self.assertContains(r, "рақамлар AI")
         self.assertEqual(Call.objects.get(task="hisob").intent, "hisob")
+
+
+
+class KontekstTests(TestCase):
+    """Суҳбат давоми: қисқа савол ўз мавзусиз — олдингиси билан; мустақил савол — тегилмайди."""
+
+    def ctx(self, q, answer, intent=""):
+        from ai import kontekst
+        return kontekst.Ctx(calls=[{"q": q, "intent": intent, "answer": answer}])
+
+    def test_followups(self):
+        from ai import kontekst
+        brick = self.ctx("10x3 metr 380 mm g'isht devor", {"source": "hisob", "kind": "brick",
+                                                          "inputs": [["Девор юзаси", "30 м²"], ["Қалинлик", "380 мм"]]})
+        self.assertEqual(kontekst.followup("250 мм бўлса-чи", brick),
+                         ("250 мм бўлса-чи — 10x3 metr 380 mm g'isht devor", "hisob", "10x3 metr 380 mm g'isht devor"))
+        self.assertEqual(kontekst.followup("narxi qancha?", brick)[:2], ("ғишт нархи", "narx"))
+        self.assertEqual(kontekst.followup("расценкаси қайси", brick)[:2], ("ғишт терим 380 мм расценкаси", "rassenka"))
+        self.assertIsNone(kontekst.followup("бетон 6x0.4x0.5 неча куб", brick))  # ўз мавзуси бор
+        rebar = self.ctx("12 armatura 500 metr", {"source": "hisob", "kind": "rebar", "inputs": [["Диаметр", "Ø12 мм · 0,888 кг/м"]]})
+        self.assertEqual(kontekst.followup("нархи", rebar)[0], "арматура 12 мм нархи")
+        price = self.ctx("цемент М400 нархи", {"source": "narx", "words": "цемент М400", "region": "toshkent_sh", "asked": False})
+        self.assertEqual(kontekst.followup("Samarqandda-chi?", price), ("цемент М400 Samarqandda", "narx", "цемент М400"))
+        self.assertEqual(kontekst.followup("2025 йилда-чи", price)[1], "narx")
+        self.assertIsNone(kontekst.followup("ғишт нархи Самарқандда", price))
+        tez = self.ctx("гидроизоляция нима учун керак", {"source": "tezkor"})
+        self.assertEqual(kontekst.followup("ертўла учун-чи?", tez)[:2], ("гидроизоляция нима учун керак — ертўла учун-чи?", "savol"))
+        self.assertIsNone(kontekst.followup("котлован қазиш тартиби", tez))
+        self.assertIsNone(kontekst.followup("нархи", kontekst.Ctx()))
+
+
+@override_settings(**{**AI_ON, "AI_QUICK": "members"})
+class KontekstViewTests(Base):
+    def test_calc_followup_and_price_of_topic(self):
+        self.client.force_login(self.user)
+        url = reverse("rassenka_ai")
+        with mock.patch.object(provider, "complete", side_effect=AssertionError("пул кетмасин")):
+            self.client.post(url, {"q": "10x3 metr 380 mm g'isht devorga nechta g'isht", "chat": "k1"})
+            r = self.client.post(url, {"q": "250 мм бўлса-чи", "chat": "k1"})
+            self.assertContains(r, "2 955")
+            self.assertContains(r, "давоми:")
+            r = self.client.post(url, {"q": "нархи қанча?", "chat": "k1"})
+            self.assertEqual(Call.objects.filter(chat="k1").order_by("-pk").first().query, "ғишт нархи")
+        with mock.patch.object(provider, "complete", return_value=reply({})):
+            r = self.client.post(url, {"q": "250 мм бўлса-чи", "chat": "boshqa"})  # бошқа суҳбат — давоми йўқ
+        self.assertNotContains(r, "давоми:")
+
+    def test_other_user_chat_is_not_used(self):
+        other = User.objects.create_user("o@test.uz", "Kuchli-parol-2026", first_name="O", last_name="T")
+        Call.objects.create(user=other, task="hisob", chat="k2", query="10x3 metr 380 mm g'isht devor",
+                            answer={"source": "hisob", "kind": "brick"})
+        from ai import kontekst
+        self.assertEqual(kontekst.load(self.user, "", "k2").calls, [])
+        self.assertEqual(len(kontekst.load(other, "", "k2").calls), 1)
+
+    def test_savol_followup_sends_previous_question(self):
+        self.client.force_login(self.user)
+        url = reverse("rassenka_ai")
+        with mock.patch.object(provider, "complete", return_value=reply(QUICK)) as m:
+            self.client.post(url, {"q": "гидроизоляция нима учун керак", "chat": "k3"})
+            self.client.post(url, {"q": "ертўла учун-чи?", "chat": "k3"})
+            self.assertIn("гидроизоляция нима учун керак — ертўла учун-чи?", m.call_args.args[1])
