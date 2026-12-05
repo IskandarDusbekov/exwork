@@ -1,0 +1,67 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Битта шаблон (/shablonlar/<slug>/) — «watch» кўриниши: чапда ҳужжатнинг ўзи (ҳаммага), остида номи ва тавсифи;
+ўнгда юклаб олиш (кириш қоидаси бўйича), восита ва ўхшаш шаблонлар. jobs/views_shablon.py. {% endcomment %}
+{% block seo %}{% url 'shablon_detail' sh.slug as here %}{% seo_head title=sh.title|add:" — "|add:_("шаблон")|truncatechars:90 canonical=here description=description og_type="article" %}{% endblock %}
+{% block css %}
+{% include "jobs/_xs_css.html" %}
+{% include "jobs/_shablon_css.html" %}
+{% endblock %}
+{% block content %}
+<div class="sh-page"><div class="wrap">
+{% if blocked %}
+  <div class="w-lay"><div class="kwarn">Жуда кўп сўров бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг.</div></div>
+{% else %}
+<div class="w-lay">
+  <div class="min-w-0">
+    <nav class="crumbs" aria-label="Йўл"><a href="{% url 'shablon_list' %}">Шаблонлар</a>{% if sh.category %} › <a href="{% url 'shablon_list' %}?cat={{ sh.category.slug }}">{{ sh.category.name }}</a>{% endif %}</nav>
+    <div class="w-stage w-mt k-{{ preview_file.ext|default:'none' }}">
+      {% if preview.kind == "xlsx" %}<div class="w-sheet xs-wrap">{{ preview.html|safe }}</div>
+      {% elif preview.kind == "docx" and preview.html %}<div class="w-docx">{{ preview.html|safe }}</div>
+      {% elif preview.kind == "docx" %}<div class="w-doc">{% for p in preview.paras %}<p>{{ p }}</p>{% endfor %}</div>
+      {% else %}<div class="w-noprev"><span class="big">{% if files %}{{ files.0.ext|upper }}{% else %}—{% endif %}</span><span>Бу файл турининг кўриниши йўқ — юклаб олиб очинг.</span></div>{% endif %}
+    </div>
+    {% if preview.kind == "docx" and preview.html %}<p class="w-cap">{{ preview_file.name }} — Word файлининг кўриниши</p>
+    {% elif preview.kind == "docx" %}<p class="w-cap">{{ preview_file.name }} — ҳужжат матни. Жадвал ва безаклари юклаб олинган файлда.</p>
+    {% elif preview.kind == "xlsx" %}<p class="w-cap">{{ preview_file.name }}{% if preview.truncated %} — бошидаги қисми{% endif %}</p>{% endif %}
+
+    <h1 class="w-title">{{ sh.title }}</h1>
+    <div class="w-row">
+      <div class="w-tags">{% for a in aud_labels %}<span class="chip">{{ a }}</span>{% endfor %}</div>
+      <span class="crumbs">{{ sh.views|som }} марта кўрилди · {{ sh.downloads|som }} марта юкланди · {{ sh.updated|date:"d.m.Y" }}</span>
+    </div>
+    {% if sh.description %}<div class="w-desc"><b>Тавсиф</b>{{ sh.description }}</div>{% endif %}
+    <p class="sh-note">Шаблон намуна сифатида берилади. Ишлатишдан олдин амалдаги ШНК ва буюртмачи талаблари билан солиштиринг.</p>
+  </div>
+
+  <aside class="w-side">
+    {% if files %}
+    <section class="w-dl">
+      <h2>Юклаб олиш</h2>
+      {% for f in files %}
+        {% if can %}<a class="w-file" href="{% url 'shablon_file' sh.slug f.pk %}" rel="nofollow"><span class="ic k-{{ f.ext }}">{{ f.ext|upper }}</span><span class="nm">{{ f.name }}<small>{{ f.kind_label }} · {{ f.size|filesizeformat }}{% if f.version > 1 %} · {{ f.version }}-версия{% endif %}</small></span><span class="go">{% icon "download" %}</span></a>
+        {% else %}<div class="w-file"><span class="ic k-{{ f.ext }}">{{ f.ext|upper }}</span><span class="nm">{{ f.name }}<small>{{ f.kind_label }} · {{ f.size|filesizeformat }}</small></span><span class="go lk">{% icon "lock" %}</span></div>{% endif %}
+      {% endfor %}
+      {% if not can %}<div class="w-lock"><p>Файлни юклаб олиш учун бепул рўйхатдан ўтинг — кейин шу саҳифага қайтасиз.</p>
+        <div class="acts"><a class="btn btn-p" href="{{ register_url }}" rel="nofollow">Бепул рўйхатдан ўтиш</a><a class="btn btn-o" href="{{ login_url }}" rel="nofollow">Кириш</a></div></div>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if sh.bridge == "texnazor" %}
+    <section class="w-tool"><b>Ф-2 ва Ф-3 ни қўлда ёзманг</b><p>Техназор офёртадан бажарилган ишлар далолатномасини ўзи тузади.</p>
+      <a class="btn" href="{% if user.is_authenticated %}{% url 'texnazor:index' %}{% else %}{% url 'landing' %}{% endif %}">Техназор {% icon "arrow-right" %}</a></section>
+    {% elif sh.bridge == "narxlash" %}
+    <section class="w-tool"><b>Смета қўлда нархланмайди</b><p>Локал сметани юкланг — ресурслар бир неча дақиқада нархланади.</p>
+      <a class="btn" href="{% if user.is_authenticated %}{% url 'index' %}{% else %}{% url 'landing' %}{% endif %}">Нархлаш {% icon "arrow-right" %}</a></section>
+    {% endif %}
+
+    {% if related %}
+    <section class="w-rel"><h2>Ўхшаш шаблонлар</h2>
+      {% for s in related %}<a class="item" href="{% url 'shablon_detail' s.slug %}">{% include "jobs/_shablon_cover.html" %}<div><h3>{{ s.title }}</h3><small>{% if s.category %}{{ s.category.name }}{% endif %}{% if s.downloads %} · {{ s.downloads|som }} марта юкланди{% endif %}</small></div></a>{% endfor %}
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+</div></div>
+{% endblock %}

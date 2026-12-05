@@ -90,6 +90,33 @@ class BulkPriceTests(TestCase):
         job.refresh_from_db()
         self.assertFalse(any(str(x) in job.prices for x in first["rows"]))
 
+    def _mark(self, action, rows):
+        return self.client.post(self.url, json.dumps({"action": action, "rows": rows}), content_type="application/json")
+
+    def test_mark_red_or_yellow_in_all_files_and_undo(self):
+        """Нарх ўрнига белги: қизил (сўз олинади, катак қизил) ёки сариқ — ҳамма сметада бирданига, қайтариш билан."""
+        g = self._groups()[0]
+        rows = {f["job"]: f["rows"] for f in g["files"]}
+        n = sum(len(v) for v in rows.values())
+        self.assertEqual(self._mark("mark", rows).json(), {"ok": True, "rows": n, "files": 2, "skipped": 0})
+        for j in self.jobs:
+            j.refresh_from_db()
+            self.assertTrue(set(rows[str(j.pk)]) <= set(j.marked))
+            self.assertFalse(set(rows[str(j.pk)]) & set(j.cleared or []))
+            got = {r["row"]: r for r in j.result["rows"]}
+            self.assertTrue(all(got[x].get("marked") for x in rows[str(j.pk)]))
+        self.assertNotIn(g["name"], {gg["name"] for gg in self._groups()})  # белгиланган — нархсизлар рўйхатида йўқ
+        self.assertEqual(self._mark("clear", rows).json()["skipped"], n)  # аввал белгиланган — тегилмайди
+
+        self.assertEqual(self._mark("restore", rows).json()["rows"], n)
+        self.assertIn(g["name"], {gg["name"] for gg in self._groups()})
+        self.assertEqual(self._mark("clear", rows).json()["rows"], n)
+        for j in self.jobs:
+            j.refresh_from_db()
+            self.assertTrue(set(rows[str(j.pk)]) <= set(j.cleared))
+            self.assertFalse(set(rows[str(j.pk)]) & set(j.marked or []))
+        self.assertEqual(self._mark("mark", {}).status_code, 400)
+
     def test_recalc_writes_price(self):
         g = self._groups()[0]
         items = [{"price": "1000", "rows": {f["job"]: f["rows"] for f in g["files"]}}]
@@ -182,3 +209,29 @@ class BulkPriceTests(TestCase):
         item = next(it for it in d.context["items"] if it["name"] == "Объект")
         self.assertEqual(item["state"], "working")
         self.assertEqual(item["stop_url"], "")  # қайта ҳисобни тўхтатиш тугмаси йўқ
+
+    def test_locked_smeta_hides_suggestions_after_preview(self):
+        """Пулли режим: очилмаган сметада очиқ қисмдан (бошидаги 25%) кейинги қаторларга таклиф нархи берилмайди."""
+        from django.core.cache import cache
+
+        from billing import lock
+        from billing.models import Tariff
+        job = self.jobs[0]
+        res = dict(job.result)
+        res["rows"] = [dict(r, near={"name": "СУРРОГАТ", "unit": r.get("unit"), "price": 777777, "score": 90})
+                       if r.get("name") else r for r in job.result["rows"]]
+        job.result = res
+        job.save()
+
+        def near_rows():
+            return {int(r) for g in self._groups() for f in g["files"] if f["job"] == str(job.id) for r in f["near"]}
+        with override_settings(BILLING_ON=True):
+            cache.clear()
+            Tariff.objects.create(name="Бепул", price=0, rows=100000, objects_limit=1)
+            last = lock.cut(job.result)[0]
+            with override_settings(BILLING_ON=False):
+                cache.clear()
+                self.assertTrue(any(r > last for r in near_rows()))  # режим ўчиқ — ҳаммаси бор
+            cache.clear()
+            self.assertTrue(lock.locked(self.user, job))
+            self.assertFalse(any(r > last for r in near_rows()))  # очилмаган — очиқ қисмдан кейин йўқ

@@ -1,0 +1,67 @@
+{% load narx %}{% comment %} /rastsenka/ натижалари: ён фильтр (тўплам — иш тури), расценка қаторлари. Тўлиқ саҳифада ва жонли
+қидирувда (?part=1) бир хил — jobs/views_rassenka.py. {% endcomment %}
+{% if blocked %}
+  <div class="kwarn">Жуда кўп қидирув бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг.</div>
+{% else %}
+<div class="klay">
+  <details class="kside" open>
+    <summary>{% icon "sliders" %} Иш тури <span>{% if book %}{{ book }}{% if book_label %} · {{ book_label }}{% endif %}{% else %}ҳаммаси{% endif %}</span></summary>
+    <section>
+      <h3>Тўплам <small>{{ books|length }} та</small></h3>
+      <a href="{{ book_all_url }}" class="kopt {% if not book %}on{% endif %}"><span class="box"></span><span class="lbl">Ҳаммаси</span><span class="pill">{{ all_n|som }}</span></a>
+      {% for o in books %}<a href="{{ o.url }}" class="kopt {% if book == o.k %}on{% endif %}"{% if o.label %} title="{{ o.label }}"{% endif %}><span class="box"></span><span class="lbl">{{ o.k }}{% if o.label %} <em>{{ o.label }}</em>{% endif %}</span><span class="pill">{{ o.n|som }}</span></a>
+      {% empty %}<p class="knote">Шу қидирувда расценка йўқ.</p>{% endfor %}
+    </section>
+    <section>
+      <h3>Шифр</h3>
+      <p class="knote">«Е» — қурилиш ишлари, «Ц» — ускуна монтажи. Биринчи рақамлар — тўплам: Е1101-… → Е11.</p>
+    </section>
+  </details>
+
+  <div class="kmain">
+    <div class="kbar">
+      <div class="kbar-t">
+        <b>{% if searched %}«{{ q }}»{% elif book %}{{ book }}{% if book_label %} · {{ book_label }}{% endif %}{% else %}Кўп ишлатиладиган расценкалар{% endif %}</b>
+        <span>иш таркиби: меҳнат, машиналар, материаллар · 1 бирликка норма</span>
+      </div>
+      <div class="kbar-r">
+        <span class="knote">{{ total|som }} та расценка{% if total > items|length %}, {{ items|length }} таси{% endif %}</span>
+        {% if searched or book %}<a class="kclr" href="{{ clear_url }}">тозалаш</a>{% endif %}
+      </div>
+    </div>
+
+    <details class="khow">
+      <summary>Расценка нима ва бу ерда нима бор?</summary>
+      <ul>
+        <li><b>Расценка (норма):</b> бир иш турининг <b>1 бирлигига</b> қанча меҳнат (киши-соат), машина (маш-час) ва материал кетиши. Пул эмас — миқдор; нарх кейин жорий нархларга кўпайтириб ҳисобланади.</li>
+        <li><b>Манба:</b> нархланган сметалар. Кимнинг сметаси экани кўрсатилмайди — фақат нечта сметада учрагани.</li>
+        <li><b>Ишонч:</b> {% if cfg.site_mode == "trust" %}сайтда камида {{ trust }} та ҳар хил манбада (смета­чи ёки файл) учраган расценкалар{% elif cfg.site_mode == "top" %}сайтда энг кўп ишлатиладиган {{ cfg.top_n|som }} таси{% elif cfg.site_mode == "all" %}сайтда ҳаммаси очиқ{% else %}расценкалар фақат кирганларга{% endif %}{% if user.is_authenticated %}; сиз кирганингиз учун ҳаммаси («текширилмаган» белгиси билан){% endif %}.</li>
+        <li><b>Норма фарқ қилса:</b> энг кўп сметада учраган қиймат асосий, қолганлари «бошқача» деб сони билан (кўпинча коэффициент, масалан ×1,2).</li>
+      </ul>
+    </details>
+
+    {% if items %}
+    <div class="rlw"><table class="rlist">
+      <thead><tr><th class="sh">Шифр</th><th>Иш номи</th><th class="un">Бирлиги</th><th class="nn" title="Нечта сметада учраган">Сметаларда</th><th class="go"><span class="sr-only">Таркиби</span></th></tr></thead>
+      <tbody>
+      {% for r in items %}
+        <tr>
+          <td class="sh"><a class="rsh" href="{% url 'rassenka_rate' r.shifr %}">{{ r.shifr }}</a><button type="button" class="cp" data-copy="{{ r.shifr }}" title="Шифрни нусхалаш" aria-label="Шифрни нусхалаш">{% icon "copy" %}</button></td>
+          <td class="nm"><a class="rnm" href="{% url 'rassenka_rate' r.shifr %}">{{ r.name }}</a>
+            <span class="rtg"><span class="m">{{ r.unit }} · </span>{{ r.book }}{% if not r.is_open %} · <em class="w">текширилмаган</em>{% endif %}{% if r.n_variants %} · <em title="Шунча ресурснинг нормаси сметаларда фарқ қилади">{{ r.n_variants }} та норма фарқли</em>{% endif %}<span class="m"> · {{ r.n_smeta|som }} та сметада</span></span></td>
+          <td class="un">{{ r.unit }}</td>
+          <td class="nn"><b>{{ r.n_smeta|som }}</b></td>
+          <td class="go"><a class="kfb" href="{% url 'rassenka_rate' r.shifr %}">Таркиби {% icon "arrow-right" %}</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    <div class="kempty"><h2>Топилмади</h2><p class="knote">Қисқароқ ёзиб кўринг (масалан, «стяжка цементная 20 мм» ўрнига «стяжк»), шифрнинг бошини ёзинг («Е1101») ёки чапдан «Ҳаммаси»ни танланг.{% if not user.is_authenticated %} Баъзи расценкалар ҳали битта смета­чида учраган — улар <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">киргандан</a> кейин кўринади.{% endif %}</p></div>
+    {% endif %}
+    {% if total > items|length %}
+    <div class="kmore">Биринчи {{ items|length }} таси кўрсатилди ({{ total|som }} тадан). Иш номини аниқроқ ёзинг ёки тўпламни танланг.</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}

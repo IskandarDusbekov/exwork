@@ -1,0 +1,60 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Сайтда — Завод нархлари каталоги{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_katalog_tabs.html" %}
+{# Сайтдаги очиқ каталог (/katalog/) статистикаси: panel/views_katalog.katalog_site, katalog/sitestats.report #}
+{% include "panel/_ks_css.html" %}
+
+<div class="ks-bar">
+  <div role="group" aria-label="Давр" style="display:flex;gap:6px">{% for d, t in day_opts %}<a href="?d={{ d }}" class="ks-chip {% if d == r.days %}on{% endif %}">{{ t }}</a>{% endfor %}</div>
+  <span>{{ r.since|date:"d.m.Y" }} — {{ r.today|date:"d.m.Y" }} · <a href="{% url 'katalog_public' %}" target="_blank" rel="noopener" style="color:#1d5fae">сайтдаги саҳифа ↗</a></span>
+</div>
+
+<div class="ks-kpis">
+  <div class="ks-card"><div class="ks-k">Одамлар</div><div class="ks-v">{{ r.tot.visitors|som }}</div><div class="ks-s">ҳар кун алоҳида санаган, ботсиз</div></div>
+  <div class="ks-card"><div class="ks-k">Саҳифа очилди</div><div class="ks-v">{{ r.tot.views|som }}</div><div class="ks-s">шу жумладан қайта очишлар</div></div>
+  <div class="ks-card"><div class="ks-k">Қидирувлар</div><div class="ks-v">{{ r.tot.searches|som }}</div><div class="ks-s">{% if r.per_visitor is not None %}бир одамга {{ r.per_visitor }}{% else %}—{% endif %}{% if r.empty_pct is not None %} · {{ r.empty_pct }}% топилмади{% endif %}</div></div>
+  <div class="ks-card"><div class="ks-k">Саҳифада ўртача</div><div class="ks-v">{% if r.avg_dwell is not None %}{% if r.avg_dwell >= 60 %}{% widthratio r.avg_dwell 60 1 %} дақ{% else %}{{ r.avg_dwell }} с{% endif %}{% else %}—{% endif %}</div><div class="ks-s">кўриниб турган вақт</div></div>
+  <div class="ks-card"><div class="ks-k">Нусхалади / «Заводлар»</div><div class="ks-v">{{ r.tot.copies|som }} <span style="font-size:1rem;color:rgb(148 163 184)">/ {{ r.tot.expands|som }}</span></div><div class="ks-s">нарх ёки номни олиб кетди</div></div>
+</div>
+
+<section class="ks-card" style="margin-bottom:16px">
+  <h2>Кунлар бўйича <small>устунга олиб боринг — сон чиқади</small></h2>
+  <div class="ks-leg"><span>саҳифа очилди</span><span class="v">одамлар</span></div>
+  <div class="ks-chart">
+    {% for s in r.series %}<div class="ks-col" title="{{ s.day|date:'d.m' }}: {{ s.visitors }} одам, {{ s.views }} очилди, {{ s.searches }} қидирув"><i style="height:{{ s.h }}%"></i><b style="height:{{ s.hv }}%"></b></div>{% endfor %}
+  </div>
+  <div class="ks-axis"><span>{{ r.since|date:"d.m" }}</span><span>{{ r.today|date:"d.m" }}</span></div>
+</section>
+
+<div class="ks-grid">
+  <section class="ks-card">
+    <h2>Энг кўп қидирилган 10 та</h2>
+    {% if r.top %}<table class="ks-t">{% for t in r.top %}<tr><td class="n">{{ forloop.counter }}</td><td><div class="ks-w" style="--w:{{ t.w }}%"><span>{{ t.text }}</span></div></td><td class="c">{{ t.n|som }}</td>{% if t.empty %}<td class="e" title="Шунчаси ҳеч нарса топмади">{{ t.empty }} топилмади</td>{% else %}<td class="e"></td>{% endif %}</tr>{% endfor %}</table>
+    {% else %}<p class="ks-empty">Ҳали қидирув йўқ</p>{% endif %}
+  </section>
+  <section class="ks-card">
+    <h2>Қидирди, лекин топмади <small>каталогга нима етишмайди ёки қандай ёзишади</small></h2>
+    {% if r.missed %}<table class="ks-t">{% for t in r.missed %}<tr><td class="n">{{ forloop.counter }}</td><td>{{ t.text }}</td><td class="c">{{ t.empty|som }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="ks-empty">Топилмаган қидирув йўқ</p>{% endif %}
+  </section>
+</div>
+
+<div class="ks-grid">
+  <section class="ks-card">
+    <h2>Қаердан келди</h2>
+    {% for x in r.src %}<div class="ks-row"><span>{{ x.label }}</span><div class="tr"><div style="width:{{ x.pct }}%"></div></div><span class="x">{{ x.n|som }} · {{ x.pct }}%</span></div>{% empty %}<p class="ks-empty">Маълумот йўқ</p>{% endfor %}
+    <p class="ks-note" style="margin-top:8px">Telegram'га ташланган ҳаволанинг охирига <b>?from=tg</b> қўшинг — шунда аниқ санайди (баъзи иловалар қаердан келганини айтмайди).</p>
+  </section>
+  <section class="ks-card">
+    <h2>Саҳифада қанча қолди</h2>
+    {% for x in r.dwell %}<div class="ks-row"><span>{{ x.label }}</span><div class="tr"><div style="width:{{ x.pct }}%"></div></div><span class="x">{{ x.n|som }} · {{ x.pct }}%</span></div>{% endfor %}
+    <h2 style="margin-top:16px">Қайси вилоят танланди</h2>
+    {% for x in r.region %}<div class="ks-row"><span>{{ x.label }}</span><div class="tr"><div style="width:{{ x.pct }}%"></div></div><span class="x">{{ x.n|som }} · {{ x.pct }}%</span></div>{% empty %}<p class="ks-empty">Маълумот йўқ</p>{% endfor %}
+  </section>
+</div>
+
+<p class="ks-note">Қандай саналади: ҳар кириш базага алоҳида ёзилмайди — сонлар хотирада йиғилиб, дақиқада бир марта кунлик жамланмага қўшилади. IP сақланмайди. Ботлар ва панел ходимлари ҳисобга кирмайди. Жонли қидирувда одам ёзишни тугатиб натижага қараб қолгандагина саналади («арм», «армату», «арматура» — бир марта). Вақт — саҳифа кўриниб турган вақт (бошқа вкладкага ўтса тўхтайди), 30 дақиқадан ортиғи ҳисобга олинмайди.</p>
+{% endblock %}

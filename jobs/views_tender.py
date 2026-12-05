@@ -4,6 +4,8 @@ from django.http import Http404
 from django.shortcuts import render
 from django.urls import reverse
 
+from billing import gate, lock
+
 from . import tender
 from .models import Batch, Job, Project
 from .ofyorta import priced_jobs
@@ -20,8 +22,13 @@ def _allowed(request):
 
 def _page(request, jobs, title, crumbs, back):
     on = _allowed(request)
-    report = tender.analyse(jobs)
     back = reverse(back[0], args=[back[1]])
+    # таҳлил — «фойда борми?» жавобининг ўзи: очилмаган смета бўлса, аввал очилади (юклаб олиш билан бир хил тўлов)
+    if lock.any_locked(request.user, jobs):
+        stop = gate.check(request, gate.job_items(jobs), back, action="tender")
+        if stop:
+            return stop
+    report = tender.analyse(jobs)
     if crumbs and not crumbs[-1]["url"]:
         crumbs[-1]["url"] = back
     return render(request, "jobs/tender.html", {

@@ -1,0 +1,30 @@
+{% extends "accounts/_auth.html" %}
+{% block title %}Telegram орқали рўйхатдан ўтиш — mhisobot{% endblock %}
+{% block content %}
+<p class="auth-k">Янги ҳисоб · Telegram</p>
+<h1>Рўйхатдан ўтиш</h1>
+<p class="auth-sub">Telegram тасдиқланди{% if tg.username %} (@{{ tg.username }}){% endif %}. Исм ва фамилияни текширинг — ҳисоб очилади ва сиз кирасиз. Пароль керак эмас: кейин ҳам Telegram орқали кирасиз.</p>
+{% if error %}<div class="msg msg-err" role="alert">{{ error }}</div>{% endif %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="row2">
+    <div class="f"><label class="f-l" for="id_first_name">Исм</label>
+      <input class="fld" type="text" name="first_name" id="id_first_name" value="{{ first }}" maxlength="150" required autocomplete="given-name"></div>
+    <div class="f"><label class="f-l" for="id_last_name">Фамилия</label>
+      <input class="fld" type="text" name="last_name" id="id_last_name" value="{{ last }}" maxlength="150" required autocomplete="family-name"></div>
+  </div>
+  {% if terms.mode == "checkbox" %}
+  <label class="agree-l"><input type="checkbox" name="agree" value="1" required>
+    <span><a href="{% url 'terms' %}" target="_blank" rel="noopener">Фойдаланиш шартлари</a> ва <a href="{% url 'privacy' %}" target="_blank" rel="noopener">махфийлик сиёсати</a> билан танишдим, уларга розиман</span></label>
+  {% endif %}
+  <button type="submit" class="btn btn-p">Ҳисоб очиш ва кириш</button>
+  {% if terms.mode == "note" %}<p class="agree-note">«Ҳисоб очиш» тугмасини босиб, сиз <a href="{% url 'terms' %}" target="_blank" rel="noopener">фойдаланиш шартлари</a> ва <a href="{% url 'privacy' %}" target="_blank" rel="noopener">махфийлик сиёсати</a>га рози бўласиз.</p>{% endif %}
+</form>
+<style>
+  .agree-l { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); cursor: pointer; }
+  .agree-l input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--acc); }
+  .agree-l a, .agree-note a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .agree-note { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--mute); text-align: center; }
+</style>
+<p class="auth-alt">Почта ва пароль билан ҳисобингиз борми? <a href="{% url 'login' %}">Кириш</a> — кейин созламаларда Telegram'ни боғлайсиз.</p>
+{% endblock %}

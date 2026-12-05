@@ -81,6 +81,12 @@ def run(batch_id, worker: str):
         if error:
             done["step"] = ""
         Batch.objects.filter(pk=batch_id, worker=worker).update(**done)
+    if not error and batch.project_id is None:  # папка қисми — папка тугаганда битта хабар (folders.settle)
+        from django.urls import reverse
+
+        from tgbot.services import notify_safe
+        notify_safe(batch.owner_id, f"✅ «{batch.name}» нархланди. Натижани кўриб, Excel'ни юклаб олинг.",  # i18n: ok — бот
+                    url=reverse("batch", args=[batch.id]), button="Натижани очиш")  # i18n: ok
 
 
 def worker_mode() -> bool:

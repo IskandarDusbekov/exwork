@@ -1,0 +1,38 @@
+{% load narx %}{% comment %} Муҳандис AI — тезкор жавоб (ai/tezkor.py → Result, арзон модель): тепада 1–3 гап, керак бўлса бандлар;
+«Батафсил» тугмаси (Pro — чизмали ai.tushuntir, бошқаларга — матнли батафсил; иккаласи ҳам кунлик чекловдан).
+deep — матнли батафсил: бўлимлар ва битта маслаҳат. Кейинги савол таклифлари — _ai_sug.html (sug = tz.followups). {% endcomment %}
+{% if tz.error %}<div class="aiw">{{ tz.error }}</div>
+  {% if ai_guest and not ai_left %}<div class="aicta"><a class="btn btn-p" href="{% url 'register' %}">Рўйхатдан ўтиш</a><a class="btn" href="{% url 'login' %}?next={% url 'rassenka_ai_page' %}">Кириш</a></div>{% endif %}
+{% else %}
+<div class="tu tz">
+  <div class="tulead">
+    {% if tz.deep and tz.title %}<h3 class="tuh">{{ tz.title }}</h3>{% endif %}
+    <p class="tua">{{ tz.answer }}</p>
+    {% if tz.points %}<ul class="tzp">{% for p in tz.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+  {% for s in tz.sections %}
+  <section class="tub">{% if s.t %}<h4>{{ s.t }}</h4>{% endif %}<ul class="tzp">{% for it in s.items %}<li>{{ it }}</li>{% endfor %}</ul></section>
+  {% endfor %}
+  {% if tz.tip %}<section class="tub tu-tip"><p>{% icon "help" %}<span>{{ tz.tip }}</span></p></section>{% endif %}
+  {% if tz.ask %}
+  <div class="aiask">
+    <div class="aiask-h">{% icon "help" %}<div><small>Аниқлаштирайлик</small><b>{{ tz.ask }}</b></div></div>
+    {% if tz.options %}<div class="aiopts">{% for o in tz.options %}<button type="button" data-opt="{{ o }}">{{ o }}</button>{% endfor %}</div>{% endif %}
+  </div>
+  {% endif %}
+  <div class="tzact">
+    {% if not tz.deep %}<button type="button" class="tzdeep" data-deep="{{ q }}">{% icon "sparkles" %} Батафсил{% if pro %} · чизма билан{% endif %}</button>{% endif %}
+    <div class="aifb" data-fb="t1"><span>Фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат!</em></div>
+  </div>
+  {% if tz.sources %}
+  <div class="tusrc">{% icon "book" %}<div><small>Манба — билим китоби</small>{% for x in tz.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}</p>{% endfor %}</div></div>
+  {% for x in kb_more %}
+  <details class="kbmore"><summary>{% icon "book" %} Китобдаги матн: {{ x.b.title }}</summary>
+    <div class="kbbody">{{ x.html }}</div>
+    <p class="kbsrc">{% if x.b.source %}<span>{% icon "check-circle" %} Манба: {{ x.b.source }}</span>{% endif %}{% if x.b.author %}<span>{% icon "user" %} {{ x.b.author }}</span>{% endif %}</p>
+  </details>
+  {% endfor %}
+  {% endif %}
+  <p class="aidisc">{% if tz.sources %}Жавоб билим китобига асосланган.{% else %}AI'нинг умумий билимидан.{% endif %} Ишда амалдаги ШНК ва лойиҳа талаблари устун.</p>
+</div>
+{% endif %}

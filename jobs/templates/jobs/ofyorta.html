@@ -1,4 +1,5 @@
 {% extends "jobs/base.html" %}
+{% load billing_tags %}
 {% load narx %}
 {% block title %}Офёрта — {{ project.name }} — mhisobot{% endblock %}
 {% block content %}
@@ -26,7 +27,11 @@
   .of-name { font-weight: 600; font-size: .875rem; color: rgb(var(--ink-900)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .of-sub { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12px; color: rgb(var(--ink-500)); min-width: 0; }
   .of-sum { margin-left: auto; font-variant-numeric: tabular-nums; color: rgb(var(--ink-700)); white-space: nowrap; }
-  .of-warn { color: rgb(var(--bad-700)); white-space: nowrap; }
+  .of-warn { color: rgb(var(--warn-800)); background: rgb(var(--warn-100)); border-radius: 4px; padding: 0 6px; white-space: nowrap; font-weight: 500; }
+  a.of-warn:hover { background: rgb(var(--warn-200)); }
+  @media (min-width: 640px) { .of-foot { padding-right: 9.5rem; } }  /* o'ngdagi «Ёрдам» tugmasi asosiy tugmani yopmasin */
+  .of-info summary { list-style: none; cursor: var(--cur-hand, pointer); }
+  .of-info summary::-webkit-details-marker { display: none; }
   .of-open { color: rgb(var(--ink-400)); } .of-open:hover { color: rgb(var(--ink-900)); }
   .of-move { display: flex; flex-shrink: 0; }
   .of-move button { padding: 3px; color: rgb(var(--ink-500)); border-radius: 4px; }
@@ -55,7 +60,11 @@
     <div class="min-w-0 flex-1 basis-72">
       <div class="flex items-center gap-2 text-xs text-slate-500">{% icon "sheet" "h-3.5 w-3.5" %} Офёрта тузиш</div>
       <h1 class="mt-0.5 break-words text-xl font-semibold text-slate-900">{{ project.name }}</h1>
-      <p class="mt-1 text-sm text-slate-600">Нархланган сметалар шу тартибда битта варақда йиғилади: сметалар орасида <b class="rounded bg-yellow-200 px-1">бўш сариқ қатор</b>, остида сметанинг ўз сарлавҳаси, охирида ўз сводкаси, энг охирида — умумий сводка.</p>
+      <details class="of-info mt-1 text-sm text-slate-600">
+        <summary class="inline-flex items-center gap-1.5">Нархланган сметалар шу тартибда битта Excel варағига йиғилади.
+          <span class="grid h-5 w-5 place-items-center rounded-full border border-slate-300 text-[11px] font-bold text-slate-500" title="Батафсил">i</span></summary>
+        <p class="mt-1.5 max-w-3xl rounded-lg bg-slate-50 px-3 py-2 text-[13px]">Сметалар орасида <b class="rounded bg-yellow-200 px-1">бўш сариқ қатор</b>, остида сметанинг ўз сарлавҳаси, охирида ўз сводкаси, энг охирида — умумий сводка.
+          Тартибни ушлаб судраб ёки ↑ ↓ билан ўзгартиринг; белгиси олинган смета офёртага кирмайди.</p></details>
     </div>
     <div data-state-box class="w-full max-w-sm sm:w-auto">
       {% if state.status == "building" %}
@@ -63,7 +72,7 @@
       <a href="{{ urls.file }}" class="flex items-center gap-3 rounded-lg bg-emerald-600 px-4 py-2.5 text-white shadow-sm hover:bg-emerald-700">
         <span class="grid h-9 w-9 place-items-center rounded-md bg-white/15">{% icon "download" "h-5 w-5" %}</span>
         <span><span class="block text-sm font-semibold">Офёртани юклаб олиш</span>
-          <span class="block text-xs text-emerald-100">{{ doc.built|date:"d.m.Y H:i" }} · {{ doc.total|som }}</span></span></a>
+          <span class="block text-xs text-emerald-100">{{ doc.built|date:"d.m.Y H:i" }} · {% lk_sum doc.total all_jobs %}</span></span></a>
       {% elif state.status == "failed" %}
       <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
         <div class="font-semibold">Офёрта тузилмади</div><div class="mt-1 text-xs">{{ doc.error|msg }}</div></div>
@@ -114,34 +123,32 @@
     <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <label class="block text-sm font-medium text-slate-700" for="of-name">Офёрта номи</label>
       <input id="of-name" name="name" value="{{ doc.name }}" maxlength="300" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"{% if not own %} readonly{% endif %}>
-      <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
-        <span class="inline-flex items-center gap-1.5">{% icon "menu" "h-3.5 w-3.5" %} ушлаб судранг ёки ↑ ↓ — тартибни ўзгартириш</span>
-        <span class="inline-flex items-center gap-1.5">{% icon "folder" "h-3.5 w-3.5 text-amber-500" %} папка ичидагилари билан бирга сурилади</span>
-        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-3 rounded-sm border border-yellow-400 bg-yellow-300"></span> сметалар орасида — бўш сариқ қатор</span>
-      </div>
     </div>
 
     <div class="mt-4 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
       <div class="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <span class="font-semibold text-slate-900">Сметалар</span>
         <span class="text-slate-500"><span data-in>{{ count_in }}</span> / {{ count }} та танланган</span>
-        <span class="ml-auto flex gap-1">
+        {% if has_folders %}<span class="ml-auto flex gap-1">
           <button type="button" class="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50" data-flat aria-pressed="false"
                   title="Папкалар қаторини яшириш — фақат сметалар, офёртадаги тартибда">Папкаларни яшириш</button>
           <button type="button" class="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50" data-all="open">Ҳаммасини очиш</button>
-          <button type="button" class="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50" data-all="close">Йиғиш</button></span>
+          <button type="button" class="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50" data-all="close">Йиғиш</button></span>{% endif %}
       </div>
       <div data-tree>{% include "jobs/_ofyorta_nodes.html" with nodes=nodes %}</div>
       <template data-folder-tpl><li class="of-node of-folder" data-node>{% include "jobs/_ofyorta_folder_row.html" with name="" path="" %}<ul class="of-list" data-list></ul></li></template>
     </div>
 
     {% if own %}
-    <div class="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+    <div class="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur of-foot">
       <span class="text-xs text-slate-500" data-dirty hidden>Ўзгаришлар сақланмаган</span>
       {% if state.status == "building" %}<span class="inline-flex items-center gap-1.5 text-xs text-sky-700">{% icon "loader" "h-3.5 w-3.5 animate-spin" %} Офёрта тузилаётганда тартибни ўзгартириб бўлмайди</span>{% endif %}
       <span class="ml-auto flex flex-wrap gap-2">
         <button type="submit" name="action" value="save" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                 {% if state.status == "building" %}disabled{% endif %}>Тартибни сақлаш</button>
+        {% feature "tender_tables" as tt_on %}{% if tt_on %}<button type="submit" name="action" value="tender" data-dl data-dl-est="10" title="Ведомость объемов работ, Ведомость компонентов, Сводная таблица — белгиланган сметалар шу тартибда, сариқ сарлавҳалари билан (ZIP)"
+                class="inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
+                {% if state.status == "building" %}disabled{% endif %}>{% icon "download" "h-4 w-4" %} Тендер жадваллари · 3 та</button>{% endif %}
         <button type="submit" name="action" value="build" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-sky-600"
                 {% if state.status == "building" %}disabled>{% icon "loader" "h-4 w-4 animate-spin" %} Тузиляпти…{% else %}>{% icon "sheet" "h-4 w-4" %} Офёрта тузиш{% endif %}</button></span>
     </div>

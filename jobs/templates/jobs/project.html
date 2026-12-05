@@ -192,6 +192,11 @@
     document.addEventListener("scroll", downCue, true);
     addEventListener("resize", downCue);
     downCue();
+    // битта қисм: смета қатори — исталган жойини босиш сметани очади (ичидаги тугмалар ўзича)
+    document.addEventListener("click", function (e) {
+      var row = e.target.closest(".pp-jobs .rs-row[data-href]");
+      if (row && !e.target.closest("a, button")) location.href = row.dataset.href;
+    });
     body.addEventListener("keydown", function (e) {
       if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"][data-part-filter]')) { e.preventDefault(); pickFilter(e); }
     });
@@ -551,11 +556,11 @@
   .pp-part { border: 1px solid rgb(var(--ink-300)); border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
   .pp-part:hover { border-color: rgb(var(--ink-400)); box-shadow: 0 4px 14px rgba(15, 23, 42, .08); }
   .pp-part.is-review, .pp-part.is-failed { border-color: rgb(var(--ink-300)); box-shadow: inset 3px 0 0 rgb(var(--warn-400)); }
-  .pp-part.is-warn { box-shadow: inset 3px 0 0 rgb(var(--bad-400)); }
+  .pp-part.is-warn { box-shadow: inset 3px 0 0 rgb(var(--warn-400)); }
   .pp-part.is-open { border-color: rgb(var(--ink-400)); box-shadow: 0 6px 20px rgba(15, 23, 42, .08); }
   .pp-part.is-multi { margin-bottom: 6px; box-shadow: 0 3px 0 -1px #fff, 0 3px 0 0 rgb(var(--ink-300)), 0 6px 0 -2px #fff, 0 6px 0 -1px rgb(var(--ink-300)); }
   .pp-part.is-multi.is-review, .pp-part.is-multi.is-failed { box-shadow: inset 3px 0 0 rgb(var(--warn-400)), 0 3px 0 -1px #fff, 0 3px 0 0 rgb(var(--ink-300)), 0 6px 0 -2px #fff, 0 6px 0 -1px rgb(var(--ink-300)); }
-  .pp-part.is-multi.is-warn { box-shadow: inset 3px 0 0 rgb(var(--bad-400)), 0 3px 0 -1px #fff, 0 3px 0 0 rgb(var(--ink-300)), 0 6px 0 -2px #fff, 0 6px 0 -1px rgb(var(--ink-300)); }
+  .pp-part.is-multi.is-warn { box-shadow: inset 3px 0 0 rgb(var(--warn-400)), 0 3px 0 -1px #fff, 0 3px 0 0 rgb(var(--ink-300)), 0 6px 0 -2px #fff, 0 6px 0 -1px rgb(var(--ink-300)); }
   .pp-head { gap: 12px; padding: 9px 12px; }
   .pp-ic { position: relative; width: 34px; height: 34px; border-radius: 10px; background: rgb(var(--ink-100)); color: rgb(var(--ink-500)); }
   .pp-ic.is-multi { background: rgb(var(--ink-800)); color: #fff; }

@@ -1,0 +1,130 @@
+{% comment %} «Расценкалар»: нусхалаш, телефонда фильтр йиғиқ, жонли қидирув (?part=1). {% endcomment %}
+<script>
+(function () {
+  function fallback(text) {
+    var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", "");
+    t.style.position = "fixed"; t.style.top = "0"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; } finally { document.body.removeChild(t); }
+    return ok ? Promise.resolve() : Promise.reject();
+  }
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return fallback(text); });
+    }
+    return fallback(text);
+  }
+  function fold() { var d = document.querySelector(".kside"); if (d && window.matchMedia("(max-width: 899px)").matches) d.removeAttribute("open"); }
+  fold();
+  var form = document.getElementById("kform"), input = document.getElementById("kq"), box = document.getElementById("kres");
+  if (form && input && box && window.fetch && window.URLSearchParams) {
+    var timer = null, ctrl = null, last = input.value.trim();
+    function url(part) {
+      var p = new URLSearchParams(new FormData(form));
+      if (part) p.set("part", "1");
+      return form.getAttribute("action") + "?" + p.toString();
+    }
+    function run() {
+      var v = input.value.trim();
+      if (v === last) return;
+      if (v.length > 0 && v.length < 3) return;
+      last = v;
+      if (ctrl) ctrl.abort();
+      ctrl = window.AbortController ? new AbortController() : null;
+      box.setAttribute("aria-busy", "true");
+      fetch(url(true), { signal: ctrl ? ctrl.signal : undefined, headers: { "X-Requested-With": "fetch" } })
+        .then(function (r) { return r.text(); })
+        .then(function (html) {
+          box.innerHTML = html; box.removeAttribute("aria-busy"); fold();
+          if (window.history && history.replaceState) history.replaceState(null, "", url(false));
+        })
+        .catch(function () { box.removeAttribute("aria-busy"); });
+    }
+    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 450); });
+    form.addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(timer); last = null; run(); });
+  }
+
+  // ---- таркиб жадвали: белгилаш (Shift — оралиқ), нусхалаш (Excel'га — устунларга тушади), орқага ----
+  var xt = document.getElementById("xt");
+  if (xt) {
+    var rows = Array.prototype.slice.call(xt.querySelectorAll("tr[data-x]"));
+    // «1.1, 1.2 …» — сметадаги тартиб рақами (иш — 1, ресурслари — 1.N)
+    Array.prototype.forEach.call(xt.querySelectorAll("td[data-pp]"), function (c, i) { c.textContent = "1." + (i + 1); });
+    // чапдаги қатор рақамлари (Excel каби) — кўринган қаторлар бўйича; сарлавҳа: ҳарфлар + 2 қатор
+    function gutter() {
+      var n = 2;
+      Array.prototype.forEach.call(xt.tBodies[0].rows, function (tr) { var g = tr.querySelector("td.g"); if (g && !tr.hidden) g.textContent = ++n; });
+      Array.prototype.forEach.call(xt.tHead.rows, function (tr, i) { var g = tr.querySelector(".xg0"); if (g && i) g.textContent = i; });
+    }
+    gutter();
+    var bar = document.getElementById("xbar"), selBtn = bar.querySelector('[data-xcopy="sel"]'), clr = bar.querySelector("[data-xclear]");
+    var msg = document.getElementById("xmsg"), dec = document.getElementById("xdec"), lastI = null;
+    try { var saved = localStorage.getItem("rs-dec"); if (saved === "." || saved === ",") dec.value = saved; } catch (e) {}
+    // норма кўриниши ҳам танланган касрда (Excel'даги каби «0,54»)
+    function nums() {
+      Array.prototype.forEach.call(xt.querySelectorAll("td[data-num]"), function (td) {
+        var t = td.querySelector("b") || td, v = td.getAttribute("data-num");
+        if (v) t.firstChild.nodeValue = dec.value === "," ? v.replace(".", ",") : v;
+      });
+    }
+    nums();
+    dec.addEventListener("change", function () { try { localStorage.setItem("rs-dec", dec.value); } catch (e) {} nums(); });
+    xt.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-alt-toggle]"); if (!b) return;
+      ev.stopPropagation();
+      var open = b.getAttribute("aria-expanded") !== "true", tr = b.closest("tr").nextElementSibling;
+      while (tr && tr.classList.contains("xalt")) { tr.hidden = !open; if (!open) tr.classList.remove("on"); tr = tr.nextElementSibling; }
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      b.textContent = b.textContent.replace(open ? "▾" : "▴", open ? "▴" : "▾");
+      gutter(); sync();
+    }, true);
+    function sync() {
+      var n = xt.querySelectorAll("tr.on").length;
+      selBtn.disabled = !n; selBtn.querySelector(".xn").textContent = n; clr.hidden = !n;
+    }
+    xt.addEventListener("click", function (ev) {
+      var tr = ev.target.closest("tr[data-x]"); if (!tr || ev.target.closest("a,button")) return;
+      var i = rows.indexOf(tr);
+      if (ev.shiftKey && lastI !== null) {
+        var on = !tr.classList.contains("on"), a = Math.min(i, lastI), b = Math.max(i, lastI);
+        for (var k = a; k <= b; k++) if (!rows[k].hidden) rows[k].classList.toggle("on", on);
+        if (window.getSelection) window.getSelection().removeAllRanges();
+      } else { tr.classList.toggle("on"); }
+      lastI = i; sync();
+    });
+    clr.addEventListener("click", function () { rows.forEach(function (r) { r.classList.remove("on"); }); lastI = null; sync(); });
+    function cell(v) { return String(v || "").replace(/[\t\r\n]+/g, " ").trim(); }
+    function tsv(list) {
+      var d = dec.value, out = ["Код\tНоми\tБирлиги\tНорма"];
+      list.forEach(function (tr) {
+        var v = cell(tr.dataset.v); if (d === ",") v = v.replace(".", ",");
+        out.push([cell(tr.dataset.c), cell(tr.dataset.n), cell(tr.dataset.u), v].join("\t"));
+      });
+      return out.join("\r\n");
+    }
+    function say(t) { msg.textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { msg.textContent = ""; }, 2500); }
+    bar.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-xcopy]"); if (!b || b.disabled) return;
+      // «ҳаммаси» — асосий таркиб (алмашадиганлар фақат белгиланса)
+      var list = b.dataset.xcopy === "all" ? rows.filter(function (r) { return !r.hasAttribute("data-alt"); })
+                                          : rows.filter(function (r) { return r.classList.contains("on"); });
+      copy(tsv(list)).then(function () { say("Нусхаланди: " + list.length + " қатор — Excel'га қўйинг (Ctrl+V)"); },
+                          function () { say("Нусхалаб бўлмади"); });
+    });
+  }
+  document.querySelectorAll("[data-back]").forEach(function (a) {
+    a.addEventListener("click", function (ev) {
+      var ref = document.referrer;
+      if (ref && ref.indexOf(location.origin + "/rastsenka/") === 0 && window.history.length > 1) { ev.preventDefault(); history.back(); }
+    });
+  });
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-copy]"); if (!b) return;
+    ev.preventDefault();
+    copy(b.getAttribute("data-copy")).then(function () {
+      b.classList.add("ok"); setTimeout(function () { b.classList.remove("ok"); }, 1400);
+    });
+  });
+})();
+</script>

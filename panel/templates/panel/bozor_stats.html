@@ -1,0 +1,69 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Статистика — Хизматлар бозори — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_bozor_head.html" %}
+<div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+  <span class="text-slate-500">Давр:</span>
+  {% for d in periods %}<a href="?p={{ d }}" class="rounded-lg px-3 py-1 {% if p == d %}bg-slate-900 text-white{% else %}border border-slate-300 bg-white hover:bg-slate-50{% endif %}">{{ d }} кун</a>{% endfor %}
+  <span class="ml-auto text-xs text-slate-400">Ходимлар ҳисобланмайди. Бир киши кунига бир марта саналади (рўйхат, қидирув сўзи).</span>
+</div>
+<div class="mb-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Кирди (кишига кунига 1)</div><div class="num text-xl font-semibold">{{ kpi.visits }}</div><div class="text-xs text-slate-400">{{ kpi.visits_user }} — рўйхатдан ўтганлар ({{ kpi.people }} киши)</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Эълон кўрилди</div><div class="num text-xl font-semibold">{{ kpi.views }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Алоқа кўрилди</div><div class="num text-xl font-semibold">{{ kpi.contacts }}</div><div class="text-xs text-slate-400">телефон / Telegram очилди</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Қидирув</div><div class="num text-xl font-semibold">{{ kpi.searches }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Топилмади</div><div class="num text-xl font-semibold {% if kpi.notfound %}text-rose-700{% endif %}">{{ kpi.notfound }}</div><div class="text-xs text-slate-400">шу хизматлар керак, лекин йўқ</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Янги эълон</div><div class="num text-xl font-semibold">{{ kpi.new }}</div></div>
+</div>
+
+<div class="mb-4 grid gap-4 lg:grid-cols-2">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <h2 class="border-b border-slate-100 px-3 py-2 text-sm font-semibold">Нима қидирилди</h2>
+    <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-1.5">Сўз</th><th class="px-3 py-1.5 text-right">Марта</th><th class="px-3 py-1.5 text-right">Топилди</th><th class="px-3 py-1.5">Охирги</th></tr></thead>
+    <tbody>{% for x in queries %}<tr class="border-t border-slate-100"><td class="px-3 py-1.5"><a class="hover:underline" href="{% url 'bozor_list' %}?q={{ x.q|urlencode }}" target="_blank" rel="noopener">{{ x.q }}</a></td><td class="num px-3 py-1.5 text-right">{{ x.n }}</td><td class="num px-3 py-1.5 text-right {% if not x.found %}text-rose-700{% endif %}">{{ x.found|default:"0" }}</td><td class="px-3 py-1.5 text-xs text-slate-500">{{ x.last|date:"d.m H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="px-3 py-5 text-center text-slate-500">Бу даврда қидирув бўлмаган.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="rounded-xl border border-rose-200 bg-white shadow-sm">
+    <h2 class="border-b border-rose-100 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-900">Қидирилди, лекин топилмади <span class="font-normal text-rose-700">— шундай мутахассис ёки эълон қўшинг</span></h2>
+    <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-1.5">Сўз</th><th class="px-3 py-1.5 text-right">Марта</th><th class="px-3 py-1.5">Охирги</th></tr></thead>
+    <tbody>{% for x in notfound %}<tr class="border-t border-slate-100"><td class="px-3 py-1.5">{{ x.q }}</td><td class="num px-3 py-1.5 text-right">{{ x.n }}</td><td class="px-3 py-1.5 text-xs text-slate-500">{{ x.last|date:"d.m H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="px-3 py-5 text-center text-slate-500">Ҳамма қидирув натижа берган.</td></tr>{% endfor %}</tbody></table>
+  </section>
+</div>
+
+<div class="mb-4 grid gap-4 lg:grid-cols-2">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <h2 class="border-b border-slate-100 px-3 py-2 text-sm font-semibold">Ким кирди <span class="font-normal text-slate-400">— рўйхатдан ўтганлар, охиргиси юқорида</span></h2>
+    <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-1.5">Фойдаланувчи</th><th class="px-3 py-1.5 text-right">Кун</th><th class="px-3 py-1.5">Охирги</th></tr></thead>
+    <tbody>{% for x in visitors %}<tr class="border-t border-slate-100"><td class="px-3 py-1.5"><a class="hover:underline" href="{% url 'panel:user' x.user %}">{% if x.user__first_name or x.user__last_name %}{{ x.user__first_name }} {{ x.user__last_name }}{% else %}{{ x.user__email }}{% endif %}</a>{% if x.user__first_name or x.user__last_name %}<div class="text-xs text-slate-400">{{ x.user__email }}</div>{% endif %}</td><td class="num px-3 py-1.5 text-right">{{ x.n }}</td><td class="px-3 py-1.5 text-xs text-slate-500">{{ x.last|date:"d.m H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="px-3 py-5 text-center text-slate-500">Ҳали рўйхатдан ўтган ҳеч ким кирмаган.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <h2 class="border-b border-slate-100 px-3 py-2 text-sm font-semibold">Ким нима қилди <span class="font-normal text-slate-400">— кўрди, алоқа олди, қидирди, эълон берди</span></h2>
+    <div class="max-h-[420px] overflow-y-auto"><table class="w-full text-sm"><tbody>{% for h in people %}<tr class="border-t border-slate-100 align-top">
+      <td class="px-3 py-1.5 text-xs"><a class="hover:underline" href="{% url 'panel:user' h.user.pk %}">{{ h.user.get_full_name|default:h.user.email }}</a></td>
+      <td class="px-3 py-1.5 text-xs">{% if h.kind == "view" %}кўрди{% elif h.kind == "contact" %}<b class="text-emerald-700">алоқа олди</b>{% elif h.kind == "search" %}қидирди «{{ h.q }}»{% if h.results == 0 %} <span class="text-rose-700">— топилмади</span>{% endif %}{% elif h.kind == "new" %}<b>эълон берди</b>{% endif %}
+        {% if h.listing %} <a class="text-slate-500 hover:underline" href="{% url 'panel:bozor_item' h.listing.pk %}">«{{ h.listing.title|truncatechars:40 }}»</a>{% endif %}</td>
+      <td class="whitespace-nowrap px-3 py-1.5 text-xs text-slate-500">{{ h.created|date:"d.m H:i" }}</td></tr>
+    {% empty %}<tr><td class="px-3 py-5 text-center text-slate-500">Ҳозирча ҳеч нарса йўқ.</td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+
+<div class="mb-4 grid gap-4 lg:grid-cols-2">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <h2 class="border-b border-slate-100 px-3 py-2 text-sm font-semibold">Энг кўп кўрилган эълонлар</h2>
+    <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-1.5">Эълон</th><th class="px-3 py-1.5 text-right">Кўриш</th><th class="px-3 py-1.5 text-right">Алоқа</th></tr></thead>
+    <tbody>{% for x in top_listings %}<tr class="border-t border-slate-100"><td class="px-3 py-1.5"><a class="hover:underline" href="{% url 'panel:bozor_item' x.listing %}">{{ x.listing__title }}</a> <span class="text-xs text-slate-400">{% if x.listing__kind == "offer" %}хизмат{% else %}керак{% endif %}</span></td><td class="num px-3 py-1.5 text-right">{{ x.v }}</td><td class="num px-3 py-1.5 text-right">{{ x.c }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="px-3 py-5 text-center text-slate-500">Ҳали кўрилмаган.</td></tr>{% endfor %}</tbody></table>
+  </section>
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <h2 class="border-b border-slate-100 px-3 py-2 text-sm font-semibold">Кунлар бўйича</h2>
+    <div class="max-h-[420px] overflow-y-auto"><table class="w-full text-xs"><thead class="sticky top-0 bg-slate-50 text-left text-slate-500"><tr><th class="px-3 py-1.5">Кун</th><th class="px-2 py-1.5 text-right">Кирди</th><th class="px-2 py-1.5 text-right">Кўрди</th><th class="px-2 py-1.5 text-right">Алоқа</th><th class="px-2 py-1.5 text-right">Қидирув</th><th class="px-2 py-1.5 text-right">Эълон</th><th class="w-1/4 px-3 py-1.5"></th></tr></thead>
+    <tbody>{% for r in daily %}<tr class="border-t border-slate-100"><td class="whitespace-nowrap px-3 py-1">{{ r.d|date:"d.m D" }}</td><td class="num px-2 py-1 text-right">{{ r.list|default:"·" }}</td><td class="num px-2 py-1 text-right">{{ r.view|default:"·" }}</td><td class="num px-2 py-1 text-right">{{ r.contact|default:"·" }}</td><td class="num px-2 py-1 text-right">{{ r.search|default:"·" }}</td><td class="num px-2 py-1 text-right">{{ r.new|default:"·" }}</td>
+      <td class="px-3 py-1"><div class="h-1.5 rounded-full bg-slate-100"><div class="bz-bar h-1.5 rounded-full bg-emerald-500" data-w="{{ r.pct }}"></div></div></td></tr>{% endfor %}</tbody></table></div>
+  </section>
+</div>
+<script>document.querySelectorAll(".bz-bar").forEach(function (e) { e.style.width = e.dataset.w + "%"; });</script>
+{% endblock %}

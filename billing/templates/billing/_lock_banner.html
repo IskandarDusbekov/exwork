@@ -1,0 +1,12 @@
+{% load narx billing_tags %}{# очилмаган смета (billing/lock.py): ``lock`` — {shown, total, url}; ``work`` — нарх ёрлиғи учун #}
+{% bill_hint work as bh %}
+<div class="lk-banner mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="status">
+  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-200 text-amber-900">{% icon "lock" "h-5 w-5" %}</span>
+  <span class="min-w-0 flex-1">
+    <b>Смета ҳали очилмаган.</b>
+    {% if lock.shown %}Бошидан <b class="num">{{ lock.shown|som }}</b> / <span class="num">{{ lock.total|som }}</span> қатор нархи билан кўринади — қолган нархлар,{% else %}Нархлар,{% endif %}
+    бўлим жамлари, сводка, НДС ва жами сумма хира. Очгандан кейин ҳаммаси кўринади, Excel ҳам шу тўловга киради.
+  </span>
+  <a href="{{ lock.url }}" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 font-semibold text-white shadow-sm hover:bg-amber-700">
+    {% icon "unlock" "h-4 w-4" %} Очиш{% if bh.text %} · {{ bh.text }}{% endif %}</a>
+</div>

@@ -1,0 +1,68 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} AI ёрдамчи (/rastsenka/ai/): алоҳида саҳифа — чапда суҳбатлар тарихи (браузерда, шу фойдаланувчига),
+ўнгда чат. Жавоб — POST rassenka_ai (_rassenka_ai.html). jobs/views_rassenka.py → rassenka_ai_page. {% endcomment %}
+{% block seo %}{% url 'rassenka_ai_page' as here %}{% seo_head title="Муҳандис AI — расценка танлаш — mhisobot" canonical=here description="Ишни ўз сўзингиз билан ёзинг — AI базадан энг мос расценкани танлаб, сабабини айтади." %}{% endblock %}
+{% block css %}
+{% include "jobs/_kat_css.html" %}
+{% include "jobs/_rassenka_css.html" %}
+{% include "jobs/_rassenka_ai_css.html" %}
+{% endblock %}
+{% block content %}
+<div class="aiapp" id="aiapp" data-url="{% url 'rassenka_ai' %}" data-vote-url="{% url 'rassenka_ai_vote' %}" data-signal-url="{% url 'rassenka_ai_signal' %}" data-store="rs-ai:{{ user.pk|default:'0' }}">
+  {% csrf_token %}
+  <aside class="aiside" id="aiside" aria-label="Суҳбатлар">
+    <div class="aiside-h">
+      <a class="aiback" href="{% url 'rassenka_public' %}">{% icon "arrow-right" %} Расценкалар рўйхати</a>
+      <button type="button" class="ainew" data-ainew>{% icon "plus" %} Янги суҳбат</button>
+    </div>
+    <nav class="aihist" id="aihist" aria-label="Суҳбатлар тарихи"></nav>
+    <div class="aiside-f">
+      {% if ai_on %}<span class="aileft" id="aileft">{% include "jobs/_rassenka_ai_left.html" %}</span>{% endif %}
+      {% if ai_guest and ai_on %}<p style="margin:8px 0 0">Рўйхатдан ўтсангиз — кунига {{ ai_member_limit|default:"бир неча" }} та савол, бепул. <a href="{% url 'register' %}">Рўйхатдан ўтиш</a></p>{% endif %}
+      <p style="margin:8px 0 0">Тарих шу браузерда сақланади. Саволлар сифатни яхшилаш учун сақланади ва админ кўриши мумкин. Танловни сметада расмий норматив билан текширинг.</p>
+    </div>
+  </aside>
+  <div class="aiveil" data-aiside></div>
+
+  <section class="aimain" aria-label="Муҳандис AI">
+    <header class="aitop">
+      <button type="button" class="aimenu" data-aiside aria-label="Суҳбатлар тарихи">{% icon "menu" %}</button>
+      <h1 id="aititle" data-name="Муҳандис AI">Муҳандис AI</h1>
+    </header>
+    <div class="aiscroll" id="aiscroll">
+      <div class="aiempty" id="aiempty">
+        <span class="aii">{% icon "sparkles" %}</span>
+        <h2>Салом! Мен — Муҳандис AI</h2>
+        <p>Смета учун расценка танлайман, материал нархини ва керакли шаблонни топаман — mhisobot базаси, завод каталоги, сметалар ва шаблонлар кутубхонасидан.</p>
+        <div class="aiintro"><ul>
+          <li>{% icon "search" %}<span>Ишни ўз сўзингиз билан ёзсангиз — энг мос расценкани топиб, нима учун мослигини айтаман.</span></li>
+          <li>{% icon "check-circle" %}<span>Шифрни текшираман: «Ц08-03-591-9 розетка наполныйга мос келадими?»</span></li>
+          <li>{% icon "tag" %}<span>Нархни айтаман: «бетон М200 нархи Самарқанд» — заводлар, вилоятлар, чораклар бўйича.</span></li>
+          <li>{% icon "file" %}<span>Шаблон топиб бераман: «яширин ишлар далолатномаси», «Ф-2 бланк» — Word/Excel файли билан.</span></li>
+          <li>{% icon "book" %}<span>Қурилиш саволини тушунтираман: «котлован қазиш кетма-кетлиги», «ертўла гидроизоляцияси» — билим китобларидан.</span></li>
+          <li>{% icon "help" %}<span>Иш аниқ бўлмаса — битта аниқлаштирувчи савол бераман, вариантни босасиз.</span></li>
+          <li>{% icon "layers" %}<span>Ҳар расценканинг таркиби: меҳнат, машиналар, материаллар.</span></li>
+        </ul></div>
+        {% if ai_on and not ai_closed %}<div class="aiex">{% for x in ai_examples %}<button type="button" data-ex="{{ x }}">{{ x }}</button>{% endfor %}</div>{% endif %}
+      </div>
+      <div class="aithread" id="ailog" aria-live="polite"></div>
+    </div>
+    <div class="aicomp">
+      {% if not ai_on %}
+      <div class="aioff"><span>Муҳандис AI ҳозир ўчиқ. Оддий қидирувдан фойдаланинг.</span><a class="btn" href="{% url 'rassenka_public' %}">Расценкалар</a></div>
+      {% elif not ai_closed %}
+      <form id="aiform" class="aiform" autocomplete="off">
+        <textarea name="q" id="aiq" rows="1" maxlength="300" placeholder="Саволингизни ёзинг…" aria-label="AI'га савол">{{ q }}</textarea>
+        <button type="submit" class="aisend" aria-label="Юбориш" title="Юбориш (Enter)">{% icon "send" %}</button>
+      </form>
+      <p class="aihint">Муҳандис AI адашиши мумкин — танловни расмий норматив билан текширинг · Enter — юбориш</p>
+      {% else %}
+      <div class="aioff"><span>Муҳандис AI — рўйхатдан ўтганларга, бепул.</span><a class="btn btn-p" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириб фойдаланиш</a></div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% include "jobs/_rassenka_ai_js.html" %}
+{% endblock %}
+{% block footer %}{% endblock %}

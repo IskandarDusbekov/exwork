@@ -2,7 +2,7 @@
 {% load narx %}
 {% block title %}Бош саҳифа — Панел{% endblock %}
 {% block page_title %}Бош саҳифа{% endblock %}
-{% block page_desc %}Тизимнинг ҳозирги ҳолати: нима ишлаяпти, нимага эътибор бериш керак ва жами кўрсаткичлар. «Ҳозир» блоки ҳар 3 сонияда ўзи янгиланади.{% endblock %}
+{% block page_desc %}Тизимнинг ҳозирги ҳолати: нима ишлаяпти, нимага эътибор бериш керак, функцияларни ёқиш / ўчириш, ким кирди-чиқди ва қанча ишлаяпти, жами кўрсаткичлар. «Ҳозир» блоки ҳар 3 сонияда ўзи янгиланади.{% endblock %}
 {% block page_actions %}<a href="{% url 'panel:stats' %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">{% icon "chart" %} Батафсил статистика</a>{% endblock %}
 {% block panel %}
 
@@ -27,6 +27,8 @@
 {# ================= ҳозир (жонли) ================= #}
 <div id="live" data-url="{% url 'panel:live' %}">{% include "panel/_live.html" %}</div>
 
+{% include "panel/_overview_people.html" %}
+
 {# ================= жами ================= #}
 <h2 class="mb-1 mt-8 text-sm font-semibold uppercase tracking-wider text-slate-500">Жами (бутун вақт)</h2>
 <p class="mb-3 text-xs text-slate-500">Сайт ишга тушганидан бери тўпланган рақамлар. Картани босинг — батафсил рўйхат очилади.</p>
@@ -34,7 +36,7 @@
   <a href="{% url 'panel:users' %}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-300">
     <div class="flex items-center gap-2 text-xs font-medium text-slate-500">{% icon "users" "h-4 w-4" %} Фойдаланувчилар</div>
     <div class="num mt-2 text-3xl font-semibold">{{ users_total }}</div>
-    <div class="mt-1 text-xs text-slate-500">рўйхатдан ўтганлар · шу ҳафта +{{ users_new }}<br>24 соатда кирганлар: {{ users_online }}{% if users_inactive %} · <span class="text-rose-600">блокда: {{ users_inactive }}</span>{% endif %}</div>
+    <div class="mt-1 text-xs text-slate-500">рўйхатдан ўтганлар · шу ҳафта +{{ users_new }}<br>24 соатда фаол: {{ users_online }}{% if users_inactive %} · <span class="text-rose-600">блокда: {{ users_inactive }}</span>{% endif %}</div>
   </a>
   <a href="{% url 'panel:files' %}" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-300">
     <div class="flex items-center gap-2 text-xs font-medium text-slate-500">{% icon "layers" "h-4 w-4" %} Юкланган ишлар</div>

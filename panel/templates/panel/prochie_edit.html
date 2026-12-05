@@ -1,0 +1,31 @@
+{% extends "panel/base.html" %}
+{% block title %}{% if n %}Таҳрир{% else %}Янги таҳрир{% endif %} — Прочие затраты — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+<div class="mb-3 flex items-center gap-2 text-sm"><a href="{% url 'panel:prochie_list' %}" class="text-slate-500 hover:underline">Прочие затраты</a><span class="text-slate-400">/</span><span class="font-medium">{% if n %}{{ n.title|truncatechars:60 }}{% else %}Янги таҳрир{% endif %}</span></div>
+{% if errors %}<div class="mb-3 max-w-3xl rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+<form method="post" class="max-w-3xl space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">{% csrf_token %}
+<fieldset {% if not can_act %}disabled{% endif %} class="space-y-4">
+  <label class="block text-sm"><span class="text-slate-600">Ҳужжат номи</span><textarea name="title" rows="2" maxlength="300" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5">{{ form.title }}</textarea></label>
+  <div class="grid gap-3 sm:grid-cols-3">
+    <label class="block text-sm"><span class="text-slate-600">Рақами</span><input name="number" value="{{ form.number }}" maxlength="40" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+    <label class="block text-sm"><span class="text-slate-600">Ҳужжат санаси</span><input type="date" name="doc_date" value="{{ form.doc_date }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+    <label class="block text-sm"><span class="text-slate-600">Кучга кириш санаси</span><input type="date" name="effective" value="{{ form.effective }}" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+  </div>
+  <label class="block text-sm"><span class="text-slate-600">Манба (lex.uz ҳаволаси ёки ҳужжат тавсифи)</span><input name="source" value="{{ form.source }}" maxlength="300" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+  <div class="grid gap-3 sm:grid-cols-3">
+    <label class="block text-sm"><span class="text-slate-600">Прочие, %</span><input name="prochie" value="{{ form.prochie }}" inputmode="decimal" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+    <label class="block text-sm"><span class="text-slate-600">Зарурий фойда, %</span><input name="profit" value="{{ form.profit }}" inputmode="decimal" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+    <label class="block text-sm"><span class="text-slate-600">Янги ташкилот прочиеси, %</span><input name="new_org" value="{{ form.new_org }}" inputmode="decimal" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+    <label class="block text-sm"><span class="text-slate-600">Ишлаб чиқариш билан боғлиқ, %</span><input name="prod" value="{{ form.prod }}" inputmode="decimal" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+    <label class="block text-sm"><span class="text-slate-600">… тоғли/чўл/бориш қийин, %</span><input name="prod_hard" value="{{ form.prod_hard }}" inputmode="decimal" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+    <label class="block text-sm"><span class="text-slate-600">1 киши-соат, ЭКИҲ нинг %</span><input name="wage_mrzp" value="{{ form.wage_mrzp }}" inputmode="decimal" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5"></label>
+  </div>
+  <label class="block text-sm"><span class="text-slate-600">Кимга татбиқ этилади</span><textarea name="scope" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5">{{ form.scope }}</textarea></label>
+  <label class="block text-sm"><span class="text-slate-600">Прочие моддалари — ҳар қаторда «Номи | фоиз»</span><textarea name="articles" rows="12" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono text-xs">{{ form.articles }}</textarea></label>
+  <label class="block text-sm"><span class="text-slate-600">Изоҳ (сайтда «Муҳим қоидалар» охирида)</span><textarea name="note" rows="3" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5">{{ form.note }}</textarea></label>
+  <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="published" value="1" {% if form.published %}checked{% endif %}> Сайтда кўрсатилсин</label>
+</fieldset>
+  {% if can_act %}<button class="rounded-lg bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-700">Сақлаш</button>{% else %}<p class="text-xs text-slate-500">Ўзгартириш — фақат суперадмин.</p>{% endif %}
+</form>
+{% endblock %}

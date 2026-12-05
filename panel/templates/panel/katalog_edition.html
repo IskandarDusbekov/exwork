@@ -1,0 +1,267 @@
+{% extends "panel/base.html" %}
+{% load narx katalog_tags %}
+{% block title %}{{ ed.title }} — Каталог{% endblock %}
+{% block extra_css %}{% include "jobs/_xs_css.html" %}
+  .xs-tabs a { display: inline-block; padding: .3rem .8rem; font: 12px "Segoe UI", Arial, sans-serif; color: #444; border-radius: 0 0 4px 4px; white-space: nowrap; }
+  .xs-tabs a:hover { background: #e7e7e7; }
+  .xs-tabs a.is-on { background: #fff; color: #107c41; font-weight: 600; box-shadow: inset 0 2px 0 #107c41; }
+  .xs-tabs a.is-need { color: #b45309; }
+  .xs-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  /* ўқилган қатор ва устунлар ранги */
+  .km .xs td.k-now { background-color: #6ee7b7 !important; font-weight: 700; }
+  .km .xs td.k-now2 { background-color: #d1fae5 !important; }
+  .km .xs td.k-old { background-color: #fef3c7 !important; }
+  .km .xs td.k-row { background-color: #ecfdf5 !important; }
+  .km .xs td.k-firm { background-color: #ede9fe !important; }
+  .km .xs td.k-group { background-color: #e0f2fe !important; }
+  .km .xs td.k-empty { background-color: #f1f5f9 !important; color: #94a3b8 !important; }
+  .km .xs td.k-off { background-color: #fee2e2 !important; text-decoration: line-through; }
+  .km .xs td.k-dup { background-color: #ffedd5 !important; }
+  .km .xs td.k-warn { box-shadow: inset 3px 0 0 #f59e0b; }
+  .km-key { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; border: 1px solid rgb(0 0 0 / .12); vertical-align: -1px; margin-right: .3rem; }{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_katalog_tabs.html" %}
+<a href="{% url 'panel:katalog' %}" class="mb-2 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">{% icon "arrow-left" %} Нашрлар</a>
+
+<section class="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+  <div class="flex flex-wrap items-start gap-3">
+    <div class="min-w-0 flex-1">
+      <h2 class="break-words text-lg font-semibold text-slate-900">{{ ed.title }}</h2>
+      <div class="mt-0.5 text-xs text-slate-500">{{ ed.period|default:"давр аниқланмаган" }} · {{ sheets|length }} лист · {% if ed.created_by %}юклади {{ ed.created_by.get_full_name|default:ed.created_by.email }}, {% endif %}{{ ed.created|date:"d.m.Y H:i" }}</div>
+    </div>
+    {% if ed.status == "ready" or ed.status == "review" %}
+    {% if can_act %}<form method="post" action="{% url 'panel:katalog_public' ed.pk %}">{% csrf_token %}<input type="hidden" name="on" value="{% if ed.public %}0{% else %}1{% endif %}">
+      {% if ed.public %}<button class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800 hover:bg-emerald-100" title="Сайтдаги /katalog/ қидирувида ҳамма кўради. Босилса — ёпилади">● Сайтда очиқ</button>
+      {% else %}<button class="rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-50" title="Сайтдаги /katalog/ саҳифасида ҳамма қидира олади (файлни юклаб олиб бўлмайди)">Сайтда очиш</button>{% endif %}
+    </form>{% elif ed.public %}<span class="rounded-lg bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-800">● Сайтда очиқ</span>{% endif %}
+    {% if ed.public %}<a href="{% url 'katalog_public' %}" target="_blank" rel="noopener" class="text-sm text-sky-700 hover:underline">сайтда кўриш ↗</a>{% endif %}
+    <a href="{% url 'panel:katalog_narx' %}?ed={{ ed.pk }}" class="rounded-lg bg-blue-600 px-3 py-1 text-sm font-semibold text-white hover:bg-blue-700">Нархларни кўриш</a>{% endif %}
+    {% if can_act and ed.status != "reading" %}
+    <form method="post" action="{% url 'panel:katalog_period' ed.pk %}" class="flex flex-wrap items-center gap-2 text-sm">{% csrf_token %}
+      <input type="number" name="year" value="{{ ed.year|default:'' }}" min="2000" max="2100" placeholder="йил" class="w-20 rounded-lg border-slate-300 py-1 text-sm">
+      <select name="quarter" class="rounded-lg border-slate-300 py-1 text-sm"><option value="">чорак</option>{% for q in quarters %}<option value="{{ q }}"{% if ed.quarter == q %} selected{% endif %}>{{ q }}-чорак</option>{% endfor %}</select>
+      <input type="text" name="note" value="{{ ed.note }}" placeholder="изоҳ" class="w-40 rounded-lg border-slate-300 py-1 text-sm">
+      <button class="rounded-lg border border-slate-300 bg-white px-3 py-1 font-medium hover:bg-slate-50">Сақлаш</button>
+    </form>
+    <form method="post" action="{% url 'panel:katalog_delete' ed.pk %}" onsubmit="return confirm('Нашр ва унинг ҳамма нархлари ўчирилади. Давом этилсинми?')">{% csrf_token %}
+      <button class="rounded-lg border border-rose-200 bg-white px-3 py-1 text-sm font-medium text-rose-700 hover:bg-rose-50">{% icon "trash" "h-4 w-4 inline" %} Ўчириш</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if ed.status == "reading" %}
+  <div id="k-prog" class="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-3 text-sm text-sky-900" data-url="{% url 'panel:katalog_status' ed.pk %}" data-step="{{ ed.progress.step|default:0 }}">
+    <ol class="grid grid-cols-2 gap-2 md:grid-cols-4">
+      {% for n, lab in steps %}
+      <li data-n="{{ n }}" class="k-step flex items-center gap-2 rounded-md bg-white/60 px-2 py-1.5 text-xs text-slate-400">
+        <span class="k-dot grid h-5 w-5 shrink-0 place-items-center rounded-full border border-current text-[10px] font-semibold">{{ n }}</span><span>{{ lab }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-sky-100"><div id="k-pbar" class="h-full w-0 rounded-full bg-sky-600 transition-all"></div></div>
+    <div class="mt-1.5"><span class="inline-block h-2 w-2 animate-pulse rounded-full bg-sky-500"></span> <b id="k-stage">{{ ed.progress.stage|default:"Навбатда" }}</b> <span id="k-file" class="text-xs text-sky-700">{{ ed.progress.file }}</span></div>
+    {% if stuck and can_act %}<form method="post" action="{% url 'panel:katalog_retry' ed.pk %}" class="mt-2">{% csrf_token %}<button class="rounded-lg bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Тўхтаб қолди — қайта бошлаш</button></form>{% endif %}
+  </div>
+  {% elif ed.status == "failed" %}
+  <div class="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900"><b>Ўқиб бўлмади:</b> {{ error }}
+    {% if can_act %}<form method="post" action="{% url 'panel:katalog_retry' ed.pk %}" class="mt-2">{% csrf_token %}<button class="rounded-lg bg-slate-900 px-3 py-1 text-xs font-semibold text-white">Қайта ўқиш</button></form>{% endif %}</div>
+  {% endif %}
+  {% if bad %}<div class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><b>Очилмаган файллар:</b> {% for n, why in bad %}{{ n }} — {{ why }}{% if not forloop.last %}; {% endif %}{% endfor %}</div>{% endif %}
+</section>
+
+{% if sheets %}
+<form method="post" action="{% url 'panel:katalog_region' ed.pk %}" class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2.5 text-sm">
+    <h3 class="mr-auto font-semibold">Листлар ва вилоятлар</h3>
+    {% if need %}<span class="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{{ need|length }} листда вилоят аниқланмади — танланг (шунгача унинг нархлари қидирувга кирмайди)</span>{% endif %}
+    {% if can_act %}<button class="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700">Сақлаш</button>{% endif %}
+  </div>
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-2 font-medium">Файл · лист</th><th class="px-3 py-2 font-medium">Вилоят</th><th class="px-3 py-2 font-medium">Валюта</th><th class="px-3 py-2 font-medium">Ойлар</th><th class="px-3 py-2 text-right font-medium">Нарх</th><th class="px-3 py-2 text-right font-medium">Завод</th><th class="px-3 py-2 text-right font-medium" title="Маҳсулот бор, лекин ҳамма ойда «-»">Нархсиз</th><th class="px-3 py-2 text-right font-medium" title="НДС ставкасига мос келмайди ёки такрор қаторда бошқа нарх">Огоҳ.</th><th class="px-3 py-2 font-medium">Четлатиш</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for s in sheets %}
+      <tr class="{% if s.needs_region %}bg-amber-50{% elif s.skip or not s.n_offers %}text-slate-400{% endif %} {% if cur and s.pk == cur.pk %}ring-1 ring-inset ring-sky-300{% endif %}">
+        <td class="max-w-md px-4 py-2"><a href="?s={{ s.pk }}&amp;v={{ view }}" class="break-words font-medium hover:underline">{{ s.sheet }}</a>
+          {% if s.file != ed.title %}<div class="break-words text-[11px] text-slate-400">{{ s.file }}</div>{% endif %}
+          {% if s.note %}<div class="text-[11px] text-slate-500">{{ s.note }}</div>{% endif %}</td>
+        <td class="px-3 py-2">{% if s.n_offers %}
+          <select name="region_{{ s.pk }}" class="rounded-lg border-slate-300 py-1 text-xs {% if s.needs_region %}border-amber-400 bg-white{% endif %}"{% if not can_act %} disabled{% endif %}>
+            <option value="">— танланг —</option>
+            {% for code, label in regions %}<option value="{{ code }}"{% if s.region == code %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <div class="mt-0.5 text-[11px] {% if s.region_src == 'auto' %}text-emerald-700{% elif s.region_src == 'user' %}text-sky-700{% else %}text-amber-700{% endif %}">{% if s.region_src == "auto" %}лист номидан («{{ s.region_why }}»){% elif s.region_src == "user" %}қўлда танланган{% else %}аниқланмади{% endif %}</div>
+          {% else %}—{% endif %}</td>
+        <td class="px-3 py-2 text-xs">{% if s.n_offers %}{% if s.currency == "UZS" %}сўм{% else %}<b class="text-violet-700">{{ s.currency }}</b>{% endif %}{% endif %}</td>
+        <td class="whitespace-nowrap px-3 py-2 text-xs">{% for d in s.dates %}{{ d|ddmm }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+        <td class="num px-3 py-2 text-right">{{ s.n_offers|som }}</td>
+        <td class="num px-3 py-2 text-right">{{ s.n_firms }}</td>
+        <td class="num px-3 py-2 text-right">{{ s.n_empty|default:"" }}</td>
+        <td class="num px-3 py-2 text-right {% if s.n_warn %}font-semibold text-amber-700{% endif %}">{% if s.n_warn %}<a href="?s={{ s.pk }}&amp;v=rows&amp;f=warn" class="hover:underline">{{ s.n_warn }}</a>{% endif %}</td>
+        <td class="px-3 py-2 text-xs">{% if s.n_offers %}<input type="hidden" name="skipf_{{ s.pk }}" value="1"><label class="inline-flex items-center gap-1"><input type="checkbox" name="skip_{{ s.pk }}" value="1"{% if s.skip %} checked{% endif %}{% if not can_act %} disabled{% endif %} class="rounded border-slate-300"> қидирувга кирмасин</label>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</form>
+{% endif %}
+
+{% if cur %}
+<section class="overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm">
+  <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 px-3 py-2 text-sm">
+    <span class="inline-flex overflow-hidden rounded-lg border border-slate-300 text-sm">
+      <a href="?s={{ cur.pk }}&amp;v=xl" class="px-3 py-1 {% if view == 'xl' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}">Excel кўриниши</a>
+      <a href="?s={{ cur.pk }}&amp;v=rows" class="border-l border-slate-300 px-3 py-1 {% if view == 'rows' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}">Ўқилган нархлар</a>
+    </span>
+    <span class="text-xs text-slate-500">«{{ cur.sheet }}» · {{ cur.get_region_display|default:"вилоят танланмаган" }}</span>
+    {% if view == "xl" %}<span id="xl-info" class="ml-auto text-xs text-slate-500"></span><button type="button" id="xl-all" class="hidden text-xs font-medium text-sky-700 hover:underline">Ҳаммасини кўрсатиш</button>
+    {% else %}
+    <form method="get" class="ml-auto flex flex-wrap items-center gap-2"><input type="hidden" name="s" value="{{ cur.pk }}"><input type="hidden" name="v" value="rows">
+      <input type="search" name="q" value="{{ q }}" placeholder="номи бўйича" class="w-48 rounded-lg border-slate-300 py-1 text-xs">
+      <select name="f" class="rounded-lg border-slate-300 py-1 text-xs">{% for k, l in filters %}<option value="{{ k }}"{% if f == k %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      <button class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs hover:bg-slate-50">Излаш</button></form>
+    {% endif %}
+  </div>
+  {% if view == "xl" %}
+  <div id="km-legend" class="hidden border-b border-slate-200 bg-slate-50/60 px-3 py-2 text-xs text-slate-600">
+    <div class="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="font-semibold text-slate-800">Нима олинди</span>
+      <span class="text-slate-500">{{ ed.period|default:"давр кўрсатилмаган" }} нашри · {{ cur.get_region_display|default:"вилоят танланмаган" }} · {{ cur.get_currency_display }}</span>
+      <span id="km-now" class="text-slate-700"></span>
+      <label class="ml-auto inline-flex cursor-pointer items-center gap-1.5"><input type="checkbox" id="km-on" checked class="rounded border-slate-300"> ранглар</label>
+    </div>
+    {% if cur.currency != "UZS" or cur.skip %}<div class="mb-1.5 rounded-md bg-amber-50 px-2 py-1 text-amber-800">Бу лист смета, тендер ва статистикага кирмайди{% if cur.currency != "UZS" %} — нархлари {{ cur.get_currency_display }}да (фақат сўмдагиси солиштирилади){% endif %}{% if cur.skip %} — қидирувдан ҳам четлатилган{% endif %}.</div>{% endif %}
+    <div class="flex flex-wrap gap-x-4 gap-y-1">
+      <span><i class="km-key" style="background:#6ee7b7"></i>жорий нарх, НДС'сиз — смета ва тендерда шу олинади</span>
+      <span><i class="km-key" style="background:#d1fae5"></i>жорий нарх, НДС билан</span>
+      <span><i class="km-key" style="background:#fef3c7"></i>олдинги ойлар — тарих (ҳисобга кирмайди)</span>
+      <span><i class="km-key" style="background:#ecfdf5"></i>ўқилган маҳсулот (номи, бирлиги)</span>
+      <span><i class="km-key" style="background:#ede9fe"></i>завод (НДС ставкаси шундан)</span>
+      <span><i class="km-key" style="background:#e0f2fe"></i>гуруҳ номи</span>
+      <span><i class="km-key" style="background:#f1f5f9"></i>нархи йўқ — олинмади</span>
+      <span><i class="km-key" style="background:#ffedd5"></i>такрор қатор</span>
+      <span><i class="km-key" style="background:#fee2e2"></i>тозалашда чиқарилган</span>
+      <span><i class="km-key" style="background:#fff;box-shadow:inset 3px 0 0 #f59e0b"></i>огоҳлантириш бор</span>
+    </div>
+  </div>
+  <div id="xl" class="km xs-wrap relative max-h-[70vh] overflow-auto" data-url="{% url 'panel:katalog_sheet_xl' cur.pk %}" data-row="{{ request.GET.r }}"><div class="px-4 py-10 text-center text-sm text-slate-400">Лист очилмоқда…</div></div>
+  {% else %}
+  <div class="max-h-[70vh] overflow-auto"><table class="w-full text-xs">
+    <thead class="sticky top-0 z-10 bg-slate-50 text-left text-slate-500"><tr>
+      <th class="px-2 py-1.5 font-medium">Қатор</th><th class="px-2 py-1.5 font-medium">Маҳсулот</th><th class="px-2 py-1.5 font-medium">Бирл.</th><th class="px-2 py-1.5 font-medium">Завод</th><th class="px-2 py-1.5 font-medium">НДС</th>
+      {% for d in cur.dates %}<th class="px-2 py-1.5 text-right font-medium" title="НДС билан / НДС'сиз">{{ d|ddmm }}</th>{% endfor %}
+      <th class="px-2 py-1.5 text-right font-medium">Жорий (НДС'сиз)</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for o in page %}
+      <tr class="{% if o.warn %}bg-amber-50{% elif o.dup %}text-slate-400{% endif %}">
+        <td class="num px-2 py-1"><a href="?s={{ cur.pk }}&amp;v=xl&amp;r={{ o.row }}" class="text-sky-700 hover:underline" title="Excel'да кўриш">{{ o.row }}</a></td>
+        <td class="min-w-[16rem] max-w-md px-2 py-1"><div class="break-words text-slate-900">{{ o.name }}</div>{% if o.group %}<div class="break-words text-[11px] text-slate-400">{{ o.group }}</div>{% endif %}
+          {% if o.warn %}<div class="text-[11px] font-medium text-amber-800">{{ o.warn }}</div>{% endif %}{% if o.dup %}<div class="text-[11px]">такрор қатор</div>{% endif %}</td>
+        <td class="px-2 py-1">{{ o.product.unit }}</td>
+        <td class="max-w-[12rem] px-2 py-1 text-slate-600">{{ o.firm.name|default:"—" }}</td>
+        <td class="px-2 py-1">{{ o.nds|nds_pct }}</td>
+        {% for d in cur.dates %}<td class="num whitespace-nowrap px-2 py-1 text-right">{% for p in o.prices %}{% if p.0 == d %}<span class="text-slate-400">{{ p.1|kp }}</span> / {{ p.2|kp }}{% if p.3 %}<sup class="text-amber-700" title="Файлда йўқ — НДС ставкасидан ҳисобланган">*</sup>{% endif %}{% endif %}{% endfor %}</td>{% endfor %}
+        <td class="num whitespace-nowrap px-2 py-1 text-right font-semibold">{{ o.net|kp }}<div class="text-[10px] font-normal text-slate-400">{{ o.date|date:"d.m.Y" }}</div></td>
+      </tr>
+      {% empty %}<tr><td colspan="20" class="px-4 py-8 text-center text-slate-500">Топилмади.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="px-3 pb-3">{% include "panel/_pager.html" with page=page %}</div>
+  {% endif %}
+  {% if sheets|length > 1 %}
+  <div class="xs-tabs" aria-label="Листлар">
+    {% for s in sheets %}<a href="?s={{ s.pk }}&amp;v={{ view }}" class="{% if s.pk == cur.pk %}is-on{% endif %} {% if s.needs_region %}is-need{% endif %}" title="{{ s.file }}">{{ s.sheet }}</a>{% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<script>
+(function () {
+  var prog = document.getElementById("k-prog");
+  if (prog) {
+    var paint = function (d) {
+      var st = +d.step || 0;
+      prog.querySelectorAll(".k-step").forEach(function (li) {
+        var n = +li.dataset.n;
+        li.className = "k-step flex items-center gap-2 rounded-md px-2 py-1.5 text-xs " +
+          (n < st ? "bg-emerald-50 text-emerald-700" : n === st ? "bg-white font-semibold text-sky-800 ring-1 ring-sky-300" : "bg-white/60 text-slate-400");
+        li.querySelector(".k-dot").textContent = n < st ? "✓" : n;
+      });
+      var part = d.total ? Math.min(1, (d.done || 0) / d.total) : 0;
+      document.getElementById("k-pbar").style.width = (st ? Math.round(100 * (st - 1 + part) / 4) : 2) + "%";
+    };
+    paint({step: +prog.dataset.step});
+    var tick = function () {
+      fetch(prog.dataset.url).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.status !== "reading") { location.reload(); return; }
+        paint(d);
+        document.getElementById("k-stage").textContent = d.stage || "";
+        document.getElementById("k-file").textContent = (d.total ? (d.done || 0) + " / " + d.total + " · " : "") + (d.file || "");
+        setTimeout(tick, 2000);
+      }).catch(function () { setTimeout(tick, 5000); });
+    };
+    setTimeout(tick, 1500);
+  }
+  var box = document.getElementById("xl");
+  if (!box) return;
+  var info = document.getElementById("xl-info"), all = document.getElementById("xl-all");
+  function load(full) {
+    fetch(box.dataset.url + (full ? "?all=1" : "")).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) { box.innerHTML = '<div class="px-4 py-10 text-center text-sm text-amber-800"></div>'; box.firstChild.textContent = d.error; return; }
+      box.innerHTML = d.html;
+      paintMarks(d.marks || {});
+      info.textContent = d.rows + " қатор кўрсатилди" + (d.total_rows > d.rows ? " (листда " + d.total_rows + ")" : "");
+      all.classList.toggle("hidden", !d.truncated || full);
+      var want = box.dataset.row;
+      if (want) {
+        var ths = box.querySelectorAll("tbody tr > th");
+        for (var i = 0; i < ths.length; i++) if (ths[i].textContent === want) {
+          var tr = ths[i].parentNode; tr.classList.add("xs-target");
+          box.scrollTop = tr.offsetTop - 60; break;
+        }
+        if (!box.querySelector(".xs-target") && d.truncated && !full) load(true);
+      }
+    });
+  }
+  function fmtD(iso) { return iso ? iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4) : ""; }
+  function letter(c) { var s = ""; while (c > 0) { var m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = (c - m - 1) / 26; } return s; }
+  function paintMarks(m) {
+    var leg = document.getElementById("km-legend");
+    if (!m.cols) { leg.classList.add("hidden"); return; }
+    leg.classList.remove("hidden");
+    var cols = {}, dates = [];
+    m.cols.forEach(function (x) { cols[x[0]] = {kind: x[1], date: x[2]}; if (x[2] && dates.indexOf(x[2]) < 0) dates.push(x[2]); });
+    dates.sort();
+    var last = dates[dates.length - 1] || "";
+    var netCol = m.cols.filter(function (x) { return x[1] === "net" && x[2] === last; })[0];
+    document.getElementById("km-now").textContent = last ? "· жорий нарх: " + fmtD(last) + (netCol ? " (" + letter(netCol[0]) + " устун)" : "")
+      + (dates.length > 1 ? " · тарих: " + dates.slice(0, -1).map(fmtD).join(", ") : "") : "";
+    var set = function (arr) { var o = {}; (arr || []).forEach(function (r) { o[r] = 1; }); return o; };
+    var firms = set(m.firms), groups = set(m.groups), empty = set(m.empty), offers = m.offers || {};
+    var trs = box.querySelectorAll("tbody tr");
+    for (var i = 0; i < trs.length; i++) {
+      var tr = trs[i], r = parseInt(tr.firstChild.textContent, 10), tds = tr.querySelectorAll("td[data-c]");
+      var o = offers[r], head = r < m.start, whole = firms[r] ? "k-firm" : groups[r] ? "k-group" : empty[r] ? "k-empty" : "";
+      for (var j = 0; j < tds.length; j++) {
+        var td = tds[j], c = parseInt(td.getAttribute("data-c"), 10), pc = cols[c], k = "";
+        if (whole) k = whole;
+        else if (head) { if (pc && td.textContent.trim()) k = pc.date && pc.date !== last ? "k-old" : pc.kind === "net" ? "k-now" : "k-now2";
+                         else if ((c === m.name || c === m.unit) && td.textContent.trim()) k = "k-row"; }
+        else if (o) {
+          if (c === m.name || c === m.unit) k = o[1] === "off" ? "k-off" : o[1] === "dup" ? "k-dup" : "k-row";
+          else if (pc && td.textContent.trim()) k = (pc.date || "") === o[0] ? (pc.kind === "net" ? "k-now" : "k-now2") : pc.date && pc.date < o[0] ? "k-old" : "";
+          if (c === m.name && o[1] === "warn") k += " k-warn";
+        }
+        if (k) td.className += " " + k;
+      }
+    }
+  }
+  document.getElementById("km-on").addEventListener("change", function () { box.classList.toggle("km", this.checked); });
+  all.addEventListener("click", function () { box.innerHTML = '<div class="px-4 py-10 text-center text-sm text-slate-400">Тўлиқ лист очилмоқда…</div>'; load(true); });
+  load(false);
+})();
+</script>
+{% endblock %}

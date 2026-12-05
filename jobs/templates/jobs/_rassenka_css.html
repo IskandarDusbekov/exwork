@@ -1,0 +1,209 @@
+{% comment %} «Расценкалар» саҳифалари — _kat_css.html устига: шифр, таркиб жадвали, вариантлар. {% endcomment %}
+  .rsh { font: 600 15px var(--fm); color: var(--acc-ink); text-decoration: none; letter-spacing: -.01em; }
+  .rsh:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rnm { display: block; margin-top: 4px; font-weight: 500; line-height: 1.4; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .rnm:hover { color: var(--acc-ink); }
+  .ktg.warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* ---- AI ёрдамчига ихчам кириш (тўлиқ чат — /rastsenka/ai/, _rassenka_ai_css.html) ---- */
+  .aiban { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 10px 12px 10px 10px; border: 1px solid var(--line);
+           border-radius: 14px; background: linear-gradient(100deg, var(--acc-soft), #fff 60%); color: var(--ink); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+  .aiban:hover { border-color: var(--acc); box-shadow: 0 6px 20px -12px rgba(10,91,57,.45); }
+  .aiban svg { width: 16px; height: 16px; flex: none; }
+  .aiban .aii { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; flex: none; color: #fff; background: linear-gradient(135deg, var(--acc), var(--acc-ink)); }
+  .aiban-t { display: grid; min-width: 0; flex: 1; }
+  .aiban-t b { font-size: 15px; letter-spacing: -.01em; }
+  .aiban-t span { font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .aiban-go { display: inline-flex; align-items: center; gap: 6px; flex: none; border-radius: 10px; background: var(--ink); color: #fff; padding: 8px 14px; font-size: 14px; font-weight: 600; }
+  .aiban:hover .aiban-go { background: var(--acc-ink); }
+  @media (max-width: 640px) { .aiban-t span { display: none; } .aiban-go { padding: 8px 10px; } }
+  @media (min-width: 1100px) { .rrow .kr-main { flex: 1 1 20rem; } }
+  @media (max-width: 1099px) { .rrow .kr-act { grid-column: 1 / -1; } }
+
+  /* ---- битта расценка ---- */
+  .rhead { display: grid; gap: 10px; }
+  .rhead .crumbs { margin-bottom: 2px; }
+  .rhead h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font: 700 1.5rem var(--fm); letter-spacing: -.015em; }
+  .rhead .rname { font-size: 1.12rem; font-weight: 600; line-height: 1.45; max-width: 60em; }
+  .rhead .ralt { font-size: 13px; color: var(--mute); }
+  .racts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .rgrp { margin-top: 16px; }
+  .rgrp:first-child { margin-top: 0; }
+  .rgrp h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 1.02rem; font-weight: 700; }
+  .rgrp h2 small { font-size: 12px; font-weight: 500; color: var(--mute); }
+  .rtw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .rt { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rt th { padding: 8px 12px; text-align: left; font: 600 11px var(--fm); letter-spacing: .03em; text-transform: uppercase; color: var(--mute); background: #f7f9f8; white-space: nowrap; }
+  .rt td { border-top: 1px solid var(--line); padding: 9px 12px; vertical-align: top; }
+  .rt .c { font: 500 13px var(--fm); color: var(--ink-2); white-space: nowrap; }
+  .rt .u { white-space: nowrap; color: var(--ink-2); }
+  .rt .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rt th.n { text-align: right; }
+  .rt .n b { font-size: 1.02rem; }
+  .rt .s { text-align: right; white-space: nowrap; font-size: 12.5px; color: var(--mute); }
+  .rt .nm { min-width: 15rem; line-height: 1.4; }
+  .rvar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-top: 4px; }
+  .rvar span { display: inline-flex; height: 20px; align-items: center; padding: 0 7px; border-radius: 999px; background: #fdf3e2; color: #8a5208; font-size: 11.5px; white-space: nowrap; }
+  .ralts { margin-top: 6px; display: grid; gap: 3px; font-size: 12.5px; color: var(--ink-2); }
+  .ralts > b { font: 600 10.5px var(--fm); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); }
+  .ralts span { display: flex; gap: 8px; }
+  .ralts code { font: 500 12px var(--fm); color: var(--mute); }
+  .rnote { margin-top: 14px; font-size: 13px; color: var(--mute); line-height: 1.55; }
+  .rlock { display: grid; gap: 10px; justify-items: start; padding: 22px; }
+  .rlock h2 { font-size: 1.15rem; font-weight: 700; }
+  .rt .cp { opacity: .4; } .rt tr:hover .cp { opacity: 1; }
+  @media (max-width: 640px) { .rhead h1 { font-size: 1.2rem; } .rt { font-size: 13px; } .rt td, .rt th { padding: 7px 8px; } .rt .nm { min-width: 11rem; } }
+  .kmain.rbody { padding-bottom: 18px; }
+  .rt .mc { display: none; }
+  @media (max-width: 640px) {
+    .rt .c, .rt .s { display: none; }  /* телефонда: код ва сони ном остида — норма кўриниб турсин */
+    .rt .mc { display: block; margin-top: 3px; font-size: 11.5px; color: var(--mute); }
+    .rt .nm { min-width: 0; }
+    .rvar { justify-content: flex-start; }
+  }
+  @media (max-width: 640px) {
+    .rt .n { white-space: normal; max-width: 7.5rem; }
+    .rt .n b { white-space: nowrap; }
+    .rvar span { height: auto; padding: 1px 6px; white-space: normal; }
+  }
+  @media (max-width: 640px) {
+    .rt { table-layout: fixed; }
+    .rt .u { width: 4.6rem; white-space: normal; overflow-wrap: anywhere; }
+    .rt .n { width: 7.4rem; max-width: none; }
+    .rt .nm { overflow-wrap: anywhere; }
+    .rt th { white-space: normal; }
+  }
+  .knotice { margin-bottom: 14px; border: 1px solid #cfe0f5; border-radius: 14px; background: #f4f8fd; padding: 12px 16px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+  .knotice a { color: #1d5fae; font-weight: 600; }
+
+  /* ---- таркиб: Excel'га ўхшаш жадвал ---- */
+  .rtop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .xback { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 8px; background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+  .xback:hover { border-color: var(--ink-2); }
+  .xback svg { width: 15px; height: 15px; }
+  .xbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 6px; }
+  .xbar .btn { height: 36px; font-size: 13.5px; }
+  .xbar .btn[disabled] { opacity: .45; cursor: default; }
+  .xbar .xn { display: inline-grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 999px; background: var(--acc-soft); color: var(--acc-ink); font: 600 11.5px var(--fm); }
+  .xlink { border: 0; background: none; color: var(--mute); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .xdec { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 12.5px; color: var(--mute); }
+  .xdec select { height: 30px; border: 1px solid var(--line-2); border-radius: 7px; background: #fff; padding: 0 6px; font-size: 12.5px; color: var(--ink); }
+  .xmsg { font-size: 13px; font-weight: 600; color: var(--acc-ink); }
+  .xhint { margin-bottom: 10px; font-size: 12.5px; color: var(--mute); }
+  /* смета варағи каби (jobs/_xs_css.html билан бир оила): ҳарфли устунлар, чапда қатор рақами, мовий сарлавҳа ва
+     устун рақамлари, тор катаклар, ресурс тури — ёзув рангида (меҳнат — бинафша, машина — тўқ кўк, материал — кўк) */
+  .xw { overflow-x: auto; border: 1px solid #c0c0c0; background: #fff; }
+  .xt { width: 100%; min-width: 760px; table-layout: fixed; border-collapse: separate; border-spacing: 0;
+        font: 13px/1.25 Calibri, Carlito, "Segoe UI", Arial, sans-serif; color: #000; }
+  .xt col.xc-g { width: 38px; } .xt col.xc-i { width: 46px; } .xt col.xc-c { width: 112px; } .xt col.xc-u { width: 86px; }
+  .xt col.xc-n { width: 118px; } .xt col.xc-s { width: 84px; }
+  .xt th, .xt td { border-right: 1px solid #d9d9d9; border-bottom: 1px solid #d9d9d9; padding: 2px 4px; vertical-align: middle; }
+  .xt .g, .xt .xg0 { position: sticky; left: 0; z-index: 1; background: #f3f3f3; color: #666; font: 11px "Segoe UI", Arial, sans-serif;
+                     text-align: center; border-right: 1px solid #c0c0c0; user-select: none; }
+  .xt .xcol th { height: 20px; padding: 0; background: #f3f3f3; color: #555; font: 500 11px "Segoe UI", Arial, sans-serif; text-align: center; border-bottom: 1px solid #c0c0c0; }
+  .xt .xhd th { padding: 4px; background: #ccf3f9; color: #000; font: 600 11.5px/1.2 Calibri, Carlito, Arial, sans-serif; text-align: center;
+                border-right-color: #8fd3df; border-bottom-color: #8fd3df; }
+  .xt .xhd th small { font-weight: 400; color: #333; }
+  .xt .xnum th { padding: 1px 4px; background: #33c6dc; color: #003845; font: 700 11px Calibri, Arial, sans-serif; text-align: center;
+                 border-right-color: #1aa6bb; border-bottom: 1px solid #1aa6bb; }
+  .xt .xhd .xg0, .xt .xnum .xg0 { background: #f3f3f3; border-color: #c0c0c0; }
+  .xt td.i { text-align: center; font-size: 12px; white-space: nowrap; }
+  .xt td.c { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xt td.nm { overflow-wrap: anywhere; }
+  .xt td.u { text-align: center; font-size: 12px; }
+  .xt td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .xt td.n b { font-weight: 400; }
+  .xt td.s { text-align: right; font-size: 11.5px; color: #7a7a7a; white-space: nowrap; }
+  .xt tr[data-x] { cursor: pointer; }
+  .xt tbody tr[data-x]:hover td:not(.g) { background-color: #eaf3fe; }
+  /* иш қатори — қалин, сметадаги иш қаторидек */
+  .xt .xwork td { font-weight: 700; }
+  .xt .xwork td.c { font-size: 12.5px; }
+  /* бўлим қатори («РАЗДЕЛ» каби): ўртада, қалин, тагига чизилган */
+  .xt .xg td { padding: 3px 4px; background: #fff; }
+  .xt .xg td[colspan] { text-align: center; }
+  .xt .xg span { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+  .xt .xg small { margin-left: 4px; font-size: 11px; color: #7a7a7a; }
+  .xt .xg-I span { color: #8b1a8b; } .xt .xg-J span { color: #1b2a78; } .xt .xg-K span { color: #0b55a8; } .xt .xg-X span { color: #555; }
+  .xt .xr-I td.i, .xt .xr-I td.c, .xt .xr-I td.nm, .xt .xr-I td.u, .xt .xr-I td.n { color: #8b1a8b; }
+  .xt .xr-J td.i, .xt .xr-J td.c, .xt .xr-J td.nm, .xt .xr-J td.u, .xt .xr-J td.n { color: #1b2a78; }
+  .xt .xr-K td.i, .xt .xr-K td.c, .xt .xr-K td.nm, .xt .xr-K td.u, .xt .xr-K td.n { color: #0b55a8; }
+  .xt .xr-X td:not(.g):not(.s) { color: #666; }
+  .xt .xr td.nm, .xt .xalt td.nm { font-size: 12px; }
+  .xt .xr td.nm { padding-left: 10px; }
+  /* алмашадиганлар — ҳар бири алоҳида қатор, оч фонда, «ёки» билан */
+  .xt .xalt td:not(.g) { background: #fafafa; font-size: 11.5px; }
+  .xt .xalt td.nm { padding-left: 22px; }
+  .xt .xalt td.nm em { font-style: normal; font-weight: 700; color: #b26a00; margin-right: 3px; }
+  .xt .xalt td.n, .xt .xalt td.c { opacity: .8; }
+  .xalt-t { margin-left: 6px; padding: 0 6px; border: 1px solid #e3c48a; border-radius: 3px; background: #fff7e6; color: #8a5300;
+            font: 600 10.5px/16px "Segoe UI", Arial, sans-serif; white-space: nowrap; vertical-align: 1px; cursor: pointer; }
+  .xalt-t:hover { background: #ffedc7; }
+  .xalt-t[aria-expanded="true"] { background: #ffe2a6; }
+  /* бошқа сметалардаги норма — катак ичида кичик сариқ ёзув */
+  .xt .rvar { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 10.5px/1.25 "Segoe UI", Arial, sans-serif; color: #b26a00; cursor: help; }
+  .xt tr.on td:not(.g) { background-color: #cce1fb !important; }
+  .xt tr.on td.g { background: #2f6fc9; color: #fff; }
+  .xk { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 12px; }
+  .xk-I { color: #8b1a8b; font-weight: 600; } .xk-J { color: #1b2a78; font-weight: 600; } .xk-K { color: #0b55a8; font-weight: 600; }
+  @media (max-width: 640px) {
+    .xdec { margin-left: 0; }
+    /* телефон (Telegram ичида ҳам): қатор рақами, № ва «Сметаларда» яширин — шифр, ном, бирлик, норма бир экранда */
+    .xt [data-m] { display: none; }
+    .xt { min-width: 0; font-size: 12.5px; }
+    .xt col.xc-c { width: 78px; } .xt col.xc-u { width: 52px; } .xt col.xc-n { width: 66px; }
+    .xt td.c { font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+    .xt .xr td.nm { padding-left: 4px; } .xt .xalt td.nm { padding-left: 10px; }
+    .xt .xg td[colspan] { text-align: left; }
+    .xt td.u { font-size: 11px; overflow-wrap: anywhere; }
+    .xalt-t { display: inline-block; margin: 2px 0 0; }
+  }
+
+  /* ---- рўйхат саҳифаси ---- */
+  .rstat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: 14px; color: var(--ink-2); }
+  .rstat b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .rs-i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--acc-soft); color: var(--acc-ink); }
+  .rs-i svg { width: 17px; height: 17px; }
+  .rs-d { width: 4px; height: 4px; border-radius: 50%; background: var(--line-2); }
+  .rs-n { font-size: 12.5px; color: var(--mute); }
+  .rs-cta { display: flex; gap: 8px; margin-left: auto; }
+  .rs-cta .btn { height: 36px; font-size: 13.5px; }
+  .rs-note { margin: -6px 0 14px; padding: 0 4px; font-size: 13px; color: var(--ink-2); }
+  .rlw { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .rlist { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .rlist th { padding: 9px 14px; background: #f6f7f8; border-bottom: 1px solid var(--line); text-align: left; font: 600 11px var(--fm); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); white-space: nowrap; }
+  .rlist td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+  .rlist tr:first-child td { border-top: 0; }
+  .rlist tbody tr:hover td { background: #f8faf9; }
+  .rlist .sh { width: 1%; white-space: nowrap; }
+  .rlist .sh .cp { margin-left: 4px; opacity: .35; } .rlist tr:hover .sh .cp { opacity: 1; }
+  .rlist .rnm { margin-top: 0; }
+  .rlist .rtg { display: block; margin-top: 3px; font-size: 12px; color: var(--mute); }
+  .rlist .rtg em { font-style: normal; } .rlist .rtg em.w { color: var(--warn); font-weight: 600; }
+  .rlist .rtg .m { display: none; }
+  .rlist .un { width: 10rem; min-width: 7rem; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .rlist .nn { width: 1%; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rlist th.nn { text-align: right; }
+  .rlist .go { width: 1%; white-space: nowrap; text-align: right; }
+  .rlist .go .kfb { white-space: nowrap; }
+  @media (max-width: 760px) {
+    .rlist thead { display: none; }
+    .rlist .un, .rlist .nn, .rlist .go { display: none; }
+    .rlist tr { display: grid; grid-template-columns: 1fr; }
+    .rlist td { border-top: 0; padding: 0 14px; }
+    .rlist tr td.sh { padding-top: 11px; } .rlist tr td.nm { padding-bottom: 11px; }
+    .rlist tbody tr + tr { border-top: 1px solid var(--line); }
+    .rlist .rtg .m { display: inline; }
+    .rs-cta { margin-left: 0; width: 100%; } .rs-cta .btn { flex: 1; white-space: nowrap; }
+    .rstat { gap: 6px 10px; } .rs-d { display: none; } .rstat > span:not(.rs-i):not(.rs-cta) { flex: 1 1 100%; } .rs-i { display: none; }
+  }
+
+  /* ---- телефон: база ҳақидаги карта бир-икки қатор, натижалар юқорироқда ---- */
+  @media (max-width: 640px) {
+    .rstat { padding: 10px 12px; margin-bottom: 10px; font-size: 13px; gap: 4px 10px; }
+    .rstat b { font-size: 14px; }
+    .rstat > span:not(.rs-i):not(.rs-cta) { flex: 0 1 auto; }
+    .rs-n { display: none; }
+    .rs-cta { margin-top: 4px; } .rs-cta .btn { height: 38px; }
+    .rs-note { margin: -4px 0 10px; font-size: 12.5px; }
+  }

@@ -15,71 +15,77 @@
 {% if messages %}<div class="tn-toasts">{% for m in messages %}<div class="tn-toast{% if m.tags == 'success' %} is-ok{% endif %}"><span>{{ m }}</span><button type="button" aria-label="Ёпиш">×</button></div>{% endfor %}</div>{% endif %}
 
 <section class="tn-sheet-wrap">
-  {# ---- tepada: jadval sarlavhasi — hamma tugmalar ---- #}
-  <div class="tn-bar">
-    <span class="tn-view" role="group" aria-label="Варақ">
-      <button type="button" data-v="ofyorta" aria-pressed="{% if view == 'ofyorta' %}true{% else %}false{% endif %}" title="Офёрта листи — файлдагидек">Офёрта</button>{% for a in acts %}<button type="button" data-v="act" data-n="{{ a.number }}" aria-pressed="false" class="tn-v-act" title="Далолатнома {{ a.label }}{% if a.closed %} (ёпилган){% endif %}: «Остатка» ва шу далолатнома"><span class="tn-dot" data-k="{{ forloop.counter0 }}"></span>{{ a.title }}{% if a.name %} <em>{{ a.name }}</em>{% endif %}{% if a.closed %}{% icon "lock" "h-3 w-3" %}{% endif %}</button>{% endfor %}<button type="button" data-v="report" aria-pressed="{% if view == 'report' %}true{% else %}false{% endif %}" title="Умумий ҳисобот: ҳамма далолатномалар бирга, охирида «Остатка»">Хисобот</button></span>
-
-    <span class="tn-sep"></span>
-    <details class="tn-dd">
-      <summary class="tn-tb" title="Далолатномалар: Ф-2, ёпиш / очиш, сана, янгисини очиш">{% icon "file" "h-4 w-4" %}Далолатномалар <b class="tn-cnt">{{ acts|length }}</b> <span class="tn-car">▾</span></summary>
-      <div class="tn-pop tn-pop-acts">
-        {% for r in totals.acts %}{% with a=r.act %}
-        <div class="tn-ar{% if a.closed %} is-closed{% endif %}">
-          <span class="tn-dot" data-k="{{ forloop.counter0 }}"></span>
-          <b class="tn-ar-t">Далолатнома {{ a.title }}{% if a.name %} <span class="tn-ar-n">{{ a.name }}</span>{% endif %}</b>
-          <span class="tn-ar-st">{% if a.closed %}{% icon "lock" "h-3 w-3" %} ёпилган{% else %}очиқ{% endif %}</span>
-          <form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" class="tn-ar-date">{% csrf_token %}<input type="hidden" name="do" value="date">
-            <input type="date" name="date" value="{{ a.date|date:'Y-m-d' }}" aria-label="{{ a.title }} санаси"><button title="Санани сақлаш">✓</button></form>
-          <a href="{% url 'texnazor:act_f2' o.pk a.number %}" download data-est="{{ f2_est }}" class="tn-ar-b" title="Ф-2 {{ a.title }} — фақат шу далолатнома ишлари (Excel)">Ф-2</a>
-          <form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}">{% csrf_token %}<input type="hidden" name="do" value="close">
-            <button class="tn-ar-b" title="{% if a.closed %}Қайта очиш — ҳажмни ўзгартириш мумкин бўлади{% else %}Ёпиш — ҳажмлари ўзгармайди{% endif %}">{% if a.closed %}очиш{% else %}ёпиш{% endif %}</button></form>
-          <button type="button" class="tn-ar-b" data-rename="{{ a.number }}" data-name="{{ a.name }}" title="Номини ёзиш / ўзгартириш (Alt+R)">{% icon "pencil" "h-3.5 w-3.5" %}ном</button>
-          {% if not a.closed %}<form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" data-keep>{% csrf_token %}<input type="hidden" name="do" value="delete"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="confirm">
-            <button type="button" data-confirm1 class="tn-ar-b tn-ar-del" data-del="{{ a.number }}" title="Ўчириш (Alt+Delete)" data-title="Далолатнома {{ a.label }}ни ўчириш"
-                    data-msg="Далолатнома ва унга ёзилган ҳамма ҳажмлар ўчади.{% if not forloop.last %} Кейингилари биттага сурилади (№{{ a.number|add:1 }} → №{{ a.number }} …).{% endif %}" data-warn="Бу амални ортга қайтариб бўлмайди."
-                    data-word="{{ a.title }}" data-ok="Ўчириш">{% icon "trash" "h-3.5 w-3.5" %}</button></form>{% endif %}
+  {# ---- qadamlar: 1 jadval → 2 dalolatnoma → 3 yuklab olish; har biri bosiladi, «Кейинги қадам» doim ko'rinadi ---- #}
+  <div class="tn-steps" role="navigation" aria-label="Қадамлар">
+    <ol class="tn-st-ol">
+      <li><details class="tn-dd tn-st-dd">
+        <summary class="tn-st" data-st="1" data-state="{% if check and not check.ok %}warn{% else %}done{% endif %}" title="1-қадам: офёрта жадвали тўғри ўқилганми — босиб кўринг">
+          <span class="tn-st-dot">{% if check and not check.ok %}!{% else %}{% icon "check" "h-3.5 w-3.5" "3" %}{% endif %}</span>
+          <span class="tn-st-t"><b>Жадвал</b><small>{% if check and not check.ok %}текшириш керак{% elif fix.manual %}қўлда белгиланган{% else %}тизим ўқиди{% endif %}</small></span></summary>
+        <div class="tn-pop tn-pop-st">
+          <p class="tn-st-h">1-қадам · офёрта жадвали</p>
+          {% if check and not check.ok %}
+          <p class="tn-st-p is-warn">Тизим офёртани тўлиқ тушунмади — суммалар нотўғри бўлиши мумкин. Сабаби ва тузатиш — жадвал устидаги қизил қаторда (босиб очинг).</p>
+          {% elif fix.manual %}
+          <p class="tn-st-p is-ok">{% icon "check" "h-4 w-4" %} {% if fix.manual.header %}Жадвал{% else %}Устунлар{% endif %} қўлда белгиланган{% if fix.memo %} (шу шаблондаги аввалги файлдан){% endif %} — текширувдан ўтди.</p>
+          {% else %}
+          <p class="tn-st-p is-ok">{% icon "check" "h-4 w-4" %} Жадвални тизим ўзи белгилади{% if check %} — текширувдан ўтди{% endif %}.</p>
+          {% endif %}
+          <div class="tn-st-acts">
+            <a href="{% url 'texnazor:mark' o.pk %}" class="tn-ar-b" title="Тизим жадвални қандай тушунгани: сарлавҳа, ишлар, ресурслар, сводка, устунлар ва жами қатор">{% icon "table" "h-3.5 w-3.5" %}Жадвал тузилиши</a>
+            <button type="button" class="tn-ar-b" data-fix-open>Устунлар ва жами қаторни ўзгартириш</button>
+          </div>
+          <p class="tn-st-h tn-st-h2">Жадвални тозалаш (керак бўлсагина)</p>
+          <div class="tn-tools tn-st-tools" role="group" aria-label="Жадвални тозалаш">
+            <button type="button" class="tn-tl" id="tn-hide" aria-pressed="false" data-close-dd title="Кераксиз устунларни йиғиш (сайтда ва Excel ҳисоботда) — ҳарфини босинг">{% icon "columns" "h-4 w-4" %}<span class="tn-tl-t"><b>Кераксиз устунларни йиғиш</b><small>керак бўлмаган устун ҳарфини босасиз — сайтда ва Excel'да тор бўлади</small></span></button>
+            <button type="button" class="tn-tl" id="tn-svod" aria-pressed="false" data-close-dd title="Офёрта ичидаги бўлим сводкасини («JAMI:», «ИШ ҲАҚИ», фоизлар) белгилаш — иш эмас, ҳажм ёзилмайди, формуласи ҳисобланади">{% icon "list" "h-4 w-4" %}<span class="tn-tl-t"><b>Сводка қаторларини белгилаш</b><small>«JAMI», «ИШ ҲАҚИ» каби қаторлар иш эмас — уларга ҳажм ёзилмайди</small></span></button>
+          </div>
         </div>
-        {% endwith %}{% empty %}<p class="tn-ar-none">Ҳали далолатнома йўқ.</p>{% endfor %}
-        <form method="post" action="{% url 'texnazor:act_add' o.pk %}" class="tn-ar-add">{% csrf_token %}
-          <span>{% icon "plus" "h-3.5 w-3.5" %} Янги далолатнома №{{ acts|length|add:1 }}</span>
-          <input type="date" name="date" aria-label="Сана (ихтиёрий)" title="Сана — ихтиёрий">
-          <button class="tn-mbtn tn-mbtn-ok">Очиш</button>
-        </form>
-      </div>
-    </details>
-    <form method="post" action="{% url 'texnazor:act_add' o.pk %}" data-keep>{% csrf_token %}<input type="hidden" name="view" value="{{ view }}">
-      <button class="tn-tb tn-tb-soft" title="Янги далолатнома №{{ acts|length|add:1 }} очиш (Alt+N)">{% icon "plus" "h-4 w-4" %}<span class="tn-tb-long">Янги далолатнома</span> №{{ acts|length|add:1 }}</button></form>
-    <a href="{% url 'texnazor:report' o.pk %}" class="tn-tb tn-tb-main" id="tn-xlsx" download data-est="{{ xlsx_est }}" title="Нархланган офёрта (Excel): офёрта + ҳар далолатнома ва «Остатка» блоклари; йиғилган блоклар Excel'да ҳам йиғилган (+ / − билан очилади)">{% icon "download" "h-4 w-4" %}Excel'га юклаш{% include "billing/_tag.html" with work=o %}</a>
-    {% if acts %}<details class="tn-dd">
-      <summary class="tn-tb tn-tb-f2" title="Ф-2 — бажарилган ишлар далолатномаси (ҳар бири алоҳида Excel)">{% icon "file" "h-4 w-4" %}Ф-2 юклаш <span class="tn-car">▾</span></summary>
-      <div class="tn-pop tn-pop-f2">
-        <div class="tn-f2-h">Ф-2 — фақат шу далолатномада бажарилган ишлар (Excel)</div>
-        {% for r in totals.acts %}{% with a=r.act %}
-        <a href="{% url 'texnazor:act_f2' o.pk a.number %}" download data-est="{{ f2_est }}" class="tn-f2-i">
-          <span class="tn-dot" data-k="{{ forloop.counter0 }}"></span>
-          <b>Ф-2 {{ a.title }}</b>{% if a.name %} <span class="tn-ar-n">{{ a.name }}</span>{% endif %}
-          <span class="tn-f2-m">{{ a.date|date:"d.m.Y" }}{% if a.closed %} · ёпилган{% else %} · очиқ{% endif %}</span>
-          {% icon "download" "h-4 w-4" %}</a>
-        {% endwith %}{% endfor %}
-      </div>
-    </details>{% endif %}
-
-    {# jadvalni ko'rish sozlamalari — alohida, neytral guruh (amal emas) #}
-    <span class="tn-tools" role="group" aria-label="Жадвални кўриш">
-      <button type="button" class="tn-tl" id="tn-res" aria-pressed="true" title="Иш остидаги ресурс қаторларини ёпиш / очиш">{% icon "layers" "h-4 w-4" %}<span class="tn-tl-t">Ресурсларни ёпиш</span></button>
-      {% if blk %}<button type="button" class="tn-tl" id="tn-coll" title="Ҳар далолатнома блокини Excel'даги «свернуть»дек йиғиш / ёйиш (блок сарлавҳасидаги − / +)">{% icon "columns" "h-4 w-4" %}<span class="tn-tl-t">Блокларни йиғиш</span></button>{% endif %}
-      <button type="button" class="tn-tl" id="tn-svod" aria-pressed="false" title="Офёрта ичидаги бўлим сводкасини («JAMI:», «ИШ ҲАҚИ», фоизлар) белгилаш — иш эмас, ҳажм ёзилмайди, формуласи ҳисобланади">{% icon "list" "h-4 w-4" %}<span class="tn-tl-t">Сводка белгилаш</span></button>
-      <button type="button" class="tn-tl" id="tn-hide" aria-pressed="false" title="Кераксиз устунларни йиғиш (сайтда ва Excel ҳисоботда) — ҳарфини босинг">{% icon "columns" "h-4 w-4" %}<span class="tn-tl-t">Кераксиз устунлар</span></button>
-      <label class="tn-tl tn-tl-chk" title="Фақат ҳажм ёзилган ишлар"><input type="checkbox" id="tn-only">{% icon "filter" "h-4 w-4" %}<span>Фақат ёзилганлар</span></label>
-      <label class="tn-tl tn-tl-in" title="Масштаб">{% icon "search" "h-4 w-4" %}<select id="tn-zoom" aria-label="Масштаб"></select></label>
-      <label class="tn-tl tn-tl-in" title="Excel қатори рақамига ўтиш (Enter)">{% icon "arrow-right" "h-4 w-4" %}<input id="tn-goto" inputmode="numeric" placeholder="Қатор №" class="num" aria-label="Қаторга ўтиш"></label>
-    </span>
+      </details></li>
+      <li class="tn-st-line" aria-hidden="true"></li>
+      <li><button type="button" class="tn-st" data-st="2" id="tn-st2" data-state="{% if acts %}current{% else %}current{% endif %}" title="2-қадам: далолатнома устунига бажарилган ҳажм ёзилади">
+          <span class="tn-st-dot">2</span>
+          <span class="tn-st-t"><b>Далолатнома</b><small id="tn-st2-n">{% if acts %}ҳажм ёзинг{% else %}ҳали очилмаган{% endif %}</small></span></button></li>
+      <li class="tn-st-line" aria-hidden="true"></li>
+      <li><details class="tn-dd tn-st-dd" id="tn-st3-dd">
+        <summary class="tn-st" data-st="3" id="tn-st3" data-state="todo" title="3-қадам: Excel ва Ф-2 ни юклаб олиш">
+          <span class="tn-st-dot">3</span>
+          <span class="tn-st-t"><b>Юклаб олиш</b><small id="tn-st3-n">Excel · Ф-2</small></span></summary>
+        <div class="tn-pop tn-pop-st tn-pop-dl">
+          <p class="tn-st-h">3-қадам · ҳужжатлар</p>
+          {% if blk %}<button type="button" class="tn-st-fin" id="tn-st-fin" hidden></button>{% endif %}
+          <a href="{% url 'texnazor:report' o.pk %}" class="tn-f2-i" id="tn-st-xlsx" download data-est="{{ xlsx_est }}">{% icon "download" "h-4 w-4" %}<b>Excel</b><span class="tn-f2-m">офёрта + далолатномалар + «Остатка»</span></a>
+          {% for r in totals.acts %}{% with a=r.act %}
+          <a href="{% url 'texnazor:act_f2' o.pk a.number %}" download data-est="{{ f2_est }}" class="tn-f2-i">{% icon "file" "h-4 w-4" %}<b>Ф-2 {{ a.title }}</b>{% if a.name %} <span class="tn-ar-n">{{ a.name }}</span>{% endif %}
+            <span class="tn-f2-m">{{ a.date|date:"d.m.Y" }}{% if a.closed %} · тугатилган{% else %} · очиқ{% endif %}</span></a>
+          {% endwith %}{% endfor %}
+          <a href="#info" data-open-info class="tn-f2-i{% if info_missing %} is-warn{% endif %}">{% icon "building" "h-4 w-4" %}<b>Объект маълумотлари</b><span class="tn-f2-m">{% if info_missing %}{{ info_missing|length }} та майдон тўлдирилмаган{% else %}Ф-2 сарлавҳаси учун{% endif %}</span></a>
+        </div>
+      </details></li>
+    </ol>
+    <button type="button" class="tn-st-next" id="tn-step-next" hidden><span>Кейинги қадам</span>{% icon "arrow-right" "h-4 w-4" "2.5" %}</button>
 
     <span class="tn-bar-r">
+    {# asosiy amallar — o'ngda, bitta rangda #}
+      <span class="tn-dl-g">
+        <a href="{% url 'texnazor:report' o.pk %}" class="tn-tb tn-tb-main" id="tn-xlsx" download data-est="{{ xlsx_est }}" title="Нархланган офёрта (Excel): офёрта + ҳар далолатнома ва «Остатка» блоклари; йиғилган блоклар Excel'да ҳам йиғилган (+ / − билан очилади)">{% icon "download" "h-4 w-4" %}Excel'га юклаш{% include "billing/_tag.html" with work=o %}</a>
+        {% if acts %}<details class="tn-dd tn-dd-r">
+          <summary class="tn-tb tn-tb-main tn-tb-f2" title="Ф-2 — бажарилган ишлар далолатномаси (ҳар бири алоҳида Excel)">{% icon "file" "h-4 w-4" %}Ф-2 юклаш <span class="tn-car">▾</span></summary>
+          <div class="tn-pop tn-pop-f2">
+            <div class="tn-f2-h">Ф-2 — фақат шу далолатномада бажарилган ишлар (Excel)</div>
+            {% for r in totals.acts %}{% with a=r.act %}
+            <a href="{% url 'texnazor:act_f2' o.pk a.number %}" download data-est="{{ f2_est }}" class="tn-f2-i">
+              <span class="tn-dot" data-k="{{ forloop.counter0 }}"></span>
+              <b>Ф-2 {{ a.title }}</b>{% if a.name %} <span class="tn-ar-n">{{ a.name }}</span>{% endif %}
+              <span class="tn-f2-m">{{ a.date|date:"d.m.Y" }}{% if a.closed %} · тугатилган{% else %} · очиқ{% endif %}</span>
+              {% icon "download" "h-4 w-4" %}</a>
+            {% endwith %}{% endfor %}
+          </div>
+        </details>{% endif %}
+      </span>
       {% if warnings %}
       <details class="tn-dd tn-dd-r">
-        <summary class="tn-tb tn-tb-warn" title="Офёрта файли ҳақида огоҳлантиришлар">⚠ {{ warnings|length }}</summary>
+        <summary class="tn-tb tn-tb-warn" title="Офёрта файли ҳақида огоҳлантиришлар — босинг, рўйхат очилади">⚠ {{ warnings|length }} та огоҳлантириш</summary>
         <div class="tn-pop tn-pop-warn" role="dialog" aria-label="Офёрта бўйича огоҳлантиришлар">
         <div class="tn-wm-h"><b>⚠ Офёрта файли бўйича огоҳлантиришлар</b><span>{{ warnings|length }} та</span>
           <button type="button" class="tn-wm-x" data-close-dd aria-label="Ёпиш">✕ Ёпиш</button></div>
@@ -102,16 +108,17 @@
         </div>
       </details>
       {% endif %}
-      <a href="{% url 'texnazor:mark' o.pk %}" class="tn-tb tn-tb-ghost" title="Тизим жадвални қандай тушунгани: сарлавҳа, ишлар, ресурслар, сводка, ҳажм / нарх / сумма устунлари ва жами қатор — кўриш ва ўзгартириш">{% icon "table" "h-4 w-4" %}Жадвал тузилиши</a>
-      <a href="#info" data-open-info class="tn-tb tn-tb-ghost{% if info_missing %} tn-tb-warn{% endif %}" title="Объект ва пудратчи маълумотлари (Ф-3 учун){% if info_missing %} — тўлдирилмаган: {{ info_missing|join:', ' }}{% endif %}">{% icon "building" "h-4 w-4" %}Объект</a>
       <details class="tn-dd tn-dd-r">
         <summary class="tn-tb tn-tb-ghost tn-tb-ico" title="Ёрдам, клавиатура ва бошқа амаллар" aria-label="Ёрдам">{% icon "help" "h-[18px] w-[18px]" %}</summary>
         <div class="tn-pop tn-pop-help">
           <p>{% if blk %}{% if active %}Ҳажмни очиқ далолатноманинг яшил ҳошияли катагига сон (0,08) ёки фоиз (60%) қилиб ёзинг, Enter — сақлаш. Кўп ишни бирданига: қаторни босиб юқорига / пастга тортинг (ёки чапдаги ☐, Shift — оралиқ) ва «100% бажарилди».</p>
           <p><b>Клавиатура билан:</b> ишни бир марта босинг (ёки ↓) — сариқ рамка чиқади. ↓ / ↑ — кейинги / олдинги иш, → — шу иш 100% ва кейингисига, ← ёки рақам — миқдор ёзиш (50% ёки 0,8, Enter — кейингисига), ↓↓ (тез икки марта) — пастга ўзи 100% қилиб боради (исталган тугма ёки сичқонча — тўхтайди), Ctrl+Z — орқага, Esc — чиқиш ва белгиланганларни олиш.</p>
-          <p><b>Далолатнома:</b> пастки қаторда қайси далолатномага ёзилиши танланади (сариқ ✎), ёнидаги «ёпиш / очиш» ва «+ №…». Клавиатурада: Alt+1…9 ёки Alt+← / → — алмаштириш, Alt+L — ёпиш / очиш, Alt+R — номини ёзиш, Alt+N — янги далолатнома, Alt+Delete — ўчириш. Блок сарлавҳасидаги − / + — далолатномани йиғиш / ёйиш.{% else %}Ҳажм ёзиш учун «Далолатномалар» менюсидан янги далолатнома очинг.{% endif %}{% else %}Лист файлдагидек: ҳеч нарса ўзгартирилмаган.{% endif %}</p>
+          <p><b>Далолатнома:</b> тепадаги таблардан танланади (сариқ ✎ — ҳозир шунга ёзилади); табдаги «⋯» — сана, ном, Ф-2, тугатиш / қайта очиш, ўчириш. Блок сарлавҳасидаги − / + — далолатномани йиғиш / ёйиш.</p>
+          <p class="tn-keys"><kbd>Alt+1…9</kbd> ёки <kbd>Alt+←→</kbd> алмаштириш · <kbd>Alt+L</kbd> тугатиш / очиш · <kbd>Alt+R</kbd> ном · <kbd>Alt+N</kbd> янги · <kbd>Alt+Del</kbd> ўчириш{% else %}Ҳажм ёзиш учун тепадаги «+ Янги далолатнома»ни босинг.{% endif %}{% else %}Лист файлдагидек: ҳеч нарса ўзгартирилмаган.{% endif %}</p>
           <p>Ҳар далолатнома — офёртанинг ўзи, фақат иш ҳажмлари шу далолатномадагиси. Пул файлнинг ўз формулалари билан ҳисобланади.</p>
+          <button type="button" class="tn-ar-b" data-support-open>{% icon "message" "h-3.5 w-3.5" %}Ёрдам хизматига ёзиш</button>
           <button type="button" class="tn-ar-b" data-fix-open>Устунлар ва жами қаторни қўлда кўрсатиш</button>
+          <a href="#info" data-open-info class="tn-ar-b{% if info_missing %} tn-ar-warn{% endif %}" title="Объект ва пудратчи маълумотлари{% if info_missing %} — тўлдирилмаган: {{ info_missing|join:', ' }}{% endif %}">{% icon "building" "h-3.5 w-3.5" %}Объект маълумотлари</a>
           {% if not has_qty %}<form method="post" action="{% url 'texnazor:change_sheet' o.pk %}">{% csrf_token %}
             <button class="tn-ar-b">Бошқа листни танлаш</button></form>{% endif %}
           <form method="post" action="{% url 'texnazor:delete' o.pk %}">{% csrf_token %}<input type="hidden" name="confirm">
@@ -123,6 +130,50 @@
         </div>
       </details>
     </span>
+  </div>
+
+  {# ---- varaqlar: Офёрта · №1 ⋯ · №2 ⋯ · + Янги · Хисобот — dalolatnomani almashtirish va uning amallari faqat shu yerda ---- #}
+  <div class="tn-bar">
+    <span class="tn-view" role="group" aria-label="Варақ">
+      <button type="button" data-v="ofyorta" aria-pressed="{% if view == 'ofyorta' %}true{% else %}false{% endif %}" title="Офёрта листи — файлдагидек">Офёрта</button>
+      {% for r in totals.acts %}{% with a=r.act %}<span class="tn-vt{% if a.closed %} is-closed{% endif %}" data-vt="{{ a.number }}"><button type="button" data-v="act" data-n="{{ a.number }}" aria-pressed="false" class="tn-v-act" title="Далолатнома {{ a.label }}{% if a.closed %} (тугатилган){% endif %}: «Остатка» ва шу далолатнома"><span class="tn-dot" data-k="{{ forloop.counter0 }}"></span><span class="tn-v-n">{{ a.title }}</span>{% if a.name %} <em>{{ a.name }}</em>{% endif %}{% if a.closed %}<span class="tn-v-st">{% icon "lock" "h-3 w-3" %}<i>тугатилган</i></span>{% else %}<span class="tn-v-st is-on"><i>очиқ</i></span>{% endif %}</button><button type="button" class="tn-vt-lock{% if a.closed %} is-open{% endif %}" data-lock-go="{{ a.number }}" title="{% if a.closed %}Қайта очиш — яна ҳажм ёзиш мумкин бўлади{% else %}Тугатиш — ҳажмлари қотади, кейин Excel ва Ф-2 ни юклаб оласиз{% endif %}">{% if a.closed %}{% icon "undo" "h-3.5 w-3.5" %}Қайта очиш{% else %}{% icon "check-circle" "h-3.5 w-3.5" %}Тугатиш{% endif %}</button><details class="tn-dd tn-vm">
+          <summary class="tn-vm-b" title="№{{ a.number }}: сана, ном, Ф-2, тугатиш, ўчириш" aria-label="Далолатнома {{ a.title }} амаллари">⋯</summary>
+          <div class="tn-pop tn-pop-vm">
+            <div class="tn-vm-h"><span class="tn-dot" data-k="{{ forloop.counter0 }}"></span><b>Далолатнома {{ a.title }}</b>{% if a.name %} <span class="tn-ar-n">{{ a.name }}</span>{% endif %}
+              <span class="tn-ar-st">{% if a.closed %}{% icon "lock" "h-3 w-3" %} тугатилган{% else %}очиқ{% endif %}</span></div>
+            <form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" class="tn-vm-r tn-ar-date" data-keep>{% csrf_token %}<input type="hidden" name="do" value="date"><input type="hidden" name="view" value="{{ view }}">
+              <span>Сана</span><input type="date" name="date" value="{{ a.date|date:'Y-m-d' }}" aria-label="{{ a.title }} санаси"><button title="Санани сақлаш">✓</button></form>
+            <button type="button" class="tn-vm-r" data-rename="{{ a.number }}" data-name="{{ a.name }}" title="Номини ёзиш / ўзгартириш (Alt+R)">{% icon "pencil" "h-3.5 w-3.5" %}Номини ёзиш</button>
+            <form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" class="hidden" data-keep data-rename-form="{{ a.number }}">{% csrf_token %}<input type="hidden" name="do" value="name"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="name"></form>
+            <a href="{% url 'texnazor:act_f2' o.pk a.number %}" download data-est="{{ f2_est }}" class="tn-vm-r" title="Ф-2 {{ a.title }} — фақат шу далолатнома ишлари (Excel)">{% icon "download" "h-3.5 w-3.5" %}Ф-2 {{ a.title }} юклаш</a>
+            <form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" data-keep>{% csrf_token %}<input type="hidden" name="do" value="close"><input type="hidden" name="view" value="{{ view }}">
+              <button class="tn-vm-r{% if a.closed %} is-open{% endif %}" data-lock="{{ a.number }}" title="{% if a.closed %}Қайта очиш — ҳажм ёзиш мумкин бўлади{% else %}Тугатиш (ёпиш) — ҳажмлари ўзгармайди{% endif %} (Alt+L)">{% if a.closed %}{% icon "undo" "h-3.5 w-3.5" %}Қайта очиш{% else %}{% icon "lock" "h-3.5 w-3.5" %}Тугатиш (ёпиш){% endif %}</button></form>
+            {% if not a.closed %}<form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" data-keep>{% csrf_token %}<input type="hidden" name="do" value="delete"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="confirm">
+              <button type="button" data-confirm1 class="tn-vm-r tn-vm-del" data-del="{{ a.number }}" title="Ўчириш (Alt+Delete)" data-title="Далолатнома {{ a.label }}ни ўчириш"
+                      data-msg="Далолатнома ва унга ёзилган ҳамма ҳажмлар ўчади.{% if not forloop.last %} Кейингилари биттага сурилади (№{{ a.number|add:1 }} → №{{ a.number }} …).{% endif %}" data-warn="Бу амални ортга қайтариб бўлмайди."
+                      data-word="{{ a.title }}" data-ok="Ўчириш">{% icon "trash" "h-3.5 w-3.5" %}Ўчириш</button></form>{% endif %}
+          </div>
+        </details></span>{% endwith %}{% endfor %}
+      <form method="post" action="{% url 'texnazor:act_add' o.pk %}" class="tn-v-add" data-keep data-add>{% csrf_token %}<input type="hidden" name="view" value="{% if view == 'report' %}report{% else %}act{% endif %}">
+        <button class="tn-v-addb" title="Янги далолатнома №{{ acts|length|add:1 }} очиш (Alt+N)">{% icon "plus" "h-3.5 w-3.5" "2.5" %}<span class="tn-tb-long">Янги</span> №{{ acts|length|add:1 }}</button></form>
+      <button type="button" data-v="report" aria-pressed="{% if view == 'report' %}true{% else %}false{% endif %}" title="Умумий ҳисобот: ҳамма далолатномалар бирга, охирида «Остатка»">Хисобот</button></span>
+
+    {# ko'rish: qaysi qatorlar (filtr) — doim ko'rinadi; resurslar / bloklar — «Кўриниш ▾»; masshtab — alohida #}
+    <span class="tn-flt" role="group" aria-label="Қайси ишлар кўринсин">
+      <button type="button" data-flt="" aria-pressed="true" title="Офёртадаги ҳамма ишлар">Ҳаммаси</button>
+      <button type="button" data-flt="rest" aria-pressed="false" title="Фақат Остаткаси қолган ишлар: 100% бажарилганлари яширинади (шу далолатномада ёзилганлари қолади)">Остаткаси борлар</button>
+      <button type="button" data-flt="done" aria-pressed="false" title="Фақат ҳажм ёзилган ишлар">Ёзилганлар</button>
+    </span>
+    <details class="tn-dd tn-view-dd">
+      <summary class="tn-tb tn-tb-ghost" title="Жадвал кўриниши: ресурс қаторлари ва далолатнома блоклари">{% icon "layers" "h-4 w-4" %}Кўриниш <span class="tn-car">▾</span></summary>
+      <div class="tn-pop tn-pop-view tn-tools" role="group" aria-label="Жадвални кўриш">
+        <button type="button" class="tn-tl" id="tn-res" aria-pressed="true" title="Иш остидаги ресурс қаторларини ёпиш / очиш">{% icon "layers" "h-4 w-4" %}<span class="tn-tl-t"><b>Ресурсларни ёпиш</b><small>иш остидаги материал, техника, иш ҳақи қаторлари яширинади — жадвал қисқаради</small></span></button>
+        {% if blk %}<button type="button" class="tn-tl" id="tn-coll" title="Ҳар далолатнома блокини Excel'даги «свернуть»дек йиғиш / ёйиш (блок сарлавҳасидаги − / +)">{% icon "columns" "h-4 w-4" %}<span class="tn-tl-t"><b>Блокларни йиғиш</b><small>далолатнома ва Остатка устунлари тор бўлади, офёрта кенгроқ кўринади</small></span></button>{% endif %}
+      </div>
+    </details>
+    <label class="tn-goto tn-zoom-l" title="Масштаб: «Экранга» — жадвал экран кенглигига сиғади">{% icon "search" "h-4 w-4" %}<select id="tn-zoom" aria-label="Масштаб"></select></label>
+    <label class="tn-goto" title="Excel қатори рақамига ўтиш (Enter)">{% icon "arrow-right" "h-4 w-4" %}<input id="tn-goto" inputmode="numeric" placeholder="Қатор №" class="num" aria-label="Қаторга ўтиш"></label>
+
   </div>
 
   {% if check and not check.ok %}
@@ -147,14 +198,16 @@
     <p class="tn-check-h"><button type="button" class="tn-lfix-open" data-fix-open>Устунлар ва жами қаторни ўзим кўрсатаман</button>
       · <a class="tn-lfix-open" href="{% url 'texnazor:mark' o.pk %}">Жадвални бошидан белгилайман (сарлавҳа, ишлар, охири)</a></p>
   </details>
-  {% elif fix.manual %}
-  <div class="tn-manual">{% icon "check" "h-4 w-4" %} {% if fix.manual.header %}Жадвал{% else %}Устунлар{% endif %} қўлда белгиланган{% if fix.memo %} (шу шаблондаги аввалги файлдан){% endif %} — текширувдан ўтди.
-    <button type="button" data-fix-open>ўзгартириш</button> · <a href="{% url 'texnazor:mark' o.pk %}">жадвални белгилаш</a></div>
-  {% else %}
-  {# tizim o'zi o'qidi — nimani qanday belgilaganini ko'rish (sarlavha, ishlar, ustunlar, jami); × — shu obyektda yashiriladi #}
-  <div class="tn-manual tn-auto" id="tn-auto" hidden>{% icon "check" "h-4 w-4" %} Жадвални тизим ўзи белгилади{% if check %} — текширувдан ўтди{% endif %}.
-    <a href="{% url 'texnazor:mark' o.pk %}">Нимани қандай белгилаганини кўриш</a> · <button type="button" data-fix-open>устунларни ўзгартириш</button>
-    <button type="button" class="tn-auto-x" aria-label="Ёпиш" title="Бу хабарни ёпиш (тугма тепада «Жадвал тузилиши»да қолади)">×</button></div>
+  {% endif %}
+  {% if not acts %}
+  {# ---- birinchi kirish: hali dalolatnoma yo'q — bitta katta tugma ---- #}
+  <div class="tn-first">
+    <span class="tn-first-ic">{% icon "file" "h-5 w-5" %}</span>
+    <span class="tn-first-t"><b>Офёрта ўқилди. Энди биринчи далолатномани очинг</b>
+      <small>Бажарилган ҳажмлар далолатнома устунига ёзилади: №1, №2 … — ҳар ой ёки ҳар босқич учун биттадан.</small></span>
+    <form method="post" action="{% url 'texnazor:act_add' o.pk %}">{% csrf_token %}<input type="hidden" name="view" value="act">
+      <button class="tn-first-b">{% icon "plus" "h-4 w-4" "2.5" %}Биринчи далолатномани очиш</button></form>
+  </div>
   {% endif %}
 
   {# ---- tuzatish oynasi: tizim adashsa — ustunlar va jami qatorni foydalanuvchi ko'rsatadi ---- #}
@@ -221,35 +274,23 @@
   <button type="button" class="tn-fab" id="tn-fab" hidden></button>
   {% endif %}
 
-  {# ---- pastda: hamma dalolatnomalar summasi ---- #}
+  {# ---- pastda: faqat raqamlar — «№3 · бажарилди … · қолди …» (dalolatnoma tepadagi tablarda tanlanadi) ---- #}
   <div class="tn-foot" aria-label="Жамлар">
     {% if blk %}
-    <span class="tn-acts{% if view == 'act' %} is-one{% endif %}" role="group" aria-label="Қайси далолатномага ёзилади">
-      <span class="tn-acts-l">{% if view == 'act' %}Далолатнома:{% else %}Ёзиш:{% endif %}</span>
+    <span class="tn-acts{% if view == 'act' %} is-one{% endif %}" role="group" aria-label="Далолатномалар бўйича бажарилган">
       {% for r in totals.acts %}{% with a=r.act %}
       <span class="tn-wa{% if a.closed %} is-closed{% endif %}" data-wa="{{ a.number }}" data-label="{{ a.label }}" data-f2="{% url 'texnazor:act_f2' o.pk a.number %}">
-        <button type="button" class="tn-wa-b" data-work="{{ a.number }}" title="Далолатнома {{ a.title }}га ёзиш (Alt+{{ a.number }}){% if a.closed %} — ёпилган, аввал очинг{% endif %}"><span class="tn-dot" data-k="{{ forloop.counter0 }}"></span>{{ a.title }}{% if a.name %}<em class="tn-wa-n">{{ a.name }}</em>{% endif %}{% if a.closed %}{% icon "lock" "h-3 w-3" %}{% endif %}<b class="num" data-act-sum="{{ a.number }}">{{ r.sum|pul }}</b></button>
-        <form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" data-keep>{% csrf_token %}<input type="hidden" name="do" value="close"><input type="hidden" name="view" value="{{ view }}">
-          <button class="tn-wa-x{% if a.closed %} is-open{% endif %}" data-lock="{{ a.number }}" title="{% if a.closed %}Қайта очиш — ҳажм ёзиш мумкин бўлади{% else %}Ёпиш — ҳажмлари ўзгармайди{% endif %} (Alt+L)">{% if a.closed %}очиш{% else %}ёпиш{% endif %}</button></form>
-        <button type="button" class="tn-wa-i" data-rename="{{ a.number }}" data-name="{{ a.name }}" title="Номини ёзиш / ўзгартириш (Alt+R)">{% icon "pencil" "h-3.5 w-3.5" %}</button>
-        {% if not a.closed %}<form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" data-keep>{% csrf_token %}<input type="hidden" name="do" value="delete"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="confirm">
-            <button type="button" data-confirm1 class="tn-wa-i tn-wa-del" data-del="{{ a.number }}" title="Ўчириш (Alt+Delete)" data-title="Далолатнома {{ a.label }}ни ўчириш"
-                    data-msg="Далолатнома ва унга ёзилган ҳамма ҳажмлар ўчади.{% if not forloop.last %} Кейингилари биттага сурилади (№{{ a.number|add:1 }} → №{{ a.number }} …).{% endif %}" data-warn="Бу амални ортга қайтариб бўлмайди."
-                    data-word="{{ a.title }}" data-ok="Ўчириш">{% icon "trash" "h-3.5 w-3.5" %}</button></form>{% endif %}
-        <form method="post" action="{% url 'texnazor:act_edit' o.pk a.number %}" class="hidden" data-keep data-rename-form="{{ a.number }}">{% csrf_token %}<input type="hidden" name="do" value="name"><input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="name"></form>
+        <button type="button" class="tn-wa-b" data-work="{{ a.number }}" title="Далолатнома {{ a.title }}га ёзиш (Alt+{{ a.number }}){% if a.closed %} — тугатилган, аввал қайта очинг{% endif %}"><span class="tn-dot" data-k="{{ forloop.counter0 }}"></span>{{ a.title }}{% if a.name %}<em class="tn-wa-n">{{ a.name }}</em>{% endif %}{% if a.closed %}{% icon "lock" "h-3 w-3" %}{% endif %}<i class="tn-wa-l">бажарилди</i><b class="num" data-act-sum="{{ a.number }}">{{ r.sum|pul }}</b></button>
       </span>
       {% endwith %}{% endfor %}
-      <form method="post" action="{% url 'texnazor:act_add' o.pk %}" data-keep data-add>{% csrf_token %}<input type="hidden" name="view" value="{{ view }}">
-        <button class="tn-wa-add" title="Янги далолатнома №{{ acts|length|add:1 }} очиш (Alt+N)">+ №{{ acts|length|add:1 }}</button></form>
-      <span class="tn-acts-k" title="Клавиатура"><kbd>Alt+1…{{ acts|length }}</kbd> ёки <kbd>Alt+←→</kbd> алмаштириш · <kbd>Alt+L</kbd> ёпиш / очиш · <kbd>Alt+R</kbd> ном · <kbd>Alt+N</kbd> янги · <kbd>Alt+Del</kbd> ўчириш</span>
     </span>
     {% else %}
     <span class="tn-chip" title="Офёрта (шартнома){% if totals.label %}: {{ totals.label }}{% endif %}"><i>Офёрта жами</i><b class="num">{{ totals.contract|pul }}</b></span>
     {% endif %}
     {% if not blk %}{% for r in totals.acts %}{% with a=r.act %}
-    <button type="button" class="tn-chip tn-chip-a" data-blk="a{{ a.number }}" title="Далолатнома {{ a.title }}{% if a.date %} · {{ a.date|date:'d.m.Y' }}{% endif %}{% if a.closed %} · ёпилган{% endif %} — жадвалда кўрсатиш"><span class="tn-dot" data-k="{{ forloop.counter0 }}"></span><i>{{ a.title }}{% if a.closed %} {% icon "lock" "h-3 w-3" %}{% endif %}</i><b class="num" data-act-sum="{{ a.number }}">{{ r.sum|pul }}</b></button>
+    <button type="button" class="tn-chip tn-chip-a" data-blk="a{{ a.number }}" title="Далолатнома {{ a.title }}{% if a.date %} · {{ a.date|date:'d.m.Y' }}{% endif %}{% if a.closed %} · тугатилган{% endif %} — жадвалда кўрсатиш"><span class="tn-dot" data-k="{{ forloop.counter0 }}"></span><i>{{ a.title }}{% if a.closed %} {% icon "lock" "h-3 w-3" %}{% endif %}</i><b class="num" data-act-sum="{{ a.number }}">{{ r.sum|pul }}</b></button>
     {% endwith %}{% endfor %}{% endif %}
-    <button type="button" class="tn-chip tn-chip-a" data-blk="rest" title="Остатка — бажарилмаган қисми; жадвалда кўрсатиш"><span class="tn-dot" data-k="rest"></span><i>Остатка</i><b class="num" id="k-rest">{{ totals.left|pul }}</b></button>
+    <button type="button" class="tn-chip tn-chip-a" data-blk="rest" title="Остатка — ҳали бажарилмаган қисми; жадвалда кўрсатиш"><span class="tn-dot" data-k="rest"></span><i>Қолди</i><b class="num" id="k-rest">{{ totals.left|pul }}</b></button>
     <span class="tn-foot-r">
       {% if blk %}<span class="tn-chip" title="Офёрта (шартнома){% if totals.label %}: {{ totals.label }}{% endif %}"><i>Офёрта</i><b class="num">{{ totals.contract|pul }}</b></span>{% endif %}
       {% if view != 'act' %}<span class="tn-chip"><i>Ҳамма далолатномалар</i><b class="num" id="k-done">{{ totals.done|pul }}</b></span>{% endif %}
@@ -268,7 +309,7 @@
   <div class="tn-done-box">
     <span class="tn-done-ic">{% icon "check" "h-7 w-7" %}</span>
     <h3 id="tn-done-t"></h3>
-    <p class="tn-done-sub">Далолатнома ёпилди — ҳажмлари энди ўзгармайди.</p>
+    <p class="tn-done-sub">Далолатнома тугатилди (ёпилди) — ҳажмлари энди ўзгармайди.</p>
     <p class="tn-done-sum"><span>Бажарилди</span><b class="num"></b></p>
     <a href="{% url 'texnazor:report' o.pk %}" class="tn-done-dl" data-dl download data-est="{{ xlsx_est }}">{% icon "download" "h-5 w-5" %}Excel'ни юклаб олиш{% include "billing/_tag.html" with work=o %}</a>
     <span class="tn-done-hint">Нархланган офёрта: офёрта, далолатномалар ва «Остатка»</span>
@@ -295,21 +336,128 @@
   .tn-page { --tn-brand: rgb(var(--brand-600)); --tn-brand-d: rgb(var(--brand-700)); --tn-tint: rgb(var(--brand-50)); --tn-line: rgb(var(--ink-200)); display: flex; flex-direction: column; padding: 10px 12px; overflow: hidden; background: rgb(var(--ink-100)); }
   .tn-sheet-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--tn-line); border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .03); }
   .tn-sheet-wrap > .tn-bar { flex: none; gap: 8px; padding: 8px 10px; font-size: 14px; border-bottom: 1px solid var(--tn-line); }
-  .tn-sheet-wrap .tn-view { border: 0; border-radius: 9px; padding: 3px; background: rgb(var(--ink-100)); gap: 2px; }
-  .tn-sheet-wrap .tn-view button { height: 28px; padding: 0 14px; font-size: 14px; font-weight: 600; border: 0 !important; border-radius: 7px; color: rgb(var(--ink-600)); background: transparent; }
-  .tn-sheet-wrap .tn-view button:hover { color: rgb(var(--ink-900)); }
+  .tn-sheet-wrap .tn-view { border: 0; border-radius: 9px; padding: 3px; background: rgb(var(--ink-100)); gap: 2px; overflow: visible; align-items: center; }
+  .tn-sheet-wrap .tn-view button[data-v] { height: 28px; padding: 0 14px; font-size: 14px; font-weight: 600; border: 0 !important; border-radius: 7px; color: rgb(var(--ink-600)); background: transparent; }
+  .tn-sheet-wrap .tn-view button[data-v]:hover { color: rgb(var(--ink-900)); }
   .tn-sheet-wrap .tn-view .tn-v-act { display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; }
   .tn-sheet-wrap .tn-view .tn-v-act em { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-weight: 500; }
-  .tn-sheet-wrap .tn-view button[aria-pressed="true"] { background: #fff; color: var(--tn-brand-d); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+  .tn-sheet-wrap .tn-view button[data-v][aria-pressed="true"] { background: #fff; color: var(--tn-brand-d); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+  /* dalolatnoma tabi + «⋯» menyusi bitta tabdek */
+  .tn-vt { display: inline-flex; align-items: center; border-radius: 7px; }
+  .tn-vt:has(> button[aria-pressed="true"]) { background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+  .tn-sheet-wrap .tn-vt > button[data-v] { padding-right: 4px; }
+  .tn-sheet-wrap .tn-view .tn-vt > button[data-v][aria-pressed="true"] { box-shadow: none; background: transparent; }
+  .tn-vt:has(> button[aria-pressed="true"]) > button[data-v]::before { content: "✎"; color: rgb(var(--warn-700)); }
+  /* dalolatnoma tablari — kattaroq, holati yozuv bilan; faol tabda «Тугатиш» / «Қайта очиш» */
+  .tn-sheet-wrap .tn-view button[data-v] { height: 34px; font-size: 15px; }
+  .tn-v-n { font-size: 15px; font-weight: 700; }
+  .tn-v-st { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 999px; background: rgb(var(--ok-100)); color: rgb(var(--ok-800)); font-size: 11.5px; font-weight: 600; }
+  .tn-vt.is-closed .tn-v-st { background: rgb(var(--ink-200)); color: rgb(var(--ink-700)); }
+  .tn-vt-lock { display: none; align-items: center; gap: 4px; height: 26px; margin: 0 2px 0 4px; padding: 0 10px; border-radius: 7px; background: rgb(var(--ok-600)); color: #fff; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .tn-vt-lock:hover { background: rgb(var(--ok-700)); }
+  .tn-vt-lock.is-open { background: #fff; color: rgb(var(--ink-800)); box-shadow: inset 0 0 0 1px rgb(var(--ink-300)); }
+  .tn-vt-lock.is-open:hover { background: rgb(var(--ink-100)); }
+  .tn-vt:has(> button[aria-pressed="true"]) > .tn-vt-lock { display: inline-flex; }
+  .tn-v-st i { font-style: normal; }
+  .tn-bar.is-tight2 .tn-vt:not(:has(> button[aria-pressed="true"])) .tn-v-st i, .tn-bar.is-tight2 .tn-vt:not(:has(> button[aria-pressed="true"])) .tn-v-st.is-on { display: none; }
+  .tn-bar.is-tight2 .tn-vt:not(:has(> button[aria-pressed="true"])) .tn-v-st { padding: 2px 4px; }
+  /* filtr: qaysi ishlar ko'rinadi */
+  .tn-flt { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: rgb(var(--ink-100)); }
+  .tn-flt button { height: 28px; padding: 0 11px; border-radius: 7px; font-size: 13px; font-weight: 600; color: rgb(var(--ink-600)); white-space: nowrap; }
+  .tn-flt button:hover { color: rgb(var(--ink-900)); }
+  .tn-flt button[aria-pressed="true"] { background: #fff; color: var(--tn-brand-d); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+  .tn-zoom-l select { height: 28px; padding: 0 4px; border: 1px solid rgb(var(--ink-200)); border-radius: 6px; background: #fff; font-size: 13px; color: rgb(var(--ink-800)); }
+  /* menyudagi asboblar: nomi va bir qator izoh */
+  .tn-pop-view .tn-tl, .tn-st-tools .tn-tl { height: auto; min-height: 40px; padding: 6px 10px; align-items: flex-start; white-space: normal; text-align: left; }
+  .tn-pop-view .tn-tl svg, .tn-st-tools .tn-tl svg { margin-top: 2px; }
+  .tn-tl-t b { display: block; font-weight: 600; color: rgb(var(--ink-800)); }
+  .tn-tl-t small { display: block; font-size: 11.5px; line-height: 1.3; color: rgb(var(--ink-500)); }
+  .tn-pop-view.tn-tools { width: 320px; }
+  .tn-st-tools { display: grid; gap: 2px; padding: 3px; }
+  .tn-st-tools .tn-tl:hover { background: #fff; }
+  .tn-st-h2 { margin-top: 12px; }
+  /* «Ёрдам» suzuvchi tugmasi bu sahifada jadval tugmalarini yopmasin — «?» va chap menyuda bor */
+  body.tn-fit #sup-btn { display: none; }
+  .tn-vm-b { display: grid; place-items: center; width: 22px; height: 24px; margin-right: 2px; border-radius: 5px; color: rgb(var(--ink-500)); font-weight: 700; letter-spacing: -1px; cursor: var(--cur-hand, pointer); list-style: none; }
+  .tn-vm-b::-webkit-details-marker { display: none; }
+  .tn-vm-b:hover, .tn-vm[open] > .tn-vm-b { background: rgb(var(--ink-200)); color: rgb(var(--ink-900)); }
+  .tn-pop-vm { top: 30px; min-width: 250px; display: grid; gap: 1px; }
+  .tn-vm-h { display: flex; align-items: center; gap: 6px; padding: 4px 8px 8px; border-bottom: 1px solid rgb(var(--ink-100)); margin-bottom: 4px; white-space: nowrap; color: rgb(var(--ink-900)); }
+  .tn-vm-h .tn-ar-st { margin-left: auto; min-width: 0; }
+  .tn-vm-r { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border-radius: 6px; font-size: 13px; color: rgb(var(--ink-700)); text-align: left; white-space: nowrap; }
+  .tn-vm-r:hover { background: rgb(var(--ink-50)); color: rgb(var(--ink-900)); }
+  .tn-vm-r svg { flex: none; color: rgb(var(--ink-500)); }
+  .tn-vm-r.tn-ar-date span { min-width: 34px; }
+  .tn-vm-r.tn-ar-date:hover { background: none; }
+  .tn-vm-del, .tn-vm-del svg { color: rgb(var(--bad-700)); }
+  .tn-vm-del:hover { background: rgb(var(--bad-50)); }
+  .tn-v-add { display: inline-flex; }
+  .tn-v-addb { display: inline-flex; align-items: center; gap: 4px; height: 26px; margin: 0 2px; padding: 0 9px; border: 1px dashed #93b4f5; border-radius: 7px; background: #fff; color: var(--tn-brand-d); font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .tn-v-addb:hover { background: var(--tn-tint); border-style: solid; }
+  /* qadamlar qatori */
+  .tn-steps { flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-bottom: 1px solid var(--tn-line); background: rgb(var(--ink-50)); border-radius: 12px 12px 0 0; }
+  .tn-st-ol { display: flex; align-items: center; min-width: 0; }
+  .tn-st-ol > li { display: flex; align-items: center; }
+  .tn-st { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 6px; border: 1px solid rgb(var(--ink-200)); border-radius: 10px; background: #fff; text-align: left; cursor: var(--cur-hand, pointer); list-style: none; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); transition: border-color .12s, box-shadow .12s, transform .12s; }
+  .tn-st::-webkit-details-marker { display: none; }
+  .tn-st:hover, .tn-st-dd[open] > .tn-st { border-color: rgb(var(--ink-400)); box-shadow: 0 4px 12px rgba(15, 23, 42, .1); transform: translateY(-1px); }
+  .tn-st-dot { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; background: #fff; color: rgb(var(--ink-400)); font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 1.5px rgb(var(--ink-300)); }
+  .tn-st-t { display: grid; line-height: 1.15; }
+  .tn-st-t b { font-size: 13.5px; font-weight: 600; color: rgb(var(--ink-900)); white-space: nowrap; }
+  .tn-st-t small { font-size: 11.5px; color: rgb(var(--ink-500)); white-space: nowrap; }
+  .tn-st[data-state="done"] .tn-st-dot { background: rgb(var(--ok-600)); color: #fff; box-shadow: none; }
+  .tn-st[data-state="done"] small { color: rgb(var(--ok-700)); }
+  .tn-st[data-state="current"] { border: 2px solid rgb(var(--ink-900)); padding-left: 5px; }
+  .tn-st[data-state="current"] .tn-st-dot { background: rgb(var(--ink-900)); color: #fff; box-shadow: 0 0 0 3px rgba(15, 23, 42, .1); }
+  .tn-st[data-state="current"] small { color: rgb(var(--ink-700)); }
+  .tn-st[data-state="warn"] { border-color: rgb(var(--warn-300)); background: rgb(var(--warn-50)); }
+  .tn-st[data-state="warn"] .tn-st-dot { background: rgb(var(--warn-500)); color: #fff; box-shadow: none; }
+  .tn-st[data-state="warn"] small { color: rgb(var(--warn-800)); }
+  .tn-st-line { width: 28px; height: 3px; margin: 0 6px; border-radius: 999px; background: rgb(var(--ink-200)); }
+  .tn-st-ol > li:has(.tn-st[data-state="done"]) + .tn-st-line { background: rgb(var(--ok-500)); }
+  .tn-st-next { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; background: rgb(var(--ink-900)); color: #fff; font-size: 13.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 2px rgba(15, 23, 42, .2); }
+  .tn-st-next:hover { background: rgb(var(--ink-700)); }
+  @media (max-width: 900px) { .tn-steps { flex-wrap: wrap; } .tn-st-t small { display: none; } .tn-st { height: 34px; } .tn-st-line { width: 14px; margin: 0 3px; } }
+  .tn-st-next[hidden] { display: none; }
+  .tn-st-next.is-soft { background: #fff; color: rgb(var(--ink-800)); border: 1px solid rgb(var(--ink-300)); box-shadow: none; }
+  .tn-st-next.is-soft:hover { background: rgb(var(--ink-100)); }
+  .tn-pop-st { top: 46px; width: min(400px, 90vw); padding: 10px; }
+  .tn-st-h { margin-bottom: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: rgb(var(--ink-500)); }
+  .tn-st-p { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; }
+  .tn-st-p svg { flex: none; margin-top: 1px; }
+  .tn-st-p.is-ok { background: rgb(var(--ok-50)); color: rgb(var(--ok-800)); }
+  .tn-st-p.is-warn { background: rgb(var(--warn-50)); color: rgb(var(--warn-900)); }
+  .tn-st-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tn-st-fin { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 40px; margin-bottom: 6px; border-radius: 9px; background: rgb(var(--ok-600)); color: #fff; font-size: 14px; font-weight: 700; }
+  .tn-st-fin:hover { background: rgb(var(--ok-700)); }
+  .tn-st-fin[hidden] { display: none; }
+  .tn-pop-dl .tn-f2-i svg { flex: none; color: rgb(var(--ink-500)); }
+  .tn-f2-i.is-warn .tn-f2-m { color: rgb(var(--warn-700)); }
+  .tn-ar-warn { border-color: rgb(var(--warn-300)); color: rgb(var(--warn-800)); }
+  .tn-keys { font-size: 12px; }
+  .tn-keys kbd { font: 600 11px "Segoe UI", Arial, sans-serif; padding: 1px 4px; border: 1px solid rgb(var(--ink-300)); border-bottom-width: 2px; border-radius: 4px; background: #fff; color: rgb(var(--ink-700)); }
+  /* «Кўриниш ▾» menyusi: ko'rish sozlamalari ustma-ust */
+  .tn-pop-view.tn-tools { display: grid; gap: 2px; min-width: 250px; padding: 6px; border-radius: 10px; background: #fff; }
+  .tn-pop-view .tn-tl:hover { background: rgb(var(--ink-100)); }
+  .tn-bar.is-tight1 .tn-pop-view .tn-tl .tn-tl-t { display: block; }
+  .tn-pop-view .tn-tl-in select { margin-left: auto; border-color: rgb(var(--ink-300)); background: #fff; }
+  .tn-pop-sep { height: 1px; margin: 4px 6px; background: rgb(var(--ink-100)); }
+  .tn-goto { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 4px 0 8px; border-radius: 8px; color: rgb(var(--ink-500)); }
+  .tn-goto input { width: 76px; height: 28px; padding: 0 6px; border: 1px solid rgb(var(--ink-200)); border-radius: 6px; font-size: 13px; color: rgb(var(--ink-800)); }
+  .tn-goto input:focus { border-color: rgb(var(--ink-400)); outline: none; }
+  /* birinchi kirish: hali dalolatnoma yo'q */
+  .tn-first { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 10px 10px 0; padding: 12px 14px; border: 1px solid rgb(var(--brand-200)); border-radius: 12px; background: var(--tn-tint); }
+  .tn-first-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #fff; color: var(--tn-brand); }
+  .tn-first-t { flex: 1; min-width: 240px; display: grid; gap: 2px; }
+  .tn-first-t b { font-size: 15px; color: rgb(var(--ink-900)); }
+  .tn-first-t small { font-size: 13px; color: rgb(var(--ink-600)); }
+  .tn-first-b { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 11px; background: var(--tn-brand); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 6px 16px rgba(37, 99, 235, .3); }
+  .tn-first-b:hover { background: var(--tn-brand-d); }
   .tn-sheet { flex: 1; min-height: 0; overflow: auto; background: #fff; }
   .tn-lfix-open { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: rgb(var(--bad-700)); color: #fff; font-weight: 600; }
   .tn-lfix-open:hover { background: rgb(var(--bad-800)); }
   a.tn-lfix-open { background: #fff; color: rgb(var(--bad-700)); border: 1px solid rgb(var(--bad-300)); }
   a.tn-lfix-open:hover { background: rgb(var(--bad-100)); }
-  .tn-manual { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 16px; border-bottom: 1px solid rgb(var(--ok-200)); background: rgb(var(--ok-50)); color: rgb(var(--ok-800)); font-size: 13px; }
-  .tn-manual button, .tn-manual a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  .tn-manual .tn-auto-x { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; font-size: 18px; line-height: 1; text-decoration: none; color: rgb(var(--ok-700)); }
-  .tn-manual .tn-auto-x:hover { background: rgb(var(--ok-100)); }
   .tn-lfix { width: min(620px, calc(100vw - 32px)); margin: auto; padding: 0; border: 0; border-radius: 14px; box-shadow: 0 20px 50px rgba(15, 23, 42, .25); color: rgb(var(--ink-900)); }
   .tn-lfix::backdrop { background: rgba(15, 23, 42, .45); }
   .tn-lfix form { display: grid; gap: 10px; padding: 20px; }
@@ -453,22 +601,12 @@
   .tn-chip-pct b { color: rgb(var(--ok-700)); }
   /* qaysi dalolatnomaga yozilyapti — tanlash, yopish / ochish, yangi */
   .tn-acts { display: inline-flex; align-items: center; gap: 5px; }
-  .tn-acts-l { font-size: 12px; font-weight: 600; color: rgb(var(--ink-600)); }
   .tn-wa { display: inline-flex; align-items: stretch; height: 28px; border: 1px solid rgb(var(--ink-300)); border-radius: 7px; background: #fff; overflow: hidden; }
   .tn-wa-b { display: inline-flex; align-items: center; gap: 5px; padding: 0 9px; font-size: 13px; font-weight: 600; color: rgb(var(--ink-700)); }
   .tn-wa-b b { font-weight: 500; color: rgb(var(--ink-500)); font-size: 12px; font-variant-numeric: tabular-nums; }
   .tn-wa-b:hover { background: rgb(var(--ink-100)); }
-  .tn-wa form { display: flex; }
-  .tn-wa-x { padding: 0 8px; border-left: 1px solid rgb(var(--ink-200)); font-size: 12px; color: rgb(var(--warn-700)); }
-  .tn-wa-x:hover { background: rgb(var(--warn-50)); }
-  .tn-wa-x.is-open { color: rgb(var(--ok-700)); }
-  .tn-wa-x.is-open:hover { background: rgb(var(--ok-50)); }
   .tn-wa.is-closed .tn-wa-b { color: rgb(var(--ink-400)); }
   .tn-wa-n { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-weight: 500; color: rgb(var(--ink-600)); }
-  .tn-wa-i { display: inline-grid; place-items: center; width: 28px; border-left: 1px solid rgb(var(--ink-200)); color: rgb(var(--ink-600)); }
-  .tn-wa-i:hover { background: rgb(var(--ink-100)); color: rgb(var(--ink-900)); }
-  .tn-wa-del { color: rgb(var(--bad-700)); }
-  .tn-wa-del:hover { background: rgb(var(--bad-50)); color: rgb(var(--bad-800)); }
   .tn-ar-n { font-weight: 500; color: rgb(var(--ink-600)); }
   .tn-fab { position: absolute; z-index: 30; right: 22px; bottom: 54px; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px 0 16px; border-radius: 999px; background: rgb(var(--ok-600)); color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 10px 24px rgba(22, 163, 74, .35), 0 2px 6px rgba(15, 23, 42, .15); transition: transform .15s, box-shadow .15s; }
   .tn-fab:hover { transform: translateY(-2px); background: rgb(var(--ok-700)); box-shadow: 0 14px 30px rgba(22, 163, 74, .4), 0 2px 6px rgba(15, 23, 42, .15); }
@@ -528,8 +666,11 @@
   .tn-prog.is-ok .tn-prog-p, .tn-prog.is-ok .tn-prog-t .tn-spin { color: rgb(var(--ok-600)); }
   .tn-prog.is-ok .tn-spin { animation: none; border-color: currentColor; }
   .tn-prog.is-err .tn-prog-bar i { background: rgb(var(--bad-600)); }
-  .tn-tb-f2 { border-color: rgb(var(--brand-200)); color: rgb(var(--brand-700)); background: rgb(var(--brand-50)); }
-  .tn-tb-f2:hover { background: rgb(var(--brand-100)); }
+  /* Excel va Ф-2 — bitta guruh, bitta rangda */
+  .tn-dl-g { display: inline-flex; align-items: center; gap: 0; margin-right: 4px; }
+  .tn-dl-g > .tn-tb-main { border-radius: 8px 0 0 8px; }
+  .tn-dl-g > .tn-dd > .tn-tb-f2 { border-radius: 0 8px 8px 0; border-left-color: rgba(255, 255, 255, .35); }
+  .tn-dl-g > .tn-tb-main:only-child { border-radius: 8px; }
   .tn-pop-f2 { min-width: 330px; padding: 6px; }
   .tn-f2-h { padding: 4px 8px 6px; font-size: 12px; color: rgb(var(--ink-500)); }
   .tn-f2-i { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; color: rgb(var(--ink-800)); text-decoration: none; font-size: 13.5px; }
@@ -544,19 +685,23 @@
   .tn-done-r > *:hover { background: rgb(var(--ink-100)); color: rgb(var(--ink-900)); }
   @keyframes tn-fade { from { opacity: 0; } }
   @keyframes tn-pop { from { opacity: 0; transform: scale(.92) translateY(10px); } }
-  .tn-acts.is-one .tn-wa:not(.is-work), .tn-acts.is-one .tn-acts-k { display: none; }
+  .tn-acts.is-one .tn-wa:not(.is-work) { display: none; }
+  .tn-wa-l { display: none; font-style: normal; font-weight: 400; font-size: 12px; color: rgb(var(--ink-500)); }
+  .tn-acts.is-one .tn-wa-l { display: inline; }
+  .tn-acts.is-one .tn-wa-b b { color: rgb(var(--ink-900)); font-weight: 600; }
   .tn-wa.is-work { border: 2px solid rgb(var(--warn-500)); box-shadow: 0 0 0 3px rgba(245, 158, 11, .2); }
   .tn-wa.is-work .tn-wa-b { background: rgb(var(--warn-50)); color: #000; }
   .tn-wa.is-work .tn-wa-b::before { content: "✎"; color: rgb(var(--warn-700)); }
-  .tn-wa-add { height: 28px; padding: 0 10px; border: 1px dashed #93b4f5; border-radius: 7px; color: var(--tn-brand-d); font-size: 13px; font-weight: 600; background: #fff; }
-  .tn-wa-add:hover { background: var(--tn-tint); }
-  .tn-acts-k { margin-left: 4px; font-size: 11.5px; color: rgb(var(--ink-500)); }
-  .tn-acts-k kbd { font: 600 11px "Segoe UI", Arial, sans-serif; padding: 1px 4px; border: 1px solid rgb(var(--ink-300)); border-bottom-width: 2px; border-radius: 4px; background: #fff; color: rgb(var(--ink-700)); }
   .tn-x th.blk-h.is-work { box-shadow: inset 0 -3px 0 rgb(var(--warn-500)); }
   .tn-x th.blk-h[data-blk^="a"] { cursor: var(--cur-hand, pointer); }
+  /* yangi ochilgan dalolatnoma — ustuni bir zum yoritiladi */
+  .tn-x th.blk-h.is-new { animation: tnNewH 2.1s ease-out; }
+  .tn-x td.in.is-new { animation: tnNewC 2.1s ease-out; }
+  @keyframes tnNewH { 0%, 40% { background-color: rgb(var(--warn-300)); box-shadow: inset 0 0 0 3px rgb(var(--warn-500)); } }
+  @keyframes tnNewC { 0%, 40% { background-color: rgb(var(--warn-100)); } }
   .tn-x th.blk-h[data-blk^="a"]:not(.is-work):hover { filter: brightness(.95); text-decoration: underline; }
   .tn-x th.blk-h.is-work::after { content: "ёзиляпти"; display: inline-block; margin-left: 10px; padding: 3px 10px; border-radius: 999px; background: rgb(var(--warn-100)); color: rgb(var(--warn-800)); font: 600 12px/1.2 "Segoe UI", Arial, sans-serif; vertical-align: middle; }
-  .tn-x th.blk-h.is-lock::after { content: "ёпилган"; display: inline-block; margin-left: 10px; padding: 3px 10px 3px 24px; border-radius: 999px; border: 1px solid rgb(var(--bad-200)); background: rgb(var(--bad-50)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23be123c' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") no-repeat 8px center / 12px; color: rgb(var(--bad-700)); font: 600 12px/1.2 "Segoe UI", Arial, sans-serif; vertical-align: middle; }
+  .tn-x th.blk-h.is-lock::after { content: "тугатилган"; display: inline-block; margin-left: 10px; padding: 3px 10px 3px 24px; border-radius: 999px; border: 1px solid rgb(var(--ink-300)); background: rgb(var(--ink-100)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") no-repeat 8px center / 12px; color: rgb(var(--ink-700)); font: 600 12px/1.2 "Segoe UI", Arial, sans-serif; vertical-align: middle; }
   .tn-foot-r { margin-left: auto; display: inline-flex; gap: 6px; }
   .tn-dot { flex: none; width: 10px; height: 10px; border-radius: 3px; border: 1px solid transparent; }
   .tn-sheet-wrap .tn-selbar { position: absolute; left: 8px; right: 8px; bottom: 40px; border-radius: 8px; padding: 6px 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, .25); }
@@ -707,8 +852,22 @@
   // qaysi dalolatnomaga yozilyapti (pastki qatorda tanlanadi, Alt+1…9 / Alt+←→); shu brauzerda eslab qolinadi
   var ACTS = [{% for a in acts %}{n: {{ a.number }}, closed: {{ a.closed|yesno:"true,false" }}}{% if not forloop.last %}, {% endif %}{% endfor %}];
   // kirganda — oxirgi ochiq dalolatnoma; shu oynada tanlangani (yopish / ochish / yangi dan keyin) saqlanadi
-  var WORK_KEY = "tn-work-{{ o.pk }}", WORK = ACTIVE;
+  var WORK_KEY = "tn-work-{{ o.pk }}", WORK = ACTIVE, NEW_ACT = null;
   try { var w0 = +sessionStorage.getItem(WORK_KEY); if (ACTS.some(function (a) { return a.n === w0; })) WORK = w0; } catch (e) { /* bo'lmasa — oxirgi ochiq */ }
+  // server aytgan dalolatnoma (?act=N: yangi ochildi / o'chirildi / yopildi) — eslab qolinganidan ustun; manzildan olinadi,
+  // sahifa yangilansa qayta sakramasin
+  (function () {
+    var u = new URL(location.href), a = +u.searchParams.get("act");
+    if (a && ACTS.some(function (x) { return x.n === a; })) {
+      WORK = a;
+      if (u.searchParams.get("new") === "1") NEW_ACT = a;
+      try { sessionStorage.setItem(WORK_KEY, a); } catch (e) { /* bo'lmasa — faqat shu sahifada */ }
+    }
+    if (u.searchParams.has("act") || u.searchParams.has("new")) {
+      u.searchParams.delete("act"); u.searchParams.delete("new");
+      if (history.replaceState) history.replaceState(null, "", u.pathname + u.search + u.hash);
+    }
+  })();
   if (WORK === null && ACTS.length) WORK = ACTS[ACTS.length - 1].n;
   var box = document.getElementById("tn-sheet");
   // sarlavhaning pastki cheti ekranda: <thead> o'zi surilib ketadi (faqat kataklari yopishqoq) — oxirgi sarlavha katagi bo'yicha
@@ -729,6 +888,10 @@
   function inSel(row) { return HS && row >= Math.min(HS[0], HS[1]) && row <= Math.max(HS[0], HS[1]); }
   // resurslar: hammasi ochiq / yopiq (shu brauzerda eslab qolinadi) + alohida ochilgan / yopilgan ishlar
   var RES_KEY = "tn-res-{{ o.pk }}", RES_ALL = true, RES_X = {};
+  // qaysi ishlar ko'rinadi: "" — hammasi, "rest" — Остаткаси borlar, "done" — yozilganlar (shu obyektda eslab qolinadi)
+  var FLT_KEY = "tn-flt-{{ o.pk }}", FLT = "";
+  try { FLT = localStorage.getItem(FLT_KEY) || ""; } catch (e) { FLT = ""; }
+  if (["", "rest", "done"].indexOf(FLT) < 0) FLT = "";
   try { RES_ALL = localStorage.getItem(RES_KEY) !== "0"; } catch (e) { RES_ALL = true; }
   function resOpen(top) { return RES_ALL !== !!RES_X[top]; }
   // «Экранга» (standart) — jadval ekran kengligiga sig'adigan masshtab, yonga surilmasin (50% dan kichik emas)
@@ -894,6 +1057,7 @@
         box.scrollLeft = pos.x; box.scrollTop = pos.y;
         if (pos.cur !== null && pos.cur !== undefined) setCur(pos.cur, false);
       }
+      if (NEW_ACT !== null) { var na = NEW_ACT; NEW_ACT = null; newActShow(na); }
     })
       .catch(function () {
         if (ldTick) { clearInterval(ldTick); ldTick = null; }
@@ -1154,11 +1318,16 @@
   }
   function shownRows() {
     var rows = D.rows.filter(function (r) { return r[1] !== "res" || resOpen(r[3]); });
-    if (!document.getElementById("tn-only").checked) return rows;
-    var keep = {};
+    if (!FLT) return rows;
+    var keep = {}, a = FLT === "rest" && D.acts.find(function (x) { return x.n === WORK; });
+    function left(top) {  // Остаткаси бор (ёки шу далолатномада ёзилган — кўздан йўқолмасин)
+      if (a && a.qty[top]) return true;
+      var base = D.contract[top] || 0;
+      return Math.abs(base - (D.done[top] || 0)) > 1e-9 * Math.max(1, Math.abs(base));
+    }
     D.rows.forEach(function (r) {
-      var top = r[1] === "res" ? r[3] : r[0];
-      if (r[1] === "head" || r[1] === "svod" || ((r[1] === "work" || r[1] === "free" || r[1] === "res") && D.done[top])) keep[r[0]] = 1;
+      var top = r[1] === "res" ? r[3] : r[0], job = r[1] === "work" || r[1] === "free" || r[1] === "res";
+      if (r[1] === "head" || r[1] === "svod" || (job && (FLT === "rest" ? left(top) : D.done[top]))) keep[r[0]] = 1;
     });
     return rows.filter(function (r) { return keep[r[0]]; });
   }
@@ -1481,6 +1650,7 @@
     box.querySelectorAll("td.in").forEach(function (td) { td.classList.toggle("is-w", td.dataset.b === "a" + WORK); });
     document.querySelectorAll(".tn-wa").forEach(function (w) { w.classList.toggle("is-work", +w.dataset.wa === WORK); });
     if (typeof fabPaint === "function") fabPaint();
+    if (typeof stepPaint === "function") stepPaint();
     document.querySelectorAll(".tn-view .tn-v-act").forEach(function (b) { b.setAttribute("aria-pressed", VIEW === "act" && +b.dataset.n === WORK ? "true" : "false"); });
     box.querySelectorAll("thead th.blk-h").forEach(function (th) { th.classList.toggle("is-work", th.dataset.blk === "a" + WORK); });
     var sa = document.getElementById("tn-sel-act");
@@ -1811,7 +1981,7 @@
     }
   });
 
-  document.querySelectorAll(".tn-view button").forEach(function (btn) {
+  document.querySelectorAll(".tn-view button[data-v]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       if (btn.dataset.n) {
         if (VIEW === "act") { setWork(+btn.dataset.n, true); return; }
@@ -1836,7 +2006,19 @@
     if (ZFIT) zoomFit(t); else if (t) t.style.zoom = ZOOM;
     lensLater();
   });
-  document.getElementById("tn-only").addEventListener("change", function () { if (D) redraw(); });
+  function fltPaint() {
+    document.querySelectorAll("[data-flt]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.flt === FLT ? "true" : "false"); });
+  }
+  document.querySelectorAll("[data-flt]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      FLT = b.dataset.flt;
+      try { localStorage.setItem(FLT_KEY, FLT); } catch (e) { /* bo'lmasa — faqat shu sahifada */ }
+      fltPaint();
+      if (D) redraw();
+      if (FLT === "rest") note("100% бажарилган ишлар яширилди — фақат Остаткаси борлар");
+    });
+  });
+  fltPaint();
 
   // ---- bo'lim svodkasini belgilash (qatorlar) va keraksiz ustunlarni yig'ish ----
   var HB = document.getElementById("tn-hidebar"), HBT = document.getElementById("tn-hb-t"), HBG = document.getElementById("tn-hb-go"),
@@ -1955,6 +2137,13 @@
     var th = box.querySelector('thead th[data-blk="' + key + '"]');
     if (!th) return;
     box.scrollLeft += th.getBoundingClientRect().left - box.getBoundingClientRect().left - RN * ZOOM - 8;
+  }
+  function newActShow(n) {  // yangi ochilgan dalolatnoma: ustuni ekranga chiqadi va bir zum yoritiladi
+    showBlock("a" + n);
+    var th = box.querySelector('thead th.blk-h[data-blk="a' + n + '"]');
+    if (th) { th.classList.add("is-new"); setTimeout(function () { th.classList.remove("is-new"); }, 2200); }
+    box.querySelectorAll('td.in[data-b="a' + n + '"]').forEach(function (td) { td.classList.add("is-new"); });
+    setTimeout(function () { box.querySelectorAll("td.in.is-new").forEach(function (td) { td.classList.remove("is-new"); }); }, 2200);
   }
   box.addEventListener("click", function (e) {  // dalolatnoma sarlavhasini bosish — shu dalolatnomaga yoziladi
     var th = !e.target.closest(".tn-bt") && e.target.closest('thead th.blk-h[data-blk^="a"]');
@@ -2115,9 +2304,7 @@
   }
   if (FAB) FAB.addEventListener("click", function (e) {
     if (fabMoved) { fabMoved = false; e.preventDefault(); return; }  // sudrab qo'yildi — bosish emas
-    if (actClosed(WORK)) { doneShow(WORK); return; }
-    try { sessionStorage.setItem(DONE_KEY, WORK); sessionStorage.setItem(WORK_KEY, WORK); } catch (e) { /* bo'lmasa — oynasiz */ }
-    lockWork();
+    finishWork();
   });
   if (DONE) {
     var doneHide = function () { DONE.hidden = true; };
@@ -2159,10 +2346,76 @@
     }
     else if (e.code === "KeyN") {
       e.preventDefault();
-      var f = document.querySelector("form[data-add]");
-      if (f) { note("Янги далолатнома очиляпти…"); f.requestSubmit ? f.requestSubmit() : f.submit(); }
+      addAct();
     }
   }, true);
+
+  // ---- qadamlar: 1 jadval → 2 dalolatnoma → 3 yuklab olish; «Кейинги қадам» — hozirgi holatga qarab bitta amal ----
+  var ST2 = document.getElementById("tn-st2"), ST3 = document.getElementById("tn-st3"), ST3DD = document.getElementById("tn-st3-dd"),
+      STN = document.getElementById("tn-step-next"), STFIN = document.getElementById("tn-st-fin"), ST_WARN = {% if check and not check.ok %}true{% else %}false{% endif %};
+  var ADD_N = ACTS.length + 1;
+  function addAct() {
+    var f = document.querySelector("form[data-add]");
+    if (f) { note("Янги далолатнома очиляпти…"); f.requestSubmit ? f.requestSubmit() : f.submit(); }
+  }
+  function goWork() {  // 2-qadam: dalolatnoma ko'rinishi, ishchi dalolatnoma ustuni ekranda
+    if (!ACTS.length) { addAct(); return; }
+    if (VIEW !== "act") {
+      try { sessionStorage.setItem(WORK_KEY, WORK); } catch (e) { /* — */ }
+      var u = new URL(location.href); u.searchParams.set("view", "act"); location.href = u.toString(); return;
+    }
+    newActShow(WORK);
+    note("✎ №" + WORK + " — бажарилган ҳажмни яшил ҳошияли катакка ёзинг");
+  }
+  function finishWork() {
+    if (actClosed(WORK)) { doneShow(WORK); return; }
+    try { sessionStorage.setItem(DONE_KEY, WORK); sessionStorage.setItem(WORK_KEY, WORK); } catch (e) { /* bo'lmasa — oynasiz */ }
+    lockWork();
+  }
+  function stepPaint() {
+    if (!ST2) return;
+    var shut = WORK !== null && actClosed(WORK), n2 = document.getElementById("tn-st2-n"), n3 = document.getElementById("tn-st3-n");
+    ST2.dataset.state = !ACTS.length ? "current" : shut ? "done" : "current";
+    n2.textContent = !ACTS.length ? "ҳали очилмаган" : shut ? "№" + WORK + " тугатилган" : "№" + WORK + " га ҳажм ёзинг";
+    ST2.querySelector(".tn-st-dot").innerHTML = shut ? '{% filter escapejs %}{% icon "check" "h-3.5 w-3.5" "3" %}{% endfilter %}' : "2";
+    ST3.dataset.state = shut ? "current" : "todo";
+    n3.textContent = shut ? "№" + WORK + " тайёр — Excel · Ф-2" : "Excel · Ф-2";
+    if (STFIN) {
+      STFIN.hidden = WORK === null;
+      STFIN.innerHTML = shut ? '{% filter escapejs %}{% icon "check-circle" "h-4 w-4" %}{% endfilter %}№' + WORK + " тугатилган — юклаб олиш"
+                             : '{% filter escapejs %}{% icon "check-circle" "h-4 w-4" %}{% endfilter %}№' + WORK + " ни тугатиш ва юклаб олиш";
+    }
+    var lbl, act;
+    if (!ACTS.length) { lbl = "Биринчи далолатномани очиш"; act = "add"; }
+    else if (VIEW !== "act") { lbl = "Кейинги: №" + WORK + " га ёзиш"; act = "work"; }
+    else if (!shut) { lbl = "Кейинги: Юклаб олиш"; act = "dl"; }
+    else { lbl = "Кейинги: янги далолатнома №" + ADD_N; act = "add"; }
+    STN.hidden = false;
+    STN.dataset.go = act;
+    STN.firstElementChild.textContent = lbl;
+    STN.classList.toggle("is-soft", ST_WARN);  // jadval tekshiruvdan o'tmagan — avval o'shani tuzatish kerak
+  }
+  if (ST2) ST2.addEventListener("click", goWork);
+  if (STN) STN.addEventListener("click", function () {
+    var go = STN.dataset.go;
+    if (go === "add") addAct();
+    else if (go === "work") goWork();
+    else if (go === "dl" && ST3DD) setTimeout(function () { ST3DD.open = true; ST3DD.querySelector("summary").focus(); }, 0);  // «tashqarini bosish» yopmasin
+  });
+  document.querySelectorAll("[data-lock-go]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var n = +b.dataset.lockGo;
+      if (n !== WORK) setWork(n, true);
+      if (actClosed(n)) lockWork(); else finishWork();
+    });
+  });
+  if (STFIN) STFIN.addEventListener("click", function () { if (ST3DD) ST3DD.open = false; finishWork(); });
+  var STX = document.getElementById("tn-st-xlsx");
+  if (STX) STX.addEventListener("click", function () {  // yig'ilgan bloklar Excel'da ham yig'ilgan — tepadagi tugmadek
+    var u = new URL(STX.href, location.href);
+    u.searchParams.set("coll", Object.keys(COLL).filter(function (k) { return COLL[k]; }).join(","));
+    STX.href = u.toString();
+  });
   document.addEventListener("keyup", function (e) { if (e.key === "Alt") e.preventDefault(); });  // Alt yolg'iz — brauzer menyusiga o'tmasin
   workPaint();
 

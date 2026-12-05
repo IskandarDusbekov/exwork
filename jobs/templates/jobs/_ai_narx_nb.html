@@ -1,0 +1,13 @@
+{% load narx %}{% comment %} Нарх базасидан (сметалардан йиғилган) — фақат кирганга; ким, қаердан — чиқмайди. {% endcomment %}
+<section class="nxnb">
+  <h4>{% icon "database" %} Сметалардаги нархлар <small>нарх базаси · паст / ўрта / юқори</small></h4>
+  <div class="nxnb-t">
+  {% for r in nx.nb %}
+    <div class="nxnb-r">
+      <div class="nxnb-n"><span title="{{ r.name }}">{{ r.name }}</span><small>{{ r.region_label }} · {{ r.year }} · {{ r.n }} та нарх</small></div>
+      <div class="nxnb-p"><span>{{ r.low|som0 }}</span><b>{% if r.mid is not None %}{{ r.mid|som0 }}{% else %}—{% endif %}</b><span>{{ r.high|som0 }}</span><em>сўм / {{ r.unit }}</em></div>
+      <button type="button" class="cp" data-copy="{{ r.name }}	{{ r.unit }}	{% if r.mid is not None %}{{ r.mid|som0 }}{% else %}{{ r.low|som0 }}{% endif %} сўм ({{ r.region_label }}, {{ r.year }})" data-sigv="n{{ forloop.counter }}" title="Нусхалаш" aria-label="Нусхалаш">{% icon "copy" %}</button>
+    </div>
+  {% endfor %}
+  </div>
+</section>

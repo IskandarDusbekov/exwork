@@ -72,11 +72,20 @@
     </div>
     {% endif %}
 
-    {% if pk_idle %}
+    {% if pk_idle and pk_idle_res %}
+    <details class="pk-skip is-idle">
+      <summary class="pk-skip-btn" title="Ҳеч қайси локалга танланмаган ресурс листлари. Керак бўлса — локалнинг «Ресурсни алмаштириш» рўйхатидан танланг ёки шу ерда очиб турини ўзгартиринг.">
+        <span class="pk-skip-ic">{% icon "layers" "h-4 w-4" "1.75" %}</span>
+        <span class="pk-skip-t"><b>Ишлатилмаган ресурслар <i class="num">{{ pk_idle|length }}</i></b>
+          <small>{% if pk_base %}нарх ресурс базасидан олинади — RES листлари керак эмас{% else %}ҳеч қайси локалга танланмаган{% endif %}</small></span>
+        <span class="pk-skip-go"><span class="is-show">Кўрсатиш</span><span class="is-hide">Яшириш</span>{% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
+      <div class="pk-table">{% for r in pk_idle %}{% include "jobs/_picker_row.html" %}{% endfor %}</div>
+    </details>
+    {% elif pk_idle %}
     <div class="pk-group is-idle">
-      <h3>Жуфтликка кирмаган листлар <i>{{ pk_idle|length }}</i>
+      <h3>Жуфтсиз листлар <i>{{ pk_idle|length }}</i>
         <label class="pk-gsel" title="Шу гуруҳдагиларни белгилаш — кейин пастки панелдан бирданига турини танлайсиз"><input type="checkbox" class="pk-gsel-in">ҳаммасини танлаш</label>
-        <span class="pk-i" tabindex="0" role="button" aria-label="Изоҳ">i<span class="pk-i-pop">Ҳеч қайси локалга танланмаган ресурслар. Керак бўлса — юқоридаги локалнинг ресурсини шунга алмаштиринг.</span></span></h3>
+        <span class="pk-i" tabindex="0" role="button" aria-label="Изоҳ">i<span class="pk-i-pop">Ресурси танланмаган локаллар ва ҳеч қайси локалга танланмаган ресурслар.</span></span></h3>
       <div class="pk-table">{% for r in pk_idle %}{% include "jobs/_picker_row.html" %}{% endfor %}</div>
     </div>
     {% endif %}

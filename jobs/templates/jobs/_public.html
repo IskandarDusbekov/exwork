@@ -53,6 +53,6 @@ _site_css.html да. Блоклар: title (бўш — панелдаги бош
 <main id="main">
 {% block content %}{% endblock %}
 </main>
-{% include "jobs/_site_footer.html" %}
+{% block footer %}{% include "jobs/_site_footer.html" %}{% endblock %}
 </body>
 </html>

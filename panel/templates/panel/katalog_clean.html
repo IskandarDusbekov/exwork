@@ -1,0 +1,114 @@
+{% extends "panel/base.html" %}
+{% load narx katalog_tags %}
+{% block title %}Тозалаш — Завод нархлари каталоги{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_katalog_tabs.html" %}
+
+{# ================= 1. шубҳали нархларни кўриб чиқиш ================= #}
+<section id="review" class="mb-5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="border-b border-slate-100 px-4 py-3">
+    <h2 class="font-semibold text-slate-900">Кўриб чиқиш</h2>
+    <p class="mt-1 text-sm text-slate-500">Шубҳали нархлар. Нотўғриси — <b>ҳисобдан чиқаринг</b>: қидирув, статистика ва смета солиштиришга кирмайди, лекин ўчирилмайди — «Ҳисобдан чиқарилганлар»дан қайтариш мумкин.</p>
+  </div>
+  <div class="flex flex-wrap gap-1.5 border-b border-slate-100 px-4 py-2.5">
+    {% for k, label in kinds.items %}
+    <a href="?k={{ k }}{% if ed %}&ed={{ ed.pk }}{% endif %}{% if region %}&region={{ region }}{% endif %}#review"
+       class="rounded-full border px-3 py-1 text-xs {% if k == kind %}border-slate-900 bg-slate-900 font-medium text-white{% else %}border-slate-300 bg-white text-slate-700 hover:bg-slate-50{% endif %}">{{ label }} <span class="num {% if k == kind %}text-white/70{% else %}text-slate-400{% endif %}">{{ counts|get_item:k|som|default:"0" }}</span></a>
+    {% endfor %}
+  </div>
+  <form method="get" action="#review" class="flex flex-wrap items-end gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-sm">
+    <input type="hidden" name="k" value="{{ kind }}">
+    <label class="grid gap-1 text-xs text-slate-500">Нашр
+      <select name="ed" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900"><option value="">ҳаммаси</option>{% for e in editions %}<option value="{{ e.pk }}" {% if e == ed %}selected{% endif %}>{{ e.period|default:e.title|truncatechars:40 }}</option>{% endfor %}</select></label>
+    <label class="grid gap-1 text-xs text-slate-500">Вилоят
+      <select name="region" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900"><option value="">ҳаммаси</option>{% for c, label in regions %}<option value="{{ c }}" {% if region == c %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label class="grid min-w-[12rem] flex-1 gap-1 text-xs text-slate-500">Маҳсулот номи
+      <input name="q" value="{{ q }}" placeholder="масалан: ВВГнг 3х2,5" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900"></label>
+    <button class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100">Кўрсатиш</button>
+  </form>
+
+  {% if page.object_list %}
+  <form method="post" action="{% url 'panel:katalog_clean_offers' %}">{% csrf_token %}<input type="hidden" name="qs" value="{{ qkeep }}">
+    {% if can_act %}
+    <div class="sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b border-slate-100 bg-white/95 px-4 py-2 text-sm backdrop-blur">
+      <label class="flex items-center gap-2 text-slate-600"><input type="checkbox" id="cp-all"> шу саҳифадагилар</label>
+      <span class="text-xs text-slate-500">топилди: <b class="num">{{ total|som }}</b> · белгиланди: <b class="num" id="cp-n">0</b></span>
+      <span class="ml-auto">
+        {% if kind == "off" %}<button name="do" value="on" id="cp-go" disabled class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-40">Ҳисобга қайтариш</button>
+        {% else %}<button name="do" value="off" id="cp-go" disabled class="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-40">Ҳисобдан чиқариш</button>{% endif %}
+      </span>
+    </div>
+    {% endif %}
+    <div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr>
+        {% if can_act %}<th class="w-8 px-4 py-2"></th>{% endif %}<th class="px-3 py-2">Маҳсулот</th><th class="px-3 py-2">Завод</th>
+        <th class="px-3 py-2 text-right">Нарх, НДС'сиз</th><th class="px-3 py-2">Нега</th><th class="px-3 py-2">Вилоят, лист</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for o in page %}
+        <tr class="align-top hover:bg-slate-50">
+          {% if can_act %}<td class="px-4 py-2"><input type="checkbox" name="id" value="{{ o.pk }}" class="cp-one"></td>{% endif %}
+          <td class="max-w-[26rem] px-3 py-2"><span class="break-words font-medium text-slate-900">{{ o.name }}</span> <span class="text-xs text-slate-400">({{ o.product.unit }})</span></td>
+          <td class="max-w-[14rem] px-3 py-2 text-xs text-slate-600">{{ o.firm.name|default:"—" }}{% if o.nds is not None %} <span class="text-slate-400">· НДС {{ o.nds|nds_pct }}</span>{% endif %}</td>
+          <td class="num whitespace-nowrap px-3 py-2 text-right font-semibold">{{ o.net|kp|default:"—" }}{% if o.currency != "UZS" %} <span class="text-xs font-normal text-slate-400">{{ o.currency }}</span>{% endif %}</td>
+          <td class="px-3 py-2 text-xs">
+            {% if o.off %}<span class="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">ҳисобдан чиқарилган</span>
+            {% elif o.med %}<span class="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">{% if o.ratio > 1 %}медианадан {{ o.ratio|floatformat:1 }}× юқори{% else %}медианадан {% widthratio o.med o.net 1 %}× паст{% endif %}</span> <span class="text-slate-400">медиана {{ o.med|kp }}</span>
+            {% else %}<span class="text-amber-800">{{ o.warn }}</span>{% endif %}
+          </td>
+          <td class="whitespace-nowrap px-3 py-2 text-xs"><a href="{% url 'panel:katalog_edition' o.edition_id %}?s={{ o.sheet_id }}" class="text-sky-700 hover:underline">{{ region_labels|get_item:o.region|default:o.region }}, {{ o.row }}-қатор</a>
+            <div class="text-slate-400">{{ o.edition.period|default:o.edition.title|truncatechars:30 }}</div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </form>
+  {% if page.has_other_pages %}
+  <nav class="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 text-sm">
+    <span class="text-xs text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }} саҳифа</span>
+    <span class="flex gap-2">
+      {% if page.has_previous %}<a href="?{{ qkeep }}{% if qkeep %}&{% endif %}page={{ page.previous_page_number }}#review" class="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50">← олдинги</a>{% endif %}
+      {% if page.has_next %}<a href="?{{ qkeep }}{% if qkeep %}&{% endif %}page={{ page.next_page_number }}#review" class="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-50">кейинги →</a>{% endif %}
+    </span>
+  </nav>
+  {% endif %}
+  {% else %}
+  <p class="px-4 py-6 text-sm text-slate-500">{% if kind == "off" %}Ҳисобдан чиқарилган нарх йўқ.{% else %}Бу турда шубҳали нарх йўқ.{% endif %}</p>
+  {% endif %}
+</section>
+
+{# ================= 2. сервердаги файллар ================= #}
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-slate-100 px-4 py-3">
+    <h2 class="font-semibold text-slate-900">Сервердаги файллар</h2>
+    <span class="text-sm text-slate-500">каталог ҳозир <b class="num text-slate-800">{{ files.total_h }}</b> жой эгаллайди{% if files.free %}, тозаласа <b class="num text-emerald-700">{{ files.free_h }}</b> бўшайди{% endif %}</span>
+  </div>
+  <form method="post" action="{% url 'panel:katalog_clean_files' %}" data-confirm="Белгиланган файллар серверда бутунлай ўчирилсинми? Нархлар ўзгармайди." data-confirm-ok="Тозалаш">{% csrf_token %}
+    <ul class="divide-y divide-slate-100 text-sm">
+      {% for r in files.rows %}
+      <li><label class="flex cursor-pointer items-start gap-3 px-4 py-3 hover:bg-slate-50 {% if not r.size %}opacity-60{% endif %}">
+        <input type="checkbox" name="key" value="{{ r.key }}" class="mt-1" {% if not r.size or not can_act %}disabled{% elif not r.optional %}checked{% endif %}>
+        <span class="min-w-0 flex-1"><span class="font-medium text-slate-900">{{ r.label }}</span>{% if r.optional %} <span class="rounded bg-amber-100 px-1.5 text-[11px] font-semibold text-amber-800">ихтиёрий</span>{% endif %}{% if r.count %} <span class="text-xs text-slate-500">· {{ r.count }} та</span>{% endif %}
+          <span class="block text-xs text-slate-500">{{ r.hint }}</span></span>
+        <span class="num shrink-0 font-semibold {% if r.size %}text-slate-900{% else %}text-slate-400{% endif %}">{% if r.size %}{{ r.size|filesize_h }}{% else %}—{% endif %}</span>
+      </label></li>
+      {% endfor %}
+    </ul>
+    {% if can_act %}
+    <div class="flex justify-end border-t border-slate-100 bg-slate-50 px-4 py-3">
+      <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-40" {% if not files.any %}disabled{% endif %}>Белгиланганларни тозалаш</button>
+    </div>
+    {% endif %}
+  </form>
+</section>
+
+<script>
+  (function () {
+    var all = document.getElementById("cp-all"); if (!all) return;
+    var ones = document.querySelectorAll(".cp-one"), n = document.getElementById("cp-n"), go = document.getElementById("cp-go");
+    function upd() { var c = 0; ones.forEach(function (x) { if (x.checked) c++; }); n.textContent = c; go.disabled = !c; all.checked = c === ones.length; }
+    all.addEventListener("change", function () { ones.forEach(function (x) { x.checked = all.checked; }); upd(); });
+    ones.forEach(function (x) { x.addEventListener("change", upd); });
+  })();
+</script>
+{% endblock %}

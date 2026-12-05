@@ -35,7 +35,7 @@ class UserSettingsTests(TestCase):
         page = self.client.get(reverse("help"))
         self.assertContains(page, 'class="no-tips is-dense"')
         # юклаш саҳифаси — шу усул
-        self.assertContains(self.client.get(reverse("index"), HTTP_REFERER="http://testserver/"), "Усул: Қўлда")
+        self.assertContains(self.client.get(reverse("index"), HTTP_REFERER="http://testserver/"), 'name="nf_mode" value="manual" checked')
 
     def test_equipment_cable_mode(self):
         """«Ускуна ва кабель»: сукут — «Автоматик» (олдингидек); «Менга кўрсатилсин» сақланади ва қайтарилади."""

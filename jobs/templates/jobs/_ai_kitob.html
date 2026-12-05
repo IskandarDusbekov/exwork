@@ -1,0 +1,13 @@
+{% load narx %}{% comment %} Муҳандис AI — билим китобидан жавоб (AI'сиз): мос бўлим(лар) матни, манба ва муаллиф.
+ai/kitob.py → find, render (матн аввал эскейп қилинади). {% endcomment %}
+<div class="kb">
+  {% for x in kb %}
+  <article class="kbc">
+    <div class="kbc-h"><span class="kbi">{% icon "book" %}</span><div><small>{{ x.b.kitob.title }}</small><h3>{{ x.b.title }}</h3></div></div>
+    <div class="kbbody">{{ x.html }}</div>
+    <p class="kbsrc">{% if x.b.source %}<span>{% icon "check-circle" %} Манба: {{ x.b.source }}</span>{% endif %}{% if x.b.author %}<span>{% icon "user" %} {{ x.b.author }}</span>{% endif %}<span>{% icon "clock" %} {{ x.b.updated|date:"d.m.Y" }}</span></p>
+    <div class="aifb" data-fb="k{{ x.b.pk }}"><span>Жавоб фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат — баҳоингиз жавобларни яхшилайди.</em></div>
+  </article>
+  {% endfor %}
+  <p class="aidisc">Билим китоби — mhisobot муҳандислари ёзган ва текширган матн. Лойиҳа ва амалдаги ШНК талаблари устун.</p>
+</div>

@@ -22,21 +22,21 @@
   <p class="mt-1 text-sm text-slate-500">«Объект қўшиш» — объект маълумотлари ва офёрта файли (Excel).</p>
 </div>
 {% else %}
+{% csrf_token %}
 {# тепада — иш ҳолати (пул эмас): объектлар, далолатномалар, шу ой, эътибор, охирги иш; пастда фильтр ва рўйхат #}
-<div class="tn-kpis">
-  <div class="tn-kpi"><span class="l">Объектлар</span><b class="num">{{ cards|length }}</b>
-    <span class="s">{{ counts.run }} жараёнда · {{ counts.done }} тугаган{% if counts.new %} · {{ counts.new }} бошланмаган{% endif %}</span></div>
-  <div class="tn-kpi"><span class="l">Далолатномалар</span><b class="num">{{ ov.acts }}</b>
-    <span class="s">{% if ov.acts %}{{ ov.acts_closed }} ёпилган · {{ ov.acts_open }} очиқ{% else %}ҳали тузилмаган{% endif %}</span></div>
-  <div class="tn-kpi"><span class="l">Шу ойда · {{ ov.month_name }}</span><b class="num">{{ ov.month_acts }} <small>та далолатнома</small></b>
-    <span class="s{% if ov.waiting %} is-warn{% endif %}">{% if ov.waiting %}{{ ov.waiting }} объектда ҳали йўқ{% else %}ҳамма объектда бор{% endif %}</span></div>
-  <button type="button" class="tn-kpi is-btn{% if counts.attn %} is-warn{% endif %}" {% if counts.attn %}data-f="attn"{% else %}disabled{% endif %}>
-    <span class="l">Эътибор керак</span><b class="num">{{ counts.attn }}</b>
-    <span class="s">{% if counts.attn %}офёртаси тайёр эмас — кўриш →{% else %}ҳаммаси жойида{% endif %}</span></button>
-  {% if ov.last %}<a href="{% url 'texnazor:object' ov.last.obj.pk %}" class="tn-kpi is-btn">
+{% if counts.attn or ov.last %}
+<div class="tn-kpis{% if not counts.attn or not ov.last %} is-one{% endif %}">
+  {% if counts.attn %}<button type="button" class="tn-kpi is-btn is-warn" data-f="attn">
+    <span class="l">Эътибор керак</span><b class="num">{{ counts.attn }} <small>та объект</small></b>
+    <span class="s">офёртаси тайёр эмас — кўриш →</span></button>{% endif %}
+  {% if ov.last %}<a href="{% url 'texnazor:object' ov.last.obj.pk %}" class="tn-kpi is-btn is-go">
     <span class="l">Охирги иш · {{ ov.last.at|date:"d.m H:i" }}</span><b class="tn-last" title="{{ ov.last.obj.name }}">{{ ov.last.obj.name }}</b>
-    <span class="s">{{ ov.last.text }} →</span></a>{% endif %}
+    <span class="s">{{ ov.last.text }}</span><span class="tn-kpi-go">Давом эттириш {% icon "arrow-right" "h-4 w-4" "2.5" %}</span></a>{% endif %}
 </div>
+{% endif %}
+<p class="tn-sum-line">{{ cards|length }} та объект: {{ counts.run }} жараёнда · {{ counts.done }} тугаган{% if counts.new %} · {{ counts.new }} бошланмаган{% endif %}
+  · {% if ov.acts %}{{ ov.acts }} та далолатнома ({{ ov.acts_closed }} тугатилган, {{ ov.acts_open }} очиқ){% else %}далолатнома ҳали йўқ{% endif %}
+  · {{ ov.month_name }}: {{ ov.month_acts }} та{% if ov.waiting %} <span class="is-warn">— {{ ov.waiting }} объектда ҳали йўқ</span>{% endif %}</p>
 
 <div class="tn-bar-row">
   <div class="tn-chips" role="group" aria-label="Ҳолат бўйича">
@@ -54,7 +54,7 @@
 
 <div class="tn-list" id="tn-list">
   <div class="tn-row tn-head">
-    <span>Объект</span><span>Бажарилди</span><span class="text-right tn-c">Шартнома</span><span class="text-right">Бажарилган</span><span class="text-right">Қолдиқ</span><span></span>
+    <span>Объект</span><span>Бажарилди · қолди</span><span class="text-right tn-c">Шартнома</span><span></span>
   </div>
   {% for c in cards %}
   <a href="{% url 'texnazor:object' c.o.pk %}" class="tn-row tn-item is-{{ c.state }}" data-state="{{ c.state }}" data-i="{{ forloop.counter0 }}"
@@ -71,15 +71,18 @@
     {% elif c.o.status == "choose" %}<span class="tn-state is-warn">Офёрта листини танланг →</span>
     {% elif c.o.status == "mark" %}<span class="tn-state is-warn">Жадвални белгиланг →</span>
     {% elif c.o.status == "failed" %}<span class="tn-state is-bad">Офёрта ўқилмади — сабабини кўринг</span>
+    {% elif c.acts_mode and not c.acts %}<span class="tn-start"><button type="button" class="tn-start-b" data-add="{% url 'texnazor:act_add' c.o.pk %}">{% icon "plus" "h-4 w-4" "2.5" %}№1 ни очиш</button>
+      <span class="tn-acts">далолатнома йўқ</span></span>
+    <span class="num text-right tn-m tn-c">{{ c.contract|pul }}</span>
     {% else %}
     <span class="tn-prog">
       <span class="flex items-baseline justify-between gap-2"><b class="num tn-pct">{{ c.pct|floatformat:1 }}%</b>
         <span class="tn-acts">{% if c.acts_mode %}{% if c.acts %}{{ c.acts }} та далолатнома{% else %}далолатнома йўқ{% endif %}{% else %}{{ c.months }} ой{% endif %}</span></span>
       <span class="tn-bar"><i style="width:{{ c.pct|stringformat:'.3f' }}%;{% if c.pct > 0 %}min-width:4px{% endif %}"></i></span>
+      <span class="tn-money num"><span class="tn-done{% if not c.done %} is-zero{% endif %}" title="Бажарилган">{{ c.done|pul }}</span>
+        <span class="{% if c.left < 0.005 %}is-zero{% endif %}" title="Қолдиқ (Остатка)">қолди {{ c.left|pul }}</span></span>
     </span>
     <span class="num text-right tn-m tn-c">{{ c.contract|pul }}</span>
-    <span class="num text-right tn-m tn-done{% if not c.done %} is-zero{% endif %}">{{ c.done|pul }}</span>
-    <span class="num text-right tn-m{% if c.left < 0.005 %} is-zero{% endif %}">{{ c.left|pul }}</span>
     {% endif %}
     <span class="tn-go">{% icon "chevron-right" "h-4 w-4" %}</span>
   </a>
@@ -106,6 +109,16 @@
         apply();
       });
     });
+    document.querySelectorAll("[data-add]").forEach(function (b) {  // «№1 ни очиш» — qatorning o'zida (havola ichida — POST forma)
+      b.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var f = document.createElement("form"), t = document.querySelector("[name=csrfmiddlewaretoken]");
+        f.method = "post"; f.action = b.dataset.add;
+        f.innerHTML = '<input type="hidden" name="csrfmiddlewaretoken"><input type="hidden" name="view" value="act">';
+        f.firstChild.value = t ? t.value : "";
+        b.disabled = true; document.body.appendChild(f); f.submit();
+      });
+    });
     var attn = document.querySelector(".tn-kpi[data-f]"), attnChip = document.querySelector('.tn-chip[data-f="attn"]');
     if (attn && attnChip) attn.addEventListener("click", function () { attnChip.click(); list.scrollIntoView({ behavior: "smooth", block: "start" }); });
     sort.addEventListener("change", function () {
@@ -121,9 +134,22 @@
 </script>
 {% endif %}
 <style>
-  .tn-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 12px; margin-bottom: 14px; }
-  @media (max-width: 1199px) { .tn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tn-kpis > a.tn-kpi { grid-column: 1 / -1; } }
-  @media (max-width: 520px) { .tn-kpis { grid-template-columns: minmax(0, 1fr); } }
+  .tn-kpis { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; margin-bottom: 10px; }
+  .tn-kpis.is-one { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+  @media (max-width: 720px) { .tn-kpis { grid-template-columns: minmax(0, 1fr); } }
+  .tn-kpi.is-go { position: relative; padding-right: 170px; }
+  .tn-kpi-go { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; background: rgb(var(--ink-900)); color: #fff; font-size: 13.5px; font-weight: 600; }
+  .tn-kpi.is-go:hover .tn-kpi-go { background: rgb(var(--ink-700)); }
+  @media (max-width: 520px) { .tn-kpi.is-go { padding-right: 14px; } .tn-kpi-go { position: static; transform: none; align-self: flex-start; margin-top: 6px; } }
+  .tn-sum-line { margin-bottom: 12px; font-size: 13px; color: rgb(var(--ink-500)); }
+  .tn-sum-line .is-warn { color: rgb(var(--warn-700)); font-weight: 600; }
+  .tn-money { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12px; color: rgb(var(--ink-500)); white-space: nowrap; }
+  .tn-money .tn-done { font-size: 12.5px; }
+  .tn-money .is-zero { color: rgb(var(--ink-300)); font-weight: 400; }
+  .tn-start { display: flex; align-items: center; gap: 10px; }
+  .tn-start-b { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 8px; background: rgb(var(--brand-600)); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .tn-start-b:hover { background: rgb(var(--brand-700)); }
+  .tn-start-b:disabled { opacity: .6; }
   .tn-kpi { display: flex; min-width: 0; flex-direction: column; gap: 2px; border: 1px solid rgb(var(--ink-300)); border-radius: 14px; background: #fff; padding: 12px 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
   .tn-kpi .l { font-size: 12px; font-weight: 600; color: rgb(var(--ink-500)); }
   .tn-kpi b { overflow-wrap: anywhere; white-space: normal; font-size: clamp(16px, 1.45vw, 20px); font-weight: 750; color: rgb(var(--ink-900)); }
@@ -146,7 +172,7 @@
   .d-run { background: rgb(var(--brand-500)); } .d-done { background: rgb(var(--ok-500)); } .d-new { background: rgb(var(--ink-300)); } .d-attn { background: rgb(var(--warn-500)); }
   .tn-sort { margin-left: auto; height: 34px; border: 1px solid rgb(var(--ink-300)); border-radius: 10px; background: #fff; padding: 0 30px 0 10px; font-size: 13px; color: rgb(var(--ink-700)); }
   .tn-list { container-type: inline-size; overflow: hidden; border: 1px solid rgb(var(--ink-300)); border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); }
-  .tn-row { display: grid; grid-template-columns: minmax(0, 1fr) 190px 150px 150px 150px 18px; align-items: center; gap: 18px; padding: 11px 16px; }
+  .tn-row { display: grid; grid-template-columns: minmax(0, 1fr) 260px 150px 18px; align-items: center; gap: 18px; padding: 11px 16px; }
   .tn-head { padding-top: 9px; padding-bottom: 9px; background: rgb(var(--ink-100) / .7); border-bottom: 1px solid rgb(var(--ink-200)); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: rgb(var(--ink-500)); }
   .tn-item { position: relative; border-top: 1px solid rgb(var(--ink-200)); font-size: 14px; transition: background .12s; }
   .tn-head + .tn-item { border-top: 0; }
@@ -172,7 +198,7 @@
   .tn-m { color: rgb(var(--ink-800)); }
   .tn-done { font-weight: 600; color: rgb(var(--ok-700)); }
   .tn-m.is-zero { color: rgb(var(--ink-300)); font-weight: 400; }
-  .tn-state { grid-column: span 4; justify-self: start; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 600; }
+  .tn-state { grid-column: span 2; justify-self: start; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 600; }
   .tn-state.is-info { background: rgb(var(--brand-50)); color: rgb(var(--brand-800)); }
   .tn-state.is-warn { background: rgb(var(--warn-50)); color: rgb(var(--warn-800)); }
   .tn-state.is-bad { background: rgb(var(--bad-50)); color: rgb(var(--bad-800)); }
@@ -183,13 +209,14 @@
   .tn-q input { width: 100%; border: 0; padding: 8px 0; font-size: 14px; outline: none; background: transparent; }
   /* рўйхат кенглигига қараб (чап меню очиқ/ёпиқлигидан қатъи назар): аввал «Шартнома» яширинади, кейин ихчам кўриниш */
   @container (max-width: 1060px) {
-    .tn-row { grid-template-columns: minmax(0, 1fr) 170px 140px 140px 18px; gap: 14px; }
+    .tn-row { grid-template-columns: minmax(0, 1fr) 240px 18px; gap: 14px; }
     .tn-c { display: none; }
+    .tn-state { grid-column: span 1; }
   }
   @container (max-width: 780px) {
     .tn-head { display: none; }
     .tn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
-    .tn-prog { grid-column: 1 / -1; }
+    .tn-prog, .tn-start { grid-column: 1 / -1; }
     .tn-item > .num { display: none; }
     .tn-go { grid-row: 1; grid-column: 2; }
     .tn-state { grid-column: 1 / -1; }

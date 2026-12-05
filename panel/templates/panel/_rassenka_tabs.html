@@ -1,0 +1,15 @@
+{% load narx %}{# «Расценка базаси»: сарлавҳа ва бўлимлар #}
+<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+  <h1 class="text-xl font-semibold text-slate-900">Расценка базаси</h1>
+  <nav class="inline-flex max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-slate-300 bg-white text-sm" aria-label="Расценка бўлимлари">
+    <a href="{% url 'panel:rassenka' %}" class="px-3 py-1.5 {% if rtab == 'list' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}">Расценкалар</a>
+    <a href="{% url 'panel:rassenka_uploads' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'uploads' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Файл, архив ёки папка юклаб, локал сметалардан йиғиш">Юклаш{% if n_review %} <span class="num ml-0.5 rounded-full bg-amber-500 px-1.5 text-[11px] font-semibold text-white" title="Тасдиқланмаган юклаш бор">{{ n_review }}</span>{% endif %}</a>
+    <a href="{% url 'panel:rassenka_stats' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'stats' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Тўпламлар бўйича: нечта расценка, нечтаси очиқ, манбалар">Статистика</a>
+    <a href="{% url 'panel:rassenka_site' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'site' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Сайтда: ким келди, нимани қидирди, қайсиларини очди">Сайтда</a>
+    <a href="{% url 'panel:rassenka_config' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'config' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Кирмаганларга нечтаси кўринади">Сайтда кўриниш</a>
+    <a href="{% url 'panel:rassenka_books' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'books' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Е11 → «Полы»">Тўплам номлари</a>
+    <a href="{% url 'panel:rassenka_ai' %}" class="border-l border-slate-300 px-3 py-1.5 {% if rtab == 'ai' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="AI ёрдамчи: харажат, жавоблар, баҳолар, синонимлар">AI ёрдамчи</a>
+  </nav>
+  <a href="{% url 'rassenka_public' %}" target="_blank" rel="noopener" class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">{% icon "external" "h-4 w-4" %} Сайтда кўриш</a>
+</div>
+{% for m in messages %}<div class="mb-3 rounded-lg border {% if m.tags == 'error' %}border-rose-200 bg-rose-50 text-rose-800{% elif m.tags == 'warning' %}border-amber-200 bg-amber-50 text-amber-800{% else %}border-emerald-200 bg-emerald-50 text-emerald-800{% endif %} px-3 py-2 text-sm" role="status">{{ m }}</div>{% endfor %}

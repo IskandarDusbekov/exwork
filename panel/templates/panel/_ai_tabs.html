@@ -1,0 +1,18 @@
+{% load narx %}{# «Муҳандис AI»: сарлавҳа ва бўлимлар (panel/views_ai.py) #}
+<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+  <h1 class="flex items-center gap-2 text-xl font-semibold text-slate-900">{% icon "sparkles" "h-5 w-5 text-violet-600" %} Муҳандис AI</h1>
+  <nav class="inline-flex max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-slate-300 bg-white text-sm" aria-label="AI бўлимлари">
+    <a href="{% url 'panel:ai' %}" class="px-3 py-1.5 {% if atab == 'home' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Токен, харажат, кунлар бўйича">Харажат</a>
+    <a href="{% url 'panel:ai_chats' %}" class="border-l border-slate-300 px-3 py-1.5 {% if atab == 'chats' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Ҳар бир суҳбат: савол ва жавоблар">Суҳбатлар</a>
+    <a href="{% url 'panel:ai_questions' %}" class="border-l border-slate-300 px-3 py-1.5 {% if atab == 'questions' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Савол турлари, топилмаганлар, кўринмас баҳо">Саволлар</a>
+    <a href="{% url 'panel:ai_books' %}" class="border-l border-slate-300 px-3 py-1.5 {% if atab == 'books' %}bg-slate-900 font-medium text-white{% else %}hover:bg-slate-50{% endif %}" title="Билим китоблари: бўлим ёзиш, тасдиқлаш, навбат">Китоблар</a>
+    <a href="{% url 'panel:rassenka_ai' %}" class="border-l border-slate-300 px-3 py-1.5 hover:bg-slate-50" title="Синонимлар, баҳолар, кеш">Расценка: синоним ва баҳолар</a>
+    <a href="{% url 'panel:settings' %}#ai" class="border-l border-slate-300 px-3 py-1.5 hover:bg-slate-50" title="Ёқиш ва кунлик чекловлар">Чекловлар</a>
+  </nav>
+  {% if periods %}
+  <form method="get" class="ml-auto flex items-center gap-1 text-sm">
+    {% for k, v in request.GET.items %}{% if k != "d" and k != "p" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+    {% for val, label in periods %}<button name="d" value="{{ val }}" class="rounded-md px-2.5 py-1 {% if d == val %}bg-slate-900 text-white{% else %}border border-slate-300 bg-white hover:bg-slate-50{% endif %}">{{ label }}</button>{% endfor %}
+  </form>
+  {% endif %}
+</div>

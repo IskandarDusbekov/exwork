@@ -1,0 +1,79 @@
+{% load narx %}{% comment %} Муҳандис AI — кўргазмали тушунтириш (Pro, ai/tushuntir.py → Result). AI фақат маълумот (JSON) беради;
+чизмани шу шаблон чизади, ҳамма матн эскейп қилинади. Блоклар: steps, compare, layers, flow, bars, facts, check, pc, tip.
+Кесим (layers) — материалга қараб архитектура штрихи (it.mat: soil, concrete, brick, water, insul, sand, gravel…).
+Кейинги савол таклифлари — _ai_sug.html (sug = tu.followups). {% endcomment %}
+{% if tu.error %}<div class="aiw">{{ tu.error }}</div>{% else %}
+<div class="tu">
+  <div class="tulead">
+    {% if tu.title %}<h3 class="tuh">{{ tu.title }}</h3>{% endif %}
+    {% if tu.answer %}<p class="tua">{{ tu.answer }}</p>{% endif %}
+  </div>
+  {% for b in tu.blocks %}
+  <section class="tub tu-{{ b.type }}{% if b.type == 'tip' %} {{ b.kind }}{% endif %}">
+    {% if b.title %}<h4>{{ b.title }}</h4>{% elif b.type == "check" %}<h4>Нимани текшириш керак</h4>{% elif b.type == "pc" %}<h4>Афзаллик ва камчилик</h4>{% endif %}
+    {% if b.type == "steps" %}
+      <ol class="tusteps">{% for it in b.items %}<li><span class="n">{{ forloop.counter }}</span><div>
+        <b>{{ it.t }}</b>{% if it.d %}<p>{{ it.d }}</p>{% endif %}
+        {% if it.m %}<div class="tum">{% for m in it.m %}<span>{{ m }}</span>{% endfor %}</div>{% endif %}
+        {% if it.chk %}<p class="tuchk">{% icon "check-circle" %}<span>{{ it.chk }}</span></p>{% endif %}
+      </div></li>{% endfor %}</ol>
+    {% elif b.type == "flow" %}
+      <div class="tuflow">{% for it in b.items %}<div class="node"><i>{{ forloop.counter }}</i><b>{{ it.t }}</b>{% if it.d %}<span>{{ it.d }}</span>{% endif %}</div>{% if not forloop.last %}<span class="arr" aria-hidden="true">{% icon "arrow-right" %}</span>{% endif %}{% endfor %}</div>
+    {% elif b.type == "compare" %}
+      <div class="tutable"><table><thead><tr>{% for c in b.cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in b.rows %}<tr>{% for x in r %}{% if forloop.first %}<th scope="row">{{ x }}</th>{% else %}<td>{{ x }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    {% elif b.type == "layers" %}
+      <div class="tulayers">
+        <svg viewBox="0 0 150 {{ b.height }}" width="150" height="{{ b.height }}" role="img" aria-label="{{ b.title|default:'Қатламлар кесими' }}">
+          <defs>
+            <pattern id="tup-soil" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#d8c3a0"/><path d="M0 14L14 0" stroke="#a88a5c" stroke-width="1.2"/><circle cx="4" cy="4" r="1" fill="#8a6d43"/></pattern>
+            <pattern id="tup-concrete" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#cfd4d6"/><path d="M3 4l2-2 1 3zM11 10l3-1-1 3z" fill="#8e979b"/><circle cx="12" cy="4" r=".9" fill="#7c858a"/><circle cx="5" cy="12" r=".9" fill="#7c858a"/></pattern>
+            <pattern id="tup-brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#d39a7e"/><path d="M0 0h24M0 6h24M6 0v6M18 6v6" stroke="#f3e2d8" stroke-width="1.2"/></pattern>
+            <pattern id="tup-water" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#3b4a54"/><path d="M0 8L8 0" stroke="#5d707c" stroke-width="1"/></pattern>
+            <pattern id="tup-insul" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#f4e6a6"/><path d="M0 5q2.5-5 5 0t5 0 5 0 5 0" fill="none" stroke="#c9a93e" stroke-width="1.2"/></pattern>
+            <pattern id="tup-sand" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#efdcae"/><circle cx="2" cy="3" r=".8" fill="#b89b5e"/><circle cx="7" cy="7" r=".8" fill="#b89b5e"/><circle cx="8" cy="2" r=".6" fill="#b89b5e"/></pattern>
+            <pattern id="tup-gravel" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#c9c6bd"/><ellipse cx="4" cy="4" rx="3" ry="2" fill="none" stroke="#7d7a70"/><ellipse cx="12" cy="9" rx="3" ry="2" fill="none" stroke="#7d7a70"/></pattern>
+            <pattern id="tup-screed" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#bfc3bd"/><circle cx="3" cy="3" r=".7" fill="#878b85"/><circle cx="9" cy="8" r=".7" fill="#878b85"/></pattern>
+            <pattern id="tup-plaster" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ece9e2"/><path d="M0 10L10 0" stroke="#d2cdc2" stroke-width=".8"/></pattern>
+            <pattern id="tup-tile" width="18" height="10" patternUnits="userSpaceOnUse"><rect width="18" height="10" fill="#e6eef3"/><path d="M17.5 0v10" stroke="#9db3c2" stroke-width="1"/></pattern>
+            <pattern id="tup-metal" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#9aa5b1"/><path d="M0 6L6 0" stroke="#6d7884" stroke-width="1"/></pattern>
+          </defs>
+          {% for it in b.items %}<rect x="0" y="{{ it.y }}" width="150" height="{{ it.h }}" class="c{{ forloop.counter0 }}"{% if it.mat %} fill="url(#tup-{{ it.mat }})"{% endif %}/>{% endfor %}
+        </svg>
+        <ol>{% for it in b.items %}<li style="height:{{ it.h }}px"{% if it.h < 40 %} class="thin"{% endif %}><b>{{ it.t }}{% if it.mm %} <i>{{ it.mm|floatformat:"-1" }} мм</i>{% endif %}</b>{% if it.d %}<span title="{{ it.d }}">{{ it.d }}</span>{% endif %}</li>{% endfor %}</ol>
+      </div>
+    {% elif b.type == "bars" %}
+      <div class="tubars">{% for it in b.items %}<div class="row"><span class="t">{{ it.t }}</span><span class="bar"><i style="width:{{ it.pct }}%"></i></span><b>{{ it.vs }}{% if b.unit %} <small>{{ b.unit }}</small>{% endif %}</b></div>{% endfor %}</div>
+    {% elif b.type == "facts" %}
+      <dl class="tufacts">{% for it in b.items %}<div><dt>{{ it.t }}</dt>{% if it.d %}<dd>{{ it.d }}</dd>{% endif %}</div>{% endfor %}</dl>
+    {% elif b.type == "check" %}
+      <ul class="tucheck">{% for it in b.items %}<li>{% icon "check" %}<div><b>{{ it.t }}</b>{% if it.d %}<span>{{ it.d }}</span>{% endif %}</div></li>{% endfor %}</ul>
+    {% elif b.type == "pc" %}
+      <div class="tupc"><ul class="plus">{% for x in b.plus %}<li>{% icon "plus" %}<span>{{ x }}</span></li>{% endfor %}</ul><ul class="minus">{% for x in b.minus %}<li>{% icon "minus" %}<span>{{ x }}</span></li>{% endfor %}</ul></div>
+    {% elif b.type == "tip" %}
+      <p>{% if b.kind == "warn" %}{% icon "alert-circle" %}{% else %}{% icon "sparkles" %}{% endif %}<span>{% if b.kind == "warn" %}<b>Кўп учрайдиган хато:</b> {% endif %}{{ b.text }}</span></p>
+    {% endif %}
+  </section>
+  {% endfor %}
+  {% if tu.ask %}
+  <div class="aiask">
+    <div class="aiask-h">{% icon "help" %}<div><small>Аниқлаштирайлик</small><b>{{ tu.ask }}</b></div></div>
+    {% if tu.options %}<div class="aiopts">{% for o in tu.options %}<button type="button" data-opt="{{ o }}">{{ o }}</button>{% endfor %}</div>
+    <p class="aiask-n">Вариантни босинг ёки ўзингиз аниқроқ ёзинг — шунга қараб батафсил тушунтираман.</p>{% endif %}
+  </div>
+  {% endif %}
+  <div class="aifb" data-fb="t1"><span>Жавоб фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат — баҳоингиз жавобларни яхшилайди.</em></div>
+  {% if tu.sources %}
+  <div class="tusrc">{% icon "book" %}<div><small>Манба — билим китоби</small>{% for x in tu.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}{% if x.author %} · {{ x.author }}{% endif %}</p>{% endfor %}</div></div>
+  {% for x in kb_more %}
+  <details class="kbmore"{% if forloop.first %} open{% endif %}><summary>{% icon "book" %} Китобдаги текширилган матн: {{ x.b.title }}</summary>
+    <div class="kbbody">{{ x.html }}</div>
+    <p class="kbsrc">{% if x.b.source %}<span>{% icon "check-circle" %} Манба: {{ x.b.source }}</span>{% endif %}{% if x.b.author %}<span>{% icon "user" %} {{ x.b.author }}</span>{% endif %}</p>
+  </details>
+  {% endfor %}
+  <p class="aidisc">Жавоб билим китобига асосланган, AI шакллантирган. Ишда амалдаги ШНК, лойиҳа ва буюртмачи талаблари устун.</p>
+  {% else %}
+  <p class="aidisc">Тушунтириш — AI'нинг умумий билимидан, билим китобида бу мавзу ҳали йўқ. Ишда амалдаги ШНК, лойиҳа ва буюртмачи талаблари билан текширинг.</p>
+  {% endif %}
+</div>
+{% endif %}

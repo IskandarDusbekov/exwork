@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">{# frontend/: npm run build #}
   <style>
     .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    /* очилмаган смета (billing/lock.py): рақам сохта, хира — ҳақиқийси саҳифада йўқ */
+    .lk-blur, .xs td.xs-lk, tr.xl-lk > td.num, tr.xl-lk > td.xl-cat { filter: blur(4px); user-select: none; }
+    .lk-blur { display: inline-block; }
     /* 5-босқич: смета­чи созламалари (jobs/settings.html) — изоҳ белгилари яширилади; жадваллар ихчам (фақат экранда) */
     html.no-tips .pk-i, html.no-tips .help-q { display: none !important; }
     html.is-dense table.text-sm td, html.is-dense table.text-sm th, html.is-dense .nf-table td, html.is-dense .td-table td, html.is-dense .td-table th { padding-top: .2rem; padding-bottom: .2rem; }
@@ -36,6 +39,10 @@
     .hdr-ai { display: inline-flex; flex-shrink: 0; align-items: center; gap: .4rem; border-radius: .6rem; padding: .38rem .7rem; font-size: .875rem; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 60%, #0d9488); box-shadow: 0 4px 14px -6px rgb(79 70 229 / .7); }
     .hdr-ai:hover { filter: brightness(1.08); }
     .side-badge { margin-left: auto; min-width: 1.25rem; border-radius: 999px; background: rgb(var(--bad-600)); padding: 0 .4rem; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.25rem; color: #fff; }
+    .top-link { display: inline-flex; align-items: center; gap: .4rem; border-radius: .5rem; padding: .4rem .6rem; font-size: .875rem; font-weight: 500; color: rgb(var(--ink-600)); white-space: nowrap; }
+    .top-link:hover { background: rgb(var(--ink-100)); color: rgb(var(--ink-900)); }
+    .top-link .side-new { margin-left: .1rem; }
+    .side-new { margin-left: auto; border-radius: 999px; background: rgb(var(--ok-100)); padding: 0 .45rem; font-size: 11px; font-weight: 700; line-height: 1.2rem; color: rgb(var(--ok-800)); }
     html[data-side=rail] .app-side .side-badge { position: absolute; top: 2px; right: 6px; min-width: 1rem; font-size: 10px; line-height: 1rem; }
     .side-cap { display: flex; align-items: center; gap: .5rem; padding: 1rem .7rem .4rem; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--ink-500)); }
     .side-cap::after { content: ""; flex: 1; height: 1px; background: rgb(var(--ink-200)); }
@@ -90,8 +97,9 @@
       {% if user.is_authenticated %}
       {% if crumbs %}{% include "jobs/_crumbs.html" %}{% endif %}
       {% block header_extra %}{% endblock %}
-      {% if nav != "ai" %}<a href="{% url 'muhandis:index' %}" class="hdr-ai ml-auto" title="Муҳандис AI: савол беринг, файл юборинг — тизим бажаради">{% icon "sparkles" "h-4 w-4" %}<span class="hidden sm:inline">Муҳандис AI</span></a>{% endif %}
-      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="{% if nav == 'ai' %}ml-auto {% endif %}inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
+      {% include "jobs/_top_links.html" %}
+      {% if nav != "ai" %}<a href="{% url 'muhandis:index' %}" class="hdr-ai ml-auto lg:ml-0" title="Муҳандис AI: савол беринг, файл юборинг — тизим бажаради">{% icon "sparkles" "h-4 w-4" %}<span class="hidden sm:inline">Муҳандис AI</span></a>{% endif %}
+      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="{% if nav == 'ai' %}ml-auto lg:ml-0 {% endif %}inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
         {% icon "help" "h-4 w-4" %}<span class="hidden sm:inline">Йўриқнома</span></a>
       {% page_videos %}
       {% include "jobs/_plan_chip.html" %}
@@ -116,7 +124,7 @@
     </div>
   </div>
   {% endwith %}{% endif %}
-  {% if user.is_authenticated and not user.email_verified and not request.viewing_owner %}
+  {% if user.is_authenticated and not user.email_verified and not user.tg_only and not request.viewing_owner %}
   <div class="border-b border-amber-200 bg-amber-50 text-sm text-amber-900" role="status">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
       <span class="inline-flex items-center gap-1.5 font-semibold">{% icon "mail" "h-4 w-4" %} Email тасдиқланмаган</span>
@@ -178,6 +186,7 @@
   <script>window.narxGuide = {% block guide %}null{% endblock %};</script>
   {% include "jobs/_guide.html" %}
   {% include "jobs/_dialog.html" %}
+  {% include "jobs/_dl_button.html" %}
   {% if not request.viewing_owner %}{% include "support/_widget.html" %}{% endif %}
   {% include "news/_modal.html" %}
   {% endif %}

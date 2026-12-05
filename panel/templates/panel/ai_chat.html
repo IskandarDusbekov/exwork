@@ -1,0 +1,52 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Суҳбат — Муҳандис AI — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_ai_tabs.html" %}
+{% comment %} panel/views_ai.py → ai_chat. Ҳар ёзув: савол, жавоб қисқаси (Call.answer), ҳолат, токен, нарх, вақт. {% endcomment %}
+
+<div class="mb-4 flex flex-wrap items-center gap-3 text-sm">
+  <a href="{% url 'panel:ai_chats' %}" class="text-slate-600 hover:underline">← Суҳбатлар</a>
+  <span class="text-slate-400">·</span>
+  {% if user_obj %}<a class="font-medium hover:underline" href="{% url 'panel:user' user_obj.pk %}">{{ user_obj.get_full_name|default:user_obj.email }}</a> <span class="text-slate-500">{{ user_obj.email }}</span>
+  {% else %}<span class="rounded bg-slate-100 px-2 py-0.5 text-slate-700">меҳмон · {{ guest|slice:":6" }}</span>{% endif %}
+  <span class="ml-auto text-slate-500">{{ total.all }} савол · AI {{ total.ok }} · токен {{ total.t_in|som }}/{{ total.t_out|som }} · <b class="text-slate-900">${{ total.cost|floatformat:4 }}</b></span>
+</div>
+
+<div class="mx-auto grid max-w-4xl gap-4">
+  {% for t in turns %}
+  <article class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <header class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2 text-xs text-slate-500">
+      <span class="rounded px-1.5 py-0.5 font-medium {% for k, css in status_css.items %}{% if k == t.status %}{{ css }}{% endif %}{% endfor %}">{{ t.get_status_display }}</span>
+      <span>{{ t.created|date:"d.m.Y H:i:s" }}</span>
+      {% if t.model %}<span>· {{ t.model }}</span>{% endif %}
+      {% if t.ms %}<span>· {{ t.ms }} мс</span>{% endif %}
+      {% if t.tokens_in or t.tokens_out %}<span class="num">· токен {{ t.tokens_in|som }} / {{ t.tokens_out|som }}</span>{% endif %}
+      {% if t.cost %}<span class="num ml-auto font-medium text-slate-900">${{ t.cost|floatformat:5 }}</span>{% endif %}
+    </header>
+    <div class="space-y-3 px-4 py-3 text-sm">
+      <div class="flex justify-end"><p class="max-w-[80%] rounded-2xl rounded-br-sm bg-slate-100 px-3 py-2 text-slate-900">{{ t.query|default:"(матн ёзилмаган)" }}</p></div>
+      {% with a=t.answer %}
+      <div class="space-y-2">
+        {% if a.source %}<div class="text-xs text-slate-500">Манба: <b>{% if a.source == "ai" %}AI танлади{% elif a.source == "cache" %}AI · кешдан{% elif a.source == "algo" %}алгоритм аниқ топди{% elif a.source == "intro" %}таништирув{% else %}топилмади / рад{% endif %}</b></div>{% endif %}
+        {% if a.error %}<p class="rounded-lg bg-amber-50 px-3 py-2 text-amber-800">{{ a.error }}</p>{% endif %}
+        {% if t.error and not a.error %}<p class="rounded-lg bg-rose-50 px-3 py-2 text-rose-800">{{ t.error }}</p>{% endif %}
+        {% for p in a.picks %}
+        <div class="rounded-lg border {% if forloop.first %}border-emerald-300 bg-emerald-50/40{% else %}border-slate-200{% endif %} px-3 py-2">
+          <div class="flex items-center gap-2"><span class="num grid h-5 w-5 place-items-center rounded bg-slate-200 text-[11px] font-semibold">{{ forloop.counter }}</span>
+            <a class="font-mono font-semibold text-emerald-800 hover:underline" href="{% url 'rassenka_rate' p.shifr %}" target="_blank" rel="noopener">{{ p.shifr }}</a></div>
+          <div class="mt-1 text-slate-800">{{ p.name }}</div>
+          {% if p.why %}<div class="mt-1 text-emerald-800">✓ {{ p.why }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        {% if a.ask %}<div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2"><b>Аниқлаштириш:</b> {{ a.ask }}{% if a.options %}<div class="mt-1 flex flex-wrap gap-1">{% for o in a.options %}<span class="rounded-full border border-amber-300 bg-white px-2 py-0.5 text-xs">{{ o }}</span>{% endfor %}</div>{% endif %}</div>{% endif %}
+        {% if a.note %}<p class="text-slate-600">{{ a.note }}</p>{% endif %}
+        {% if a.others %}<p class="text-xs text-slate-500">Бошқа номзодлар: {% for s in a.others %}<code>{{ s }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      </div>
+      {% endwith %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

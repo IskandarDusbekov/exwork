@@ -1,0 +1,97 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Битта расценка (/rastsenka/<шифр>/): номи, бирлиги, таркиби — меҳнат, машиналар, материаллар (алмашадиганлари
+бир қаторда), бошқача нормалар, смета­чилар қўшадиган материаллар. jobs/views_rassenka.py. {% endcomment %}
+{% block seo %}{% url 'rassenka_rate' rate.shifr as here %}{% seo_head title=rate.shifr|add:" — "|add:rate.name|truncatechars:90 canonical=here description=description %}{% endblock %}
+{% block css %}
+{% include "jobs/_kat_css.html" %}
+{% include "jobs/_rassenka_css.html" %}
+{% endblock %}
+{% block content %}
+<div class="kpage"><div class="wrap kbody">
+  <section class="ksum rhead">
+    <div class="rtop"><a class="xback" href="{% url 'rassenka_public' %}{{ book_url }}" data-back>{% icon "arrow-left" %} Орқага</a>
+    <nav class="crumbs" aria-label="Йўл"><a href="{% url 'rassenka_public' %}">Расценкалар</a><span aria-hidden="true">/</span><a href="{% url 'rassenka_public' %}{{ book_url }}">{{ rate.book }}{% if book_label %} · {{ book_label }}{% endif %}</a><span aria-hidden="true">/</span><span>{{ rate.shifr }}</span></nav></div>
+    <h1>{{ rate.shifr }}<button type="button" class="cp" data-copy="{{ rate.shifr }}" title="Шифрни нусхалаш" aria-label="Шифрни нусхалаш">{% icon "copy" %}</button></h1>
+    <p class="rname">{{ rate.name }}</p>
+    {% if rate.names and not hidden %}<p class="ralt">Бошқача ёзилиши: {% for n in rate.names|slice:":3" %}«{{ n }}»{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+    <div class="ktags">
+      <span class="ktg">бирлиги: <b>&nbsp;{{ rate.unit }}</b></span>
+      <span class="ktg {% if public %}ok{% endif %}">{{ rate.n_smeta|som }} та сметада</span>
+      {% if not public %}<span class="ktg warn">текширилмаган — сайтда фақат кирганларга</span>{% endif %}
+      {% if n_variants %}<span class="ktg">{{ n_variants }} та ресурс нормаси фарқли</span>{% endif %}
+    </div>
+    {% if not hidden and not blocked %}<div class="racts">
+      {% if user.is_authenticated %}<a class="btn" href="{% url 'rassenka_excel' rate.shifr %}">{% icon "download" %} Excel файл</a>
+      {% else %}<a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">{% icon "download" %} Кириб, Excel файл олинг</a>{% endif %}
+    </div>{% endif %}
+  </section>
+
+  <div class="kmain rbody">
+  {% if blocked %}
+    <div class="kwarn">Жуда кўп сўров бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг.</div>
+  {% elif hidden %}
+    <div class="rlock">
+      <h2>Бу расценка ҳали текширилмаган</h2>
+      <p class="knote">Бу расценка ҳозирча очиқ рўйхатда эмас (кам манбада учраган). Очиқ рўйхатга кўп сметада бир хил чиққанлари киради — битта одамнинг хатоси ҳаммага кўринмасин. Кирсангиз, таркибини кўрасиз.</p>
+      <a class="btn btn-p" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириш {% icon "arrow-right" %}</a>
+    </div>
+  {% else %}
+    <div class="xbar" id="xbar">
+      <button type="button" class="btn btn-p" data-xcopy="all">{% icon "copy" %} Ҳаммасини нусхалаш</button>
+      <button type="button" class="btn" data-xcopy="sel" disabled>{% icon "copy" %} Белгиланганлар <span class="xn">0</span></button>
+      <button type="button" class="xlink" data-xclear hidden>белгини олиш</button>
+      <label class="xdec" title="Excel'да каср қандай ёзилади">Каср:
+        <select id="xdec"><option value=",">0,54 (вергул)</option><option value=".">0.54 (нуқта)</option></select></label>
+      <span class="xmsg" id="xmsg" role="status" aria-live="polite"></span>
+    </div>
+    <p class="xhint">Қаторни босинг — белгиланади (Shift — оралиқ). Нусхани Excel'га қўйсангиз, устунларга тушади: код, номи, бирлиги, норма. «ёки ▾» — смета­чилар шу ресурс ўрнига ёзадиганлари.</p>
+    <div class="xw"><table class="xt" id="xt" data-shifr="{{ rate.shifr }}" data-name="{{ rate.name }}" data-unit="{{ rate.unit }}">
+      <colgroup><col class="xc-g" data-m><col class="xc-i" data-m><col class="xc-c"><col><col class="xc-u"><col class="xc-n"><col class="xc-s" data-m></colgroup>
+      <thead>
+        <tr class="xcol"><th class="xg0" data-m></th><th data-m>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th data-m>F</th></tr>
+        <tr class="xhd"><th class="xg0" data-m></th><th data-m>№<br>п.п.</th><th>Шифр, код ресурса</th><th>Наименование работ и затрат</th><th>Единица<br>измерения</th><th>Норма<br><small>на ед. измерения</small></th><th data-m title="Бу ресурс нечта сметада учраган">Сметаларда</th></tr>
+        <tr class="xnum"><th class="xg0" data-m></th><th data-m>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th data-m>6</th></tr>
+      </thead>
+      <tbody>
+        <tr class="xwork" data-x data-c="{{ rate.shifr }}" data-n="{{ rate.name }}" data-u="{{ rate.unit }}" data-v="1">
+          <td class="g" data-m></td><td class="i" data-m>1</td><td class="c">{{ rate.shifr }}</td><td class="nm">{{ rate.name }}</td><td class="u">{{ rate.unit }}</td><td class="n" data-num="1">1</td><td class="s" data-m>{{ rate.n_smeta|som }}</td></tr>
+      {% for g in groups %}{% with gi=forloop.counter0 %}
+        <tr class="xg xg-{{ g.key }}"><td class="g" data-m></td><td data-m></td><td colspan="4"><span>{{ g.label }}</span> <small>{{ g.rows|length }} та</small></td><td data-m></td></tr>
+        {% for x in g.rows %}{% with r=x.r %}
+        <tr class="xr xr-{{ g.key }}" data-x data-c="{{ r.code }}" data-n="{{ r.name }}" data-u="{{ r.unit }}" data-v="{{ x.norma }}">
+          <td class="g" data-m></td>
+          <td class="i" data-m data-pp></td>
+          <td class="c">{{ r.code|default:"—" }}</td>
+          <td class="nm">{{ r.name }}{% if x.alts %} <button type="button" class="xalt-t" data-alt-toggle aria-expanded="false" title="Смета­чилар алмаштиради — нормаси шу">ёки {{ x.alts|length }} та ▾</button>{% endif %}</td>
+          <td class="u">{{ r.unit }}</td>
+          <td class="n" data-num="{{ x.norma }}"><b>{{ x.norma }}</b>
+            {% if x.variants %}<span class="rvar" title="Бошқа сметалардаги норма:{% for v in x.variants %} {{ v.norma }}{% if v.k %} ({{ v.k }}){% endif %} — {{ v.n }} та сметада;{% endfor %}{% if x.more %} яна {{ x.more }}{% endif %}">{% for v in x.variants %}{{ v.norma }}{% if v.k %} {{ v.k }}{% endif %}·{{ v.n }}{% if not forloop.last %}; {% endif %}{% endfor %}{% if x.more %} +{{ x.more }}{% endif %}</span>{% endif %}
+          </td>
+          <td class="s" data-m>{{ r.n_seen }} / {{ rate.n_smeta }}</td>
+        </tr>
+          {% for a in x.alts %}
+        <tr class="xalt xr-{{ g.key }}" data-x data-alt data-c="{{ a.r.code }}" data-n="{{ a.r.name }}" data-u="{{ a.r.unit }}" data-v="{{ x.norma }}" hidden>
+          <td class="g" data-m></td><td class="i" data-m></td><td class="c">{{ a.r.code|default:"—" }}</td><td class="nm"><em>ёки</em> {{ a.r.name }}</td><td class="u">{{ a.r.unit }}</td><td class="n" data-num="{{ x.norma }}">{{ x.norma }}</td><td class="s" data-m>{{ a.r.n_seen }} / {{ rate.n_smeta }}</td></tr>
+          {% endfor %}
+        {% endwith %}{% endfor %}
+      {% endwith %}{% empty %}
+        <tr><td class="g" data-m></td><td data-m></td><td colspan="4" class="nm">Таркиби йўқ</td><td data-m></td></tr>
+      {% endfor %}
+      {% if extras %}
+        <tr class="xg xg-X"><td class="g" data-m></td><td data-m></td><td colspan="4"><span>Смета­чилар қўшадиган материаллар</span> <small>нормада йўқ, иш ортидан алоҳида ёзилади{% if n_extras > extras|length %} · кўп учрайдиган {{ extras|length }} таси{% endif %}</small></td><td data-m></td></tr>
+        {% for r in extras %}
+        <tr class="xr xr-X" data-x data-c="{{ r.code }}" data-n="{{ r.name }}" data-u="{{ r.unit }}" data-v="">
+          <td class="g" data-m></td><td class="i" data-m data-pp></td><td class="c">{{ r.code|default:"—" }}</td><td class="nm">{{ r.name }}</td><td class="u">{{ r.unit }}</td><td class="n">—</td><td class="s" data-m>{{ r.n_seen }} / {{ rate.n_smeta }}</td></tr>
+        {% endfor %}
+      {% endif %}
+      </tbody>
+    </table></div>
+    <p class="rnote"><b>Норма</b> — ишнинг бир бирлиги ({{ rate.unit }}) учун миқдор. «Сметаларда» — шу ресурс нечта сметада учрагани. Ёзув ранги: <span class="xk xk-I">меҳнат</span> <span class="xk xk-J">машиналар</span> <span class="xk xk-K">материаллар</span>. Сариқ белги — бошқа сметалардаги норма ва неча баравар фарқи (кўпинча коэффициент: таъмир, қишки шароит ва ҳ.к.). Сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг.</p>
+  {% endif %}
+  </div>
+  {% if not blocked %}{% include "jobs/_bridge.html" with kind="rassenka" %}{% endif %}
+  <p class="ksrc"><a href="{% url 'rassenka_public' %}{{ book_url }}" data-back>← Орқага</a> · <a href="{% url 'rassenka_public' %}">Ҳамма расценкалар</a></p>
+</div></div>
+{% include "jobs/_rassenka_js.html" %}
+{% endblock %}

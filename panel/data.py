@@ -6,6 +6,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.cache import cache
 from django.db.models import Count, Max, Q
+from django.db.models.functions import ExtractHour, ExtractIsoWeekDay, TruncDate
 from django.utils import timezone
 
 from jobs.folders import STALE_AFTER, is_working
@@ -428,3 +429,108 @@ def stats(days: int) -> dict:
         "devices": _breakdown(sess, "device"), "browsers": _breakdown(sess, "browser"), "oses": _breakdown(sess, "os"),
         "top": top,
     }
+
+
+# ===================== кириш / чиқиш ва фаоллик (бош саҳифа) =====================
+AUTH_SERIES = (("login", "Кирди", "bg-emerald-500"), ("logout", "Чиқди", "bg-slate-400"),
+               ("login_failed", "Хато кириш", "bg-rose-500"))
+WEEKDAYS = ("Ду", "Се", "Чо", "Па", "Жу", "Ша", "Як")
+
+
+def _days(days):
+    start = timezone.localdate() - timedelta(days=days - 1)
+    return start, [start + timedelta(days=i) for i in range(days)]
+
+
+def auth_days(days=14) -> dict:
+    """Кунлар бўйича кириш, чиқиш ва хато кириш (журнал ``Event``дан) — ёнма-ён устунлар учун."""
+    from .models import Event
+    start, dates = _days(days)
+    counts = {k: {d: 0 for d in dates} for k, _l, _c in AUTH_SERIES}
+    for kind, dt in (Event.objects.filter(kind__in=list(counts), created__date__gte=start)
+                     .values_list("kind", "created")):
+        d = timezone.localtime(dt).date()
+        if d in counts[kind]:
+            counts[kind][d] += 1
+    peak = max([n for c in counts.values() for n in c.values()] + [1])
+    rows = [{"date": d, "bars": [{"key": k, "label": l, "color": c, "n": counts[k][d], "h": round(100 * counts[k][d] / peak)}
+                                 for k, l, c in AUTH_SERIES]} for d in dates]
+    totals = [{"key": k, "label": l, "color": c, "n": sum(counts[k].values())} for k, l, c in AUTH_SERIES]
+    return {"rows": rows, "totals": totals, "days": days}
+
+
+def auth_summary(days=14) -> dict:
+    """Давр учун: нечта одам кирди, сессиялар қанча давом этди, қайси қурилмадан, сўнгги сессиялар."""
+    from .models import LoginSession
+    from .sessions import online_since
+    since = timezone.now() - timedelta(days=days)
+    sessions = LoginSession.objects.filter(created__gte=since)
+    durations = []
+    for created, last, ended in sessions.values_list("created", "last_seen", "ended"):
+        end = ended or last
+        if end and end > created:
+            durations.append((end - created).total_seconds())
+    durations.sort()
+    median = durations[len(durations) // 2] if durations else 0
+    devices = {k or "—": n for k, n in sessions.values_list("device").annotate(n=Count("id")).order_by("-n")}
+    total = sum(devices.values()) or 1
+    alive = online_since()
+    recent = list(LoginSession.objects.select_related("user").order_by("-created")[:12])
+    for s in recent:
+        s.online = s.ended is None and s.last_seen >= alive
+        s.minutes = round(((s.ended or s.last_seen) - s.created).total_seconds() / 60) if s.last_seen else 0
+    return {
+        "sessions": sessions.count(),
+        "users": sessions.values("user").distinct().count(),
+        "median_min": round(median / 60),
+        "devices": [{"name": {"computer": "Компьютер", "phone": "Телефон", "tablet": "Планшет", "bot": "Бот"}.get(k, k),
+                     "n": n, "pct": round(100 * n / total)} for k, n in devices.items()],
+        "recent": recent,
+    }
+
+
+def active_users(days=14) -> list:
+    """Кунига нечта ҳар хил фойдаланувчи бирор иш қилди (кирди, юклади, сметада қадам қўйди)."""
+    from .models import Event, LoginSession, Track
+    start, dates = _days(days)
+    seen = {d: set() for d in dates}
+    for qs, field, user in ((Track.objects.filter(user__isnull=False), "created", "user_id"),
+                            (Event.objects.filter(actor__isnull=False), "created", "actor_id"),
+                            (LoginSession.objects.all(), "last_seen", "user_id")):
+        for d, uid in (qs.filter(**{f"{field}__date__gte": start}).annotate(d=TruncDate(field))
+                       .values_list("d", user).distinct()):
+            if d in seen:
+                seen[d].add(uid)
+    peak = max([len(s) for s in seen.values()] + [1])
+    return [{"date": d, "count": len(s), "h": round(100 * len(s) / peak)} for d, s in seen.items()]
+
+
+def activity_heatmap(days=28) -> dict:
+    """Ҳафта куни × соат: фойдаланувчилар қачон ишлайди (``Track`` қадамлари ва журнал ёзувлари)."""
+    from .models import Event, Track
+    since = timezone.now() - timedelta(days=days)
+    grid = [[0] * 24 for _ in range(7)]
+    for qs in (Track.objects.filter(created__gte=since, user__isnull=False),
+               Event.objects.filter(created__gte=since, actor__isnull=False)):
+        for wd, hr, n in (qs.annotate(wd=ExtractIsoWeekDay("created"), hr=ExtractHour("created"))
+                          .values("wd", "hr").annotate(n=Count("id")).values_list("wd", "hr", "n")):
+            grid[wd - 1][hr] += n
+    peak = max(max(r) for r in grid) or 1
+    rows = [{"day": WEEKDAYS[i], "cells": [{"h": h, "n": n, "level": 0 if not n else 1 + min(4, int(4 * n / peak))}
+                                           for h, n in enumerate(r)]} for i, r in enumerate(grid)]
+    busiest = max(((n, i, h) for i, r in enumerate(grid) for h, n in enumerate(r)), default=(0, 0, 0))
+    return {"rows": rows, "total": sum(map(sum, grid)), "days": days,
+            "busiest": {"day": WEEKDAYS[busiest[1]], "hour": busiest[2], "n": busiest[0]} if busiest[0] else None}
+
+
+def most_active(days=7, limit=6) -> list:
+    """Давр ичида энг кўп ҳаракат қилганлар (қадамлар сони) ва охирги кўринган вақти."""
+    from accounts.models import User
+    from .models import Track
+    since = timezone.now() - timedelta(days=days)
+    rows = (Track.objects.filter(created__gte=since, user__isnull=False).values("user")
+            .annotate(n=Count("id"), last=Max("created")).order_by("-n")[:limit])
+    users = User.objects.in_bulk([r["user"] for r in rows])
+    peak = rows[0]["n"] if rows else 1
+    return [{"user": users[r["user"]], "n": r["n"], "last": r["last"], "pct": round(100 * r["n"] / peak)}
+            for r in rows if r["user"] in users]

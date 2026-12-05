@@ -1,0 +1,21 @@
+{% extends "panel/base.html" %}
+{% block title %}Прочие затраты — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-lg font-semibold">Прочие затраты</h1>
+  <div class="flex gap-2 text-sm"><a href="{% url 'prochie' %}" target="_blank" rel="noopener" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">Сайтда кўриш</a>
+  {% if can_act %}<a href="{% url 'panel:prochie_new' %}{% if cur %}?from={{ cur.pk }}{% endif %}" class="rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700">+ Янги таҳрир</a>{% endif %}</div>
+</div>
+<p class="mb-3 max-w-3xl text-sm text-slate-600">Ҳукумат қарори фоизлари. Сайтда кучга кирган энг охиргиси кўрсатилади; ҳали кучга кирмагани бўлса — «… дан кучга киради» деб. Янги қарор чиқса — «Янги таҳрир» (эскиси тарих бўлиб қолади). Фоизларни фақат ҳужжат матнидан киритинг.</p>
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+<table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-1.5">Ҳужжат</th><th class="px-3 py-1.5">Кучга кириш</th><th class="px-3 py-1.5 text-right">Прочие</th><th class="px-3 py-1.5 text-right">Фойда</th><th class="px-3 py-1.5 text-right">Моддалар</th><th class="px-3 py-1.5">Ҳолат</th></tr></thead>
+<tbody>{% for x in norms %}<tr class="border-t border-slate-100">
+  <td class="px-3 py-1.5"><a class="font-medium text-slate-900 hover:underline" href="{% url 'panel:prochie_edit' x.pk %}">{% if x.number %}№ {{ x.number }} — {% endif %}{{ x.title|truncatechars:90 }}</a></td>
+  <td class="px-3 py-1.5 whitespace-nowrap">{{ x.effective|date:"d.m.Y" }}</td>
+  <td class="num px-3 py-1.5 text-right">{{ x.prochie.normalize }}%</td>
+  <td class="num px-3 py-1.5 text-right">{{ x.profit.normalize }}%</td>
+  <td class="num px-3 py-1.5 text-right">{{ x.articles|length }} · {{ x.articles_sum }}%</td>
+  <td class="px-3 py-1.5 text-xs">{% if not x.published %}<span class="text-slate-400">яширин</span>{% elif cur and x.pk == cur.pk %}<span class="rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700">сайтда</span>{% elif x.in_force %}<span class="text-slate-500">тарих</span>{% else %}<span class="text-amber-700">келажакда</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6" class="px-3 py-4 text-slate-500">Ҳали ёзув йўқ.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

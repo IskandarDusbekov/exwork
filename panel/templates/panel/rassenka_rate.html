@@ -1,0 +1,73 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}{{ rate.shifr }} — Расценка базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+<nav class="mb-2 text-sm text-slate-500"><a href="{% url 'panel:rassenka' %}" class="hover:underline">Расценка базаси</a> / <a href="{% url 'panel:rassenka' %}?book={{ rate.book }}" class="hover:underline">{{ rate.book }}{% if book_label %} · {{ book_label }}{% endif %}</a></nav>
+<div class="mb-4 flex flex-wrap items-start gap-3">
+  <div class="min-w-0 flex-1">
+    <h1 class="num text-xl font-semibold text-slate-900">{{ rate.shifr }}</h1>
+    <p class="mt-1 max-w-3xl font-medium text-slate-800">{{ rate.name }}</p>
+    <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
+      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">бирлиги: <b>{{ rate.unit }}</b></span>
+      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{{ rate.n_smeta }} та сметада · {{ rate.n_owners }} та ҳар хил манбада</span>
+      {% if trusted %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">сайтда очиқ</span>
+      {% else %}<span class="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">текширилмаган — сайтда фақат кирганларга</span>{% endif %}
+      {% if n_variants %}<span class="rounded-full bg-violet-100 px-2 py-0.5 font-semibold text-violet-800">{{ n_variants }} та ресурс нормаси фарқли</span>{% endif %}
+    </div>
+  </div>
+  <a href="{% url 'rassenka_rate' rate.shifr %}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">{% icon "external" "h-4 w-4" %} Сайтда</a>
+  <a href="{% url 'rassenka_excel' rate.shifr %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">{% icon "download" "h-4 w-4" %} Excel</a>
+</div>
+
+{% for g in groups %}
+<section class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold">{{ g.label }} <span class="text-xs font-normal text-slate-500">1 {{ rate.unit }} учун</span></h2>
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-2 font-medium">Код</th><th class="px-3 py-2 font-medium">Номи</th><th class="px-3 py-2 font-medium">Бирлиги</th><th class="px-3 py-2 text-right font-medium">Норма</th><th class="px-3 py-2 font-medium">Бошқа сметаларда</th><th class="px-3 py-2 text-right font-medium">Сметаларда</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    {% for x in g.rows %}{% with r=x.r %}
+      <tr class="align-top">
+        <td class="num whitespace-nowrap px-4 py-2 text-slate-600">{{ r.code|default:"—" }}</td>
+        <td class="max-w-md px-3 py-2">{{ r.name }}
+          {% if x.alts %}<div class="mt-1 space-y-0.5 text-xs text-slate-600"><div class="font-semibold text-slate-500">ёки (алмашадиган, нормаси шу):</div>{% for a in x.alts %}<div><span class="num text-slate-400">{{ a.r.code|default:"—" }}</span> {{ a.r.name }} · {{ a.r.n_seen }} та</div>{% endfor %}</div>{% endif %}
+        </td>
+        <td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ r.unit }}</td>
+        <td class="num whitespace-nowrap px-3 py-2 text-right font-semibold">{{ x.norma }}</td>
+        <td class="px-3 py-2 text-xs">{% for v in x.variants %}<span class="mr-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-amber-800">{{ v.norma }}{% if v.k %} ({{ v.k }}){% endif %} · {{ v.n }} та</span>{% empty %}<span class="text-slate-400">—</span>{% endfor %}{% if x.more %}<span class="text-slate-500">яна {{ x.more }}</span>{% endif %}</td>
+        <td class="num whitespace-nowrap px-3 py-2 text-right text-slate-600">{{ r.n_seen }} / {{ rate.n_smeta }}</td>
+      </tr>
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endfor %}
+
+{% if extras %}
+<section class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold">Смета­чилар қўшадиган материаллар <span class="text-xs font-normal text-slate-500">нормада йўқ, иш ортидан алоҳида ёзилган · {{ n_extras }} та</span></h2>
+  <div class="overflow-x-auto"><table class="w-full text-sm"><tbody class="divide-y divide-slate-100">
+    {% for r in extras %}<tr><td class="num whitespace-nowrap px-4 py-2 text-slate-600">{{ r.code|default:"—" }}</td><td class="px-3 py-2">{{ r.name }}</td><td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ r.unit }}</td><td class="num whitespace-nowrap px-3 py-2 text-right text-slate-600">{{ r.n_seen }} / {{ rate.n_smeta }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endif %}
+
+<section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold">Қайси сметалардан <span class="text-xs font-normal text-slate-500">фақат панелда кўринади · сайтда фақат сони</span></h2>
+  {% if raws|length > 1 %}<p class="border-b border-slate-100 px-4 py-2 text-xs text-slate-600">Файлларда қандай ёзилган: {% for raw, n in raws %}<span class="num">«{{ raw }}»</span> — {{ n }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-2 font-medium">Смета (лист)</th><th class="px-3 py-2 font-medium">Смета­чи</th><th class="px-3 py-2 font-medium">Файлда</th><th class="px-3 py-2 text-right font-medium">Ресурс</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    {% for u in uses %}
+      <tr class="align-top">
+        <td class="max-w-sm px-4 py-2">{% if u.job %}<div class="break-words">{{ u.job.local_name }}</div><div class="text-xs text-slate-500">{{ u.job.created|date:"d.m.Y" }}</div>{% elif u.file %}<a href="{% url 'panel:rassenka_upload_file' u.file.upload_id u.file.pk %}" class="break-words hover:underline">{{ u.file.name }}</a><div class="text-xs text-slate-500">юклаш: {{ u.file.upload.title }}</div>{% else %}<span class="text-slate-400">ўчирилган смета</span>{% endif %}</td>
+        <td class="px-3 py-2">{% if u.job and u.job.owner %}<a href="{% url 'panel:user' u.job.owner.pk %}" class="hover:underline">{{ u.job.owner.get_full_name|default:u.job.owner.email }}</a>{% elif u.file %}<span class="rounded bg-sky-50 px-1.5 py-0.5 text-xs text-sky-800">панелдан юкланган</span>{% else %}—{% endif %}</td>
+        <td class="num px-3 py-2 text-xs text-slate-600">{{ u.raw }}</td>
+        <td class="num whitespace-nowrap px-3 py-2 text-right text-slate-600">{{ u.res|length }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if rate.n_smeta > uses|length %}<p class="px-4 py-2 text-xs text-slate-500">Биринчи {{ uses|length }} таси кўрсатилди ({{ rate.n_smeta }} тадан).</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Хизматлар бозори — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_bozor_head.html" with is_open=kpi.open %}
+<div class="mb-4 grid gap-3 sm:grid-cols-4">
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:col-span-2">
+    <div class="flex items-baseline justify-between text-sm"><span class="text-slate-600">Очишгача: сайтда <b class="text-slate-900">{{ kpi.live }}</b> / {{ kpi.goal }} та карточка</span>
+      </div>
+    <div class="mt-2 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-emerald-500 bz-goal" data-w="{{ kpi.goal_pct }}"></div></div>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Текширишда</div><div class="num text-xl font-semibold {% if kpi.pending %}text-amber-700{% endif %}">{{ kpi.pending }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Сайтда: бераман / керак</div><div class="num text-xl font-semibold">{{ kpi.offer }} / {{ kpi.need }}</div></div>
+</div>
+<div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+  {% for k, name in tabs %}<a href="?status={{ k }}" class="rounded-lg px-3 py-1 {% if st == k %}bg-slate-900 text-white{% else %}border border-slate-300 bg-white hover:bg-slate-50{% endif %}">{{ name }}{% if k == "pending" and kpi.pending %} · {{ kpi.pending }}{% endif %}</a>{% endfor %}
+  <form method="get" class="ml-auto flex gap-2"><input type="hidden" name="status" value="{{ st }}"><input name="q" value="{{ q }}" placeholder="Қидириш: сарлавҳа, почта, телефон" class="w-64 rounded-lg border border-slate-300 px-3 py-1"></form>
+</div>
+<div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+<table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-3 py-1.5">Эълон</th><th class="px-3 py-1.5">Ким</th><th class="px-3 py-1.5">Ҳолат</th><th class="px-3 py-1.5">Кўрилди</th><th class="px-3 py-1.5">Янгиланган</th><th></th></tr></thead>
+<tbody>{% for l in page %}<tr class="border-t border-slate-100 align-top">
+  <td class="px-3 py-2"><a class="font-medium text-slate-900 hover:underline" href="{% url 'panel:bozor_item' l.pk %}">{{ l.title }}</a>
+    <div class="text-xs text-slate-500">{% if l.kind == "offer" %}Хизмат кўрсатаман{% else %}Керак{% endif %} · {{ l.cat_label }}{% if l.region_label %} · {{ l.region_label }}{% endif %}{% if l.price %} · {{ l.price }}{% endif %}</div></td>
+  <td class="px-3 py-2 text-xs">{{ l.name|default:"—" }}{% if l.owner %}<div class="text-slate-400">{{ l.owner.email }}</div>{% else %}<div class="text-slate-400">админ қўшган</div>{% endif %}</td>
+  <td class="px-3 py-2 text-xs whitespace-nowrap">{% if l.status == "approved" and l.expired %}<span class="text-slate-500">муддати тугаган</span>{% elif l.status == "approved" %}<span class="text-emerald-700">сайтда · {{ l.days_left }} кун қолди</span><div class="text-slate-400">{{ l.expires|date:"d.m H:i" }} гача</div>{% elif l.status == "pending" %}<span class="text-amber-700">текширишда</span>{% else %}{{ l.get_status_display|lower }}{% endif %}</td>
+  <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-600"><span class="num">{{ l.views }}</span> кўриш · <span class="num">{{ l.contact_views }}</span> алоқа</td>
+  <td class="px-3 py-2 text-xs whitespace-nowrap text-slate-500">{{ l.updated|date:"d.m.Y H:i" }}</td>
+  <td class="px-3 py-2 text-right whitespace-nowrap">{% if can_act and l.status == "pending" %}<form method="post" action="{% url 'panel:bozor_act' l.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="act" value="approve"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">Тасдиқлаш</button></form>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="6" class="px-3 py-6 text-center text-slate-500">Бу ерда эълон йўқ.</td></tr>{% endfor %}</tbody></table></div>
+{% if page.has_other_pages %}<div class="mt-3 flex gap-3 text-sm">{% if page.has_previous %}<a class="hover:underline" href="?{{ qd }}&page={{ page.previous_page_number }}">← Олдинги</a>{% endif %}<span class="text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="hover:underline" href="?{{ qd }}&page={{ page.next_page_number }}">Кейинги →</a>{% endif %}</div>{% endif %}
+<script>document.querySelectorAll(".bz-goal").forEach(function (e) { e.style.width = e.dataset.w + "%"; });</script>
+{% endblock %}

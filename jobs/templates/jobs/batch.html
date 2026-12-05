@@ -1,5 +1,5 @@
 {% extends "jobs/base.html" %}
-{% load narx static %}
+{% load narx static billing_tags %}
 {% block title %}{{ batch.name }} · mhisobot{% endblock %}
 {% block side %}rail{% endblock %}
 {% block main_class %}px-4 lg:px-6 py-5{% endblock %}
@@ -41,24 +41,25 @@
 
   <section class="rs-hero{% if jobs_fix %} is-fix{% endif %}">
     <div class="rs-total">
-      <span>Всего с НДС · {{ jobs|length }} та смета{% if rows_total %} · {{ rows_done|som }} / {{ rows_total|som }} қатор{% endif %}</span>
-      <b class="num">{{ grand_total|som }}</b>
+      <span>Всего с НДС · {{ jobs|length }} та смета</span>
+      <b class="num">{% lk_sum grand_total jobs %}</b>
       <div class="rs-chips">
         <span class="rs-chip is-ok">{% icon "check" "h-4 w-4" "3" %} {{ jobs_ok|length }} тайёр</span>
-        {% if jobs_fix %}<span class="rs-chip is-fix">{% icon "alert-circle" "h-4 w-4" %} {{ jobs_fix|length }} тасини тўғирлаш керак{% if not_priced_total %} · {{ not_priced_total }} та қатор{% endif %}</span>{% endif %}
+        {% if jobs_fix %}<span class="rs-chip is-fix">{% icon "alert-circle" "h-4 w-4" %} {{ jobs_fix|length }} тасида нархсиз қатор бор{% if not_priced_total %} · {{ not_priced_total }} та қатор{% endif %}</span>{% endif %}
       </div>
     </div>
     <div class="rs-acts">
       <a href="{% url 'batch_download' batch.id %}" class="rs-dl" data-guide="download">{% icon "download" "h-6 w-6" %}<span>Ҳаммасини битта файлда<small>{{ jobs|length }} та смета · Excel{% include "billing/_tag.html" with work=batch %}</small></span></a>
-      {% if jobs_ok or jobs_fix %}{% if not batch.project_id %}<a href="{% url 'batch_ofyorta' batch.id %}" class="rs-of" data-guide="ofyorta">{% icon "sheet" "h-5 w-5" %}<span>Офёрта тузиш<small>тартиб билан · ҳар бири ўз сводкаси билан</small></span></a>{% endif %}{% endif %}
+      {% if jobs_ok or jobs_fix %}{% if not batch.project_id %}<a href="{% url 'batch_ofyorta' batch.id %}" class="rs-of" data-guide="ofyorta">{% icon "sheet" "h-5 w-5" %}<span>Офёрта тузиш<small>тартиб билан · ҳар бири ўз сводкаси билан</small></span></a>
+      {% feature "tender_tables" as tt_on %}{% if tt_on %}<a href="{% url 'batch_tender_tables' batch.id %}" data-dl data-dl-est="8" class="rs-sec px-3" title="Ведомость объемов работ, Ведомость компонентов, Сводная таблица — ҳамма сметалар офёрта тартибида (ZIP)">{% icon "download" "h-4 w-4" %} Тендер жадваллари · умумий</a>{% endif %}{% endif %}{% endif %}
       {% tender_on as show_tender %}{% if show_tender %}<a href="{% url 'batch_tender' batch.id %}" class="rs-sec">{% icon "chart" "h-4 w-4" %} Объект таҳлили</a>{% endif %}
     </div>
   </section>
 
   {% if jobs_fix %}
   <section class="rs-group" data-guide="todo">
-    <h2 class="is-fix">{% icon "alert-circle" "h-5 w-5" %} Тўғирлаш керак <i>{{ jobs_fix|length }}</i>
-      <small>«Тўғирлаш»ни босинг — нархланмаган қаторлар учун таклифни қабул қилинг ёки нархни ёзинг. Кейин шу ерга қайтиб, юклаб олинг.</small></h2>
+    <h2 class="is-fix">{% icon "alert-circle" "h-5 w-5" %} Нарх қўйиш керак <i>{{ jobs_fix|length }}</i>
+      <small>Нархсиз қаторларга нарх қўйинг — кейин юклаб олинг.</small></h2>
     {% for j in jobs_fix %}{% include "jobs/_result_row.html" with fix=True %}{% endfor %}
   </section>
   {% endif %}
@@ -109,7 +110,7 @@
     <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="bg-slate-900 px-4 py-4 text-white">
         <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Ҳамма қисмлар · Всего с НДС</div>
-        <div class="mt-0.5 text-2xl font-semibold leading-tight num">{{ grand_total|som }}</div>
+        <div class="mt-0.5 text-2xl font-semibold leading-tight num">{% lk_sum grand_total jobs %}</div>
       </div>
       <div class="space-y-3 p-3">
         {% if not_priced_total %}
@@ -201,13 +202,8 @@
 {# ================= листлар тури ================= #}
 <details id="sheets" class="scroll-mt-4 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
 <summary class="flex cursor-pointer select-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-  <h2 class="flex items-center gap-2 font-semibold">{% icon "sliders" "h-4 w-4 text-slate-500" %} Устунлар нотўғри топилган бўлса — қўлда тузатиш</h2>
-  <span class="flex flex-wrap items-center gap-1.5 text-xs">
-    <span class="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">{{ role_counts.local }} локал</span>
-    <span class="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">{{ role_counts.resource }} ресурс</span>
-    <span class="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{{ role_counts.unknown }} ўтказилди</span>
-  </span>
-  <button type="button" class="tour-start ml-auto inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-violet-700">{% icon "help" "h-4 w-4" %} Қандай тўғирлайман?</button>
+  <h2 class="flex items-center gap-2 text-sm font-medium text-slate-600">{% icon "sliders" "h-4 w-4 text-slate-500" %} Устунлар нотўғри топилганми? Қўлда тузатиш</h2>
+  <button type="button" class="tour-start ml-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900">{% icon "help" "h-4 w-4" %} Қандай тўғирлайман?</button>
 </summary>
 <form method="post" action="{% url 'batch_replan' batch.id %}" data-busy data-progress='{"title": "Листлар қайта текширилмоқда", "steps": ["Тузатишлар сақланмоқда", "Листлар қайта таниб олинмоқда", "Жуфтликлар янгиланмоқда"]}' class="border-t border-slate-100">
   {% csrf_token %}
@@ -691,30 +687,9 @@
   .rs-group h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 10px 14px; border-bottom: 1px solid rgb(var(--ink-100));
     background: rgb(var(--ink-100) / .7); font-size: 14px; font-weight: 700; color: rgb(var(--ink-800)); }
   .rs-group h2 svg { width: 16px; height: 16px; }
-  .rs-group h2.is-fix svg { color: rgb(var(--bad-600)); } .rs-group h2.is-ok svg { color: rgb(var(--ok-600)); }
+  .rs-group h2.is-fix svg { color: rgb(var(--warn-500)); } .rs-group h2.is-ok svg { color: rgb(var(--ok-600)); }
   .rs-group h2 small { flex-basis: 100%; font-size: 12px; font-weight: 400; color: rgb(var(--ink-500)); }
-  .rs-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 9px 14px;
-    background: #fff; cursor: pointer; transition: background .15s; }
-  .rs-row + .rs-row { border-top: 1px solid rgb(var(--ink-200)); }
-  .rs-row:hover { background: rgb(var(--ink-50)); }
-  .rs-ic { display: block; width: 8px; height: 8px; border-radius: 999px; background: rgb(var(--ok-500)); }
-  .rs-ic svg { display: none; }
-  .rs-row.is-fix .rs-ic { background: rgb(var(--bad-500)); box-shadow: 0 0 0 3px rgb(var(--bad-100)); }
-  .rs-n b { display: block; font-size: 14px; font-weight: 600; color: rgb(var(--ink-900)); overflow-wrap: anywhere; }
-  .rs-n small { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 1px; font-size: 12px; color: rgb(var(--ink-500)); }
-  .rs-n small i { font-style: normal; font-weight: 700; } .rs-n .t-l, .rs-n .t-r { color: rgb(var(--ink-400)); }
-  .rs-n .rs-bad { color: rgb(var(--bad-700)); font-weight: 600; }
-  .rs-n .rs-rows { color: rgb(var(--ink-500)); }
-  .rs-sum { text-align: right; font-size: 14.5px; font-weight: 700; color: rgb(var(--ink-900)); white-space: nowrap; }
-  .rs-btns { display: flex; gap: 4px; }
-  .rs-open { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid rgb(var(--ink-300)); color: rgb(var(--ink-800)); font-size: 13px; font-weight: 600; }
-  .rs-open:hover { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-900)); color: #fff; }
-  .rs-row.is-fix .rs-open { border-color: rgb(var(--bad-300)); color: rgb(var(--bad-700)); background: #fff; }
-  .rs-row.is-fix .rs-open:hover { background: rgb(var(--bad-600)); border-color: rgb(var(--bad-600)); color: #fff; }
-  .rs-get { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid rgb(var(--ink-200)); color: rgb(var(--ink-600)); }
-  .rs-get:hover { border-color: rgb(var(--ink-900)); }
-  @media (max-width: 640px) { .rs-row { grid-template-columns: auto minmax(0, 1fr); } .rs-sum, .rs-btns { grid-column: 2; justify-self: start; } }
-  .rs-none { padding: 14px; color: rgb(var(--ink-500)); }
+  {% include "jobs/_result_row_css.html" %}
   .rs-files ul { display: grid; gap: 6px; }
   .rs-files li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgb(var(--ink-50)); font-size: 14px; }
   .rs-files li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .rs-files li small { color: rgb(var(--ink-400)); }

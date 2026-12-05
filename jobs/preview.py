@@ -24,10 +24,12 @@ class NotAvailable(Exception):
     """Fayl yo'q yoki natija hali tayyor emas (sahifada 404)."""
 
 
-def sheet_data(job: Job, kind: str, sheet=None) -> dict:
-    """``kind``: out | local | res. Kesh fayl o'zgarmaguncha saqlanadi (xlview.cached)."""
+def sheet_data(job: Job, kind: str, sheet=None, masked: bool = False) -> dict:
+    """``kind``: out | local | res. Kesh fayl o'zgarmaguncha saqlanadi (xlview.cached).
+    ``masked`` — ochilmagan smeta (pulli rejim): natijada boshidagi qismdan keyingi narx va summalar soxta
+    (``billing.lock``). Yuklangan lokal va RES — smetachining o'z fayli, yashirilmaydi."""
     res = job.result or {}
-    red, yellow, fallback, default = frozenset(), frozenset(), None, None
+    red, yellow, fallback, default, mask = frozenset(), frozenset(), None, None, None
     if kind == "out":
         if job.status != Job.Status.DONE or not job.output_path:
             raise NotAvailable(_("Натижа ҳали тайёр эмас"))
@@ -38,6 +40,9 @@ def sheet_data(job: Job, kind: str, sheet=None) -> dict:
                         or (r.get("cleared") and r.get("status") == "NOT_FOUND" and r.get("g") is None))
         yellow = frozenset(f"G{r['row']}" for r in res.get("rows", []) if r.get("marked") and r.get("g") is None)
         fallback = job.abs(job.local_path)  # openpyxl сақлаганда асл формулалар натижаси йўқолади
+        if masked:
+            from billing import lock
+            mask = lock.sheet_mask(job)
     elif kind == "local":
         path, name, default = job.abs(job.local_path), job.local_name, job.local_sheet
     elif kind == "res" and not job.res_path:
@@ -49,8 +54,10 @@ def sheet_data(job: Job, kind: str, sheet=None) -> dict:
     if not path.is_file():
         raise NotAvailable(_("Файл топилмади"))
     key = f"{kind}|{sheet}|{default}|{','.join(sorted(red))}|{','.join(sorted(yellow))}"
+    if mask:
+        key += f"|{mask['key']}"  # яширилгани алоҳида кешда — очилганига ҳеч қачон аралашмасин
     data = xlview.cached(job.dir / "preview", key, path, lambda: xlview.render(
-        path, sheet, default, fallback=fallback, red=red, yellow=yellow))
+        path, sheet, default, fallback=fallback, red=red, yellow=yellow, mask=mask))
     return {**data, "file": name}
 
 
@@ -72,6 +79,9 @@ def warm(job: Job):
     """Natija ko'rinishini oldindan tayyorlaydi (keshga). Xato bo'lsa — jim: sahifa o'zi yasaydi."""
     try:
         sheet_data(job, "out")
+        from billing import lock
+        if lock.locked(job.owner, job):  # пулли режим: эгасига очилмаган кўриниш ҳам тайёр турсин
+            sheet_data(job, "out", masked=True)
     except NotAvailable:
         pass
     except Exception:  # noqa: BLE001 — ko'rinish buzilsa ham worker ishlayversin

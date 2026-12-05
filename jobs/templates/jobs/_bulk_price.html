@@ -5,12 +5,11 @@
 <div id="bulk-home" hidden>
 <section id="bulk" class="hidden scroll-mt-20" aria-labelledby="bulk-title"
      data-url="{% url 'project_unpriced' project.id %}" data-job-url="{% url 'job' '00000000-0000-0000-0000-000000000000' %}" data-key="narxlash-bulk-fold-{{ project.id }}">
-  <div class="flex w-full flex-col overflow-hidden rounded-xl border border-rose-300 bg-white shadow-sm">
+  <div class="flex w-full flex-col overflow-hidden rounded-xl border border-amber-300 bg-white shadow-sm">
 
     {# ---- сарлавҳа: 1-босқич картаси каби ---- #}
-    <div id="bulk-top" class="flex flex-wrap items-center gap-x-3 gap-y-1 bg-rose-50 px-4 py-3">
-      <span id="bulk-badge" class="rounded-md bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">Ҳамма смета</span>
-      <h2 id="bulk-title" class="font-semibold text-slate-900">Нархсиз ресурслар жадвали</h2>
+    <div id="bulk-top" class="flex flex-wrap items-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-3">
+      <h2 id="bulk-title" class="font-semibold text-slate-900">Нархи топилмаган ресурслар</h2>
       <span class="pk-i" tabindex="0" role="button" aria-label="Изоҳ">i<span class="pk-i-pop">Бир хил ресурс (номи ва бирлиги) бир марта ёзилган. Нарх у учраган <b>ҳамма сметадаги</b> нархсиз қаторларга қўйилади — қўлда нарх қўйилганларига тегилмайди. Ресурс остидаги жадвалда — қайси қатор ва сметага қўйилмасин, белгисини олинг (сметанинг сарлавҳасидаги белги — бутун смета).</span></span>
       <span id="bulk-sub" class="min-w-0 flex-1 text-sm text-slate-600">Сметалар кўриб чиқиляпти…</span>
       <button type="button" id="bulk-collapse" aria-expanded="true" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100">
@@ -46,6 +45,12 @@
       </form>
       <button type="button" id="bulk-near-set" disabled title="Белгиланганлар ичида таклифи борларига — ҳар бир қаторга ўз сметасининг RES нархи"
               class="rounded-lg bg-amber-300 px-3 py-1.5 text-sm font-semibold text-amber-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40">Таклифни қабул қилиш <span id="bulk-near-n" class="num"></span></button>
+      <span class="mx-1 h-5 w-px bg-slate-200" aria-hidden="true"></span>
+      <span class="text-xs text-slate-500">ёки нархсиз белгилаб қўйиш:</span>
+      <button type="button" data-mark="clear" disabled title="«ТОПИЛМАДИ» сўзи олинади, нарх катаги Excel'да қизил қолади — нархни кейин ёзасиз"
+              class="bulk-mark inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-sm font-semibold text-rose-800 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40"><i class="h-3 w-3 rounded-sm bg-rose-400"></i>Қизил</button>
+      <button type="button" data-mark="mark" disabled title="«Кўриб чиқилди, нарх кейин»: сўз олинади, нарх катаги Excel'да сариқ бўлади"
+              class="bulk-mark inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-40"><i class="h-3 w-3 rounded-sm bg-amber-300"></i>Сариқ</button>
       <span id="bulk-status" class="text-xs text-slate-500"></span>
     </div>
     <div id="bulk-list" class="max-h-[60vh] min-h-[6rem] overflow-auto"></div>
@@ -88,6 +93,7 @@
 <style>
   #bulk.is-folded #bulk-body { display: none; }
   #bulk.is-folded #bulk-collapse svg { transform: rotate(180deg); }
+  #bulk .chip[hidden] { display: none; }
   #bulk .chip { display: inline-flex; align-items: center; gap: .375rem; height: 2rem; padding: 0 .75rem; border: 1px solid rgb(var(--ink-300));
                 border-radius: 9999px; background: #fff; font-size: .8125rem; font-weight: 500; color: rgb(var(--ink-700)); }
   #bulk .chip:hover:not(:disabled) { border-color: rgb(var(--ink-500)); background: rgb(var(--ink-50)); }
@@ -140,11 +146,12 @@
       priceSet = document.getElementById("bulk-price-set"), nearSet = document.getElementById("bulk-near-set"),
       countEl = document.getElementById("bulk-count"), statusEl = document.getElementById("bulk-status");
   var groups = [], applied = null, timer = null, kind = "all", allBox = null;
+  var marks = Array.prototype.slice.call(document.querySelectorAll("#bulk .bulk-mark"));
   var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || "";
   // нега нархланмади — RES устунида (ресурс файли билан солиштириш натижаси)
-  var STATUS = {NO_PRICE: ["Ресурс файлида бор, лекин нархи бўш", "text-rose-700"], FUZZY: ["Ресурс файлида аниқ эмас, ўхшаши бор", "text-amber-700"],
+  var STATUS = {NO_PRICE: ["Ресурс файлида бор, лекин нархи бўш", "text-amber-700"], FUZZY: ["Ресурс файлида аниқ эмас, ўхшаши бор", "text-amber-700"],
                 AMBIGUOUS: ["Ресурс файлида 2 та ўхшаш номзод", "text-amber-700"], UNIT_MISMATCH: ["Ресурс файлида бор, лекин бирлиги бошқа", "text-amber-700"],
-                NOT_FOUND: ["Ресурс файлида топилмади", "text-rose-700"]};
+                NOT_FOUND: ["Ресурс файлида топилмади", "text-slate-500"]};
   var CATS = {I: ["Иш ҳақи", "bg-violet-100 text-violet-800"], J: ["Машина", "bg-sky-100 text-sky-800"], K: ["Материал", "bg-slate-100 text-slate-700"],
               L: ["Кабель", "bg-orange-100 text-orange-800"], M: ["Ускуна", "bg-emerald-100 text-emerald-800"]};
   function qty(v) { return v == null ? "—" : v.toLocaleString("ru-RU", {maximumFractionDigits: 4}).replace(/[  ]/g, " "); }
@@ -164,7 +171,7 @@
     list.innerHTML = "";
     list.appendChild(el("div", "px-6 py-12 text-center text-base " + (tone || "text-slate-600"), text));
   }
-  function bars(on) { [chips, act, foot].forEach(function (n) { show(n, on); }); }
+  function bars(on) { [chips, act, foot].forEach(function (n) { show(n, on && n === chips); }); }
 
   var collapseBtn = document.getElementById("bulk-collapse");
   function folded(on) {
@@ -177,7 +184,7 @@
 
   function load() {  // папка саҳифаси очилганда — жадвал ўзи юкланади
     applied = null; kind = "all";
-    document.getElementById("bulk-top").className = "flex flex-wrap items-center gap-x-3 gap-y-1 bg-rose-50 px-4 py-3";
+    document.getElementById("bulk-top").className = "flex flex-wrap items-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-3";
     bars(false);
     applyBtn.classList.remove("hidden");
     q.value = ""; priceIn.value = ""; statusEl.textContent = "";
@@ -224,19 +231,23 @@
       g.files.forEach(function (f) { jobs[f.job] = 1; });
     });
     sub.innerHTML = "";
-    sub.append(el("b", "num text-rose-700", String(groups.length)), " та ресурс нархланмаган (",
-               el("b", "num", String(rowsAll)), " та қатор, ", el("b", "num", String(Object.keys(jobs).length)),
-               " та смета) — таклифни қабул қилинг ёки нархни ўзингиз ёзинг.");
-    chips.querySelectorAll("[data-cnt]").forEach(function (c) { c.textContent = cnt[c.dataset.cnt]; });
+    sub.append(el("b", "num text-slate-900", String(groups.length)), " та ресурс (" + Object.keys(jobs).length + " та сметада). ",
+               "Нархини ўнгдаги катакка ёзинг — у учраган ҳамма сметага қўйилади. Ёки белгилаб, кейинга қолдиринг.");
+    chips.querySelectorAll("[data-cnt]").forEach(function (c) {
+      c.textContent = cnt[c.dataset.cnt];
+      if (c.dataset.cnt !== "all") c.closest(".chip").hidden = !cnt[c.dataset.cnt];  // 0 талик гуруҳ кўрсатилмайди
+    });
     chips.querySelectorAll(".chip").forEach(function (c) {
       c.disabled = !cnt[c.dataset.kind];
       c.classList.toggle("is-active", c.dataset.kind === kind);
     });
+    // танлов бўлмаса (битта тур, кам ресурс) — сузгич ва қидириш керак эмас
+    show(chips, groups.length > 6 || (cnt.near > 0 && cnt.none > 0) || (cnt.multi > 0 && cnt.multi < groups.length));
 
     list.innerHTML = "";
     var t = el("table", "bt"), thead = el("thead"), hr = el("tr");
     var th0 = el("th", "w-10 text-center");
-    allBox = el("input", "h-4 w-4 accent-rose-600"); allBox.type = "checkbox"; allBox.title = "Кўринганларнинг ҳаммаси";
+    allBox = el("input", "h-4 w-4 accent-slate-700"); allBox.type = "checkbox"; allBox.title = "Кўринганларнинг ҳаммаси";
     allBox.addEventListener("change", function () {
       groups.forEach(function (g) { if (!g.tr.classList.contains("hidden")) g.cb.checked = allBox.checked; });
       summary();
@@ -277,7 +288,7 @@
     var tr = el("tr", "g");
     g.tr = tr;
     var c0 = el("td", "text-center");
-    g.cb = el("input", "h-4 w-4 accent-rose-600"); g.cb.type = "checkbox";
+    g.cb = el("input", "h-4 w-4 accent-slate-700"); g.cb.type = "checkbox";
     g.cb.setAttribute("aria-label", "Белгилаш: " + g.name);
     g.cb.addEventListener("change", summary);
     c0.appendChild(g.cb); tr.appendChild(c0);
@@ -496,12 +507,18 @@
     if (!s.same_unit) u.title = "Бирлик бошқа — нарх бошқа бирлик учун";
     meta.appendChild(u);
     meta.appendChild(el("b", "num text-slate-900", fmt(s.price)));
-    var pct = Math.round((s.score || 0) * 100);
-    var sc = el("span", "rounded px-1 " + (pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 65 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"), pct + "%");
-    sc.title = "Номлар ўхшашлиги"; meta.appendChild(sc);
+    if (s.catalog) {
+      var cb = el("span", "rounded bg-violet-100 px-1 font-semibold text-violet-800", "каталог");
+      cb.title = s.src; meta.appendChild(cb);
+    } else {
+      var pct = Math.round((s.score || 0) * 100);
+      var sc = el("span", "rounded px-1 " + (pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 65 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600"), pct + "%");
+      sc.title = "Номлар ўхшашлиги"; meta.appendChild(sc);
+    }
     var many = el("span", "text-slate-500", s.rows + " та қаторда" + (s.files > 1 ? " · " + s.files + " та сметада" : ""));
     meta.appendChild(many);
     body.appendChild(meta);
+    if (s.catalog && s.src) body.appendChild(el("div", "mt-0.5 text-xs text-violet-700", s.src));
     c.appendChild(body);
     var b = el("button", "shrink-0 rounded-md bg-amber-300 px-2 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-400", main ? "нархни олиш" : "олиш");
     b.type = "button";
@@ -602,9 +619,11 @@
     var selRows = sel.reduce(function (s, g) { return s + rowsOf(g).n; }, 0), near = nearItems(sel);
     countEl.textContent = sel.length;
     act.classList.toggle("has-sel", sel.length > 0);
+    if (!applied) show(act, sel.length > 0);  // амаллар — бирор ресурс белгилангандагина
     priceSet.disabled = !sel.length || num(priceIn.value) == null;
     document.getElementById("bulk-price-n").textContent = sel.length ? "(" + selRows + " қатор)" : "";
     nearSet.disabled = !near.n;
+    marks.forEach(function (b) { b.disabled = !selRows; });
     document.getElementById("bulk-near-n").textContent = near.n ? "(" + near.n + " қатор)" : "";
 
     var c = typed(), rows = 0, jobs = {};
@@ -612,8 +631,9 @@
     sum.innerHTML = "";
     if (c.items.length) sum.append("Ёзилди: ", el("b", "", c.items.length + " та ресурс"), " → ",
                                    el("b", "", Object.keys(jobs).length + " та сметадаги " + rows + " та қаторга"), " қўйилади.");
-    else sum.textContent = "Нархни ўнгдаги катакка ёзинг ёки ресурсларни белгилаб, тепадаги тугмалардан фойдаланинг.";
+    else sum.textContent = "";
     applyBtn.disabled = !c.items.length;
+    if (!applied) show(foot, c.items.length > 0);  // нарх ёзилгандагина
   }
 
   function post(items, undo) {
@@ -623,6 +643,38 @@
       body: JSON.stringify({undo: !!undo, items: items.map(function (it) { return {price: it.price, rows: it.rows}; })})
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || r.status); return d; }); });
   }
+
+  function postMark(action, rows) {
+    return fetch(box.dataset.url, {
+      method: "POST", credentials: "same-origin",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+      body: JSON.stringify({action: action, rows: rows})
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || r.status); return d; }); });
+  }
+  marks.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var rows = {}, n = 0, red = btn.dataset.mark === "clear";
+      selected().forEach(function (g) {
+        var r = rowsOf(g);
+        Object.keys(r.rows).forEach(function (j) { rows[j] = (rows[j] || []).concat(r.rows[j]); });
+        n += r.n;
+      });
+      if (!n) return;
+      narxDialog.confirm(n + " та қаторда «ТОПИЛМАДИ» сўзи олинади, нарх катаги Excel'да " + (red ? "қизил қолади" : "сариқ бўлади («кўриб чиқилди»)") +
+                         ". Нархни кейин ёзсангиз, ранг ўзи йўқолади.",
+                         {title: red ? "Қизил қолдирамизми?" : "Сариқ белгилаймизми?", ok: "Ҳа", cancel: "Йўқ"}).then(function (yes) {
+        if (!yes) return;
+        btn.disabled = true;
+        postMark(btn.dataset.mark, rows).then(function (d) {
+          done(d, {text: d.rows + " та қатор " + (red ? "қизил" : "сариқ") + " белгиланди (" + d.files + " та смета)",
+                   undo: function () { return postMark("restore", rows); }, undoText: "Хато қилдим — белгини олиб ташлаш"});
+        }, function (err) {
+          btn.disabled = false;
+          narxDialog.alert(String(err.message || err), {title: "Белгиланмади", danger: true});
+        });
+      });
+    });
+  });
 
   function send(items, text, btn) {
     var rows = items.reduce(function (s, it) { return s + it.n; }, 0);
@@ -659,7 +711,8 @@
     if (c.items.length) send(c.items, c.items.length + " та ресурснинг ёзилган нархи.", applyBtn);
   });
 
-  function done(d) {
+  function done(d, opt) {
+    opt = opt || {};
     bars(false);
     applyBtn.classList.add("hidden");
     list.innerHTML = "";
@@ -668,9 +721,9 @@
     var ic = el("span", "mx-auto grid h-14 w-14 place-items-center rounded-full");
     w.appendChild(ic);
     var title = el("div", "mt-4 text-xl font-semibold text-slate-900");
-    title.dataset.text = d.rows + " та қаторга нарх қўйилди (" + d.files + " та смета)";
+    title.dataset.text = opt.text || d.rows + " та қаторга нарх қўйилди (" + d.files + " та смета)";
     w.appendChild(title);
-    if (d.skipped) w.appendChild(el("div", "mt-2 text-base text-amber-800", d.skipped + " та қаторга олдинроқ нарх қўйилган экан — улар ўзгармади."));
+    if (d.skipped) w.appendChild(el("div", "mt-2 text-base text-amber-800", d.skipped + " та қаторга олдинроқ нарх ёки белги қўйилган экан — улар ўзгармади."));
     var st = el("div", "mt-3 rounded-lg bg-slate-100 px-4 py-3 text-base text-slate-700", "Сметалар қайта ҳисобланяпти, бир оз кутинг…");
     w.appendChild(st);
     var row = el("div", "mt-6 flex flex-wrap justify-center gap-2");
@@ -682,16 +735,16 @@
     closeBtn.addEventListener("click", function () { location.reload(); });
     row.append(more, closeBtn);
     w.appendChild(row);
-    var undo = el("button", "mt-4 block w-full text-sm text-slate-600 underline underline-offset-4 hover:text-rose-700", "Хато қилдим — қўйилган нархларни қайтариб олиш");
+    var undo = el("button", "mt-4 block w-full text-sm text-slate-600 underline underline-offset-4 hover:text-rose-700", opt.undoText || "Хато қилдим — қўйилган нархларни қайтариб олиш");
     undo.type = "button";
     undo.addEventListener("click", function () {
-      narxDialog.confirm("Ҳозир қўйилган нархлар олиб ташланади, қаторлар яна нархсиз бўлади.", {title: "Қайтариб оламизми?", ok: "Ҳа, қайтариш", cancel: "Йўқ", danger: true}).then(function (yes) {
+      narxDialog.confirm(opt.undo ? "Ҳозирги белги олиб ташланади, қаторлар яна «ТОПИЛМАДИ» бўлади." : "Ҳозир қўйилган нархлар олиб ташланади, қаторлар яна нархсиз бўлади.", {title: "Қайтариб оламизми?", ok: "Ҳа, қайтариш", cancel: "Йўқ", danger: true}).then(function (yes) {
         if (!yes) return;
         undo.disabled = true;
-        post(applied, true).then(function (u) {
+        (opt.undo ? opt.undo() : post(applied, true)).then(function (u) {
           applied = [];
           undo.remove();
-          title.dataset.text = "Қайтариб олинди: " + u.rows + " та қатордан нарх олиб ташланди";
+          title.dataset.text = "Қайтариб олинди: " + u.rows + " та қатордан " + (opt.undo ? "белги" : "нарх") + " олиб ташланди";
           title.dataset.undo = "1";
           watch(st, more, title, ic, closeBtn);
         }, function (err) { undo.disabled = false; narxDialog.alert(String(err.message || err), {title: "Қайтариб бўлмади", danger: true}); });

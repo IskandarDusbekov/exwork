@@ -136,3 +136,23 @@ class BackupTests(TransactionTestCase):
         self.assertEqual(self.client.post(reverse("panel:backup_download", args=["..%2F..%2Fdb.sqlite3"]), {"code": PASSWORD}).status_code, 404)
         self.client.force_login(self.viewer)
         self.assertEqual(self.client.post(url, {"code": PASSWORD}).status_code, 403)
+
+
+class ImportTimeQueriesTests(TestCase):
+    """Сайт модуллари (views) юкланганда базага мурожаат қилмасин: бўш базада ``migrate`` текширувида URL'лар
+    юкланади ва жадвал ҳали йўқ — «no such table: panel_sitesetting» билан йиқиларди (views_narx.CHECKS)."""
+
+    def test_views_modules_do_not_query_on_import(self):
+        import importlib
+        import sys
+
+        from django.core.cache import cache
+        from django.urls import get_resolver
+        get_resolver().url_patterns  # ҳамма views модуллари юклансин (сервердагидек)
+        apps = ("accounts", "billing", "jobs", "narxbaza", "news", "panel", "resbase", "support", "texnazor", "web")
+        names = sorted(n for n in list(sys.modules) if n.split(".")[0] in apps and ".views" in n)
+        self.assertIn("panel.views_narx", names)
+        cache.clear()
+        for name in names:
+            with self.subTest(module=name), self.assertNumQueries(0):
+                importlib.reload(sys.modules[name])

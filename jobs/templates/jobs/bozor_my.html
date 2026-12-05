@@ -1,0 +1,34 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Менинг эълонларим (/xizmatlar/my/): ҳолати, рад сабаби, ёпиш, узайтириш. jobs/views_bozor.py. {% endcomment %}
+{% block seo %}{% seo_head title=_("Менинг эълонларим — mhisobot") %}{% endblock %}
+{% block css %}{% include "jobs/_bozor_css.html" %}{% endblock %}
+{% block content %}
+<div class="wrap bz-my">
+  <a class="lnk" href="{% url 'bozor_list' %}">← Хизматлар</a>
+  <div class="sh-bar bz-mt"><h2>Менинг эълонларим</h2><a class="btn btn-p" href="{% url 'bozor_new' %}">{% icon "plus" %} Янги эълон</a></div>
+  {% for m in messages %}<p class="bz-own">{{ m }}</p>{% endfor %}
+  {% for l in items %}
+  <div class="bz-my-row">
+    <div>
+      <h3><a href="{% url 'bozor_detail' l.pk %}">{{ l.title }}</a></h3>
+      <div class="bz-meta"><span class="bz-k {{ l.kind }}">{{ l.kind_label }}</span><span>{{ l.cat_label }}</span>
+        {% if l.status == "approved" and l.expired %}<span class="bz-st expired">Муддати тугаган</span>
+        {% else %}<span class="bz-st {{ l.status }}">{% if l.status == "pending" %}Текширишда{% elif l.status == "approved" %}Сайтда{% elif l.status == "rejected" %}Рад этилган{% else %}Ёпилган{% endif %}</span>{% endif %}
+        {% if l.live %}<span>{{ l.expires|date:"d.m.Y H:i" }} гача · {{ l.days_left }} кун қолди</span><span>{{ l.views }} кўриш · {{ l.contact_views }} алоқа</span>{% endif %}</div>
+    </div>
+    <div class="bz-my-act">
+      {% if l.status != "closed" %}<a class="btn btn-o2" href="{% url 'bozor_edit' l.pk %}">Ўзгартириш</a>{% endif %}
+      {% if l.live %}{% with nb=l.next_bump %}{% if nb %}<span class="bz-note" title="Бепул кўтариш">Кўтариш: {{ nb|date:"d.m H:i" }} дан</span>{% else %}<form method="post" action="{% url 'bozor_action' l.pk %}">{% csrf_token %}<input type="hidden" name="act" value="bump"><button class="btn btn-p" title="Бепул — рўйхат бошига чиқади">{% icon "arrow-up" %} Кўтариш</button></form>{% endif %}{% endwith %}{% endif %}
+      {% if l.can_renew %}<form method="post" action="{% url 'bozor_action' l.pk %}">{% csrf_token %}<input type="hidden" name="act" value="renew"><button class="btn btn-p">Узайтириш</button></form>{% endif %}
+      {% if l.status != "closed" %}<form method="post" action="{% url 'bozor_action' l.pk %}" onsubmit="return confirm(this.dataset.q)" data-q="Эълон ёпилсинми?">{% csrf_token %}<input type="hidden" name="act" value="close"><button class="bz-danger btn">Ёпиш</button></form>{% endif %}
+      <form method="post" action="{% url 'bozor_action' l.pk %}" onsubmit="return confirm(this.dataset.q)" data-q="Эълон бутунлай ўчирилсинми? Қайтариб бўлмайди.">{% csrf_token %}<input type="hidden" name="act" value="delete"><button class="bz-danger btn" title="Бутунлай ўчириш">{% icon "trash" %} Ўчириш</button></form>
+    </div>
+    {% if l.status == "rejected" and l.reject_reason %}<div class="bz-why">Рад этилди: {{ l.reject_reason }} — тузатиб, қайта юборинг.</div>{% endif %}
+  </div>
+  {% empty %}
+  <div class="sh-empty"><h2>Эълонингиз йўқ</h2><p>Хизматингизни таклиф қилинг — смета, Ф-2, АКТ, ведомость… Ёки нима кераклигини ёзинг.</p></div>
+  {% endfor %}
+  <p class="bz-note bz-mt">Битта одам — {{ max_offer }} та «Хизмат кўрсатаман» ва {{ max_need }} тагача «Керак» эълони. Эълон сиз танлаган муддатда туради (2–{{ max_days }} кун); тугашига 1 кун қолганда узайтириш мумкин. Керак бўлмаса — ўчиринг. Эълонни рўйхат бошига кўтариш — бепул, {{ bump_days }} кунда бир марта.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo katalog_tags %}
+{% comment %} Умумий қидирув (/qidiruv/): расценкалар, нархлар каталоги, шаблонлар — бир саҳифада. jobs/views_search.py. {% endcomment %}
+{% block seo %}{% url 'qidiruv' as here %}{% seo_head title=_("Қидирув: расценка, нарх, шаблон — mhisobot") canonical=here description=description %}{% endblock %}
+{% block css %}
+{% include "jobs/_shablon_css.html" %}
+  .q-groups { display: grid; gap: 22px; }
+  .q-g { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+  .q-gh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .q-gh .ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; }
+  .q-gh .ic svg { width: 18px; height: 18px; }
+  .q-gh h2 { font-size: 1.05rem; font-weight: 700; }
+  .q-gh .n { font-size: 13px; color: var(--mute); }
+  .q-gh .all { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--acc-ink); text-decoration: none; }
+  .q-gh .all:hover { text-decoration: underline; }
+  .ic.r { background: #eef0fb; color: #4338ca; } .ic.k { background: #fdf3e2; color: #a5640a; } .ic.s { background: #e8f0fe; color: #1e40af; }
+  .q-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 11px 18px; border-top: 1px solid #f0f2f4; text-decoration: none; color: inherit; }
+  .q-row:first-of-type { border-top: 0; }
+  .q-row:hover { background: #f7f9fa; }
+  .q-row .t { font-weight: 600; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .q-row .t code { font: 600 13px var(--fm); color: #4338ca; margin-right: 8px; }
+  .q-row small { display: block; font-size: 12.5px; color: var(--mute); }
+  .q-row .v { font: 700 15px var(--ff); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .q-row .v small { font-weight: 400; }
+  .q-none { padding: 16px 18px; font-size: 14px; color: var(--mute); }
+  .q-ex { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+  .q-s .sh-grid { padding: 16px 18px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+{% endblock %}
+{% block content %}
+<div class="sh-page">
+<section class="sh-hero">
+  <div class="wrap">
+    <h1>Қурилиш маълумотлари бир жойда</h1>
+    <p>Расценка, материал нархи ёки ҳужжат шаблони — бир сўров билан ҳаммасидан</p>
+    <form class="sh-search" method="get" action="{% url 'qidiruv' %}" role="search">
+      {% icon "search" %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Масалан: стяжка, цемент М400, яширин ишлар…" aria-label="Қидирув" autocomplete="off" {% if not q %}autofocus{% endif %}>
+      <button type="submit">Топиш</button>
+    </form>
+    <div class="q-ex">{% for x in examples %}<a class="chip" href="?q={{ x|urlencode }}">{{ x }}</a>{% endfor %}</div>
+  </div>
+</section>
+
+<div class="wrap sh-body">
+{% if blocked %}
+  <div class="kwarn">Жуда кўп сўров бўлди. Бир неча дақиқадан кейин қайта уриниб кўринг.</div>
+{% elif q %}
+  <div class="sh-bar"><h2>«{{ q }}» бўйича · {{ total|som }} та натижа</h2></div>
+  <div class="q-groups">
+    <section class="q-g">
+      <div class="q-gh"><span class="ic r">{% icon "layers" %}</span><h2>Расценкалар</h2><span class="n">{{ r.total|som }} та</span>
+        {% if r.total %}<a class="all" href="{% url 'rassenka_public' %}?{{ enc }}">Ҳаммаси →</a>{% endif %}</div>
+      {% for x in r.items %}<a class="q-row" href="{% url 'rassenka_rate' x.shifr %}"><span class="t"><code>{{ x.shifr }}</code>{{ x.name }}<small>{{ x.unit }}</small></span><span class="v"><small>{{ x.n_smeta|som }} та сметада</small></span></a>
+      {% empty %}<p class="q-none">Расценка топилмади.</p>{% endfor %}
+    </section>
+
+    <section class="q-g">
+      <div class="q-gh"><span class="ic k">{% icon "tag" %}</span><h2>Материаллар нархи</h2><span class="n">{{ k.total|som }} та{% if k.ed %} · {{ k.ed.year }} йил {{ k.ed.quarter }}-чорак{% endif %}</span>
+        {% if k.total %}<a class="all" href="{% url 'katalog_public' %}?{{ enc }}&amp;region=all">Ҳаммаси →</a>{% endif %}</div>
+      {% for x in k.items %}<a class="q-row" href="{% url 'katalog_public' %}?q={{ x.name|urlencode }}&amp;region=all"><span class="t">{{ x.name }}<small>{{ x.unit }} · {{ x.region_label }}{% if x.n_regions > 1 %} ва яна {{ x.n_regions|add:-1 }} вилоят{% endif %}</small></span><span class="v">{{ x.st.mid|kp }}<small> сўм</small></span></a>
+      {% empty %}<p class="q-none">Нарх топилмади.</p>{% endfor %}
+    </section>
+
+    <section class="q-g q-s">
+      <div class="q-gh"><span class="ic s">{% icon "file" %}</span><h2>Шаблонлар</h2><span class="n">{{ s.total|som }} та</span>
+        {% if s.total %}<a class="all" href="{% url 'shablon_list' %}?{{ enc }}">Ҳаммаси →</a>{% endif %}</div>
+      {% if s.items %}<div class="sh-grid">{% for s in s.items %}<a class="card" href="{% url 'shablon_detail' s.slug %}">{% include "jobs/_shablon_cover.html" %}<h3>{{ s.title }}</h3></a>{% endfor %}</div>
+      {% else %}<p class="q-none">Шаблон топилмади.</p>{% endif %}
+    </section>
+  </div>
+{% endif %}
+  <section class="sh-tool">
+    <div><h2>Смета ва Ф-2 ни қўлда қилманг</h2><p>Расценка ва нархни битта-битта қидириш ўрнига сметани юкланг — mhisobot ҳамма ресурсларни ўзи нархлайди, Техназор эса Ф-2/Ф-3 ни ўзи тузади.</p></div>
+    <div class="acts"><a class="btn btn-w" href="{% if user.is_authenticated %}{% url 'index' %}{% else %}{% url 'landing' %}#how{% endif %}">Смета нархлаш {% icon "arrow-right" %}</a><a class="btn btn-o" href="{% if user.is_authenticated %}{% url 'texnazor:index' %}{% else %}{% url 'landing' %}#modules{% endif %}">Техназор</a></div>
+  </section>
+</div>
+</div>
+{% endblock %}

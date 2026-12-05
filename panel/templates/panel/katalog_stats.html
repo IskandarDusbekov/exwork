@@ -1,0 +1,143 @@
+{% extends "panel/base.html" %}
+{% load narx l10n %}
+{% block title %}Статистика — Завод нархлари каталоги{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_katalog_tabs.html" %}
+<style>
+  .st-chip { border: 1px solid rgb(var(--ink-300)); border-radius: 9999px; padding: .25rem .8rem; font-size: .8125rem; color: rgb(var(--ink-700)); background: #fff; white-space: nowrap; }
+  .st-chip:hover { background: rgb(var(--ink-50)); }
+  .st-chip.on { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-900)); color: #fff; }
+  .st-map path { stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; cursor: pointer; transition: opacity .12s; }
+  .st-map a:hover path, .st-map a:focus path { opacity: .82; }
+  .st-map a.on path { stroke: rgb(var(--ink-900)); stroke-width: 3; }
+  .st-map a:focus { outline: none; }
+  .st-map text { pointer-events: none; font-family: inherit; paint-order: stroke; }
+  .st-bar { height: .55rem; min-width: 4px; border-radius: 9999px; background: #2a78d6; }
+  #st-tip { position: fixed; z-index: 70; pointer-events: none; max-width: 18rem; border-radius: .6rem; background: rgb(var(--ink-900)); color: #fff; padding: .5rem .65rem; font-size: .78rem; line-height: 1.35; box-shadow: 0 10px 30px rgb(15 23 42 / .3); }
+</style>
+
+{% if not ed %}
+<section class="rounded-xl border border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-500 shadow-sm">Ҳали ўқилган каталог йўқ — аввал «Нашрлар»дан юкланг.</section>
+{% else %}
+<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+  <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Нашр">
+    <span class="mr-1 text-xs font-medium uppercase tracking-wide text-slate-400">Нашр</span>
+    {% for e, u in ed_opts %}<a href="{{ u }}" class="st-chip {% if e == ed %}on{% endif %}" title="{{ e.title }}">{{ e.period|default:e.title|truncatechars:28 }}</a>{% endfor %}
+  </div>
+  <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Кўрсаткич">
+    <span class="mr-1 text-xs font-medium uppercase tracking-wide text-slate-400">Харитада</span>
+    {% for k, t, d, u in metric_opts %}<a href="{{ u }}" class="st-chip {% if k == m %}on{% endif %}" title="{{ d }}">{{ t }}</a>{% endfor %}
+  </div>
+</div>
+
+<div class="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Нархлар</div><div class="num text-2xl font-semibold text-slate-900">{{ ov.kpi.offers|som }}</div><div class="text-[11px] text-slate-400">сўмда, ҳисобга кирадиганлари</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Маҳсулотлар</div><div class="num text-2xl font-semibold text-slate-900">{{ ov.kpi.products|som }}</div><div class="text-[11px] text-slate-400">{{ ov.kpi.compared|som }} таси 2+ вилоятда — солиштирилади</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Заводлар</div><div class="num text-2xl font-semibold text-slate-900">{{ ov.kpi.firms|som }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><div class="text-xs text-slate-500">Вилоятлар қамрови</div><div class="num text-2xl font-semibold text-slate-900">{{ ov.covered }} <span class="text-base font-normal text-slate-400">/ {{ ov.regions|length }}</span></div>
+    <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-[#2a78d6]" style="width: {% widthratio ov.covered ov.regions|length 100 %}%"></div></div></div>
+</div>
+
+<div class="mb-4 grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+  <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div class="mb-2 flex flex-wrap items-baseline gap-x-2">
+      <h2 class="font-semibold text-slate-900">{{ metric.0 }} вилоятлар бўйича</h2>
+      <span class="text-xs text-slate-500">— {{ metric.1 }}. Вилоятни босинг — пастда батафсил.</span>
+    </div>
+    <svg class="st-map h-auto w-full" viewBox="-6 -6 {{ ov.width|add:12 }} {{ ov.height|add:12 }}" role="img" aria-label="Ўзбекистон харитаси: {{ metric.0 }}">
+      {% for x in ov.regions %}
+      <a href="{{ x.url }}" class="{% if x.on %}on{% endif %}" aria-label="{{ x.label }}"
+         data-tip="<b>{{ x.label }}</b><br>Нархлар: {{ x.offers|som }} · маҳсулотлар: {{ x.products|som }} · заводлар: {{ x.firms }}{% if x.index %}<br>Нарх даражаси: {% if x.index.pct > 0 %}+{% endif %}{{ x.index.pct }}% ({{ x.index.n }} та маҳсулот солиштирилди){% endif %}{% if x.last %}<br>Охирги нарх санаси: {{ x.last|date:'d.m.Y' }}{% endif %}">
+        <path d="{{ x.path }}" fill="{{ x.color }}" fill-rule="evenodd"/>
+      </a>
+      {% endfor %}
+      {% for x in ov.regions %}{% if not x.small %}
+      <text x="{{ x.cx }}" y="{{ x.cy }}" text-anchor="middle" font-size="15" font-weight="600" fill="{{ x.ink }}" stroke="{{ x.color }}" stroke-width="3">{{ x.short }}</text>
+      {% if x.value is not None %}<text x="{{ x.cx }}" y="{{ x.cy|add:18 }}" text-anchor="middle" font-size="14" fill="{{ x.ink }}" stroke="{{ x.color }}" stroke-width="3" class="num">{% if m == "index" %}{% if x.value > 0 %}+{% endif %}{{ x.value }}%{% elif x.value %}{{ x.value|som }}{% endif %}</text>{% endif %}
+      {% endif %}{% endfor %}
+    </svg>
+    <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+      {% if ov.legend %}<span class="flex flex-wrap items-center gap-1">{% for l in ov.legend %}<span class="inline-flex items-center gap-1"><i class="inline-block h-3 w-5 rounded-sm border border-black/5" style="background: {{ l.color }}"></i>{{ l.label }}</span>{% endfor %}</span>{% endif %}
+      <span class="inline-flex items-center gap-1"><i class="inline-block h-3 w-5 rounded-sm border border-slate-200" style="background: {{ ov.empty }}"></i>нарх йўқ</span>
+      {% if m == "index" %}<span class="text-slate-500">кўк — мамлакатдан арзон, қизил — қиммат</span>{% endif %}
+    </div>
+    <p class="mt-1 text-[10px] text-slate-400">Харита: geoBoundaries, © OpenStreetMap contributors (ODbL).</p>
+  </section>
+
+  <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <h2 class="mb-3 font-semibold text-slate-900">Рейтинг <span class="text-sm font-normal text-slate-500">— {{ metric.0|lower }}</span></h2>
+    {% if ov.rank %}
+    <ol class="space-y-1.5 text-sm">
+      {% for x in ov.rank %}
+      <li><a href="{{ x.url }}" class="grid grid-cols-[1.4rem_7.5rem_minmax(0,1fr)_4.6rem] items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-slate-50 {% if x.on %}bg-sky-50 ring-1 ring-sky-200{% endif %}">
+        <span class="num text-xs text-slate-400">{{ forloop.counter }}</span>
+        <span class="truncate text-slate-700">{{ x.short }}</span>
+        {% if m == "index" %}
+        <span class="relative h-2.5"><span class="absolute inset-y-0 left-1/2 w-px bg-slate-300"></span>
+          <span class="absolute inset-y-0 rounded-sm" style="{% if x.value >= 0 %}left: 50%; background: #e34948;{% else %}right: 50%; background: #2a78d6;{% endif %} width: {{ x.bar|unlocalize }}%"></span></span>
+        {% else %}<span class="h-2.5 rounded-full bg-slate-100"><span class="st-bar block" style="width: {{ x.bar|unlocalize }}%"></span></span>{% endif %}
+        <span class="num text-right font-medium text-slate-900">{% if m == "index" %}{% if x.value > 0 %}+{% endif %}{{ x.value }}%{% else %}{{ x.value|som }}{% endif %}</span>
+      </a></li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="text-sm text-slate-500">{% if m == "index" %}Солиштириш учун бир маҳсулот шу нашрда <b>камида 2 вилоятда</b> бўлиши керак — ҳозирча бундай маҳсулот йўқ.{% else %}Маълумот йўқ.{% endif %}</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if sel %}
+<section class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="mb-3 flex flex-wrap items-start gap-3">
+    <span class="mt-1 inline-block h-4 w-4 shrink-0 rounded" style="background: {{ sel.color }}"></span>
+    <div class="min-w-0 flex-1"><h2 class="text-lg font-semibold text-slate-900">{{ sel.label }}</h2>
+      <p class="text-sm text-slate-500">{{ sel.offers|som }} та нарх · {{ sel.products|som }} та маҳсулот · {{ sel.firms }} та завод{% if sel.index %} · нарх даражаси {% if sel.index.pct > 0 %}+{% endif %}{{ sel.index.pct }}%{% endif %}{% if sel.last %} · охирги сана {{ sel.last|date:"d.m.Y" }}{% endif %}</p></div>
+    <a href="{% url 'panel:katalog_search' %}?region={{ sel.code }}&ed={{ ed.pk }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Нархлар рўйхати →</a>
+    <a href="{{ clear_region }}" class="rounded-lg px-2 py-1.5 text-sm text-slate-500 hover:bg-slate-100" aria-label="Ёпиш">✕</a>
+  </div>
+  <div class="grid gap-4 lg:grid-cols-3">
+    <div>
+      <h3 class="mb-2 text-sm font-semibold text-slate-700">Энг кўп нарх берган заводлар</h3>
+      {% if detail.firms %}<ul class="space-y-1.5 text-sm">{% for f in detail.firms %}
+        <li class="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_3.5rem] items-center gap-2" title="{{ f.firm.name|default:'завод кўрсатилмаган' }}">
+          <span class="truncate text-slate-600">{{ f.firm.name|default:"—" }}</span><span class="h-2.5 rounded-full bg-slate-100"><span class="st-bar block" style="width: {{ f.w|unlocalize }}%"></span></span><span class="num text-right font-medium">{{ f.n|som }}</span></li>
+      {% endfor %}</ul>{% else %}<p class="text-sm text-slate-500">Нарх йўқ.</p>{% endif %}
+    </div>
+    <div>
+      <h3 class="mb-2 text-sm font-semibold text-slate-700">Мамлакатдан энг <span class="text-rose-700">қиммат</span></h3>
+      {% if detail.dear %}<ul class="space-y-1.5 text-sm">{% for d in detail.dear %}
+        <li class="flex items-baseline gap-2"><a href="{% url 'panel:katalog_search' %}?q={{ d.p.name|urlencode }}&ed={{ ed.pk }}" class="min-w-0 flex-1 truncate hover:underline" title="{{ d.p.name }}: {{ d.v|floatformat:0 }} сўм, вилоятлар медианаси {{ d.med|floatformat:0 }}">{{ d.p.name }}</a>
+          <span class="num shrink-0 font-semibold text-rose-700">+{{ d.pct }}%</span></li>
+      {% endfor %}</ul>{% elif detail.n %}<p class="text-sm text-slate-500">Йўқ — солиштирилган {{ detail.n }} та маҳсулотнинг ҳаммаси мамлакатдагидан арзон ёки тенг.</p>{% else %}<p class="text-sm text-slate-500">Бошқа вилоятлар билан солиштирадиган маҳсулот йўқ.</p>{% endif %}
+    </div>
+    <div>
+      <h3 class="mb-2 text-sm font-semibold text-slate-700">Мамлакатдан энг <span class="text-sky-700">арзон</span></h3>
+      {% if detail.cheap %}<ul class="space-y-1.5 text-sm">{% for d in detail.cheap %}
+        <li class="flex items-baseline gap-2"><a href="{% url 'panel:katalog_search' %}?q={{ d.p.name|urlencode }}&ed={{ ed.pk }}" class="min-w-0 flex-1 truncate hover:underline" title="{{ d.p.name }}: {{ d.v|floatformat:0 }} сўм, вилоятлар медианаси {{ d.med|floatformat:0 }}">{{ d.p.name }}</a>
+          <span class="num shrink-0 font-semibold text-sky-700">{{ d.pct }}%</span></li>
+      {% endfor %}</ul>{% elif detail.n %}<p class="text-sm text-slate-500">Йўқ — солиштирилган {{ detail.n }} та маҳсулотнинг ҳаммаси мамлакатдагидан қиммат ёки тенг.</p>{% else %}<p class="text-sm text-slate-500">Бошқа вилоятлар билан солиштирадиган маҳсулот йўқ.</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+<div id="st-tip" hidden></div>
+<script>
+(function () {
+  const tip = document.getElementById("st-tip");
+  document.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("mousemove", e => {
+      tip.innerHTML = el.dataset.tip; tip.hidden = false;
+      const w = tip.offsetWidth, h = tip.offsetHeight;
+      let x = e.clientX + 14, yy = e.clientY + 14;
+      if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+      if (yy + h > innerHeight - 8) yy = e.clientY - h - 14;
+      tip.style.left = x + "px"; tip.style.top = yy + "px";
+    });
+    el.addEventListener("mouseleave", () => { tip.hidden = true; });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Очиқ «Расценкалар» (/rastsenka/): шифр ёки иш номи бўйича қидирув, ён фильтр — тўплам (иш тури).
+jobs/views_rassenka.py. Нарх йўқ — фақат норма (миқдор). {% endcomment %}
+{% block seo %}{% url 'rassenka_public' as here %}{% seo_head title=_("Расценкалар — иш таркиби ва нормалари — mhisobot") canonical=here description=description %}{% endblock %}
+{% block css %}
+{% include "jobs/_kat_css.html" %}
+{% include "jobs/_rassenka_css.html" %}
+{% endblock %}
+{% block content %}
+<form class="kf" id="kform" method="get" action="{% url 'rassenka_public' %}" role="search">
+  <div class="wrap kf-in">
+    <div class="ktop"><h1>Расценкалар</h1><span>иш таркиби ва нормалари · бепул қидирув</span></div>
+    <div class="kq">
+      <label>{% icon "search" %}<input type="search" name="q" id="kq" value="{{ q }}" placeholder="Иш номи ёки шифр: стяжка, кладка кирпича, Е1101-011…" aria-label="Иш номи ёки шифр" autocomplete="off"></label>
+      <button class="btn btn-p" type="submit" aria-label="Қидириш"><span class="hide-s">Қидириш</span><span aria-hidden="true">→</span></button>
+    </div>
+    {% if book %}<input type="hidden" name="book" value="{{ book }}">{% endif %}
+    <div class="kex">Тез қидирув:{% for x in examples %}<a class="kchip" href="?q={{ x|urlencode }}">{{ x }}</a>{% endfor %}</div>
+  </div>
+</form>
+
+<div class="kpage"><div class="wrap kbody">
+  {% if ai_on %}
+  <a class="aiban" href="{% url 'rassenka_ai_page' %}{% if q %}?q={{ q|urlencode }}{% endif %}">
+    <span class="aii">{% icon "sparkles" %}</span>
+    <span class="aiban-t"><b>Муҳандис AI ёрдамида базадан осон топинг</b><span>Ишни ўз сўзингиз билан ёзинг — энг мос расценкани танлаб, сабабини айтади</span></span>
+    <span class="aiban-go">Сўраш {% icon "arrow-right" %}</span>
+  </a>
+  {% endif %}
+  <div class="rstat" aria-label="Расценка базаси">
+    <span class="rs-i">{% icon "database" %}</span>
+    <span><b>{{ kpi.all|som }}</b> та расценка базада</span>
+    <span class="rs-d"></span>
+    <span><b>{{ kpi.open|som }}</b> таси {% if user.is_authenticated %}очиқ рўйхатда{% else %}ҳаммага очиқ{% endif %}</span>
+    <span class="rs-d"></span>
+    <span><b>{{ kpi.books|som }}</b> та тўплам (иш тури)</span>
+    <span class="rs-n">нархланган сметалардан йиғилади · ҳар куни тўлиб боради</span>
+    {% if note %}<span class="rs-cta">{% if signup_open %}<a class="btn btn-p" href="{% url 'register' %}">Рўйхатдан ўтиш</a>{% endif %}<a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириш</a></span>{% endif %}
+  </div>
+  {% if note %}<p class="rs-note">Ҳозир очиқ рўйхатда <b>{{ kpi.open|som }}</b> та. Рўйхатдан ўтсангиз — <b>{{ kpi.all|som }}</b> та, ҳар бирини Excel'га оласиз.</p>{% endif %}
+<div id="kres" aria-live="polite">{% include "jobs/_rassenka_results.html" %}</div>
+  <p class="ksrc">Манба: mhisobot'да нархланган сметалар (норма шифри ва унинг остидаги ресурслар). Норма — смета­чилар ишлатган қиймат; сметада ишлатишдан олдин расмий норматив (ШНК) билан текширинг. Кимнинг сметасидан олингани кўрсатилмайди.</p>
+  {% include "jobs/_bridge.html" with kind="rassenka" %}
+  {% if not user.is_authenticated %}
+  <div class="kcta"><p><b>Ҳамма расценкалар ва Excel керакми?</b> Кирсангиз, ҳали битта смета­чида учраганлари ҳам кўринади ва таркибни Excel'га оласиз. mhisobot сметани ўзи нархлайди, Ф-2 ва офёрта тузади.</p><a class="btn" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">Кириш {% icon "arrow-right" %}</a></div>
+  {% endif %}
+</div></div>
+{% include "jobs/_rassenka_js.html" %}
+{% endblock %}

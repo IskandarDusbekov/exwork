@@ -1,0 +1,121 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}{% if sh.pk %}{{ sh.title }}{% else %}Янги шаблон{% endif %} — Шаблонлар — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_shablon_tabs.html" %}
+{% if sh.pk %}<nav class="mb-2 text-sm text-slate-500"><a href="{% url 'panel:shablon_list' %}" class="hover:underline">Шаблонлар</a> / {{ sh.title }}</nav>{% endif %}
+{% for e in errors %}<div class="mb-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{{ e }}</div>{% endfor %}
+
+{% if sh.pk %}
+<section class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+  <div class="min-w-0 flex-1 text-sm">
+    {% if sh.published %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">чоп этилган</span>
+      <a href="{% url 'shablon_detail' sh.slug %}" target="_blank" rel="noopener" class="ml-2 text-emerald-700 hover:underline">/shablonlar/{{ sh.slug }}/ ↗</a>
+    {% else %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">қоралама — сайтда кўринмайди</span>{% endif %}
+    <span class="ml-2 text-xs text-slate-500">кўрилди {{ sh.views|som }} · юкланди {{ sh.downloads|som }}{% if sh.created_by %} · {{ sh.created_by.get_full_name|default:sh.created_by.email }}{% endif %} · {{ sh.created|date:"d.m.Y" }}</span>
+  </div>
+  {% if can_act %}
+  <form method="post" action="{% url 'panel:shablon_status' sh.pk %}">{% csrf_token %}<input type="hidden" name="back" value="{{ request.path }}">
+    {% if sh.published %}<input type="hidden" name="status" value="draft"><button class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Қораламага қайтариш</button>
+    {% else %}<input type="hidden" name="status" value="published"><button class="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700" {% if not files %}disabled title="Аввал файл юкланг"{% endif %}>Чоп этиш</button>{% endif %}
+  </form>
+  <form method="post" action="{% url 'panel:shablon_delete' sh.pk %}">{% csrf_token %}<input type="hidden" name="confirm">
+    <button type="button" class="rounded-lg border border-rose-300 px-3 py-1.5 text-sm text-rose-700 hover:bg-rose-50" data-confirm2
+      data-title="Шаблонни ўчириш" data-msg="«{{ sh.title }}» бутунлай ўчирилади:"
+      data-list="сайтдаги саҳифаси (ҳавола 404 беради)|{{ sh.files.count }} та файл, архивдагилари билан|кўриш ва юклаб олиш статистикаси"
+      data-warn="Қайтариб бўлмайди. Фақат вақтинча яшириш керак бўлса — «Қораламага қайтариш»." data-word="{{ delete_word }}" data-ok="Ўчириш">{% icon "trash" "h-4 w-4" %} Ўчириш</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm" id="sh-form">{% csrf_token %}
+  <fieldset {% if not can_act %}disabled{% endif %} class="grid gap-4 md:grid-cols-2">
+    <label class="block md:col-span-2"><span class="text-sm font-medium text-slate-700">Номи</span>
+      <input name="title" value="{{ sh.title }}" required maxlength="200" placeholder="Масалан: Яширин ишлар далолатномаси (АКТ скрытых работ)" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"></label>
+    <label class="block md:col-span-2"><span class="text-sm font-medium text-slate-700">Тавсиф</span>
+      <span class="block text-xs text-slate-500">Нима учун, қачон ишлатилади, қайси ШНК асосида. Бу матн сайтда очиқ ва Google уни ўқийди — 2–5 жумла яхши.</span>
+      <textarea name="description" rows="6" maxlength="5000" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">{{ sh.description }}</textarea></label>
+    <label class="block"><span class="text-sm font-medium text-slate-700">Тоифа</span>
+      <select name="category" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"><option value="">— тоифасиз —</option>
+        {% for c in cats %}<option value="{{ c.pk }}" {% if sh.category_id == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+      <a href="{% url 'panel:shablon_cats' %}" class="text-xs text-slate-500 hover:underline">тоифаларни тахрирлаш</a></label>
+    <label class="block"><span class="text-sm font-medium text-slate-700">URL номи</span>
+      <input name="slug" value="{{ sh.slug }}" maxlength="120" placeholder="бўш — номидан ўзи" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm">
+      <span class="text-xs text-slate-500">/shablonlar/<b>{{ sh.slug|default:"…" }}</b>/ — чоп этилгандан кейин ўзгартирманг (Google'даги ҳавола бузилади)</span></label>
+    <div><span class="text-sm font-medium text-slate-700">Ким учун</span>
+      <div class="mt-1 flex flex-wrap gap-2">{% for k, l in audiences %}<label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"><input type="checkbox" name="audience" value="{{ k }}" {% if k in sh.audience %}checked{% endif %} class="accent-emerald-600"> {{ l }}</label>{% endfor %}</div></div>
+    <div><span class="text-sm font-medium text-slate-700">Юклаб олиш</span>
+      <div class="mt-1 flex flex-wrap gap-2">{% for k, l in accesses %}<label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"><input type="radio" name="access" value="{{ k }}" {% if sh.access == k %}checked{% endif %}> {{ l }}</label>{% endfor %}</div>
+      <span class="text-xs text-slate-500">Номи, тавсифи ва кўриниши доим ҳаммага очиқ — фақат файлни юклаб олиш шу бўйича.</span></div>
+    <label class="block"><span class="text-sm font-medium text-slate-700">Саҳифа остидаги восита ҳаволаси</span>
+      <select name="bridge" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">{% for k, l in bridges %}<option value="{{ k }}" {% if sh.bridge == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    <label class="block"><span class="text-sm font-medium text-slate-700">Ҳолат</span>
+      <select name="status" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">{% for k, l in statuses %}<option value="{{ k }}" {% if sh.status == k %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+    <div class="md:col-span-2">
+      <span class="text-sm font-medium text-slate-700">{% if sh.pk %}Яна файл қўшиш{% else %}Файллар{% endif %}</span>
+      <label id="sh-drop" class="mt-1 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center text-sm text-slate-600 hover:border-slate-400">
+        {% icon "upload" "h-6 w-6 text-slate-400" %}
+        <span>Файлларни шу ерга ташланг ёки <u>танланг</u></span>
+        <span class="text-xs text-slate-400">.docx, .xlsx, .pdf (эски .doc, .xls) · битта файл {{ max_mb }} МБ гача · макросли (.xlsm, .docm) қабул қилинмайди</span>
+        <input type="file" name="files" multiple accept="{{ allowed }}" class="sr-only" id="sh-files">
+        <span id="sh-picked" class="text-xs font-medium text-slate-700"></span>
+      </label>
+    </div>
+  </fieldset>
+  {% if can_act %}<div class="mt-4 flex items-center gap-3"><button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Сақлаш</button>
+    <span class="text-xs text-slate-500">Чоп этилмагунча (қоралама) сайтда кўринмайди.</span></div>
+  {% else %}<p class="mt-3 text-xs text-slate-500">Ўзгартириш — фақат суперфойдаланувчи.</p>{% endif %}
+</form>
+
+{% if sh.pk %}
+<section class="mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+  <h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold text-slate-900">Файллар <span class="text-sm font-normal text-slate-500">— сайтда шу тартибда; янги версия эскисини ўчирмайди, у архивга ўтади</span></h2>
+  {% for f in files %}
+  <div class="border-b border-slate-100 px-4 py-3 text-sm">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs uppercase">{{ f.ext }}</span>
+      <span class="min-w-0 flex-1"><a href="{% url 'panel:shablon_file_get' sh.pk f.pk %}" class="font-medium text-slate-900 hover:underline">{{ f.name }}</a>
+        <span class="text-xs text-slate-500"> · {{ f.version }}-версия · {{ f.size|filesizeformat }} · {{ f.created|date:"d.m.Y H:i" }} · юкланди {{ f.downloads|som }} марта</span></span>
+      {% if can_act %}
+      <form method="post" enctype="multipart/form-data" action="{% url 'panel:shablon_file_version' sh.pk f.pk %}" class="flex items-center gap-2">{% csrf_token %}
+        <input type="file" name="file" accept="{{ allowed }}" required class="max-w-[14rem] text-xs">
+        <button class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs hover:bg-slate-50">Янги версия</button></form>
+      <form method="post" action="{% url 'panel:shablon_file_archive' sh.pk f.pk %}">{% csrf_token %}<button class="rounded-lg border border-amber-300 px-2.5 py-1 text-xs text-amber-800 hover:bg-amber-50" title="Сайтдан олиш — архивда сақланади">Архивга</button></form>
+      {% endif %}
+    </div>
+    {% if f.old %}<details class="mt-1 text-xs text-slate-500"><summary class="cursor-pointer">Олдинги версиялар ({{ f.old|length }})</summary>
+      <ul class="mt-1 space-y-1 pl-4">{% for o in f.old %}<li class="flex flex-wrap items-center gap-2"><a href="{% url 'panel:shablon_file_get' sh.pk o.pk %}" class="hover:underline">{{ o.name }}</a> · {{ o.version }}-версия · {{ o.created|date:"d.m.Y" }}
+        {% if can_act %}<form method="post" action="{% url 'panel:shablon_file_archive' sh.pk o.pk %}">{% csrf_token %}<button class="text-emerald-700 hover:underline">шуни қайтариш</button></form>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+  </div>
+  {% empty %}
+  <p class="px-4 py-4 text-sm text-slate-500">Сайтда файл йўқ. Юқоридаги формадан юкланг.</p>
+  {% endfor %}
+  {% if orphans %}<details class="px-4 py-3 text-xs text-slate-500"><summary class="cursor-pointer">Архив ({{ orphans|length }})</summary>
+    <ul class="mt-1 space-y-1 pl-4">{% for o in orphans %}<li class="flex flex-wrap items-center gap-2"><a href="{% url 'panel:shablon_file_get' sh.pk o.pk %}" class="hover:underline">{{ o.name }}</a> · {{ o.version }}-версия · {{ o.created|date:"d.m.Y" }}
+      {% if can_act %}<form method="post" action="{% url 'panel:shablon_file_archive' sh.pk o.pk %}">{% csrf_token %}<button class="text-emerald-700 hover:underline">сайтга қайтариш</button></form>{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+</section>
+
+{% if days %}
+<section class="mb-4 rounded-xl border border-slate-200 bg-white shadow-sm">
+  <h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold text-slate-900">Кунлар бўйича</h2>
+  <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-1.5">Кун</th><th class="px-4 py-1.5 text-right">Кўрилди</th><th class="px-4 py-1.5 text-right">Юклаб олинди</th></tr></thead>
+    <tbody>{% for d in days %}<tr class="border-t border-slate-100"><td class="px-4 py-1.5">{{ d.day|date:"d.m.Y" }}</td><td class="num px-4 py-1.5 text-right">{{ d.views }}</td><td class="num px-4 py-1.5 text-right">{{ d.downloads }}</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endif %}
+{% endif %}
+
+{% if can_act %}{% include "texnazor/_confirm2.html" %}{% endif %}
+<script>
+  (function () {
+    var drop = document.getElementById("sh-drop"), inp = document.getElementById("sh-files"), out = document.getElementById("sh-picked");
+    if (!drop || !inp) return;
+    function show() { var n = inp.files.length; out.textContent = n ? Array.prototype.map.call(inp.files, function (f) { return f.name; }).join(", ") : ""; }
+    inp.addEventListener("change", show);
+    ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("border-emerald-500", "bg-emerald-50"); }); });
+    ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("border-emerald-500", "bg-emerald-50"); }); });
+    drop.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files.length) { inp.files = e.dataTransfer.files; show(); } });
+  })();
+</script>
+{% endblock %}

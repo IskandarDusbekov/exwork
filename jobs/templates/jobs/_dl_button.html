@@ -1,0 +1,118 @@
+{% comment %} Юклаб олиш тугмаси ичида кичик прогресс (base.html охирида бир марта).
+   • <a href="…" data-dl data-dl-est="8"> — босилганда файл fetch билан олинади, тугмада айланувчи белги, фоиз ва пастида
+     чизиқ; тайёр бўлгач файл сақланади. data-dl-est — тахминий вақт (сония); ҳақиқий вақт шу браузерда эслаб қолинади.
+   • <button type="submit" data-dl> — форма (офёрта тартиби билан) fetch'да юборилади, жавоб — файл.
+   Сервер X-Download: 1 сарлавҳасини кўрса хатони {"error": "…"} қилиб қайтаради; 402 (тўлов) — оддий саҳифага ўтилади. {% endcomment %}
+<style>
+  [data-dl].is-dl { position: relative; overflow: hidden; cursor: progress; pointer-events: none; }
+  [data-dl].is-dl::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--dl-p, 0%);
+    background: currentColor; opacity: .55; transition: width .35s ease; }
+  [data-dl] .dl-spin { flex: none; display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent;
+    border-radius: 999px; animation: dl-rot .7s linear infinite; }
+  [data-dl] .dl-p { font-variant-numeric: tabular-nums; opacity: .75; }
+  [data-dl].is-dl-ok::after { width: 100%; }
+  @keyframes dl-rot { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { [data-dl] .dl-spin { animation-duration: 2s; } }
+</style>
+<script>
+(function () {
+  if (!window.fetch || !window.URL || !URL.createObjectURL) return;  // эски браузер — оддий ҳавола ишлайди
+
+  function estKey(url) { return "mh-dl-est:" + url.replace(/^https?:\/\/[^/]+/, "").split("?")[0]; }
+  function estOf(el, url) {
+    try { var v = parseFloat(localStorage.getItem(estKey(url))); if (v > 0) return v; } catch (e) {}
+    return parseFloat(el.dataset.dlEst) || 5;
+  }
+  function remember(url, sec) { try { localStorage.setItem(estKey(url), String(Math.max(1, Math.round(sec * 10) / 10))); } catch (e) {} }
+
+  function fileName(r) {
+    var cd = r.headers.get("Content-Disposition") || "";
+    var m = /filename\*=utf-8''([^;]+)/i.exec(cd);
+    if (m) { try { return decodeURIComponent(m[1]); } catch (e) {} }
+    m = /filename="?([^";]+)"?/i.exec(cd);
+    return m ? m[1] : "fayl.zip";
+  }
+  function isFile(r) {
+    var ct = (r.headers.get("Content-Type") || "").toLowerCase();
+    return /attachment/i.test(r.headers.get("Content-Disposition") || "") || /zip|octet-stream|spreadsheet/.test(ct);
+  }
+  function alertMsg(text) {
+    if (window.narxDialog) window.narxDialog.alert(text, {title: "Тайёрлаб бўлмади"}); else window.alert(text);
+  }
+
+  function start(el, url, est) {
+    var label = el.innerHTML, t0 = Date.now(), timer;
+    el.style.minWidth = el.offsetWidth + "px";
+    el.classList.add("is-dl");
+    el.setAttribute("aria-busy", "true");
+    el.innerHTML = '<span class="dl-spin" aria-hidden="true"></span><span>Тайёрланмоқда…</span><span class="dl-p">0%</span>';
+    var pct = el.querySelector(".dl-p");
+    function tick() {
+      var p = Math.min(95, Math.round(95 * (1 - Math.exp(-((Date.now() - t0) / 1000) / (est / 2.2)))));
+      pct.textContent = p + "%";
+      el.style.setProperty("--dl-p", p + "%");
+    }
+    tick(); timer = setInterval(tick, 200);
+    return function (ok) {
+      clearInterval(timer);
+      var sec = (Date.now() - t0) / 1000;
+      function reset() {
+        el.classList.remove("is-dl", "is-dl-ok"); el.removeAttribute("aria-busy");
+        el.style.removeProperty("--dl-p"); el.style.minWidth = ""; el.innerHTML = label;
+      }
+      if (!ok) { reset(); return; }
+      remember(url, sec);
+      el.classList.add("is-dl-ok"); el.style.setProperty("--dl-p", "100%");
+      el.innerHTML = "<span>Тайёр — юклаб олинди</span><span class=\"dl-p\">100%</span>";
+      setTimeout(reset, 1600);
+    };
+  }
+
+  function run(el, url, opts) {
+    if (el.classList.contains("is-dl")) return;
+    var done = start(el, url, estOf(el, url));
+    opts.credentials = "same-origin";
+    opts.headers = {"X-Download": "1"};
+    fetch(url, opts).then(function (r) {
+      if (r.status === 402) { done(false); location.href = r.url; return; }  // пулли режим: тасдиқлаш / баланс саҳифаси
+      if (r.ok && isFile(r)) {
+        return r.blob().then(function (b) {
+          var u = URL.createObjectURL(b), a = document.createElement("a");
+          a.href = u; a.download = fileName(r); document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+          done(true);
+        });
+      }
+      var ct = r.headers.get("Content-Type") || "";
+      if (/json/.test(ct)) {
+        return r.json().then(function (x) { done(false); alertMsg(x.error || "Файлни тайёрлаб бўлмади."); });
+      }
+      done(false);
+      if (r.ok) { location.href = r.url; return; }  // масалан, кириш саҳифаси
+      alertMsg("Файлни тайёрлаб бўлмади — бир оздан кейин қайта уриниб кўринг.");
+    }).catch(function () {
+      done(false);
+      alertMsg("Сервер билан алоқа узилди — интернетни текшириб, қайта уриниб кўринг.");
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-dl]");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    run(a, a.href, {method: "GET"});
+  });
+
+  // форма: саҳифанинг ўз submit ишловчиси (масалан офёрта тартибини йиғиш) олдин ишлайди — бу document'да, кейин
+  document.addEventListener("submit", function (e) {
+    var b = e.submitter, f = e.target;
+    if (!b || !b.hasAttribute("data-dl") || e.defaultPrevented) return;
+    e.preventDefault();
+    var data = new FormData(f);
+    if (b.name) data.set(b.name, b.value);
+    // f.action эмас: формада name="action" тугмаси бўлса, f.action — ўша тугма
+    var url = new URL(b.getAttribute("formaction") || f.getAttribute("action") || "", location.href).href;
+    run(b, url, {method: "POST", body: data});
+  });
+})();
+</script>

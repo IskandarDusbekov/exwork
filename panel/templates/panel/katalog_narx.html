@@ -1,0 +1,176 @@
+{% extends "panel/base.html" %}
+{% load narx katalog_tags %}
+{% block title %}Нархлар — Каталог{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_base_ui.html" %}
+{% include "panel/_katalog_ui.html" %}
+{% include "panel/_katalog_tabs.html" %}
+
+{% if not ed %}
+<div class="ui-empty">Ҳали ўқилган каталог йўқ. <a href="{% url 'panel:katalog' %}" class="font-medium text-blue-600 hover:underline">Нашрлар</a> бўлимидан юкланг.</div>
+{% else %}
+
+{# ---------- нашр: қайси давр, қайси ойлар ---------- #}
+<section class="nx-summary">
+  <div class="nx-sum-head">
+    <h2>{{ ed.period|default:ed.title }} <span class="ml-1 text-sm font-normal text-slate-500">{{ ed.title }}</span></h2>
+    <a href="{% url 'panel:katalog_edition' ed.pk %}" class="ui-btn-o">{% icon "file" "h-4 w-4" %} Листлар ва Excel кўриниши</a>
+  </div>
+  <div class="nx-kpis">
+    <div class="nx-kpi">
+      <span class="nx-ki" style="background:rgb(var(--brand-50));color:rgb(var(--brand-600))">{% icon "clock" "h-5 w-5" %}</span>
+      <div class="min-w-0"><div class="l">Нархлар санаси</div>
+        <div class="v">{% if kpi.dates %}{{ kpi.dates|last|ddmm }}{% else %}—{% endif %}</div>
+        <div class="s">{% if kpi.dates|length > 1 %}файлда ойлар: {% for d in kpi.dates %}{{ d|ddmm }}{% if not forloop.last %}, {% endif %}{% endfor %} — охиргиси олинади{% else %}листдаги нарх устуни{% endif %}</div></div>
+    </div>
+    <div class="nx-kpi">
+      <span class="nx-ki" style="background:rgb(var(--ok-50));color:rgb(var(--ok-600))">{% icon "database" "h-5 w-5" %}</span>
+      <div class="min-w-0"><div class="l">Маҳсулот</div><div class="v">{{ all_n|som }}</div>
+        <div class="s">номи + бирлиги бўйича ҳар хил{% if f.q or f.region or f.cur %} (шу фильтрда){% endif %}</div></div>
+    </div>
+    <div class="nx-kpi">
+      <span class="nx-ki" style="background:rgb(var(--ok-50));color:rgb(var(--ok-700))">{% icon "tag" "h-5 w-5" %}</span>
+      <div class="min-w-0"><div class="l">Нарх (таклиф)</div><div class="v">{{ kpi.offers|som }}</div>
+        <div class="s">ҳар қатор — бир заводнинг бир вилоятдаги нархи</div></div>
+    </div>
+    <div class="nx-kpi">
+      <span class="nx-ki" style="background:rgb(var(--warn-100));color:rgb(var(--warn-700))">{% icon "users" "h-5 w-5" %}</span>
+      <div class="min-w-0"><div class="l">Завод</div><div class="v">{{ kpi.firms|som }}</div>
+        <div class="s">{% if prev %}ўзгариш {{ prev.period }} нашрига нисбатан{% else %}олдинги нашр йўқ — ўзгариш ҳисобланмайди{% endif %}</div></div>
+    </div>
+  </div>
+</section>
+
+{# ---------- турлар ---------- #}
+<nav class="nx-cats kt-cats" aria-label="Тур">
+  <a href="{{ url_all }}" class="nx-cat {% if not f.kind %}on{% endif %}">
+    <span class="top"><span class="ic ic-all">{% icon "database" "h-4 w-4" %}</span><span class="t">Ҳаммаси</span></span>
+    <span class="n">{{ all_n|som }}</span><span class="m">маҳсулот</span>
+  </a>
+  {% for c in kind_cards %}
+  <a href="{{ c.url }}" class="nx-cat {% if f.kind == c.k %}on{% endif %}" title="{{ c.label }}">
+    <span class="top"><span class="ic kic-{{ c.k }}">{{ c.label|first }}</span><span class="t">{{ c.label }}</span></span>
+    <span class="n">{{ c.n|som }}</span><span class="m">маҳсулот</span>
+  </a>
+  {% endfor %}
+</nav>
+
+<div class="ui-layout">
+  <aside class="ui-side" aria-label="Фильтр">
+    <section>
+      <h3>Нашр <small>{{ eds|length }} та</small></h3>
+      {% for e, url in ed_opts %}
+      <a href="{{ url }}" class="ui-opt {% if e.pk == ed.pk %}on{% endif %}"><span class="box"></span><span class="lbl">{{ e.period|default:e.title }}{% if forloop.first %} <span class="text-[11px] font-normal text-slate-400">энг янгиси</span>{% endif %}</span></a>
+      {% endfor %}
+    </section>
+    <section>
+      <h3>Вилоятлар <small>{{ region_opts|length }} та</small></h3>
+      <a href="{{ region_any }}" class="ui-opt {% if not f.region %}on{% endif %}"><span class="box"></span><span class="lbl">Ҳаммаси</span></a>
+      {% for k, label, n, url in region_opts %}
+      <a href="{{ url }}" class="ui-opt {% if f.region == k %}on{% endif %}"><span class="box"></span><span class="lbl">{{ label }}</span><span class="ui-pill">{{ n|som }}</span></a>
+      {% empty %}<p class="py-2 text-xs text-slate-400">Вилоят йўқ.</p>{% endfor %}
+    </section>
+    {% if cur_opts|length > 1 or f.cur %}
+    <section>
+      <h3>Валюта</h3>
+      {% for k, label, n, url in cur_opts %}
+      <a href="{{ url }}" class="ui-opt sq {% if f.cur == k %}on{% endif %}"><span class="box"></span><span class="lbl">{{ label }}</span><span class="ui-pill">{{ n|som }}</span></a>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <section>
+      <h3>Белгилар</h3>
+      {% for k, label, n, url in flag_opts %}
+      <a href="{{ url }}" class="ui-opt sq {% if f.flag == k %}on{% endif %}"><span class="box"></span><span class="lbl">{{ label }}</span><span class="ui-pill">{{ n|som }}</span></a>
+      {% endfor %}
+    </section>
+  </aside>
+
+  <div class="min-w-0">
+    <form method="get" class="ui-toolbar">
+      {% if f.ed %}<input type="hidden" name="ed" value="{{ f.ed }}">{% endif %}
+      {% if f.region %}<input type="hidden" name="region" value="{{ f.region }}">{% endif %}
+      {% if f.cur %}<input type="hidden" name="cur" value="{{ f.cur }}">{% endif %}
+      {% if f.kind %}<input type="hidden" name="kind" value="{{ f.kind }}">{% endif %}
+      {% if f.flag %}<input type="hidden" name="flag" value="{{ f.flag }}">{% endif %}
+      <label class="ui-search">{% icon "search" "h-4 w-4 text-slate-400" %}
+        <input type="search" name="q" value="{{ f.q }}" placeholder="Маҳсулот номи (масалан: ВВГнг 3х2,5 ёки плиты 1ПК 63) — ҳамма сўз бўлсин" autocomplete="off"></label>
+      <select name="sort" class="ui-select" aria-label="Саралаш" onchange="this.form.submit()">
+        {% for k, label in sorts %}{% if prev or k != "up" and k != "down" %}<option value="{{ k }}" {% if f.sort == k %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+      </select>
+      <select name="per" class="ui-select" aria-label="Саҳифада" onchange="this.form.submit()">
+        {% for n in per_page %}<option value="{{ n }}" {% if f.per == n %}selected{% endif %}>{{ n }} та</option>{% endfor %}
+      </select>
+      <button class="ui-btn">Излаш</button>
+      {% if f.q or f.region or f.cur or f.kind or f.flag or f.sort %}<a href="{{ clear_url }}" class="text-sm text-slate-500 hover:underline">тозалаш</a>{% endif %}
+    </form>
+
+    <div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-sm">
+      <span class="font-semibold text-slate-900">{% if f.region %}{{ region_labels|get_item:f.region }}{% else %}Ҳамма вилоят{% endif %}, {{ ed.period|default:ed.title }}</span>
+      {% if f.q %}<span class="text-slate-400">·</span><span class="text-slate-600">«{{ f.q }}»</span>{% endif %}
+      <span class="ml-auto text-xs text-slate-500">{% if page.paginator.count %}{{ page.start_index }}–{{ page.end_index }} / {{ page.paginator.count|som }} маҳсулот{% else %}0 маҳсулот{% endif %}</span>
+    </div>
+
+    <details class="kt-how mb-3" {% if not f.q and not f.region and page.number == 1 %}open{% endif %}>
+      <summary>Бу ердаги нарх нима?</summary>
+      <ul>
+        <li><b>Қайси нарх:</b> заводнинг <b>НДС'сиз</b> нархи (файлда фақат НДС билан бўлса — заводнинг НДС ставкасидан ҳисобланган, <sup class="text-amber-700">*</sup> белгиси билан).</li>
+        <li><b>Қачонги:</b> каталогда ҳар маҳсулот бир неча ой бўйича берилган ({% for d in kpi.dates %}{{ d|ddmm }}{% if not forloop.last %}, {% endif %}{% endfor %}). Бу ерда — завод тўлдирган <b>охирги ой</b>; қатордаги сана шу.</li>
+        <li><b>Паст / медиана / юқори:</b> шу вилоятда бир неча завод берса — ҳар бири алоҳида, ҳеч нарса ўртачаланиб сақланмайди. Ҳар завод ва ҳар ой — «Паспорт»да.</li>
+        <li><b>Вилоят:</b> {% if f.region %}танланган вилоят листидан.{% else %}вилоят танланмаган — ҳар маҳсулотда <b>энг кўп завод/қатор берилган вилояти</b> (сўм листлари олдин) кўрсатилган; бошқа вилоятлар сони ёнида.{% endif %}</li>
+        {% if prev %}<li><b>Ўзгариш:</b> шу маҳсулот, шу вилоят ва валютада <b>{{ prev.period }}</b> нашри медианасига нисбатан.</li>{% endif %}
+      </ul>
+    </details>
+
+    {% if page.object_list %}
+    <div class="ui-group">
+      {% for i in page %}
+      <div class="ui-row">
+        <div class="main">
+          <a href="{% url 'panel:katalog_product' i.pk %}?region={{ i.region }}&amp;back={{ request.get_full_path|urlencode }}" class="title font-medium hover:text-blue-700 hover:underline">{{ i.name }}</a>
+          <div class="ui-tags">
+            <span class="ui-tag">{{ i.unit }}</span>
+            {% if i.sig %}<span class="ui-tag book" title="Номдан ўқилган тури ва ўлчами (смета билан солиштиришда шу ишлатилади)">{{ i.sig }}</span>{% endif %}
+            <span class="ui-tag {% if i.st.firms > 1 %}ok{% endif %}">{{ i.st.firms }} завод</span>
+            {% if i.n_regions > 1 %}<span class="ui-tag" title="Шу нашрда бу маҳсулот нархи бор вилоятлар">яна {{ i.n_regions|add:"-1" }} вилоятда</span>{% endif %}
+            {% if i.other_cur %}<span class="ui-tag" title="Бошқа валютадаги листда ҳам бор">USD ҳам</span>{% endif %}
+            {% if i.st.warn %}<span class="ui-tag warn" title="НДС ставкасига мос эмас ёки такрор қаторда бошқа нарх">огоҳлантириш</span>{% endif %}
+          </div>
+          {% if i.group %}<div class="kt-grp" title="Файлдаги гуруҳ сарлавҳаси">{{ i.group|truncatechars:110 }}</div>{% endif %}
+        </div>
+        <div class="where"><b>{{ i.region_label }}</b>{{ ed.period|default:"" }}{% if i.st.date %}<br><span class="kt-date">{{ i.st.date|date:"d.m.Y" }} нархи</span>{% endif %}</div>
+        {% with s=i.st %}
+        {% if s.mid is None %}<div class="nx-three none"><div>нархи йўқ</div></div>
+        {% elif s.n <= 1 or s.low == s.high %}<div class="nx-three one"><div class="mi"><small>{% if s.n > 1 %}{{ s.n }} завод, бир хил{% else %}битта завод{% endif %} · {% if i.currency == "USD" %}USD{% else %}сўм{% endif %} / {{ i.unit }}{% if s.calc %} *{% endif %}</small><b>{{ s.mid|kp }}</b></div></div>
+        {% else %}
+        <div class="nx-three" title="{% if i.currency == 'USD' %}USD{% else %}сўм{% endif %} / {{ i.unit }}, НДС'сиз">
+          <div class="lo"><small>паст</small><b>{{ s.low|kp }}</b></div>
+          <div class="mi"><small>медиана</small><b>{{ s.mid|kp }}</b></div>
+          <div class="hi"><small>юқори</small><b>{{ s.high|kp }}</b></div>
+        </div>
+        {% endif %}{% endwith %}
+        <div class="kt-chg">
+          {% if i.growth is not None %}<span class="kt-g {% if i.growth > 0.005 %}up{% elif i.growth < -0.005 %}down{% endif %}" title="{{ prev.period }}: {{ i.prev.mid|kp }}{% if i.prev.date %} ({{ i.prev.date|date:'d.m.Y' }}){% endif %}">{% if i.growth > -0.005 and i.growth < 0.005 %}ўзгармаган{% else %}{{ i.growth|signed_pct }}{% endif %}</span><small>{{ prev.period }}га</small>
+          {% elif i.prev_known %}<span class="kt-g new">янги</span><small>олдин йўқ эди</small>{% endif %}
+        </div>
+        <a href="{% url 'panel:katalog_product' i.pk %}?region={{ i.region }}&amp;back={{ request.get_full_path|urlencode }}" class="ui-btn-o" title="Ҳар завод, ҳар ой, ҳар вилоят ва файлдаги қатори">{% icon "file" "h-4 w-4" %}Паспорт</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="ui-empty">Бундай маҳсулот топилмади.</div>
+    {% endif %}
+
+    {% if page.has_other_pages %}
+    <nav class="ui-pager" aria-label="Саҳифалар">
+      <span class="text-xs text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }} саҳифа</span>
+      <span class="ml-auto flex flex-wrap items-center gap-1">
+        {% for p in pages %}{% if p.n %}{% if p.n == page.number %}<span class="cur">{{ p.n }}</span>{% else %}<a href="{{ p.url }}">{{ p.n }}</a>{% endif %}{% else %}<span class="px-1 text-slate-400">…</span>{% endif %}{% endfor %}
+      </span>
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

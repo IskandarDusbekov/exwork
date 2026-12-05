@@ -21,10 +21,11 @@ from openpyxl.utils import column_index_from_string, get_column_letter
 
 from core.batch import KIND_LABELS
 from web import brand as brandfile
-from billing import gate
+from billing import gate, lock
 from core.pipeline import UNPRICED_STATUSES, extra_columns_of
 from core.svodka import DEFAULT_PERCENTS, PERCENT_LABELS, parse_text_number, percent_text, svodka_layout
 
+from panel import conf
 from panel.audit import log as audit
 from panel.models import Event
 
@@ -40,7 +41,7 @@ from .services import (
     BASE_RES, UploadError, analyze_batch, forget_sheet, remember_sheets, apply_decisions, base_period_of, check_quota, pair_ready, build_combined, confirm_batch, create_batch, create_job, delete_batch, delete_job,
     has_pending, pick_undo_list, pop_pick_undo, push_pick_undo,
     nf_auto_of, batch_auto, job_auto, project_auto, price_memo_of, remember_prices, memo_price, parse_percents, remember_base_period, remember_nf_auto, remember_percents, remembered_percents, unpriced_res,
-    price_source_of, remember_price_source, base_only, batch_original, replace_batch_file, open_suggestions,
+    price_source_of, remember_price_source, base_only, sync_source, batch_original, replace_batch_file, open_suggestions,
     can_undo_file, refresh_file_jobs, undo_batch_file,
 )
 from .templatetags.narx import file_title, pct as pct_text, pct_input, readable, som
@@ -136,6 +137,9 @@ def index(request):
         t0, kind = time.monotonic(), "object"
         try:
             check_quota(request.user)  # файллар ўқилишидан олдин
+            blocked = lock.upload_block(request.user)  # пулли режим: очилмаган ишлар чегараси
+            if blocked:
+                raise UploadError(blocked)
             files = request.FILES.getlist("files")
             local = request.FILES.get("local")
             if files and any(is_archive(f.name) for f in files):
@@ -422,14 +426,19 @@ def work_items(user, limit=None):
 def _rows_info(user, items):
     """Ҳар бир ишга: нечта қатор нархланди ва (пулли режимда) ҳаммаси юклаб олинганми — ``work_items`` нинг
     ``_jobs`` идан (қўшимча сўровсиз; тўланганлар — битта сўров)."""
+    from billing import lock
     from billing import services as bs
-    from billing.models import Unlock
     billing = bs.enabled() and not bs.exempt(user)
-    paid = set(Unlock.objects.filter(user=user, kind=Unlock.Kind.ROWS).values_list("key", flat=True)) if billing else set()
+    paid = bs.paid_rows(user) if billing else {}
     for it in items:
         done = [j for j in it.pop("_jobs", []) if j.status == Job.Status.DONE]
         it["rows_done"] = sum(j.rows_done or 0 for j in done)
-        it["paid"] = billing and bool(done) and all(bs.job_key(j.id) in paid for j in done)
+        it["paid"] = billing and bool(done) and all(lock.opened(paid, j) for j in done)
+        # очилмаган (ёки очилгандан кейин катталашган) смета бор — жами сохта, хира (billing/lock.py)
+        it["locked"] = billing and not all(lock.opened(paid, j) for j in done)
+        if it["locked"]:
+            it["fake_total"] = lock.fake_total(",".join(sorted(str(j.id) for j in done)))
+            it["total"] = it["total"] and it["fake_total"]
     return items
 
 
@@ -636,7 +645,7 @@ PART_STATES = {
     "pricing": (_l("Нархланяпти"), "sky"),
     "recalc": (_l("Қайта ҳисобланяпти"), "sky"),
     "done": (_l("Тайёр"), "emerald"),
-    "warn": (_l("Нархланмаган қатор бор"), "rose"),
+    "warn": (_l("Нархланмаган қатор бор"), "amber"),
     "review": (_l("Текширинг"), "amber"),
     "empty": (_l("Локал топилмади"), "slate"),
     "failed": (_l("Хато"), "rose"),
@@ -719,6 +728,7 @@ def project_detail(request, project_id):
         "count_review": states.count("review") + states.count("failed") + count_mark,
         "count_skipped": sum(1 for f in project.files if f["skip"] and is_shown(f["path"])),
         "grand_total": sum(n["part"]["total"] for n in nodes),
+        "all_jobs": [j for n in nodes for j in n["part"]["jobs"]],  # пулли режим: очилмагани бўлса жами хира
         "rows_total": sum(n["part"]["rows"] for n in nodes), "rows_done": sum(n["part"]["rows_done"] for n in nodes),
         "not_priced_total": sum(n["part"]["not_priced"] for n in nodes if n["part"]["state"] == "warn"),
         "can_download": any(s in ("done", "warn", "review") and n["part"]["jobs"] for s, n in zip(states, nodes)),
@@ -781,17 +791,23 @@ def project_price(request, project_id):
 @require_http_methods(["GET", "HEAD", "POST"])
 def project_unpriced(request, project_id):
     """Папка бўйича бир хил нархланмаганлар. GET — гуруҳлар (ёки ``?pending=1`` — нечта смета ҳисобланяпти);
-    POST JSON ``{"items": [{"price": "4 600 000", "rows": {job_id: [қатор, …]}}], "undo": false}``."""
+    POST JSON ``{"items": [{"price": "4 600 000", "rows": {job_id: [қатор, …]}}], "undo": false}``
+    ёки ``{"action": "clear" | "mark" | "restore", "rows": {job_id: [қатор, …]}}`` — қизил / сариқ белги."""
     project = _get_work(request, Project, id=project_id)
     if request.method == "GET":
         if request.GET.get("pending"):
             recalc.resume(Job.objects.filter(batch__project=project))
             return JsonResponse({"pending": bulk_price.pending(project)})
-        return JsonResponse({"groups": bulk_price.groups(project), "pending": bulk_price.pending(project)})
+        return JsonResponse({"groups": bulk_price.groups(project, request.user), "pending": bulk_price.pending(project)})
     if project.status == Project.Status.PROCESSING:
         return JsonResponse({"ok": False, "error": _("Папка ҳали ишланяпти — тугагач нарх қўйинг")}, status=400)
     try:
         data = json.loads(request.body or b"{}")
+        if data.get("action") in bulk_price.MARKS:  # нарх ўрнига белги: қизил қолдириш ёки сариқ
+            rows = {str(uuid.UUID(str(j))): [int(r) for r in rs] for j, rs in dict(data["rows"]).items()}
+            if not any(rows.values()):
+                return JsonResponse({"ok": False, "error": _("қатор танланмаган")}, status=400)
+            return JsonResponse({"ok": True, **bulk_price.mark(project, rows, data["action"])})
         items = []
         for it in data["items"]:
             price = _as_price(it["price"])
@@ -820,6 +836,12 @@ def project_download(request, project_id):
 
 
 # ===================== tizim haqida (landing) =====================
+def _katalog_teaser():
+    """Бош саҳифадаги «Нархлар каталоги» блоки: энг янги очиқ нашр ва Тошкент шаҳридан бир нечта нарх (ёки None)."""
+    from .views_katalog import teaser
+    return teaser()
+
+
 @login_not_required
 def landing(request):
     """Тизим ҳақида: нима қилади, ким учун, қандай ишлайди, хавфсизлик. Матнлар — ``jobs.site`` (панелдан ўзгаради)."""
@@ -832,7 +854,7 @@ def landing(request):
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in content["faq"]["rows"]]}
     return render(request, "jobs/landing.html", {
-        "L": content, "videos": videos, "ld": [faq_ld],
+        "L": content, "videos": videos, "ld": [faq_ld], "katalog": _katalog_teaser(),
         "contact": {"email": v["org_email"], "phone": v["org_phone"], "telegram": v["telegram"]}})
 
 
@@ -1170,6 +1192,8 @@ def _picker_ctx(batch, embed=False) -> dict:
             "pk_pair_rows": pair_rows, "pk_loose": loose,
             "pk_unmarked": [r for r in loose if r["show"] == "none"],
             "pk_idle": [r for r in loose if r["show"] != "none"],
+            # ҳаммаси ишлатилмаган ресурс бўлса — йиғиқ (ҳеч нима қилиш шарт эмас), жуфтсиз локал бўлса — очиқ
+            "pk_idle_res": all(r["show"] == "resource" for r in loose if r["show"] != "none"),
             "pk_resources": len(resources), "pk_base": allow_base, "base_res": BASE_RES,
             "pk_unpriced": unpriced_res(batch), "sheets_js": _sheets_js(batch),
             "nf_auto": auto, "pct_form": _pct_form(batch.owner_id), "pk_left": 0 if auto else manual_left(batch),
@@ -1179,6 +1203,8 @@ def _picker_ctx(batch, embed=False) -> dict:
 
 def batch_detail(request, batch_id):
     batch = _get_work(request, Batch, id=batch_id)
+    if not batch.jobs.exists() and sync_source(batch):  # нарх манбаи юклангандан кейин алмашган
+        batch.save(update_fields=["pairs"])
     if request.GET.get("partial") == "picker":
         return render(request, "jobs/_picker.html", _picker_ctx(batch, embed=request.GET.get("embed") == "1"))
     sheets = batch.sheets
@@ -1676,7 +1702,9 @@ def job_detail(request, job_id):
         if extra:
             _apply(job, prices={**(job.prices or {}), **extra})
     if job.status == Job.Status.DONE:
-        res = job.result
+        # пулли режимда очилмаган смета: нусхада қолган нарх ва жамилар сохта (асл ``job.result`` га тегилмайди)
+        locked = lock.locked(request.user, job)
+        res = lock.mask_result(job) if locked else job.result
         totals = res["totals"]
         mode = res.get("mode", "compat")
         labels = column_labels(job) if mode == "smart" else dict(CATEGORY_LABELS)
@@ -1727,16 +1755,33 @@ def job_detail(request, job_id):
             sugg_price_count=sum(1 for r in res["rows"] if r.get("suggested_price") is not None and not r.get("manual")),
             manual_count=sum(1 for r in res["rows"] if r.get("manual")),
             sugg_cat_count=sum(1 for r in res["rows"] if r.get("suggested_category")),
-            nf=(_add_memo_suggestions(res["rows"], job.owner_id), _not_found_stage(res["rows"]))[1] if mode == "smart" else None,
+            nf=(_add_catalog_suggestions(res["rows"], job, request.user), _add_memo_suggestions(res["rows"], job.owner_id),
+                _not_found_stage(res["rows"]))[2] if mode == "smart" else None,
             lm=lm_early,
         )
+        ctx["lock"] = {**res["_lock"], "url": reverse("job_open", args=[job.id])} if locked else None
         ctx["job_auto"] = job_auto(job)  # L/M карталарида: ким ўтказгани аниқ ёзилади
         ctx["sugg_marks"] = _sugg_marks(res["rows"]) if mode == "smart" else []
         ctx["price_marks"] = _price_marks(res["rows"]) if mode == "smart" else []
         ctx["stages"] = _stages(job, ctx["nf"], ctx["lm"]) if mode == "smart" else []
         # саҳифа қайси босқичда очилади: биринчи тугамагани (compat — жадвал)
         ctx["default_tab"] = next((st["n"] for st in ctx["stages"] if st["state"] == "current"), 3 if ctx["stages"] else 2)
+        ctx["tender_tables_url"] = _tender_tables_url(job) if conf.get("tender_tables") else ""
+        ctx["tender_tables_all"] = ctx["tender_tables_url"] != reverse("job_tender_tables", args=[job.id])
     return render(request, "jobs/job.html", ctx)
+
+
+def _tender_tables_url(job) -> str:
+    """Тендер жадваллари тугмаси: смета ёлғиз бўлса — ўзиники; папка ёки объектда бошқа нархланган сметалар
+    ҳам бўлса — умумийси (офёрта тартибида), чунки тендерга битта объект киритилади."""
+    b = job.batch
+    if b is None:
+        return reverse("job_tender_tables", args=[job.id])
+    if b.project_id:
+        many = Job.objects.filter(batch__project_id=b.project_id, status=Job.Status.DONE).exclude(output_path="")[:2].count() > 1
+        return reverse("project_tender_tables", args=[b.project_id]) if many else reverse("job_tender_tables", args=[job.id])
+    many = b.jobs.filter(status=Job.Status.DONE).exclude(output_path="")[:2].count() > 1
+    return reverse("batch_tender_tables", args=[b.id]) if many else reverse("job_tender_tables", args=[job.id])
 
 
 GRID_FIRST = 300  # саҳифа билан бирга келадиган қаторлар (тез очилсин)
@@ -1785,7 +1830,7 @@ def job_grid(request, job_id):
         start = max(0, int(request.GET.get("from") or 0))
     except ValueError:
         return JsonResponse({"error": _("нотўғри сўров")}, status=400)
-    res = job.result
+    res = lock.mask_result(job) if lock.locked(request.user, job) else job.result  # очилмаган — сохта нархлар
     mode = res.get("mode", "compat")
     labels = column_labels(job) if mode == "smart" else dict(CATEGORY_LABELS)
     res_groups = _res_groups(res, labels) if mode == "smart" else []
@@ -1824,7 +1869,8 @@ def _price_marks(rows):
                     "g": r.get("g") if isinstance(r.get("g"), (int, float, str)) else None,
                     "manual": bool(r.get("manual")), "sugg": r.get("suggested_price"),
                     "near": {"name": near.get("name"), "unit": near.get("unit"), "price": near.get("price"),
-                             "score": near.get("score"), "same_unit": near.get("same_unit", True)} if near else None})
+                             "score": near.get("score"), "same_unit": near.get("same_unit", True),
+                             "catalog": bool(near.get("catalog")), "src": near.get("src") or ""} if near else None})
     return out
 
 
@@ -1977,8 +2023,15 @@ def job_prices(request, job_id):
             prices[str(r)] = price
     elif action == "accept":
         memo = price_memo_of(job.owner_id)
+        from katalog import suggest as KS
+        catalog = {}
+        if KS.allowed(request.user):  # админ: базада йўқлари — шу йилги завод каталогидан (саҳифадаги таклиф)
+            targets = _catalog_targets(list(known.values()), only=set(rows))
+            catalog = KS.suggest(targets, _catalog_period(job)) if targets else {}
         for r in rows:
             price = _as_price(known[r].get("suggested_price"))
+            if price is None and r in catalog:
+                price = _as_price(catalog[r]["price"])
             if price is None:  # RES'да таклиф йўқ — аввал ўзи ёзган нарх (эслаб қолинган)
                 price = _as_price(memo_price(memo, known[r]))
             if price is None:
@@ -2050,6 +2103,36 @@ def _nf_groups(rows) -> list:
         })
     out.sort(key=lambda g: (-g["count"], g["first"]))
     return out
+
+
+def _catalog_targets(rows, only=None) -> list:
+    """Каталогдан таклиф оладиган қаторлар: нархланмаган, бирлиги бор, RES'да таклифи йўқ."""
+    return [r for r in rows if (only is None or r.get("row") in only) and r.get("status") in UNPRICED_STATUSES
+            and not r.get("cleared") and not r.get("near") and r.get("suggested_price") is None and _has_unit(r)]
+
+
+def _catalog_period(job) -> dict:
+    from resbase.services import period_complete
+    return job.base_period if period_complete(job.base_period) else base_period_of(job.owner_id)
+
+
+def _add_catalog_suggestions(rows, job, user):
+    """Админ учун: базада (танланган вилоят ва йил) нархи йўқ қолган қаторларга — шу йилги завод каталогидан
+    таклиф (``katalog.suggest``). Нархни админ ўзи қўяди; бошқа фойдаланувчиларга ҳозирча кўринмайди."""
+    from katalog import suggest as KS
+    if not KS.allowed(user):
+        return
+    targets = _catalog_targets(rows)
+    if not targets:
+        return
+    try:
+        found = KS.suggest(targets, _catalog_period(job))
+    except Exception:  # noqa: BLE001 — таклиф бўлмаса ҳам саҳифа очилсин
+        logger.exception("catalog suggest: %s", job.pk)
+        return
+    for r in targets:
+        if r["row"] in found:
+            r["near"] = found[r["row"]]
 
 
 def _add_memo_suggestions(rows, owner_id):
@@ -2356,12 +2439,13 @@ def job_percents(request, job_id):
     return JsonResponse({"ok": True, "queued": not patched, "patched": patched})
 
 
-def _svodka_payload(job):
-    """Сводка (фоизлар ва суммалар) — фоиз ўзгаргач саҳифа қайта юкланмай янгиланади."""
-    totals = job.result["totals"]
+def _svodka_payload(job, user=None):
+    """Сводка (фоизлар ва суммалар) — фоиз ўзгаргач саҳифа қайта юкланмай янгиланади. Очилмаган сметада — сохта."""
+    res = lock.mask_result(job) if lock.locked(user, job) else job.result
+    totals = res["totals"]
     return {
         "rows": [{"key": s["key"], "value": som(s["value"]), "pct": pct_input(s["pct"]) if s["pct"] is not None else None,
-                  "changed": s["pct"] is not None and s["pct"] != s["default"]} for s in _svodka_rows(job.result, "smart")],
+                  "changed": s["pct"] is not None and s["pct"] != s["default"]} for s in _svodka_rows(res, "smart")],
         "s_nds": som(totals.get("s_nds")), "bez_nds": som(totals.get("bez_nds")),
         "changed": {**DEFAULT_PERCENTS, **(job.percents or {})} != DEFAULT_PERCENTS,
     }
@@ -2377,7 +2461,7 @@ def job_state(request, job_id):
             "running": bool(job.recalc_worker), "duration": job.duration,
             "elapsed": round((timezone.now() - job.recalc_requested).total_seconds()) if job.recalc_requested else None}
     if not job.recalc_pending and job.status == Job.Status.DONE and job.result.get("mode") == "smart":
-        data["svodka"] = _svodka_payload(job)
+        data["svodka"] = _svodka_payload(job, request.user)
     return JsonResponse(data)
 
 
@@ -2440,7 +2524,8 @@ def job_sheet(request, job_id):
     """Excel листи HTML жадвал бўлиб (``f`` — out | local | res, ``s`` — лист номи)."""
     job = _get_work(request, Job, id=job_id)
     try:
-        data = preview.sheet_data(job, request.GET.get("f"), request.GET.get("s") or None)
+        data = preview.sheet_data(job, request.GET.get("f"), request.GET.get("s") or None,
+                                  masked=lock.locked(request.user, job))
     except preview.NotAvailable as e:
         raise Http404(str(e))
     except Exception as e:  # кўриниш бузилса ҳам саҳифа ишласин
@@ -2448,6 +2533,17 @@ def job_sheet(request, job_id):
     if request.GET.get("head"):
         data = preview.head(data)  # аввал боши — дарҳол кўринади, кейин бутун жадвал
     return JsonResponse(data)
+
+
+def job_open(request, job_id):
+    """Очилмаган сметани очиш (пулли режим): юклаб олиш билан бир хил тўлов — кейин Excel ҳам бепул."""
+    job = _get_work(request, Job, id=job_id)
+    if job.status != Job.Status.DONE:
+        raise Http404(_("Натижа ҳали тайёр эмас"))
+    stop = gate.check(request, gate.items_for(job), reverse("job", args=[job.id]), action="open")
+    if stop:
+        return stop
+    return redirect("job", job_id=job.id)
 
 
 def job_download(request, job_id):
@@ -2462,6 +2558,31 @@ def job_download(request, job_id):
         return stop
     _audit_download(request, job, "smeta", job.download_name)
     return FileResponse(open(path, "rb"), as_attachment=True, filename=brandfile.name(job.download_name))
+
+
+def job_tender_tables(request, job_id):
+    """Тендерга киритиладиган 3 жадвал (ZIP) — нархланган сметадан, бир тугма билан. Нархлар тўлиқ кўринади,
+    шунинг учун тўлов шарти — сметани юклаб олиш билан бир хил."""
+    from io import BytesIO
+    from . import tender_tables
+    if not conf.get("tender_tables"):
+        raise Http404(_("Тендер жадваллари ўчирилган"))
+    job = _get_work(request, Job, id=job_id)
+    if job.status != Job.Status.DONE or not job.output_path:
+        raise Http404(_("Натижа ҳали тайёр эмас"))
+    stop = gate.check(request, gate.items_for(job), reverse("job", args=[job.id]))
+    if stop:
+        return stop
+    try:
+        data, _tables = tender_tables.build_zip(job)
+    except tender_tables.TenderTablesError as e:
+        if request.headers.get("X-Download") == "1":  # тугмадаги прогресс (fetch) — хато ойнада кўрсатилади
+            return JsonResponse({"error": str(e)}, status=400)
+        raise Http404(str(e))
+    name = tender_tables.zip_name(job)
+    _audit_download(request, job, "smeta", name, what="тендер жадваллари")  # i18n: ok
+    return FileResponse(BytesIO(data), as_attachment=True, filename=brandfile.name(name),
+                        content_type="application/zip")
 
 
 # ===================== калькулятор =====================
@@ -2532,4 +2653,16 @@ def user_settings(request):
         return redirect("user_settings")
     return render(request, "jobs/settings.html", {
         "nav": "settings", "nf_auto": nf_auto_of(user), "lm_auto": lm_auto_of(user), "price_source": price_source_of(user),
-        "ui_prefs": ui_prefs_of(user), "guide_auto": guide_auto, **_base_ctx(base_period_of(user))})
+        "ui_prefs": ui_prefs_of(user), "guide_auto": guide_auto, **_base_ctx(base_period_of(user)), **_tg_ctx(user)})
+
+
+def _tg_ctx(user) -> dict:
+    """Созламалардаги «Telegram» бўлими: боғланганми, хабарлар, узиш мумкинми."""
+    from django.conf import settings
+
+    from tgbot import api, services as tgs
+    from tgbot.models import TgAccount
+    if not api.enabled():
+        return {}
+    return {"tg_acc": TgAccount.objects.filter(user=user).first(), "tg_can_unlink": tgs.can_unlink(user),
+            "tg_bot": settings.TELEGRAM_BOT_NAME}

@@ -31,11 +31,18 @@ INSTALLED_APPS = [
     "panel",
     "resbase",
     "narxbaza",
+    "katalog",
+    "rassenka",
+    "tgbot",
     "texnazor",
     "support",
     "news",
     "billing",
-    "muhandis",  # Муҳандис AI
+    "shablon",
+    "ai",
+    "prochie",
+    "bozor",
+    "muhandis",  # Муҳандис AI саҳифаси (вақтинча — ai/ га кўчирилади)
 ]
 
 MIDDLEWARE = [
@@ -75,6 +82,7 @@ TEMPLATES = [
             "django.contrib.auth.context_processors.auth",
             "django.contrib.messages.context_processors.messages",
             "accounts.context.signup",
+            "tgbot.context.tg",
             "support.context.support",
             "news.context.news",
             "jobs.context.ui",
@@ -142,7 +150,15 @@ NARXLASH_STAFF_2FA = os.environ.get("NARXLASH_STAFF_2FA", "1") == "1"
 TEXNAZOR_MY_OFYORTA = os.environ.get("TEXNAZOR_MY_OFYORTA", "0") == "1"
 # тайёр файлларда mhisobot.uz белгиси: файл номи ва LOG листидаги ёзув (файл хусусиятларидагиси — доим)
 NARXLASH_BRAND = os.environ.get("NARXLASH_BRAND", "1") == "1"
+# тендер жадваллари (ВОР, компонентлар, сводка) тугмалари — панелдан ўчирилиши мумкин
+NARXLASH_TENDER_TABLES = os.environ.get("NARXLASH_TENDER_TABLES", "1") == "1"
 # пулли режим (панел «Созламалар» → «Тўлов»): ўчиқ — ҳамма нарса бепул; нархлар — сўмда
+# Telegram бот: кириш / рўйхатдан ўтиш ва хабарлар (tgbot). Учаласи ёзилса — ёқиқ, бўш бўлса — тугмалар йўқ.
+# TELEGRAM_BOT_NAME — @ сиз (masalan mhisobot_bot); токен — @BotFather дан; SECRET — webhook сири (ўзингиз ўйлаб топасиз)
+TELEGRAM_BOT_NAME = os.environ.get("TELEGRAM_BOT_NAME", "").lstrip("@")
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
+SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")  # хабардаги ҳаволалар учун; бўш — ALLOWED_HOSTS дан
 BILLING_ON = os.environ.get("BILLING_ON", "0") == "1"
 BILLING_ROW_PRICE = int(os.environ.get("BILLING_ROW_PRICE", "4"))  # тарифдан ошган ҳар қатор
 BILLING_OBJECT_PRICE = int(os.environ.get("BILLING_OBJECT_PRICE", "5000"))  # тарифдан ошган техназор объекти, ойига
@@ -151,6 +167,10 @@ BILLING_TOPUP_MAX = int(os.environ.get("BILLING_TOPUP_MAX", "5000000"))
 BILLING_DISC_3 = int(os.environ.get("BILLING_DISC_3", "10"))  # узоқ муддат чегирмаси, %
 BILLING_DISC_6 = int(os.environ.get("BILLING_DISC_6", "15"))
 BILLING_DISC_12 = int(os.environ.get("BILLING_DISC_12", "25"))
+# очилмаган смета: бошидаги шунча фоиз қатор очиқ, қолгани хира (billing/lock.py)
+BILLING_PREVIEW_PCT = int(os.environ.get("BILLING_PREVIEW_PCT", "25"))
+# 30 кунда очилмай турган ишлар чегараси (шундан кейин янгисини юклаш учун биронтасини очиш керак); 0 — чексиз
+BILLING_UNOPENED_MAX = int(os.environ.get("BILLING_UNOPENED_MAX", "5"))
 # Click (SHOP API) — Click берган маълумотлар. Учаласи ёзилса — «Балансни тўлдириш» ишлайди (billing/click.py).
 # Click кабинетида: Prepare URL — https://<сайт>/balance/click/prepare/, Complete URL — .../balance/click/complete/
 CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "")
@@ -318,6 +338,9 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 50 * 1024 * 1024
 NARXLASH_MAX_UPLOAD = 30 * 1024 * 1024  # bitta fayl uchun
 TEXNAZOR_MAX_UPLOAD = 60 * 1024 * 1024  # техназор офёрта файли
+SHABLON_MAX_UPLOAD = 20 * 1024 * 1024  # шаблонлар кутубхонаси: битта файл (панелда ўзгаради)
+# «Прочие затраты» (/prochie/): ВМҚ № 583 2027-01-01 дан кучга киради, матни ҳали текширилмоқда — бошида ёпиқ
+PROCHIE_OPEN = os.environ.get("PROCHIE_OPEN", "0") == "1"
 # Захира нусхалар (deploy/backup.sh ва панелдаги «Захира нусха»): db/ — база, media/<сана>/ — файллар
 NARXLASH_BACKUP_DIR = Path(os.environ.get("NARXLASH_BACKUP_DIR", (BASE_DIR / "backups") if DEBUG else (BASE_DIR.parent / "backups")))
 NARXLASH_MAX_ARCHIVE = 700 * 1024 * 1024  # ZIP/RAR arxiv (ichida PDF, chizmalar ham bo'ladi)
@@ -358,3 +381,29 @@ MUHANDIS_AI_EFFORT = os.environ.get("MUHANDIS_AI_EFFORT", "medium")  # low | med
 MUHANDIS_AI_DAILY = int(os.environ.get("MUHANDIS_AI_DAILY", "150"))  # битта фойдаланувчи кунига; 0 — чексиз
 DATA_UPLOAD_MAX_NUMBER_FILES = 1000  # butun papka yuklanadi
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 3000
+
+# Хизматлар бозори (/xizmatlar/): бошида ёпиқ — 20 та карточка йиғилгач панелда очилади
+BOZOR_OPEN = os.environ.get("BOZOR_OPEN", "0") == "1"
+
+# AI ёрдамчи (ai/): калит ва модель — фақат .env да; ёқиш ва чекловлар — панелда
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+OPENAI_MODEL_PRO = os.environ.get("OPENAI_MODEL_PRO", "")  # кўргазмали тушунтириш (Pro) учун кучлироқ модель; бўш — асосийси
+OPENAI_MAX_TOKENS = int(os.environ.get("OPENAI_MAX_TOKENS", "800"))
+OPENAI_PRICE_IN = os.environ.get("OPENAI_PRICE_IN", "0")  # USD, 1 млн кирувчи токен учун (журналдаги нарх учун)
+OPENAI_PRICE_OUT = os.environ.get("OPENAI_PRICE_OUT", "0")
+# ҳар модельга нарх: «gpt-6-luna:0.10/0.50,gpt-6-sol:2/10» (рўйхатда йўғига — OPENAI_PRICE_IN/OUT)
+OPENAI_PRICES = os.environ.get("OPENAI_PRICES", "")
+AI_ON = os.environ.get("AI_ON", "0") == "1"
+AI_USER_DAILY = int(os.environ.get("AI_USER_DAILY", "10"))
+AI_DAILY_CALLS = int(os.environ.get("AI_DAILY_CALLS", "300"))
+AI_ANON_DAILY = int(os.environ.get("AI_ANON_DAILY", "2"))  # рўйхатдан ўтмаган меҳмонга (IP бўйича)
+AI_ANON_CALLS = int(os.environ.get("AI_ANON_CALLS", "100"))  # ҳамма меҳмонларга жами
+NDS_RATE = float(os.environ.get("NDS_RATE", "12"))  # НДС ставкаси, % (Муҳандис AI ҳисоби — ai/hisob.py)
+AI_QUICK = os.environ.get("AI_QUICK", "members")  # тезкор AI жавоби (арзон модель): off / members / all
+AI_VISUAL = os.environ.get("AI_VISUAL", "admin")  # кўргазмали тушунтириш: off / admin / paid / members
+BOZOR_DAYS = 5  # эски эълонлар учун захира; эгаси 2…BOZOR_MAX_DAYS кун танлайди
+BOZOR_MAX_DAYS = 5  # эълон энг кўпи шунча кун туради (панелда ўзгаради)
+BOZOR_MAX_OFFER = 1  # битта одам: «Хизмат кўрсатаман» эълонлари (ҳамма хизматлари битта эълонда)
+BOZOR_MAX_NEED = 2  # битта одам: «Керак» эълонлари бир вақтда
+BOZOR_BUMP_DAYS = 3  # бепул кўтариш: эгаси шунча кунда бир марта (панелда ўзгаради)

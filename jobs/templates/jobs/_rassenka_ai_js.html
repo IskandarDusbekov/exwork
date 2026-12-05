@@ -1,0 +1,202 @@
+{% load narx %}{% comment %} AI ёрдамчи саҳифаси: суҳбатлар тарихи (localStorage, фойдаланувчи бўйича), савол юбориш, баҳо, нусхалаш.
+Сервер тарихни сақламайди — фақат шу браузерда. {% endcomment %}
+<script>
+(function () {
+  var app = document.getElementById("aiapp");
+  if (!app) return;
+  var head = document.querySelector(".site-h");
+  function fit() { if (head) app.style.setProperty("--aitop", Math.max(0, Math.round(head.getBoundingClientRect().bottom)) + "px"); }
+  fit(); window.addEventListener("resize", fit);
+  if (!window.fetch) return;
+  var log = document.getElementById("ailog"), empty = document.getElementById("aiempty"), scroller = document.getElementById("aiscroll");
+  var hist = document.getElementById("aihist"), title = document.getElementById("aititle"), left = document.getElementById("aileft");
+  var form = document.getElementById("aiform"), q = document.getElementById("aiq");
+  var csrf = app.querySelector("input[name=csrfmiddlewaretoken]"), KEY = app.dataset.store, MAX = 50, busy = false;
+  var store = { cur: null, chats: [] };
+  try { var raw = localStorage.getItem(KEY); if (raw) store = JSON.parse(raw) || store; } catch (e) {}
+  if (!Array.isArray(store.chats)) store.chats = [];
+
+  function persist() {
+    for (var i = 0; i < 5; i++) {
+      try { localStorage.setItem(KEY, JSON.stringify(store)); return; }
+      catch (e) { if (store.chats.length < 2) return; store.chats.pop(); }  // жой тугаса — энг эскиси ўчади
+    }
+  }
+  function chat(id) { for (var i = 0; i < store.chats.length; i++) if (store.chats[i].id === id) return store.chats[i]; return null; }
+  function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+  function sideOff() { app.classList.remove("side-on"); }
+
+  function renderList() {
+    hist.innerHTML = "";
+    if (!store.chats.length) { hist.innerHTML = '<p class="aihist-0">Ҳали суҳбат йўқ. Саволингиз шу ерда сақланади.</p>'; return; }
+    var day = new Date(); day.setHours(0, 0, 0, 0);
+    var groups = [["Бугун", []], ["Олдинроқ", []]];
+    store.chats.forEach(function (c) { groups[c.ts >= day.getTime() ? 0 : 1][1].push(c); });
+    groups.forEach(function (g) {
+      if (!g[1].length) return;
+      var h = document.createElement("h4"); h.textContent = g[0]; hist.appendChild(h);
+      var ul = document.createElement("ul");
+      g[1].forEach(function (c) {
+        var li = document.createElement("li"); if (c.id === store.cur) li.className = "on";
+        var b = document.createElement("button"); b.type = "button"; b.dataset.open = c.id; b.textContent = c.t; b.title = c.t;
+        var d = document.createElement("button"); d.type = "button"; d.className = "aidel"; d.dataset.del = c.id;
+        d.setAttribute("aria-label", "Ўчириш"); d.title = "Ўчириш"; d.innerHTML = "{% filter escapejs %}{% icon "trash" %}{% endfilter %}";
+        li.appendChild(b); li.appendChild(d); ul.appendChild(li);
+      });
+      hist.appendChild(ul);
+    });
+  }
+  function show(id) {
+    var c = id && chat(id);
+    store.cur = c ? c.id : null;
+    log.innerHTML = c ? c.h : "";
+    empty.hidden = !!c;
+    title.textContent = c ? c.t : title.dataset.name;
+    persist(); renderList(); sideOff();
+    scroller.scrollTop = scroller.scrollHeight;
+  }
+  function touch(text) {
+    var c = store.cur && chat(store.cur);
+    if (!c) {
+      c = { id: Date.now().toString(36), t: text.slice(0, 70), ts: Date.now(), h: "" };
+      store.chats.unshift(c); store.chats = store.chats.slice(0, MAX); store.cur = c.id;
+      title.textContent = c.t;
+    }
+    return c;
+  }
+  function keep() {
+    var c = store.cur && chat(store.cur); if (!c) return;
+    c.h = log.innerHTML; c.ts = Date.now();
+    store.chats = [c].concat(store.chats.filter(function (x) { return x !== c; }));
+    persist(); renderList();
+  }
+  function post(url, data) {
+    return fetch(url, { method: "POST", body: new URLSearchParams(data), credentials: "same-origin",
+                        headers: { "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "fetch" } });
+  }
+  // кўринмас баҳо: жавобдаги шифрни нусхалади ёки очди (бир жавобга бир марта — сервер ҳам текширади)
+  var sent = {};
+  function signal(el, kind, value) {
+    var a = el.closest(".aians"); var call = a && a.dataset.call;
+    if (!call || !value || !app.dataset.signalUrl || sent[call + kind + value]) return;
+    sent[call + kind + value] = 1;
+    post(app.dataset.signalUrl, { call: call, kind: kind, value: value }).catch(function () {});
+  }
+  // жавоб келганда — саволнинг бошига (жавоб тепадан ўқилсин)
+  function reveal(el) { scroller.scrollTop = el ? scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 16 : scroller.scrollHeight; }
+
+  // ўйлаш пайтидаги сўзлар — савол турига қараб (сервердаги ai/router.py нинг соддаси; фақат кўриниш учун)
+  var SAY = {
+    narx: ["Нархларни қидиряпман…", "Завод каталогини кўряпман…", "Вилоятлар бўйича солиштиряпман…", "Сметалардаги нархларни йиғяпман…", "Хулоса чиқаряпман…"],
+    hisob: ["Рақамларни ажратяпман…", "Ўлчамларни текширяпман…", "Ҳисоблаяпман…"],
+    shablon: ["Кутубхонадан қидиряпман…", "Мос шаблонни топяпман…", "Файлларини текширяпман…"],
+    savol: ["Ўйлаяпман…", "Саволни таҳлил қиляпман…", "Билим китобларидан қараяпман…", "Иш кетма-кетлигини тузяпман…", "Чизмага солаяпман…", "Жавобни текширяпман…"],
+    rassenka: ["Ўйлаяпман…", "Иш турини аниқлаяпман…", "Базадан расценкаларни қидиряпман…", "Номзодларни солиштиряпман…", "Таркибини текширяпман…", "Энг мосини танлаяпман…"]
+  };
+  function guess(t) {
+    t = t.toLowerCase();
+    if (/расцен|rasцен|rassen|rasten|шифр|shifr|[еeцc]\d{2}/.test(t)) return "rassenka";
+    if (/шаблон|shablon|намуна|namuna|бланк|blank|образец|(^|\s)акт|\bakt|далолатнома|dalolatnoma|ф-?[23](\s|$)|f-?[23]\b|кс-?2|ks-?2/.test(t)) return "shablon";
+    if (/нима учун|nima uchun|нима ўзи|nima ozi|nima o'zi|қандай|qanday|qnd|кетма|ketma|жараён|jarayon|jaryon|фарқи|farqi|нега|nega|тушунтир|tushuntir|что такое|зачем|почему|как /.test(t)) return "savol";
+    if (/нечта|nechta|неча\b|necha|сколько|ҳисобла|hisobla|ндс|nds|ndc/.test(t)) return "hisob";
+    if (/нарх|narx|цена|стоим|қанча|qancha|сум(\s|$)|so'm|som\b|каталог|katalog|ойлик|oylik|ҳаққи|haqqi/.test(t)) return "narx";
+    return "rassenka";
+  }
+  function thinking(el, kind) {
+    var list = SAY[kind] || SAY.rassenka, i = 0, t;
+    el.textContent = list[0];
+    t = setInterval(function () {
+      if (i >= list.length - 1) return;
+      el.classList.add("fade");
+      setTimeout(function () { i++; el.textContent = list[i]; el.classList.remove("fade"); }, 250);
+    }, 1600);
+    return function () { clearInterval(t); };
+  }
+
+  function ask(text, skill, mode) {
+    text = (text || "").replace(/\s+/g, " ").trim();
+    if (busy || text.length < 3) { if (q) q.focus(); return; }
+    if (!form) return;
+    busy = true; empty.hidden = true; touch(text);
+    var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + (mode === "deep" ? "<b>Батафсил:</b> " : "") + esc(text) + "</span>";
+    var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> <span></span>";
+    log.appendChild(me); log.appendChild(wait); reveal();
+    var stop = thinking(wait.querySelector("span"), skill || guess(text));
+    var data = { q: text, chat: store.cur || "" };
+    if (skill) data.skill = skill;
+    if (mode) data.mode = mode;
+    post(app.dataset.url, data)
+      .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
+      .then(function (html) {
+        stop(); wait.remove(); if (html === null) return;
+        var box = document.createElement("div"); box.innerHTML = html;
+        var ans = box.firstElementChild || box; log.appendChild(ans);
+        if (left && ans.dataset && ans.dataset.left) left.innerHTML = ans.dataset.left;
+        keep(); reveal(me);
+      })
+      .catch(function () { stop(); wait.className = "aiw"; wait.textContent = "Уланиб бўлмади. Қайта уриниб кўринг."; })
+      .then(function () { busy = false; });
+  }
+
+  if (form) {
+    form.addEventListener("submit", function (ev) { ev.preventDefault(); var t = q.value; q.value = ""; q.style.height = ""; ask(t); });
+    q.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit")); }
+    });
+    q.addEventListener("input", function () { q.style.height = ""; q.style.height = Math.min(q.scrollHeight, 180) + "px"; });
+  }
+
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    var t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(t);
+    return Promise.resolve();
+  }
+
+  app.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t.closest("[data-aiside]")) { app.classList.toggle("side-on"); return; }
+    if (t.closest("[data-ainew]")) { show(null); if (q) q.focus(); return; }
+    var del = t.closest("[data-del]");
+    if (del) {
+      var id = del.dataset.del;
+      store.chats = store.chats.filter(function (c) { return c.id !== id; });
+      if (store.cur === id) show(null); else { persist(); renderList(); }
+      return;
+    }
+    var op = t.closest("[data-open]"); if (op) { show(op.dataset.open); return; }
+    var ex = t.closest("[data-ex]"); if (ex) { ask(ex.dataset.ex); return; }
+    var fo = t.closest("[data-force]"); if (fo) { ask(fo.dataset.force, fo.dataset.skill || "rassenka"); return; }
+    var sg = t.closest("a[data-sig]"); if (sg) signal(sg, "open", sg.dataset.sig);
+    var sl = t.closest("a[data-sigl]"); if (sl) signal(sl, "open", sl.dataset.sigl);
+    var sd = t.closest("a[data-sigd]"); if (sd) signal(sd, "down", sd.dataset.sigd);
+    var fb = t.closest("[data-fb] button[data-g]");  // тушунтириш ва китоб жавобига баҳо (кўринмас баҳодан ташқари)
+    if (fb) {
+      var box = fb.closest("[data-fb]");
+      signal(box, fb.dataset.g, box.dataset.fb);
+      box.querySelectorAll("button").forEach(function (x) { x.disabled = true; x.style.opacity = x === fb ? "1" : ".35"; });
+      box.querySelector("em").hidden = false; keep(); return;
+    }
+    var o = t.closest("[data-opt]");
+    // вариант — олдинги савол давоми: савол тури сақланади (тушунтириш жавобидан расценкага адашиб кетмасин)
+    if (o) { var prev = o.closest(".aians"); ask(((prev && prev.dataset.q) || "") + " — " + o.dataset.opt, (prev && prev.dataset.skill) || ""); return; }
+    var dp = t.closest("[data-deep]"); if (dp) { ask(dp.dataset.deep, "savol", "deep"); return; }
+    var cp = t.closest("[data-copy]");
+    if (cp) { ev.preventDefault(); signal(cp, "copy", cp.dataset.sigv || cp.dataset.copy); copy(cp.dataset.copy).then(function () { cp.classList.add("ok"); setTimeout(function () { cp.classList.remove("ok"); }, 1400); }); return; }
+    var b = t.closest("[data-vote] button[data-good]");
+    if (b) {
+      var v = b.closest("[data-vote]");
+      var va = v.closest(".aians");
+      post(app.dataset.voteUrl, { q: v.dataset.q, shifr: v.dataset.shifr, key: v.dataset.key, good: b.dataset.good,
+                                  call: (va && va.dataset.call) || "" });
+      v.querySelectorAll("button[data-good]").forEach(function (x) { x.disabled = true; x.style.opacity = x === b ? "1" : ".35"; });
+      v.querySelector(".aiv-ok").hidden = false; keep();
+    }
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") sideOff(); });
+
+  // «Расценкалар»дан ?q= билан келса — янги суҳбат, савол майдонда тайёр (ўзи юборилмайди — сўров сони тежалади)
+  show(q && q.value.trim() ? null : store.cur);
+  if (q && q.value) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+})();
+</script>

@@ -1,0 +1,24 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Статистика — Шаблонлар — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_shablon_tabs.html" %}
+<div class="mb-3 flex items-center gap-2 text-sm">Давр:
+  <a href="?d=7" class="rounded-lg border px-2.5 py-1 {% if days == 7 %}border-slate-900 bg-slate-900 text-white{% else %}border-slate-300 hover:bg-slate-50{% endif %}">7 кун</a>
+  <a href="?" class="rounded-lg border px-2.5 py-1 {% if days == 30 %}border-slate-900 bg-slate-900 text-white{% else %}border-slate-300 hover:bg-slate-50{% endif %}">30 кун</a>
+  <span class="text-xs text-slate-500">{{ st.since|date:"d.m.Y" }} дан</span></div>
+<div class="mb-4 grid grid-cols-2 gap-3">
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Кўрилди</div><div class="num text-2xl font-semibold text-slate-900">{{ st.views|som }}</div></div>
+  <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3"><div class="text-xs text-emerald-800">Юклаб олинди</div><div class="num text-2xl font-semibold text-emerald-800">{{ st.downloads|som }}</div></div>
+</div>
+<div class="grid gap-4 md:grid-cols-2">
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm"><h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold">Энг кўп кўрилган</h2>
+    <ol class="divide-y divide-slate-100 text-sm">{% for r in st.top_views %}<li class="flex gap-3 px-4 py-2"><a href="{% url 'panel:shablon_item' r.shablon_id %}" class="min-w-0 flex-1 truncate hover:underline">{{ r.shablon__title }}</a><span class="num text-slate-600">{{ r.v|som }}</span></li>{% empty %}<li class="px-4 py-4 text-slate-500">Бу даврда кўрилмаган</li>{% endfor %}</ol></section>
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm"><h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold">Энг кўп юклаб олинган</h2>
+    <ol class="divide-y divide-slate-100 text-sm">{% for r in st.top_downloads %}<li class="flex gap-3 px-4 py-2"><a href="{% url 'panel:shablon_item' r.shablon_id %}" class="min-w-0 flex-1 truncate hover:underline">{{ r.shablon__title }}</a><span class="num text-slate-600">{{ r.d|som }}</span></li>{% empty %}<li class="px-4 py-4 text-slate-500">Бу даврда юклаб олинмаган</li>{% endfor %}</ol></section>
+</div>
+<section class="mt-4 rounded-xl border border-slate-200 bg-white shadow-sm"><h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold">Бошидан бери</h2>
+  <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-1.5">Шаблон</th><th class="px-4 py-1.5 text-right">Кўрилди</th><th class="px-4 py-1.5 text-right">Юклаб олинди</th></tr></thead>
+  <tbody>{% for s in all_time %}<tr class="border-t border-slate-100"><td class="px-4 py-1.5"><a href="{% url 'panel:shablon_item' s.pk %}" class="hover:underline">{{ s.title }}</a></td><td class="num px-4 py-1.5 text-right">{{ s.views|som }}</td><td class="num px-4 py-1.5 text-right">{{ s.downloads|som }}</td></tr>{% empty %}<tr><td colspan="3" class="px-4 py-4 text-slate-500">Шаблон йўқ</td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

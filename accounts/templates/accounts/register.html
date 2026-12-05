@@ -7,13 +7,22 @@
 <p class="auth-sub">Рўйхатдан ўтиш ёпиқ: ҳисобни тизим администратори очади. Ҳисоб керак бўлса — администраторга мурожаат қилинг.</p>
 {% else %}
 <p class="auth-sub">Ҳар бир смета­чининг ишлари фақат ўзига кўринади.</p>
-{% if promo.videos or promo.posts %}
-<div class="promo">
-  {% if promo.videos %}<a href="{% url 'guide' %}" target="_blank" rel="noopener"><span class="promo-ic promo-v">▶</span><span><b>Видео қўлланма</b><small>Тизимни {{ promo.videos }} та қисқа видеода кўринг</small></span></a>{% endif %}
-  {% if promo.posts %}<a href="{% url 'blog' %}" target="_blank" rel="noopener"><span class="promo-ic">✎</span><span><b>Блог</b><small>{{ promo.posts }} та мақола: смета ва нархлар ҳақида</small></span></a>{% endif %}
-</div>
-{% endif %}
 {% if error %}<div class="msg msg-err" role="alert">{{ error }}</div>{% endif %}
+{% for m in messages %}<div class="msg msg-err" role="alert">{{ m }}</div>{% endfor %}
+{% if TG_ON %}
+<section class="tgreg" aria-label="Telegram орқали рўйхатдан ўтиш">
+  <p class="tgreg-k"><span>Энг тез йўл</span> 10 сония · парол керак эмас</p>
+  {% include "tgbot/_button.html" with label=_("Telegram орқали ўтиш") %}
+  <ul class="tgreg-l">
+    <li><b>Бир босишда</b> — почта, парол, тасдиқлаш хати йўқ</li>
+    <li><b>Ботда қидирув</b> — расценка ва материал нархини Telegram'нинг ўзида топасиз</li>
+    <li><b>Хабарлар</b> — смета нархланса ёки жавоб келса, ботга ёзилади</li>
+  </ul>
+  {% if form.terms.mode %}<p class="tgreg-n">Давом этсангиз, <a href="{% url 'terms' %}" target="_blank" rel="noopener">фойдаланиш шартлари</a> ва <a href="{% url 'privacy' %}" target="_blank" rel="noopener">махфийлик сиёсати</a>га рози бўласиз.</p>{% endif %}
+</section>
+<details class="mailreg"{% if form.is_bound or error %} open{% endif %}>
+<summary>Почта билан рўйхатдан ўтиш</summary>
+{% endif %}
 <form method="post" novalidate>
   {% csrf_token %}
   <div class="row2">
@@ -33,7 +42,33 @@
   <button type="submit" class="btn btn-p">Рўйхатдан ўтиш</button>
   {% if form.terms.mode == "note" %}<p class="agree-note">«Рўйхатдан ўтиш» тугмасини босиб, сиз <a href="{% url 'terms' %}" target="_blank" rel="noopener">фойдаланиш шартлари</a> ва <a href="{% url 'privacy' %}" target="_blank" rel="noopener">махфийлик сиёсати</a>га рози бўласиз.</p>{% endif %}
 </form>
+{% if TG_ON %}</details>{% endif %}
+{% if promo.videos or promo.posts %}
+<div class="promo" aria-label="Олдин кўриб чиқинг">
+  {% if promo.videos %}<a href="{% url 'guide' %}" target="_blank" rel="noopener"><span class="promo-ic promo-v">▶</span><span><b>Видео қўлланма</b><small>Тизимни {{ promo.videos }} та қисқа видеода кўринг</small></span></a>{% endif %}
+  {% if promo.posts %}<a href="{% url 'blog' %}" target="_blank" rel="noopener"><span class="promo-ic">✎</span><span><b>Блог</b><small>{{ promo.posts }} та мақола: смета ва нархлар ҳақида</small></span></a>{% endif %}
+</div>
+{% endif %}
 <style>
+  /* Telegram — асосий йўл (тез, паролсиз); почта формаси очиладиган бўлимда */
+  .tgreg { margin-top: 24px; padding: 16px; border: 1px solid #bfe3f7; border-radius: 12px; background: linear-gradient(180deg, #f2faff, #fff); display: grid; gap: 12px; }
+  .tgreg-k { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: #0f3d57; }
+  .tgreg-k span { padding: 2px 9px; border-radius: 999px; background: #2aabee; color: #fff; font-size: 12px; font-weight: 600; }
+  .tgreg .tgb { margin-top: 0; }
+  .tgreg .tgb-btn { height: 54px; border-radius: 10px; font-size: 16px; box-shadow: 0 6px 16px rgb(42 171 238 / .28); }
+  .tgreg-l { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.45; color: var(--ink-2); }
+  .tgreg-l li { position: relative; padding-left: 22px; }
+  .tgreg-l li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #1e96d4; font-weight: 700; }
+  .tgreg-l b { color: var(--ink); }
+  .tgreg-n { font-size: 12px; line-height: 1.5; color: var(--mute); }
+  .tgreg-n a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .mailreg { margin-top: 18px; }
+  .mailreg > summary { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font-size: 14.5px; font-weight: 500; color: var(--ink-2); cursor: pointer; list-style: none; }
+  .mailreg > summary::-webkit-details-marker { display: none; }
+  .mailreg > summary::after { content: "▾"; font-size: 12px; transition: transform .15s; }
+  .mailreg[open] > summary::after { transform: rotate(180deg); }
+  .mailreg > summary:hover { border-color: var(--ink); color: var(--ink); }
+  .mailreg > form { margin-top: 20px; }
   .promo { display: grid; gap: 8px; margin-top: 18px; }
   @media (min-width: 520px) { .promo { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); } }
   .promo a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-2); background: #fff; color: inherit; text-decoration: none; transition: border-color .15s; }

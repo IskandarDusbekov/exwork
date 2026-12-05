@@ -32,7 +32,7 @@ from .archives import ArchiveError, extract_excel, is_archive, safe_part
 from .models import Batch, Job, Project
 from .services import (
     ALLOWED_EXT, FileClock, UploadError, _save, analyze_batch, apply_decisions, batch_outputs, confirm_batch,
-    pair_ready, save_timings, sheet_names, unpriced_res,
+    pair_ready, save_timings, sheet_names, sync_source, unpriced_res,
 )
 from web.i18n import ui
 from django.utils.translation import gettext as _, gettext_noop as _noop
@@ -363,8 +363,16 @@ def settle(project: Project):
         # shu orada smetachi qismni navbatga qo'ygan bo'lsa («Ҳисоблашни бошлаш») — loyiha navbatda qoladi.
         # Tekshiruv va yozuv bitta UPDATE'da: alohida bo'lsa, oradagi bosish yo'qolib, qism osilib qolardi
         row = row.exclude(parts__stage__in=WORKING)
+    was = Project.objects.filter(id=project.id).values_list("status", flat=True).first()
     if row.update(status=status):
         project.status = status
+        if was == Project.Status.PROCESSING and status != Project.Status.PROCESSING and not project.stop_requested:
+            from django.urls import reverse
+
+            from tgbot.services import notify_safe
+            text = (f"✅ «{project.name}» папкаси нархланди." if status == Project.Status.DONE  # i18n: ok — бот
+                    else f"«{project.name}» папкаси: текширишингиз керак бўлган қисм бор.")  # i18n: ok
+            notify_safe(project.owner_id, text, url=reverse("project", args=[project.id]), button="Папкани очиш")  # i18n: ok
 
 
 def queue_part(part: Batch, decisions: dict):
@@ -684,6 +692,11 @@ def build_tree(project: Project, parts):
                     f["role"] = "summary"
             continue
         jobs = list(p.jobs.all())
+        if not jobs and p.pairs and sync_source(p):  # нарх манбаи юклангандан кейин алмашган
+            if p.stage in (Batch.Stage.READY, Batch.Stage.REVIEW):
+                _set(p, *ready_stage(p))  # «ресурс топилмади» ҳолати ҳам янгиланади
+            else:
+                p.save(update_fields=["pairs"])
         node["part"] = {"batch": p, "jobs": jobs, "state": part_state(p, jobs),
                         "not_priced": sum(j.result.get("stats", {}).get("NOT_PRICED", 0) for j in jobs),
                         "rows": sum(j.rows or 0 for j in jobs), "rows_done": sum(j.rows_done or 0 for j in jobs),

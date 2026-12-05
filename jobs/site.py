@@ -117,6 +117,10 @@ SIDE_ITEMS: Tuple[Tuple[str, str, str], ...] = (
     ("calc", "Калькулятор", "Иш"),  # i18n: ok
     ("settings", "Созламалар", "Иш"),  # i18n: ok
     ("balance", "Баланс ва тариф", "Иш"),  # i18n: ok — пулли режим ёқиқ бўлсагина кўринади
+    ("katalog", "Нархлар каталоги", "Базалар"),  # i18n: ok — завод нархлари (/katalog/)
+    ("rassenka", "Расценкалар", "Базалар"),  # i18n: ok — иш таркиби ва нормалари (/rastsenka/)
+    ("shablon", "Шаблонлар", "Базалар"),  # i18n: ok — ҳужжат намуналари (/shablonlar/); кутубхона ёпиқ бўлса чиқмайди
+    ("bozor", "Хизматлар", "Базалар"),  # i18n: ok — мутахассислар бозори (/xizmatlar/); бозор ёпиқ бўлса чиқмайди
     ("help", "Йўриқнома", "Ёрдам"),  # i18n: ok
     ("guide", "Видео қўлланма", "Ёрдам"),  # i18n: ok
     ("support", "Ёрдам хизмати", "Ёрдам"),  # i18n: ok
@@ -139,7 +143,7 @@ def side_menu() -> dict:
     groups = {}
     for k, _l, g in SIDE_ITEMS:
         groups[g] = groups.get(g, False) or k not in off
-    return {"off": off, "ish": groups["Иш"], "yordam": groups["Ёрдам"]}  # i18n: ok
+    return {"off": off, "ish": groups["Иш"], "baza": groups["Базалар"], "yordam": groups["Ёрдам"]}  # i18n: ok
 
 
 def _clean(v) -> str:

@@ -30,6 +30,7 @@ urlpatterns = [
     path("support/", include("support.urls")),
     path("news/", include("news.urls")),
     path("balance/", include("billing.urls")),  # баланс ва тариф
+    path("tg/", include("tgbot.urls")),  # Telegram орқали кириш ва бот webhook
     path("", include("accounts.urls")),
     path("", include("jobs.urls")),
 ]

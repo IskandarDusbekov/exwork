@@ -1,0 +1,46 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Сайтда кўриниш — Расценка базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_rassenka_tabs.html" %}
+
+<div class="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+  <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3"><div class="text-xs text-emerald-800">Ҳозир кирмаганларга</div><div class="num text-2xl font-semibold text-emerald-800">{{ n_open|som }}</div><div class="text-[11px] text-emerald-700/80">{{ mode_label }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Кирганларга</div><div class="num text-2xl font-semibold text-slate-900">{{ total|som }}</div><div class="text-[11px] text-slate-400">доим ҳаммаси + Excel</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white px-4 py-3"><div class="text-xs text-slate-500">Охирги ўзгариш</div><div class="text-sm font-medium text-slate-900">{{ cfg.updated|date:"d.m.Y H:i" }}</div><div class="text-[11px] text-slate-400">{% if cfg.updated_by %}{{ cfg.updated_by.get_full_name|default:cfg.updated_by.email }}{% else %}стандарт{% endif %}</div></div>
+</div>
+
+<form method="post" class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">{% csrf_token %}
+  <h2 class="mb-1 font-semibold text-slate-900">Сайтдаги «Расценкалар»да кирмаганларга нечтаси кўринади</h2>
+  <p class="mb-3 max-w-3xl text-sm text-slate-600">Кирган (рўйхатдан ўтган) одамга доим ҳаммаси кўринади — ишончлиси белгисиз, қолгани «текширилмаган» белгиси билан. Бу ерда фақат кирмаганлар учун чегара. Қидирув тизимлари (Google) ҳам фақат очиқларини кўради.</p>
+  <div class="grid gap-2 md:grid-cols-2">
+    {% for p in preview %}
+    <label class="flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 {% if cfg.site_mode == p.key %}border-slate-900 ring-1 ring-slate-900{% else %}border-slate-200 hover:border-slate-400{% endif %}">
+      <input type="radio" name="site_mode" value="{{ p.key }}" {% if cfg.site_mode == p.key %}checked{% endif %} {% if not can_act %}disabled{% endif %} class="mt-1">
+      <span class="min-w-0 flex-1">
+        <span class="block text-sm font-medium text-slate-900">{{ p.label }}</span>
+        <span class="block text-xs text-slate-500">
+          {% if p.key == "trust" %}Камида N та ҳар хил манбада (смета­чи ёки юкланган файл) бир хил чиққанлари. Битта одамнинг хатоси ҳаммага кўринмайди.
+          {% elif p.key == "top" %}Энг кўп сметада ишлатиладиган N таси — машҳурлари очиқ, қолгани учун кириш керак.
+          {% elif p.key == "all" %}Ҳамма расценкалар очиқ (текширилмаганлари ҳам). Excel — барибир фақат кирганларга.
+          {% else %}Кирмаганларга расценка кўринмайди — «киринг» ёзуви чиқади. Фақат кирганларга.{% endif %}
+        </span>
+      </span>
+      <span class="num shrink-0 text-sm font-semibold text-slate-700" title="Ҳозирги N билан">{{ p.n|som }}</span>
+    </label>
+    {% endfor %}
+  </div>
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <label class="block text-sm"><span class="font-medium text-slate-800">N — камида нечта манба</span> <span class="text-xs text-slate-500">(«Текширилганлари» учун)</span>
+      <input type="number" name="trust" min="1" max="50" value="{{ cfg.trust }}" {% if not can_act %}disabled{% endif %} class="mt-1 block w-32 rounded-lg border border-slate-300 px-3 py-1.5">
+      <span class="mt-1 block text-xs text-slate-500">{% for t in by_trust %}≥{{ t.k }}: <b class="num">{{ t.n|som }}</b>{% if not forloop.last %} · {% endif %}{% endfor %}</span></label>
+    <label class="block text-sm"><span class="font-medium text-slate-800">N — нечтаси</span> <span class="text-xs text-slate-500">(«Энг кўп ишлатиладиган» учун)</span>
+      <input type="number" name="top_n" min="1" value="{{ cfg.top_n }}" {% if not can_act %}disabled{% endif %} class="mt-1 block w-32 rounded-lg border border-slate-300 px-3 py-1.5"></label>
+  </div>
+  <label class="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" name="note" value="1" {% if cfg.note %}checked{% endif %} {% if not can_act %}disabled{% endif %} class="mt-0.5 rounded border-slate-300">
+    <span><span class="font-medium text-slate-800">Сайтда ёзув кўрсатилсин:</span> «Ҳозир очиқ рўйхатда <b>{{ n_open|som }}</b> та расценка. Рўйхатдан ўтсангиз — <b>{{ total|som }}</b> та, ҳар бирини Excel'га оласиз.» <span class="text-xs text-slate-500">(фақат кирмаганларга, очиқ сони ҳаммасидан кам бўлса)</span></span></label>
+  {% if can_act %}<button class="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Сақлаш</button>
+  {% else %}<p class="mt-4 text-xs text-slate-500">Ўзгартириш — фақат бош админ.</p>{% endif %}
+</form>
+{% endblock %}

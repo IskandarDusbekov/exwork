@@ -162,4 +162,6 @@ def complete(d) -> dict:
         log.exception("Click: балансга ёзиб бўлмади (payment %s)", p.pk)
         return _answer(d, UPDATE_FAILED)
     log.info("Click: %s сўм тўланди (payment %s, user %s)", p.amount, p.pk, p.user_id)
+    from tgbot.services import notify_safe
+    notify_safe(p.user_id, f"💳 Баланс тўлдирилди: {int(p.amount):,} сўм (Click).".replace(",", " "))  # i18n: ok — бот
     return _answer(d, OK, merchant_confirm_id=entry.pk)

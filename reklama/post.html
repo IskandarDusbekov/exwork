@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Смета рекламаси</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1080px; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #0f1b2d;
+    color: #fff;
+    overflow: hidden;
+  }
+  .card {
+    position: relative;
+    width: 1080px; height: 1080px;
+    padding: 96px 90px;
+    background:
+      radial-gradient(circle at 85% 10%, rgba(56,189,248,.22), transparent 45%),
+      radial-gradient(circle at 10% 95%, rgba(250,204,21,.14), transparent 40%),
+      #0f1b2d;
+    display: flex; flex-direction: column;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 54px 54px;
+  }
+  .content { position: relative; display: flex; flex-direction: column; height: 100%; }
+  .tag {
+    align-self: flex-start;
+    font-size: 26px; font-weight: 600; letter-spacing: 3px;
+    color: #38bdf8;
+    border: 2px solid rgba(56,189,248,.5);
+    border-radius: 40px;
+    padding: 10px 26px;
+  }
+  h1 {
+    margin-top: 48px;
+    font-size: 104px; line-height: 1.02; font-weight: 800;
+    letter-spacing: -1px;
+  }
+  h1 span { color: #facc15; }
+  .flow {
+    margin-top: 70px;
+    display: flex; align-items: center; gap: 26px;
+  }
+  .doc {
+    flex: 1;
+    background: rgba(255,255,255,.07);
+    border: 2px solid rgba(255,255,255,.14);
+    border-radius: 22px;
+    padding: 30px 28px;
+    font-size: 34px; font-weight: 600; line-height: 1.2;
+  }
+  .doc small { display: block; font-size: 22px; font-weight: 500; color: #94a3b8; margin-bottom: 8px; letter-spacing: 1px; }
+  .plus, .arrow { font-size: 54px; font-weight: 700; color: #38bdf8; }
+  .doc.result { background: #facc15; color: #0f1b2d; border-color: #facc15; }
+  .doc.result small { color: rgba(15,27,45,.65); }
+  .bottom {
+    margin-top: auto;
+    display: flex; align-items: center; gap: 30px;
+  }
+  .time {
+    font-size: 120px; font-weight: 800; color: #38bdf8; line-height: 1;
+  }
+  .time-label { font-size: 40px; font-weight: 600; line-height: 1.15; }
+  .time-label span { color: #94a3b8; font-weight: 500; font-size: 30px; display: block; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="grid"></div>
+  <div class="content">
+    <div class="tag">СМЕТАЧИЛАР УЧУН</div>
+    <h1>Сметани<br><span>нархлаб</span><br>бераман</h1>
+
+    <div class="flow">
+      <div class="doc"><small>СИЗ</small>Локал смета</div>
+      <div class="plus">+</div>
+      <div class="doc"><small>СИЗ</small>Ресурс ведомость</div>
+      <div class="arrow">→</div>
+      <div class="doc result"><small>МЕН</small>Нархланган смета</div>
+    </div>
+
+    <div class="bottom">
+      <div class="time">20–30</div>
+      <div class="time-label">дақиқада тайёр<span>Каталог излаб ўтирманг</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

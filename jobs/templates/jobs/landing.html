@@ -1,9 +1,36 @@
 {% extends "jobs/_public.html" %}
-{% load narx %}
+{% load narx katalog_tags %}
 {% comment %} Бош саҳифа (кирмаган одамга). Ҳамма матнлар — jobs/site.py (панел «Бош саҳифа матнлари»), L[блок][майдон].
 Тартиб: сарлавҳа → смета расми (ҳошия изоҳлари билан) ва ўлчанган рақамлар → қадамлар → икки бўлим → хавфсизлик → саволлар → якун.
 Батафсил (кимлар учун, қатор ҳолатлари, видеолар) — блог ва йўриқномада, бу ерда такрорланмайди. {% endcomment %}
 {% block css %}
+    /* ===== нархлар каталоги блоки ===== */
+    .kband { border-bottom: 1px solid var(--line); background: var(--acc-soft); }
+    .kband-in { display: grid; gap: 18px 48px; padding-block: clamp(28px, 4vw, 44px); }
+    @media (min-width: 1000px) { .kband-in { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: center; } }
+    .kband h2 { margin-top: 10px; font-size: clamp(1.4rem, 1rem + 1.2vw, 2rem); line-height: 1.15; font-weight: 700; letter-spacing: -.015em; }
+    .kband p:not(.eyebrow) { margin-top: 8px; color: var(--ink-2); line-height: 1.6; }
+    .kband-f { display: flex; gap: 8px; }
+    .kband-f input { flex: 1; min-width: 0; height: 54px; border: 2px solid var(--ink); border-radius: 2px; background: #fff; padding: 0 16px; font: 500 16px var(--ff); outline: none; }
+    .kband-f input:focus { border-color: var(--acc); }
+    .kband-f .btn { height: 54px; }
+    .kband-t { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 14px; }
+    .kband-t th { padding: 8px 12px; text-align: right; font: 600 11px var(--fm); letter-spacing: .04em; text-transform: uppercase; color: var(--mute); background: #f3f5f7; white-space: nowrap; }
+    .kband-t td { border-top: 1px solid var(--line); padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kband-t th:first-child, .kband-t td:first-child { text-align: left; white-space: normal; }
+    .kband-t td b { font-weight: 700; }
+    .kband-t td:first-child span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .kband-t small { color: var(--mute); }
+    .kband-cap { margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+    .kband-cap a { color: var(--acc-ink); font-weight: 600; }
+    .kband-tw { overflow-x: auto; }
+    .kpill { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin-top: clamp(20px, 3vw, 32px); border: 1px solid var(--line-2); background: #fff; padding: 6px 8px 6px 6px; font-size: 14px; line-height: 1.35; color: var(--ink-2); text-decoration: none; box-shadow: 0 1px 2px rgb(13 21 34 / .05); transition: border-color .15s; }
+    .kpill:hover { border-color: var(--acc); }
+    .kpill i { flex: none; font-style: normal; display: inline-flex; height: 24px; align-items: center; padding: 0 8px; background: var(--acc); color: #fff; font: 600 11px var(--fm); letter-spacing: .05em; }
+    .kpill b { color: var(--ink); font-weight: 650; }
+    .kpill svg { flex: none; width: 16px !important; height: 16px !important; color: var(--acc-ink); transition: transform .15s; }
+    .kpill:hover svg { transform: translateX(3px); }
+    @media (max-width: 560px) { .kpill { font-size: 13px; } .kpill .x { display: none; } }
     /* ===== бош қисм: тепада сарлавҳа ва тушунтириш, пастда — смета «расми» ҳошия изоҳлари билан ===== */
     .hero { position: relative; isolation: isolate; overflow-x: clip; border-bottom: 1px solid var(--line); }
     .hero::before { content: ""; position: absolute; inset: 280px 0 0; z-index: -1;
@@ -149,6 +176,7 @@
 {% with h=L.hero p=L.proof %}
 <section class="hero" aria-labelledby="hero-h">
   <div class="wrap">
+    {% if katalog %}<a class="kpill" href="{% url 'katalog_public' %}?from=home"><i>БЕПУЛ</i><span><b>Қурилиш материаллари нархлари</b> <span class="x">· {{ katalog.ed.year }} йил {{ katalog.ed.quarter }}-чорак, ҳамма вилоятлар</span></span>{% icon "arrow-right" %}</a>{% endif %}
     <div class="hero-top">
       <h1 id="hero-h">{{ h.title_a }} <em>{{ h.title_em }}</em> {{ h.title_b }}</h1>
       <div class="hero-side">
@@ -156,10 +184,10 @@
         <div class="cta">
           {% if user.is_authenticated %}
           <a class="btn btn-p" href="{% url 'index' %}">Смета юклаш {% icon "arrow-right" "h-4 w-4" %}</a>
-          <a class="lnk" href="{% url 'texnazor:index' %}">Техник назоратга ўтиш</a>
+          <a class="btn btn-o2" href="{% url 'texnazor:index' %}">Техназор: Ф-2 / Ф-3</a>
           {% else %}
-          <a class="btn btn-p" href="{% if signup_open %}{% url 'register' %}{% else %}{% url 'login' %}{% endif %}">{% if signup_open %}Ҳисоб очиш{% else %}Тизимга кириш{% endif %} {% icon "arrow-right" "h-4 w-4" %}</a>
-          <a class="lnk" href="#how">Қандай ишлайди</a>
+          <a class="btn btn-p" href="{% if signup_open %}{% url 'register' %}{% else %}{% url 'login' %}{% endif %}">Смета юклаш {% icon "arrow-right" "h-4 w-4" %}</a>
+          <a class="btn btn-o2" href="#modules">Техназор: Ф-2 / Ф-3</a>
           {% endif %}
         </div>
         <p class="hero-note">{{ h.note }}</p>
@@ -203,6 +231,33 @@
   </div>
 </section>
 {% endwith %}
+
+{% include "jobs/_hub.html" %}
+
+{% if katalog %}{% with ked=katalog.ed %}
+<section class="kband" id="katalog" aria-labelledby="kb-h">
+  <div class="wrap kband-in">
+    <div>
+      <p class="eyebrow">Бепул · {{ ked.year }} йил, {{ ked.quarter }}-чорак</p>
+      <h2 id="kb-h">Қурилиш материаллари нархлари каталоги</h2>
+      <p>«Каталог цен РУз»ни файлдан қидириш шарт эмас: номини ёзинг — вилоят ва чорак бўйича ҳар заводнинг нархи чиқади, номи ва нархини бир босишда нусхалайсиз.</p>
+      <form class="kband-f" method="get" action="{% url 'katalog_public' %}" role="search" style="margin-top:18px">
+        <input type="search" name="q" placeholder="Масалан: цемент, ВВГнг 3х2,5" aria-label="Маҳсулот номи" autocomplete="off">
+        <button class="btn btn-p" type="submit">Қидириш {% icon "arrow-right" %}</button>
+      </form>
+    </div>
+    {% if katalog.items %}
+    <div>
+      <div class="kband-tw"><table class="kband-t">
+        <thead><tr><th>{{ katalog.region_label }}</th><th>Бирлик</th><th>Ўрта нарх</th></tr></thead>
+        <tbody>{% for i in katalog.items %}<tr><td><span title="{{ i.name }}">{{ i.name }}</span></td><td><small>{{ i.unit }}</small></td><td><b>{{ i.st.mid|kp }}</b></td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="kband-cap">НДС'сиз, сўм · {{ ked.year }} йил {{ ked.quarter }}-чорак · <a href="{% url 'katalog_public' %}">ҳамма нархлар ва вилоятлар →</a></p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endwith %}{% endif %}
 
 {% with s=L.how %}
 <section class="sec" id="how" aria-labelledby="how-h">

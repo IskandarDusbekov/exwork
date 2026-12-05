@@ -60,13 +60,22 @@ def _text(v) -> str:
     return str(v).strip()
 
 
-def groups(project: Project) -> list:
+def groups(project: Project, user=None) -> list:
     """[{name, unit, code, rows, status, files: [{job, title, rows: [...], near: {қатор: нарх}}], suggest: [...]}] —
     кўп файлда учрагани олдин. ``suggest`` — қаторларнинг яқин ресурс (RES) таклифлари бирлаштирилган: бир хил
-    ном, бирлик ва нарх — битта, нечта қаторда таклиф қилингани билан (кўпи олдин)."""
+    ном, бирлик ва нарх — битта, нечта қаторда таклиф қилингани билан (кўпи олдин).
+    Пулли режимда ``user`` нинг очилмаган сметаси: очиқ қисмдан (бошидаги 25%) кейинги қаторларда таклиф нархи
+    берилмайди (сохтаси ҳам — хато нарх қўйиб юбормасин), billing/lock.py."""
+    from billing import lock
+    from katalog import suggest as KS
     by_key = {}
+    catalog_on = KS.allowed(user)  # админ: базада йўқ қаторларга шу йилги завод каталогидан таклиф
     for job in _jobs(project).filter(sum_not_priced__gt=0):
-        for r in open_rows(job).values():
+        hide_after = lock.cut(job.result)[0] if lock.locked(user, job) else None
+        rows = open_rows(job)
+        if catalog_on:
+            _add_catalog(job, rows)
+        for r in rows.values():
             g = by_key.setdefault(_key(r), {"name": str(r["name"]).strip(), "unit": str(r.get("unit") or "").strip(),
                                             "codes": set(), "files": {}, "status": Counter(), "suggest": {},
                                             "cats": Counter()})
@@ -83,13 +92,17 @@ def groups(project: Project) -> list:
                                  "qty": _price(r.get("qty")), "qty_col": qty_col,
                                  "work": r.get("ctx_work") or "", "section": r.get("ctx_section") or ""})
             near = r.get("near") or {}
+            if hide_after is not None and r["row"] > hide_after:
+                near = {}
             price = _price(near.get("price"))
             if price is not None:
                 f["near"][r["row"]] = price
                 k = (norm_name(near.get("name")), norm_unit(near.get("unit")), price)
+                k += (bool(near.get("catalog")),)
                 s = g["suggest"].setdefault(k, {"name": str(near.get("name") or "").strip(),
                                                 "unit": str(near.get("unit") or "").strip(), "price": price,
                                                 "score": 0, "same_unit": bool(near.get("same_unit", True)),
+                                                "catalog": bool(near.get("catalog")), "src": near.get("src") or "",
                                                 "rows": 0, "files": set()})
                 s["score"] = max(s["score"], near.get("score") or 0)
                 s["rows"] += 1
@@ -108,6 +121,26 @@ def groups(project: Project) -> list:
                     "near_rows": sum(len(f["near"]) for f in files)})
     out.sort(key=lambda g: (-len(g["files"]), -g["rows"], g["name"].lower()))
     return out
+
+
+def _add_catalog(job: Job, rows: dict):
+    """Нархсиз, RES таклифи йўқ қаторларга каталог таклифи (``katalog.suggest``) — смета саҳифасидагидек."""
+    import logging
+
+    from katalog.suggest import suggest
+
+    from .views import _catalog_period
+    targets = [r for r in rows.values() if not r.get("near") and r.get("suggested_price") is None]
+    if not targets:
+        return
+    try:
+        found = suggest(targets, _catalog_period(job))
+    except Exception:  # noqa: BLE001 — таклиф бўлмаса ҳам рўйхат очилсин
+        logging.getLogger(__name__).exception("catalog suggest: %s", job.pk)
+        return
+    for r in targets:
+        if r["row"] in found:
+            r["near"] = found[r["row"]]
 
 
 def pending(project: Project) -> int:
@@ -150,4 +183,35 @@ def apply(project: Project, items: list, undo: bool = False) -> dict:
             changed_rows += n
             changed_files += 1
     skipped += sum(len(v) for v in wanted.values())  # бошқа папканинг ёки нархлаб бўлмайдиган сметаси
+    return {"rows": changed_rows, "files": changed_files, "skipped": skipped}
+
+
+MARKS = ("clear", "mark", "restore")
+
+
+def mark(project: Project, rows: dict, action: str) -> dict:
+    """Нарх ўрнига белги — смета саҳифасидаги каби (views.job_not_found), лекин ҳамма сметада бирданига.
+    ``rows``: {job_id: [қатор, …]}. clear — «ТОПИЛМАДИ» сўзи олинади, нарх катаги қизил қолади;
+    mark — сўз олинади, катак сариқ («кўриб чиқилди, нарх кейин»); restore — белгини олиш (қайтариш).
+    Белги фақат ҳали нархланмаган қаторга қўйилади, олиш — фақат белгиланганидан."""
+    from .views import _apply
+    wanted = {str(j): {int(r) for r in rs} for j, rs in rows.items()}
+    changed_rows, changed_files, skipped = 0, 0, 0
+    for job in _jobs(project, list(wanted)):
+        want = wanted.pop(str(job.id))
+        cleared, marked = set(job.cleared or []), set(job.marked or [])
+        ok = want & ((cleared | marked) if action == "restore" else set(open_rows(job)))
+        skipped += len(want - ok)
+        if not ok:
+            continue
+        if action == "clear":
+            cleared, marked = cleared | ok, marked - ok
+        elif action == "mark":
+            cleared, marked = cleared - ok, marked | ok
+        else:
+            cleared, marked = cleared - ok, marked - ok
+        _apply(job, cleared=sorted(cleared), marked=sorted(marked))
+        changed_rows += len(ok)
+        changed_files += 1
+    skipped += sum(len(v) for v in wanted.values())
     return {"rows": changed_rows, "files": changed_files, "skipped": skipped}

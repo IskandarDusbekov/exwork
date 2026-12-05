@@ -76,6 +76,16 @@ class User(AbstractBaseUser, PermissionsMixin):
     def get_short_name(self):
         return self.first_name
 
+    @property
+    def tg_only(self) -> bool:
+        """Telegram орқали очилган ҳисоб: почта ички (``tg<id>@telegram.invalid``) — хат кетмайди, кўрсатилмайди."""
+        return (self.email or "").lower().endswith("@telegram.invalid")
+
+    @property
+    def email_shown(self) -> str:
+        """Экранда кўрсатиладиган манзил: ички почта ўрнига «Telegram»."""
+        return "Telegram" if self.tg_only else self.email
+
 
 class AuthAttempt(models.Model):
     """Кириш/рўйхатдан ўтиш уринишлари — пароль танлаб топишга (brute force) қарши чеклов учун."""

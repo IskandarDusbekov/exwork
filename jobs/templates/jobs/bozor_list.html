@@ -1,0 +1,114 @@
+{% extends "jobs/_public.html" %}
+{% load narx seo %}
+{% comment %} Очиқ «Хизматлар» (/xizmatlar/): икки танлов (керак / хизмат кўрсатаман), чапда фильтр, ўнгда икки бўлим —
+«Буюртмалар» ва «Мутахассислар» (тур танланса — тўлиқ рўйхат). jobs/views_bozor.py. {% endcomment %}
+{% block seo %}{% url 'bozor_list' as here %}{% seo_head title=_("Қурилиш хизматлари: смета, Ф-2, АКТ, техназор — mhisobot") canonical=here description=description %}{% endblock %}
+{% block css %}{% include "jobs/_bozor_css.html" %}{% endblock %}
+{% block content %}
+<div class="sh-page">
+<section class="bz-hero">
+  <div class="wrap">
+    <h1 class="bz-vh">Қурилиш хизматлари</h1>
+    <div class="bz-pick">
+      <a class="need" href="{% url 'bozor_new' %}?kind=need"><span class="ic">{% icon "megaphone" %}</span><b>Менга мутахассис керак</b><small>Нима кераклигини ёзинг — мутахассислар ўзи боғланади</small><span class="go">{% icon "arrow-right" %}</span></a>
+      <a class="offer" href="{% url 'bozor_new' %}?kind=offer"><span class="ic">{% icon "briefcase" %}</span><b>Мен хизмат кўрсатаман</b><small>Хизматингизни ёзинг — буюртмачилар сизни топади</small><span class="go">{% icon "arrow-right" %}</span></a>
+    </div>
+    <form class="sh-search" method="get" action="{% url 'bozor_list' %}" role="search">
+      {% icon "search" %}
+      <input type="search" name="q" value="{{ q }}" placeholder="Масалан: смета тузиш, Ф-2, ведомость…" aria-label="Эълон қидириш" autocomplete="off">
+      {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}{% if cat %}<input type="hidden" name="cat" value="{{ cat }}">{% endif %}{% if reg %}<input type="hidden" name="reg" value="{{ reg }}">{% endif %}{% if remote %}<input type="hidden" name="remote" value="1">{% endif %}
+      <button type="submit">Топиш</button>
+    </form>
+  </div>
+</section>
+
+<nav class="bz-kinds" aria-label="Эълон тури">
+  <div class="wrap bz-kinds-in">
+    <a href="{{ kind_urls.all }}"{% if not kind %} class="on"{% endif %}>Ҳаммаси <small>{{ n_need|add:n_offer }}</small></a>
+    <a href="{{ kind_urls.need }}"{% if kind == "need" %} class="on"{% endif %}>Буюртмалар <small>{{ n_need }}</small></a>
+    <a href="{{ kind_urls.offer }}"{% if kind == "offer" %} class="on"{% endif %}>Мутахассислар <small>{{ n_offer }}</small></a>
+    <span class="bz-kinds-r">{% if user.is_authenticated %}<a class="bz-mine" href="{% url 'bozor_my' %}">Менинг эълонларим</a>{% endif %}{% if closed %}<span class="bz-closed" title="Панел → Функциялар">Сайтда ёпиқ — фақат админ кўряпти</span>{% endif %}</span>
+  </div>
+</nav>
+
+<div class="wrap bz-main">
+  <details class="bz-filter"{% if filtered %} open{% endif %}>
+    <summary>Фильтр: вилоят, хизмат тури{% if filtered %} · танланган{% endif %} {% icon "chevron-down" %}</summary>
+    <form method="get" action="{% url 'bozor_list' %}" id="bz-f">
+      {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}{% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <div>
+        <div class="bz-fh">Вилоят</div>
+        <select name="reg" aria-label="Вилоят"{% if reg %} class="on"{% endif %}>
+          <option value="">Ҳамма вилоят</option>
+          {% for k, name in regions %}<option value="{{ k }}"{% if k == reg %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+        <label class="chk bz-mt6"><input type="checkbox" name="remote" value="1"{% if remote %} checked{% endif %}> Фақат масофадан ишлайдиганлар</label>
+      </div>
+      <div>
+        <div class="bz-fh">Хизмат тури</div>
+        <div class="bz-cats">
+          <label><input type="radio" name="cat" value=""{% if not cat %} checked{% endif %}><span>Ҳаммаси</span></label>
+          {% for c in cats %}<label{% if not c.n %} class="zero"{% endif %}><input type="radio" name="cat" value="{{ c.key }}"{% if c.on %} checked{% endif %}><span>{{ c.label }}</span>{% if c.n %}<small>{{ c.n }}</small>{% endif %}</label>{% endfor %}
+        </div>
+      </div>
+      <div class="acts"><button class="btn btn-p" type="submit">Кўрсатиш</button>{% if filtered %}<a href="{{ clear_url }}">Тозалаш</a>{% endif %}</div>
+    </form>
+  </details>
+
+  <div>
+    {% if filtered %}<div class="bz-active">
+      {% for a in active %}<a href="{{ a.url }}" title="Олиб ташлаш">{{ a.label }} ✕</a>{% endfor %}
+    </div>{% endif %}
+
+    {% if kind %}
+    <section class="bz-box {{ kind }}">
+      <header class="bz-box-h">
+        <span class="ic">{% if kind == "need" %}{% icon "megaphone" %}{% else %}{% icon "briefcase" %}{% endif %}</span>
+        <div><h2>{% if kind == "need" %}Буюртмалар{% else %}Мутахассислар{% endif %} <small>{% if kind == "need" %}{{ n_need }}{% else %}{{ n_offer }}{% endif %}</small></h2>
+          <p>{% if kind == "need" %}Кимга нима керак — мутахассис бўлсангиз, ёзинг ва боғланинг{% else %}Ким нима қилади — керакли мутахассисни танланг{% endif %} · энг янгиси юқорида</p></div>
+        <a class="add" href="{% url 'bozor_new' %}?kind={{ kind }}">{% icon "plus" %} {% if kind == "need" %}Буюртма бериш{% else %}Хизмат қўшиш{% endif %}</a>
+      </header>
+      <div class="bz-box-b">
+      {% if page.object_list %}<div class="bz-list">{% for l in page.object_list %}{% include "jobs/_bozor_card.html" %}{% endfor %}</div>
+      {% if page.has_other_pages %}<nav class="bz-pages">{% if page.has_previous %}<a class="lnk" href="?{{ qd }}&page={{ page.previous_page_number }}">← Олдинги</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="lnk" href="?{{ qd }}&page={{ page.next_page_number }}">Кейинги →</a>{% endif %}</nav>{% endif %}
+      {% else %}<div class="bz-none">Бу фильтр бўйича эълон йўқ.{% if filtered %} <a href="{{ clear_url }}">Фильтрни тозалаш</a> ёки{% endif %} <a href="{% url 'bozor_new' %}?kind={{ kind }}">биринчи бўлиб ёзинг</a>.</div>{% endif %}
+      </div>
+    </section>
+    {% else %}
+    <section class="bz-box need">
+      <header class="bz-box-h">
+        <span class="ic">{% icon "megaphone" %}</span>
+        <div><h2>Буюртмалар <small>{{ n_need }}</small></h2><p>Кимга нима керак — мутахассис бўлсангиз, ёзинг ва боғланинг</p></div>
+        <a class="add" href="{% url 'bozor_new' %}?kind=need">{% icon "plus" %} Буюртма бериш</a>
+      </header>
+      <div class="bz-box-b">
+      {% if need %}<div class="bz-list">{% for l in need %}{% include "jobs/_bozor_card.html" %}{% endfor %}</div>
+        {% if n_need > need|length %}<a class="bz-all" href="{{ kind_urls.need }}">Ҳамма буюртмалар ({{ n_need }}) →</a>{% endif %}
+      {% else %}<div class="bz-none">Ҳозирча буюртма йўқ. Сизга мутахассис керакми? <a href="{% url 'bozor_new' %}?kind=need">Буюртма беринг</a> — бепул.</div>{% endif %}
+      </div>
+    </section>
+    <section class="bz-box offer">
+      <header class="bz-box-h">
+        <span class="ic">{% icon "briefcase" %}</span>
+        <div><h2>Мутахассислар <small>{{ n_offer }}</small></h2><p>Ким нима қилади — керакли мутахассисни танланг</p></div>
+        <a class="add" href="{% url 'bozor_new' %}?kind=offer">{% icon "plus" %} Хизмат қўшиш</a>
+      </header>
+      <div class="bz-box-b">
+      {% if offer %}<div class="bz-list">{% for l in offer %}{% include "jobs/_bozor_card.html" %}{% endfor %}</div>
+        {% if n_offer > offer|length %}<a class="bz-all" href="{{ kind_urls.offer }}">Ҳамма мутахассислар ({{ n_offer }}) →</a>{% endif %}
+      {% else %}<div class="bz-none">Ҳозирча мутахассис йўқ. Смета, Ф-2 ёки АКТ қиласизми? <a href="{% url 'bozor_new' %}?kind=offer">Хизматингизни ёзинг</a> — бепул.</div>{% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+</div>
+<script>
+(function () {  // фильтр ўзгарса — дарров қўллансин (тугма JS'сиз ҳам ишлайди)
+  var f = document.getElementById("bz-f"); if (!f) return;
+  var d = f.closest("details");  // катта экранда фильтр доим очиқ, телефонда — йиғиладиган
+  if (window.matchMedia("(min-width: 901px)").matches) d.open = true;
+  f.addEventListener("change", function () { f.submit(); });
+})();
+</script>
+{% endblock %}

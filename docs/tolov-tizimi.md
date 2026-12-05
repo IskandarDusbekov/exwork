@@ -12,8 +12,10 @@ ulash kerak va serverda nima qilish kerak. Kod ichidagi izohlar kirill yozuvida,
   Ular hech qachon aralashmaydi (2.6-bo'lim).
 - **Tariflar** — oylik paketlar: nechta smeta qatori va nechta texnazor obyekti. Tarif balansdan sotib olinadi,
   **1, 3, 6 yoki 12 oyga** — uzoq muddatga chegirma bilan (2.3-bo'lim).
-- **Pul faqat tayyor faylni yuklab olganda yechiladi.** Narxlash, natijani ko'rish, tuzatish — bepul.
-  Har bir fayl uchun **bir marta**: qayta yuklab olish bepul.
+- **Pul smetani ochganda (yoki yuklab olganda) yechiladi.** Narxlash va tuzatish — bepul, lekin **ochilmagan**
+  smetada faqat boshidagi qism (panelda, standart 25%) narxi bilan ko'rinadi; qolgan narxlar, bo'lim jamlari,
+  svodka, НДС va jami summa — soxta raqam, xira (2.7-bo'lim). Har bir smeta uchun **bir marta**: ochilgani
+  keyin hammasi, Excel ham bepul.
 - Yuklab olishda avval **tarifdagi qatorlardan** olinadi, tugasa — **balansdan** (har qator `N` so'm).
   Texnazor obyekti — oyiga bir marta (tarifdagi obyektlar sonidan oshsa — balansdan).
 - **Xodimlar (`is_staff`) to'lamaydi** — ularda sanash ham ko'rinmaydi.
@@ -44,16 +46,18 @@ foydalanuvchi ──┤ balansni to'ldirish (10 000 so'mdan) ├──► BALANS
 Kalit (`Unlock.key`) — bir fayl ikki marta to'lanmasligi uchun:
 `job:<id>` — smeta, `obj:<id>:2026-11` — texnazor obyekti, shu oy uchun.
 
-### 2.2. Yuklab olish tugmasini bosganda
+### 2.2. «Очиш», «Юклаб олиш» yoki tender tahlilini bosganda
 
-1. Pulli rejim o'chiq, xodim yoki avval to'langan → **fayl darrov** beriladi.
-2. Tarif qatorlari yetadi → **fayl darrov** beriladi, qatorlar tarifdan ayriladi.
-3. Balansdan pul yechilishi kerak → **tasdiqlash sahifasi**: «Balansdan 41 600 so'm yechiladi»
-   (nechta qator, qanchasi tarifdan, qanchasi balansdan, balans qanchaga tushadi). «Tasdiqlash» → fayl.
+1. Pulli rejim o'chiq, xodim yoki avval ochilgan → **darrov** (hech narsa yechilmaydi).
+2. Qolgan **hamma** holatda — **tasdiqlash sahifasi**, tarifdan bo'lsa ham (smetachi nima ketayotganini aniq
+   bilsin). Sahifada: nechta qator; tarifda qancha qolgan → qanchasi yechiladi → keyin qancha qoladi; tarifda
+   yetmasa — «N qator × narx = X so'm» balansdan; balans qanchadan qanchaga tushadi; bir nechta fayl bo'lsa —
+   ro'yxati (avval ochilganlari belgilangan). Sarlavha va tugma amalga qarab: «Сметани очиш» / «Юклаб олиш» /
+   «Объект таҳлилини очиш» (`gate.check(..., action=…)`, `billing/_breakdown.html`). «Tasdiqlash» → yechiladi.
 4. Balansda yetmaydi → **«pul yetmaydi» sahifasi**: qancha kerak, qancha bor, qancha yetmaydi +
    «Balansni to'ldirish» tugmasi. Natija saqlanib qoladi.
 
-Yuklab olish tugmalari yonida kichik yorliq: «тўланган», «тарифдан», «41 600 сўм», «пул етмайди».
+Tugmalar yonida kichik yorliq: «тўланган», «1 718 қатор · тарифдан», «41 600 сўм», «пул етмайди».
 
 ### 2.3. Tarif
 
@@ -107,6 +111,42 @@ Ishlatilmagan **haqiqiy** pulni qaytarish — admin panelda qo'lda (minus yozuv,
 pulni qaytarish. Bonus qaytarilmaydi. Avtomatik qaytarish hozircha yo'q. Shartlar sahifasida (`/shartlar/`,
 4-bo'lim) shu yozilgan.
 
+### 2.7. Ochilmagan smeta: 25% ko'rinadi, qolgani xira (`billing/lock.py`)
+
+Nega: quruvchiga fayl emas, **javob** kerak («obyektni olsam foyda bormi?»). 100 quruvchi narxlaydi, bittasi
+obyektni oladi — pul faqat yuklab olishda yechilsa, 99 tasi javobni tekin olib ketadi.
+
+- **Haqiqiy raqam brauzerga umuman bormaydi.** Server ochilmagan smetada `job.result` ning **nusxasini**
+  (`lock.mask_result`) soxta raqamlar bilan beradi — asl natija saqlanmaydi, o'zgarmaydi. Xira (CSS `lk-blur`,
+  `xs-lk`, `xl-lk`) faqat ko'rinish uchun: F12 yoki sahifa manbasida ham soxta raqam turadi.
+- Soxta raqam haqiqiysiga bog'liq emas (xonasi ham) — undan hech narsa chiqmaydi; bir smeta uchun doim bir xil.
+- **Ochiq qism:** smeta tartibida birinchi `billing_preview_pct`% resurs qatori (narx, summa). Qolgan resurs
+  qatorlarida nomi, birligi, miqdori ochiq — G (narx) va undan o'ngdagi summalar yopiq. Bo'lim jamlari, «Итого»,
+  svodka, НДС, sarlavhadagi «Сметная стоимость …» — hammasi yopiq (qisman ochilsa «jami − ochiq qism» bilan
+  topib bo'ladi). Foizlar (НДС 12%, ustamalar) ochiq.
+- **Yopilgan joylar:** smeta sahifasi (jadval, svodka, yon panel, nf/LM kartalari), `job_grid`, `job_state`
+  (svodka JSON), `job_sheet` (Excel ko'rinishi — `xlview.render(mask=…)`, alohida keshda), obyekt / papka /
+  tarix ro'yxatlaridagi jamilar va tuzilgan ofyorta jami (`{% lk_sum %}`), tender tahlili (ochishdan oldin `gate.check`).
+- **Ochish:** `job_open` (`/job/<id>/open/`) — `gate.check`, yuklab olish bilan bir xil `job:<id>` kaliti.
+- **Ochilgan smeta kattalashsa — yana yopiq, faqat farqi.** Ochilganlik to'langan qatorga bog'liq
+  (`Unlock.rows`): lokal fayl yoki list almashtirilib, qayta narxlanib `rows_done` to'langanidan oshsa, smeta
+  yana xira, ochish/yuklab olish faqat farqini so'raydi (`services.expand` → kalit `job:<id>#<jami qator>`).
+  Aks holda 10 qatorlik smetani bir marta ochib, ichiga katta obyektni qo'yib bepul olaverish mumkin edi.
+- **Email tasdiqlanmagan — ochish yopiq** (`billing/verify.html`, 402): tarifdan ham, balansdan ham. Soxta email
+  bilan ko'p hisob ochib, har birida bepul tarif qatorlarini ishlatishga qarshi.
+- **Aylanib o'tishga qarshi:** qator tartibini almashtirib qayta-qayta yuklab, har safar boshqa 25% ni ko'rish
+  mumkin edi. Shuning uchun 30 kunda ochilmay turgan **ishlar** (papka, obyekt yoki smeta) soni
+  `billing_unopened_max` ga yetsa, yangi yuklash yopiladi (`lock.upload_block`), bironta ochilgach — yana ochiq.
+  Ochilmay **o'chirilgan** ish ham 30 kun sanaladi (`billing.Seen`, `Job` o'chishidan oldin signal) — o'chirib,
+  qayta yuklab hisoblagichni nolga tushirib bo'lmaydi. Ochiq qism ataylab «boshidan 25%» qoldirilgan.
+- Pullik rejim o'chiq, xodim (`is_staff`) yoki ochilgan smeta — hech narsa yashirilmaydi.
+- Narxlanmagan qatorlar oynasi (`project_unpriced`, `bulk_price.groups(project, user)`): ochiq qismdan keyingi
+  qatorlarga taklif narxi berilmaydi (soxtasi ham — bilmay qo'llab yubormasin).
+- «Менинг офёрталарим» (texnazor, bayroq bilan): ofyorta smetaning to'liq narxini beradi (jami, Excel, texnazor
+  obyekti) — sozlash sahifasi avval loyihadagi ochilmagan smetalarni ochishni so'raydi (`gate.check`,
+  action=`ofyorta`), ochilmagani bilan tuzib bo'lmaydi.
+- Yopilmagan: yuklangan lokal va RES ko'rinishi (smetachining o'z fayli), texnazor (o'z fayli).
+
 ### 2.6. Ikki hamyon: haqiqiy pul va bonus
 
 | | Haqiqiy pul (`Account.balance`) | Bonus (`Account.bonus`) |
@@ -130,6 +170,7 @@ billing/
 ├── models.py          ← jadvallar: Tariff, Account, Subscription, Entry, Unlock, Payment
 ├── services.py        ← BUTUN MANTIQ: balans, tarif, davr, yechish, tarif almashtirish
 ├── gate.py            ← yuklab olish «darvozasi»: tasdiqlash / pul yetmaydi sahifalari
+├── lock.py            ← ochilmagan smeta: 25% ochiq, qolgani soxta (natija, Excel ko'rinishi), ishlar chegarasi
 ├── click.py           ← Click SHOP API: to'lov havolasi, Prepare, Complete, imzo
 ├── views.py           ← foydalanuvchi sahifalari: profil, tarif tanlash, to'ldirish, Click manzillari
 ├── urls.py            ← /balance/... manzillari
@@ -157,6 +198,8 @@ Darvoza ulangan joylar (yuklab olish view'lari):
 | Fayl | Funksiya | Nima |
 |---|---|---|
 | `jobs/views.py` | `job_download`, `batch_download`, `project_download` | smeta, obyekt ZIP, papka ZIP |
+| `jobs/views.py` | `job_open` | smetani ochish (25% dan keyingi qism) |
+| `jobs/views_tender.py` | `_page` | tender tahlili — ochilmagan smeta bo'lsa |
 | `jobs/views_ofyorta.py` | `ofyorta_file` | ofyorta |
 | `texnazor/views.py` | `f2_download`, `f3_download` | Ф-2, Ф-3 |
 | `texnazor/views_acts.py` | `report_download`, `f2_download` | dalolatnomalar hisoboti |
@@ -226,8 +269,10 @@ if resp:
     return resp          # tasdiqlash yoki «pul yetmaydi» sahifasi (HTTP 402)
 return FileResponse(...)  # fayl
 ```
-- Tasdiqlash havolasi `?pay=<token>` — **imzolangan** (`django.core.signing`, 15 daqiqa): kim, qaysi
-  fayllar, qancha. Begona havola boshqa odamning pulini yecholmaydi; narx o'zgarsa token yaroqsiz.
+- «Tasdiqlash» — **POST forma** (CSRF) `billing:confirm` (`/balance/confirm/`) ga, imzolangan `pay` bilan
+  (`django.core.signing`, 15 daqiqa): kim, qaysi fayllar, qancha. Pul yechilgach `next` ga (faqat shu sayt)
+  qaytadi, u yerda gate «ochilgan» deb o'tkazadi. GET havola pul yechmaydi (tarix, Referer, oldindan
+  yuklovchi brauzer); boshqa odamning imzosi o'tmaydi; narx o'zgarsa yechilmaydi, qayta tasdiqlash so'raladi.
 - 402 kodi — texnazordagi `fetch` yuklash shuni ko'rib, faylning o'rniga sahifani ochadi.
 
 ---

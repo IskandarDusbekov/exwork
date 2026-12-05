@@ -107,6 +107,8 @@ def try_apply(job: Job, prices=None, categories=None, cleared=None, marked=None,
             harvest_safe(job)  # ускуна ва кабель базаси смета­чи танловидан ўрганади (тўлиқ ҳисобдагидек)
         except Exception:  # noqa: BLE001
             log.exception("lm harvest: %s", job.pk)
+        from rassenka.harvest import harvest_safe as rates_safe
+        rates_safe(job)  # расценка базаси (хатони ўзи ушлайди)
         start_warm(job.pk)
     return ok
 
