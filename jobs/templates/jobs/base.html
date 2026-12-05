@@ -98,7 +98,7 @@
       {% if crumbs %}{% include "jobs/_crumbs.html" %}{% endif %}
       {% block header_extra %}{% endblock %}
       {% include "jobs/_top_links.html" %}
-      {% if nav != "ai" %}<a href="{% url 'muhandis:index' %}" class="hdr-ai ml-auto lg:ml-0" title="Муҳандис AI: савол беринг, файл юборинг — тизим бажаради">{% icon "sparkles" "h-4 w-4" %}<span class="hidden sm:inline">Муҳандис AI</span></a>{% endif %}
+      {% if nav != "ai" %}<a href="{% url 'rassenka_ai_page' %}" class="hdr-ai ml-auto lg:ml-0" title="Муҳандис AI: савол беринг, файл юборинг — тизим бажаради">{% icon "sparkles" "h-4 w-4" %}<span class="hidden sm:inline">Муҳандис AI</span></a>{% endif %}
       <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="{% if nav == 'ai' %}ml-auto lg:ml-0 {% endif %}inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
         {% icon "help" "h-4 w-4" %}<span class="hidden sm:inline">Йўриқнома</span></a>
       {% page_videos %}

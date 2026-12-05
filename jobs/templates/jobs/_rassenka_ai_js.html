@@ -71,7 +71,7 @@
     persist(); renderList();
   }
   function post(url, data) {
-    return fetch(url, { method: "POST", body: new URLSearchParams(data), credentials: "same-origin",
+    return fetch(url, { method: "POST", body: data instanceof FormData ? data : new URLSearchParams(data), credentials: "same-origin",
                         headers: { "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "fetch" } });
   }
   // кўринмас баҳо: жавобдаги шифрни нусхалади ёки очди (бир жавобга бир марта — сервер ҳам текширади)
@@ -91,10 +91,13 @@
     hisob: ["Рақамларни ажратяпман…", "Ўлчамларни текширяпман…", "Ҳисоблаяпман…"],
     shablon: ["Кутубхонадан қидиряпман…", "Мос шаблонни топяпман…", "Файлларини текширяпман…"],
     savol: ["Ўйлаяпман…", "Саволни таҳлил қиляпман…", "Билим китобларидан қараяпман…", "Иш кетма-кетлигини тузяпман…", "Чизмага солаяпман…", "Жавобни текширяпман…"],
-    rassenka: ["Ўйлаяпман…", "Иш турини аниқлаяпман…", "Базадан расценкаларни қидиряпман…", "Номзодларни солиштиряпман…", "Таркибини текширяпман…", "Энг мосини танлаяпман…"]
+    rassenka: ["Ўйлаяпман…", "Иш турини аниқлаяпман…", "Базадан расценкаларни қидиряпман…", "Номзодларни солиштиряпман…", "Таркибини текширяпман…", "Энг мосини танлаяпман…"],
+    fayl: ["Файллар юкланяпти…", "Листларни ўқияпман…", "Локал смета ва ресурс файлини жуфтлаяпман…", "Объект тайёрланяпти…"],
+    ilova: ["Ишларингизни кўряпман…", "Ҳолатини йиғяпман…"]
   };
   function guess(t) {
     t = t.toLowerCase();
+    if (/ишларим|ishlarim|сметаларим|smetalarim|далолатномаларим|dalolatnomalarim|нархланмаган|narxlanmagan|мои (смет|работ)/.test(t)) return "ilova";
     if (/расцен|rasцен|rassen|rasten|шифр|shifr|[еeцc]\d{2}/.test(t)) return "rassenka";
     if (/шаблон|shablon|намуна|namuna|бланк|blank|образец|(^|\s)акт|\bakt|далолатнома|dalolatnoma|ф-?[23](\s|$)|f-?[23]\b|кс-?2|ks-?2/.test(t)) return "shablon";
     if (/нима учун|nima uchun|нима ўзи|nima ozi|nima o'zi|қандай|qanday|qnd|кетма|ketma|жараён|jarayon|jaryon|фарқи|farqi|нега|nega|тушунтир|tushuntir|что такое|зачем|почему|как /.test(t)) return "savol";
@@ -113,18 +116,55 @@
     return function () { clearInterval(t); };
   }
 
+  // ---- файл бириктириш: смета → нархлаш (сервер: ai/ilova.py); фақат кирганга (📎 тугма шунда бор) ----
+  var files = [], fileIn = document.getElementById("aifile"), fileBox = document.getElementById("aifiles");
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ"; }
+  function drawFiles() {
+    if (!fileBox) return;
+    fileBox.hidden = !files.length;
+    fileBox.innerHTML = files.map(function (f, k) {
+      return '<span class="aifile">{% filter escapejs %}{% icon "sheet" %}{% endfilter %}' + esc(f.name) + " <small>" + kb(f.size) +
+             '</small><button type="button" data-unfile="' + k + '" aria-label="Олиб ташлаш">{% filter escapejs %}{% icon "x" %}{% endfilter %}</button></span>';
+    }).join("");
+  }
+  function addFiles(list) {
+    if (!fileIn) return;
+    Array.prototype.forEach.call(list, function (f) {
+      if (/\.(xlsx?|xlsm)$/i.test(f.name)) { if (files.length < 10) files.push(f); }
+      else alert(f.name + ": фақат .xls, .xlsx, .xlsm файллар");
+    });
+    drawFiles(); if (q) q.focus();
+  }
+  if (fileIn) {
+    fileIn.addEventListener("change", function () { addFiles(fileIn.files); fileIn.value = ""; });
+    if (fileBox) fileBox.addEventListener("click", function (ev) { var x = ev.target.closest("[data-unfile]"); if (x) { files.splice(+x.dataset.unfile, 1); drawFiles(); } });
+    ["dragover", "dragenter"].forEach(function (t) { form.addEventListener(t, function (ev) { ev.preventDefault(); form.classList.add("drag"); }); });
+    ["dragleave", "drop"].forEach(function (t) { form.addEventListener(t, function (ev) { ev.preventDefault(); form.classList.remove("drag"); }); });
+    form.addEventListener("drop", function (ev) { if (ev.dataTransfer && ev.dataTransfer.files) addFiles(ev.dataTransfer.files); });
+  }
+
   function ask(text, skill, mode) {
     text = (text || "").replace(/\s+/g, " ").trim();
-    if (busy || text.length < 3) { if (q) q.focus(); return; }
+    var sending = skill ? [] : files.slice();
+    if (busy || (text.length < 3 && !sending.length)) { if (q) q.focus(); return; }
     if (!form) return;
-    busy = true; empty.hidden = true; touch(text);
-    var me = document.createElement("div"); me.className = "aime"; me.innerHTML = "<span>" + (mode === "deep" ? "<b>Батафсил:</b> " : "") + esc(text) + "</span>";
+    busy = true; empty.hidden = true; touch(text || sending[0].name);
+    var me = document.createElement("div"); me.className = "aime";
+    var chips = sending.map(function (f) { return '<span class="aime-f">{% filter escapejs %}{% icon "sheet" %}{% endfilter %}' + esc(f.name) + "</span>"; }).join("");
+    me.innerHTML = (chips ? '<div style="max-width:80%"><div class="aime-fs">' + chips + "</div>" : "") +
+                   (text ? "<span>" + (mode === "deep" ? "<b>Батафсил:</b> " : "") + esc(text) + "</span>" : "") + (chips ? "</div>" : "");
     var wait = document.createElement("div"); wait.className = "aiload"; wait.innerHTML = "<i></i><i></i><i></i> <span></span>";
     log.appendChild(me); log.appendChild(wait); reveal();
-    var stop = thinking(wait.querySelector("span"), skill || guess(text));
+    var stop = thinking(wait.querySelector("span"), sending.length ? "fayl" : (skill || guess(text)));
     var data = { q: text, chat: store.cur || "" };
     if (skill) data.skill = skill;
     if (mode) data.mode = mode;
+    if (sending.length) {
+      var fd = new FormData();
+      Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+      sending.forEach(function (f) { fd.append("files", f); });
+      data = fd; files = []; drawFiles();
+    }
     post(app.dataset.url, data)
       .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
       .then(function (html) {
@@ -134,7 +174,7 @@
         if (left && ans.dataset && ans.dataset.left) left.innerHTML = ans.dataset.left;
         keep(); reveal(me);
       })
-      .catch(function () { stop(); wait.className = "aiw"; wait.textContent = "Уланиб бўлмади. Қайта уриниб кўринг."; })
+      .catch(function () { stop(); wait.className = "aiw"; wait.textContent = sending.length ? "Файлларни юбориб бўлмади. Қайта бириктириб кўринг." : "Уланиб бўлмади. Қайта уриниб кўринг."; })
       .then(function () { busy = false; });
   }
 

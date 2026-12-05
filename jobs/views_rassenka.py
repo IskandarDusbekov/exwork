@@ -386,8 +386,13 @@ def rassenka_ai(request):
     from ai import router
     from rassenka import aipick
     q = " ".join(request.POST.get("q", "").split())[:300]
+    files = request.FILES.getlist("files")[:10]
+    if files and len(q) < 3:
+        q = "Шу файлларни нархлаб бер"  # i18n: ok — фақат файл юборилди
     if len(q) < 3:
         return _ai_msg(request, q, "Ишни бир-икки сўз билан ёзинг.")
+    if files and not request.user.is_authenticated:
+        return _ai_msg(request, q, "Сметани нархлаш учун тизимга киринг — бу бепул.")
     if not AI.is_on():
         return _ai_msg(request, q, "Муҳандис AI ҳозир ўчиқ. Оддий қидирувдан фойдаланинг.")
     if not request.user.is_authenticated and not int(AI.conf("ai_anon_daily")):
@@ -397,6 +402,17 @@ def rassenka_ai(request):
     chat = request.POST.get("chat", "")
     chat = chat if re.fullmatch(r"[a-z0-9]{1,16}", chat) else ""
     skill = request.POST.get("skill", "")
+    # ўз иши: бириктирилган файллар → нархлаш, «ишларим», смета натижаси, техназор — AI'сиз (ai/ilova.py)
+    if request.user.is_authenticated and not skill:
+        from ai import ilova
+        kind = ilova.detect(q, files)
+        if kind:
+            il = ilova.answer(request.user, kind, q, files)
+            from ai.models import Call
+            call = Call.objects.create(user=request.user, task="ilova", status=Call.Status.ALGO, query=q[:300],
+                                       chat=chat, intent="ilova", found=not il.error, answer=il.log()).pk
+            return render(request, "jobs/_rassenka_ai.html", {"il": il, "q": q, "call_id": call, "sug": il.sug,
+                                                              **_ai_left(request)})
     deep = request.POST.get("mode", "") == "deep"  # «Батафсил» тугмаси
     # суҳбат контексти: вилоят эслаб қолинади; «Самарқандда-чи?», «380 мм бўлса-чи», «нархи қанча?» — олдингиси билан
     from ai import kontekst

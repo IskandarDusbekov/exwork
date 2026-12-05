@@ -34,8 +34,12 @@
       <div class="aiempty" id="aiempty">
         <span class="aii">{% icon "sparkles" %}</span>
         <h2>Салом! Мен — Муҳандис AI</h2>
-        <p>Смета учун расценка танлайман, материал нархини ва керакли шаблонни топаман — mhisobot базаси, завод каталоги, сметалар ва шаблонлар кутубхонасидан.</p>
+        <p>Смета учун расценка танлайман, материал нархини ва керакли шаблонни топаман, ҳисоб-китоб қиламан{% if user.is_authenticated %}, сметангизни нархлашга қўяман{% endif %} — mhisobot базаси, завод каталоги, сметалар ва шаблонлар кутубхонасидан. Ҳисобни тизим алгоритмлари бажаради.</p>
         <div class="aiintro"><ul>
+          {% if user.is_authenticated %}
+          <li>{% icon "upload" %}<span>Смета файлини 📎 билан бириктиринг — нархлашга қўяман: тизим локал смета ва ресурс файлини ўзи жуфтлайди.</span></li>
+          <li>{% icon "list" %}<span>Ишларингизни биламан: «ишларим ҳолати», «нархланмаган сметалар», «далолатномаларим».</span></li>
+          {% endif %}
           <li>{% icon "search" %}<span>Ишни ўз сўзингиз билан ёзсангиз — энг мос расценкани топиб, нима учун мослигини айтаман.</span></li>
           <li>{% icon "check-circle" %}<span>Шифрни текшираман: «Ц08-03-591-9 розетка наполныйга мос келадими?»</span></li>
           <li>{% icon "tag" %}<span>Нархни айтаман: «бетон М200 нархи Самарқанд» — заводлар, вилоятлар, чораклар бўйича.</span></li>
@@ -44,7 +48,7 @@
           <li>{% icon "help" %}<span>Иш аниқ бўлмаса — битта аниқлаштирувчи савол бераман, вариантни босасиз.</span></li>
           <li>{% icon "layers" %}<span>Ҳар расценканинг таркиби: меҳнат, машиналар, материаллар.</span></li>
         </ul></div>
-        {% if ai_on and not ai_closed %}<div class="aiex">{% for x in ai_examples %}<button type="button" data-ex="{{ x }}">{{ x }}</button>{% endfor %}</div>{% endif %}
+        {% if ai_on and not ai_closed %}<div class="aiex">{% if user.is_authenticated %}<button type="button" data-ex="ишларим ҳолати">ишларим ҳолати</button>{% endif %}{% for x in ai_examples %}<button type="button" data-ex="{{ x }}">{{ x }}</button>{% endfor %}</div>{% endif %}
       </div>
       <div class="aithread" id="ailog" aria-live="polite"></div>
     </div>
@@ -52,7 +56,9 @@
       {% if not ai_on %}
       <div class="aioff"><span>Муҳандис AI ҳозир ўчиқ. Оддий қидирувдан фойдаланинг.</span><a class="btn" href="{% url 'rassenka_public' %}">Расценкалар</a></div>
       {% elif not ai_closed %}
+      {% if user.is_authenticated %}<div class="aifiles" id="aifiles" hidden></div>{% endif %}
       <form id="aiform" class="aiform" autocomplete="off">
+        {% if user.is_authenticated %}<label class="aiattach" title="Смета файлини бириктириш (.xls, .xlsx) — нархлашга қўяман" aria-label="Файл бириктириш">{% icon "paperclip" %}<input type="file" id="aifile" multiple accept=".xls,.xlsx,.xlsm" hidden></label>{% endif %}
         <textarea name="q" id="aiq" rows="1" maxlength="300" placeholder="Саволингизни ёзинг…" aria-label="AI'га савол">{{ q }}</textarea>
         <button type="submit" class="aisend" aria-label="Юбориш" title="Юбориш (Enter)">{% icon "send" %}</button>
       </form>

@@ -15,7 +15,7 @@
   <nav class="side-nav flex flex-1 flex-col gap-0.5 overflow-y-auto p-2.5 text-sm">
     {# бандларни панел → «Илова менюси» яширади (side.off); бўлим сарлавҳаси ичи бўш бўлса чиқмайди #}
     {% if "ai" not in side.off %}{# Муҳандис AI — энг тепада, бошқа бандлардан ажралиб туради #}
-    <a href="{% url 'muhandis:index' %}" title="Муҳандис AI — савол беринг, файл юборинг" class="side-link side-ai{% if nav == 'ai' %} is-on{% endif %}"{% if nav == 'ai' %} aria-current="page"{% endif %}>
+    <a href="{% url 'rassenka_ai_page' %}" title="Муҳандис AI — савол беринг, файл юборинг" class="side-link side-ai{% if nav == 'ai' %} is-on{% endif %}"{% if nav == 'ai' %} aria-current="page"{% endif %}>
       <span class="side-ai-ic">{% icon "sparkles" "h-4 w-4" %}</span><span class="side-label flex-1">Муҳандис AI</span><span class="side-label side-ai-new">янги</span></a>
     {% endif %}
     {% if not side or side.ish %}<div class="side-cap">Иш</div>{% endif %}

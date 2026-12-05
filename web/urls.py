@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import include, path, re_path
 
 from django.contrib.auth.decorators import login_not_required
+from django.views.generic import RedirectView
 from django.views.i18n import JavaScriptCatalog
 
 from panel import track, views_seo
@@ -26,7 +27,8 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path(settings.PANEL_URL, include("panel.urls")),
     path("texnazor/", include("texnazor.urls")),
-    path("ai/", include("muhandis.urls")),  # Муҳандис AI
+    # Муҳандис AI — қисқа манзил (?q= сақланади): саҳифанинг ўзи /rastsenka/ai/ (jobs/views_rassenka.py)
+    path("ai/", login_not_required(RedirectView.as_view(pattern_name="rassenka_ai_page", query_string=True)), name="ai_short"),
     path("support/", include("support.urls")),
     path("news/", include("news.urls")),
     path("balance/", include("billing.urls")),  # баланс ва тариф

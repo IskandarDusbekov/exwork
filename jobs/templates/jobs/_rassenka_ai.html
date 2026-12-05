@@ -9,12 +9,15 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
     {% if tz.answer %}<span class="aisrc">{% icon "sparkles" %} {% if tz.deep %}батафсил{% else %}тезкор жавоб{% endif %}{% if tz.source == "cache" %} · аввалги жавоб{% endif %}</span>{% endif %}
     {% if calc.kind %}<span class="aisrc algo">{% icon "calculator" %} ҳисоб · формула{% if calc.by_ai %} · рақамлар AI'дан{% endif %}</span>{% endif %}
     {% if kb %}<span class="aisrc algo">{% icon "book" %} билим китобидан</span>{% endif %}
+    {% if il and not il.error %}<span class="aisrc algo">{% icon "check" %} {% if il.kind == "narxlash" %}смета нархлаш тизими{% else %}сизнинг ишларингиздан{% endif %}</span>{% endif %}
     {% if hj.cards %}<span class="aisrc algo">{% icon "file" %} шаблонлар кутубхонаси</span>{% endif %}
     {% if nx.cards or nx.nb %}<span class="aisrc algo">{% icon "tag" %} нарх · {% if nx.cards %}каталог{% endif %}{% if nx.cards and nx.nb %} + {% endif %}{% if nx.nb %}сметалар{% endif %}</span>{% endif %}
   </div>
 {% if msg %}
   <div class="aiw">{{ msg }}</div>
   {% if ai_guest and not ai_left %}<div class="aicta"><a class="btn btn-p" href="{% url 'register' %}">Рўйхатдан ўтиш</a><a class="btn" href="{% url 'login' %}?next={% url 'rassenka_ai_page' %}">Кириш</a></div>{% endif %}
+{% elif il %}
+  {% include "jobs/_ai_ilova.html" %}
 {% elif nx %}
   {% include "jobs/_ai_narx.html" %}
 {% elif hj %}
