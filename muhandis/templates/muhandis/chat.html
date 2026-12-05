@@ -1,0 +1,305 @@
+{% extends "jobs/base.html" %}
+{% load narx %}
+{% block title %}{% if chat %}{{ chat }} — {% endif %}Муҳандис AI — mhisobot{% endblock %}
+{% block side %}wide{% endblock %}
+{% block main_class %}ai-main{% endblock %}
+{% block content %}
+<style>
+  .ai-main { padding: 0; }
+  #sup-btn { display: none !important; } /* бурчакдаги «Ёрдам» тугмаси юбориш тугмасини тўсмасин — менюдаги «Ёрдам хизмати» ишлайверади */
+  .ai-wrap { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); height: calc(100dvh - 63px); background: #fff; }
+  .ai-hist { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid rgb(var(--ink-200)); background: rgb(var(--ink-50)); }
+  .ai-new { display: flex; align-items: center; gap: .55rem; margin: .75rem; padding: .6rem .8rem; border-radius: .75rem; border: 1px solid rgb(var(--ink-200)); background: #fff; font-size: .875rem; font-weight: 600; color: rgb(var(--ink-800)); }
+  .ai-new:hover { border-color: #a5b4fc; color: #4338ca; }
+  .ai-hist-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 .5rem .75rem; }
+  .ai-hist-cap { padding: .6rem .6rem .3rem; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: rgb(var(--ink-400)); }
+  .ai-hist a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: .55rem; padding: .48rem .6rem; font-size: .875rem; color: rgb(var(--ink-700)); }
+  .ai-hist a:hover { background: rgb(var(--ink-100)); }
+  .ai-hist a.is-on { background: #eef2ff; color: #3730a3; font-weight: 600; }
+  .ai-hist-empty { padding: .4rem .6rem; font-size: .8125rem; color: rgb(var(--ink-400)); }
+  .ai-body { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .ai-top { display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; border-bottom: 1px solid rgb(var(--ink-100)); min-height: 3rem; }
+  .ai-top-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: rgb(var(--ink-800)); }
+  .ai-pill { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .15rem .6rem; font-size: 12px; font-weight: 600; }
+  .ai-pill.on { background: #ecfdf5; color: #047857; } .ai-pill.off { background: #fffbeb; color: #b45309; }
+  .ai-pill i { width: .45rem; height: .45rem; border-radius: 999px; background: currentColor; }
+  .ai-icon-btn { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: .55rem; color: rgb(var(--ink-500)); }
+  .ai-icon-btn:hover { background: rgb(var(--ink-100)); color: rgb(var(--ink-800)); }
+  .ai-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+  .ai-col { width: 100%; max-width: 48rem; margin: 0 auto; padding: 0 1.25rem; }
+  /* бўш ҳолат */
+  .ai-hero { padding: 5vh 0 1.5rem; text-align: center; }
+  .ai-logo { display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1.1rem; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); box-shadow: 0 12px 30px -12px rgb(79 70 229 / .8); }
+  .ai-hero h1 { margin-top: 1rem; font-size: 1.85rem; font-weight: 700; letter-spacing: -.02em; color: rgb(var(--ink-900)); }
+  .ai-hero p { margin: .4rem auto 0; max-width: 36rem; color: rgb(var(--ink-500)); }
+  .ai-sug { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-top: 1rem; }
+  .ai-sug button { text-align: left; border: 1px solid rgb(var(--ink-200)); border-radius: .9rem; padding: .75rem .85rem; background: #fff; transition: border-color .15s, box-shadow .15s; }
+  .ai-sug button:hover { border-color: #a5b4fc; box-shadow: 0 4px 14px -8px rgb(79 70 229 / .5); }
+  .ai-sug b { display: block; font-size: .875rem; color: rgb(var(--ink-800)); }
+  .ai-sug span { display: block; margin-top: .15rem; font-size: .78rem; color: rgb(var(--ink-500)); }
+  .ai-caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.5rem; margin: 2rem 0 2.5rem; padding-top: 1.5rem; border-top: 1px dashed rgb(var(--ink-200)); }
+  .ai-cap { display: flex; gap: .7rem; }
+  .ai-cap-ic { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem; border-radius: .65rem; background: #eef2ff; color: #4f46e5; }
+  .ai-cap b { font-size: .875rem; color: rgb(var(--ink-800)); }
+  .ai-cap p { font-size: .8rem; line-height: 1.35; color: rgb(var(--ink-500)); }
+  /* хабарлар */
+  .ai-msgs { padding: 1.5rem 0 1rem; }
+  .ai-m { display: flex; gap: .8rem; margin-bottom: 1.5rem; }
+  .ai-m.u { justify-content: flex-end; }
+  .ai-u { max-width: 100%; border-radius: 1.2rem; padding: .65rem 1rem; background: rgb(var(--ink-100)); color: rgb(var(--ink-900)); white-space: pre-wrap; word-wrap: break-word; }
+  .ai-av { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: .7rem; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); }
+  .ai-a { min-width: 0; flex: 1; padding-top: .25rem; color: rgb(var(--ink-800)); line-height: 1.6; }
+  .ai-a p { margin: 0 0 .7rem; } .ai-a p:last-child { margin-bottom: 0; }
+  .ai-a ul, .ai-a ol { margin: 0 0 .7rem 1.2rem; } .ai-a ul { list-style: disc; } .ai-a ol { list-style: decimal; }
+  .ai-a h3 { margin: .9rem 0 .4rem; font-weight: 700; color: rgb(var(--ink-900)); }
+  .ai-a code { border-radius: .3rem; background: rgb(var(--ink-100)); padding: .05rem .3rem; font-size: .85em; }
+  .ai-a pre { overflow-x: auto; margin: 0 0 .7rem; border-radius: .6rem; background: #0f172a; padding: .8rem 1rem; color: #e2e8f0; font-size: .82rem; }
+  .ai-a pre code { background: none; padding: 0; }
+  .ai-a a { color: #4338ca; text-decoration: underline; }
+  .ai-a table, .ai-card table { width: 100%; border-collapse: collapse; margin: 0 0 .7rem; font-size: .84rem; }
+  .ai-a th, .ai-a td, .ai-card td { border-bottom: 1px solid rgb(var(--ink-100)); padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  .ai-a th { background: rgb(var(--ink-50)); font-weight: 600; }
+  .ai-files { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; margin-bottom: .35rem; }
+  .ai-chip { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; border: 1px solid rgb(var(--ink-200)); border-radius: .6rem; background: #fff; padding: .3rem .55rem; font-size: .8rem; color: rgb(var(--ink-700)); }
+  .ai-chip .x { margin-left: .15rem; color: rgb(var(--ink-400)); cursor: pointer; }
+  .ai-chip .x:hover { color: #be123c; }
+  .ai-card { margin: .2rem 0 .8rem; overflow: hidden; border: 1px solid rgb(var(--ink-200)); border-radius: .9rem; background: #fff; }
+  .ai-card-h { display: flex; align-items: center; gap: .5rem; padding: .55rem .85rem; border-bottom: 1px solid rgb(var(--ink-100)); background: linear-gradient(90deg, #eef2ff, #fff); font-size: .8rem; font-weight: 700; color: #3730a3; }
+  .ai-card-h .tag { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #059669; }
+  .ai-card-b { padding: .6rem .85rem; font-size: .85rem; }
+  .ai-card-big { font-size: 1.35rem; font-weight: 700; color: rgb(var(--ink-900)); font-variant-numeric: tabular-nums; }
+  .ai-card-b li { color: rgb(var(--ink-600)); }
+  .ai-card-foot { margin-top: .35rem; font-size: .75rem; color: rgb(var(--ink-400)); }
+  .ai-card-link { display: inline-flex; align-items: center; gap: .3rem; margin-top: .5rem; border-radius: .5rem; background: #4f46e5; padding: .3rem .7rem; font-size: .8rem; font-weight: 600; color: #fff; }
+  .ai-card-link:hover { background: #4338ca; }
+  .ai-a a.ai-card-link { color: #fff; text-decoration: none; }
+  .ai-a > .ai-card:first-child { margin-top: 0; }
+  .ai-a > p + .ai-card, .ai-a > ul + .ai-card, .ai-a > ol + .ai-card, .ai-a > table + .ai-card { margin-top: .6rem; }
+  .ai-typing { display: inline-flex; align-items: center; gap: .55rem; color: rgb(var(--ink-500)); font-size: .875rem; }
+  .ai-dots { display: inline-flex; gap: 3px; } .ai-dots i { width: 6px; height: 6px; border-radius: 99px; background: #7c3aed; animation: aiB 1s infinite; }
+  .ai-dots i:nth-child(2) { animation-delay: .15s; } .ai-dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes aiB { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  .ai-err { border: 1px solid #fecdd3; border-radius: .7rem; background: #fff1f2; padding: .55rem .8rem; color: #9f1239; font-size: .875rem; }
+  /* ёзиш майдони */
+  .ai-dock { padding: .5rem 0 1rem; background: linear-gradient(180deg, rgb(255 255 255 / 0), #fff 30%); }
+  .ai-box { border: 1px solid rgb(var(--ink-200)); border-radius: 1.4rem; background: #fff; padding: .55rem .6rem .5rem; box-shadow: 0 8px 30px -16px rgb(15 23 42 / .35); transition: border-color .15s; }
+  .ai-box:focus-within { border-color: #a5b4fc; }
+  .ai-box.drag { border-color: #7c3aed; background: #faf5ff; }
+  .ai-box textarea { display: block; width: 100%; max-height: 14rem; resize: none; border: 0; outline: none; background: transparent; padding: .35rem .5rem; font-size: .95rem; line-height: 1.5; }
+  .ai-box-row { display: flex; align-items: center; gap: .4rem; }
+  .ai-send { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-left: auto; border-radius: 999px; background: rgb(var(--ink-900)); color: #fff; }
+  .ai-send:disabled { background: rgb(var(--ink-200)); cursor: default; }
+  .ai-pend { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0 .3rem .4rem; }
+  .ai-note { margin-top: .45rem; text-align: center; font-size: .72rem; color: rgb(var(--ink-400)); }
+  .ai-hist-toggle { display: none; }
+  @media (max-width: 1023.98px) {
+    .ai-wrap { grid-template-columns: minmax(0, 1fr); }
+    .ai-hist { position: fixed; inset: 0 auto 0 0; z-index: 55; width: 17rem; transform: translateX(-100%); transition: transform .2s; }
+    .ai-wrap.hist-open .ai-hist { transform: none; box-shadow: 0 10px 40px rgb(15 23 42 / .25); }
+    .ai-hist-toggle { display: grid; }
+    .ai-sug { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) { .ai-sug, .ai-caps { grid-template-columns: minmax(0, 1fr); } .ai-hero h1 { font-size: 1.45rem; } .ai-u { max-width: 90%; } }
+</style>
+
+<div class="ai-wrap" id="ai-wrap">
+  {# ===== суҳбатлар тарихи ===== #}
+  <aside class="ai-hist" aria-label="Суҳбатлар">
+    <a href="{% url 'muhandis:index' %}" class="ai-new">{% icon "pencil" "h-4 w-4" %} Янги суҳбат</a>
+    <div class="ai-hist-list" id="ai-hist-list">
+      <div class="ai-hist-cap">Суҳбатлар</div>
+      {% for c in chats %}
+      <a href="{% url 'muhandis:chat' c.id %}" class="{% if chat and c.id == chat.id %}is-on{% endif %}" title="{{ c }}">{{ c }}</a>
+      {% empty %}
+      <div class="ai-hist-empty" id="ai-hist-empty">Ҳали суҳбат йўқ</div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <section class="ai-body">
+    <div class="ai-top">
+      <button type="button" class="ai-icon-btn ai-hist-toggle" id="ai-hist-btn" aria-label="Суҳбатлар">{% icon "list" "h-5 w-5" %}</button>
+      <div class="ai-top-title" id="ai-title">{% if chat %}{{ chat }}{% else %}Муҳандис AI{% endif %}</div>
+      {% if online %}<span class="ai-pill on" title="AI уланган"><i></i>Уланган</span>
+      {% else %}<span class="ai-pill off" title="API калити созланмаган: файл → нархлаш ва «ишларим» ишлайди"><i></i>Оддий режим</span>{% endif %}
+      {% if chat %}
+      <form method="post" action="{% url 'muhandis:delete' chat.id %}" onsubmit="return confirm('Суҳбат ўчирилсинми?')">{% csrf_token %}
+        <button type="submit" class="ai-icon-btn" title="Суҳбатни ўчириш" aria-label="Суҳбатни ўчириш">{% icon "trash" "h-4 w-4" %}</button></form>
+      {% endif %}
+    </div>
+
+    <div class="ai-scroll" id="ai-scroll">
+      <div class="ai-col">
+        {% if not chat %}
+        <div class="ai-hero" id="ai-hero">
+          <span class="ai-logo">{% icon "sparkles" "h-7 w-7" %}</span>
+          <h1>Қандай иш қиламиз?</h1>
+          <p>Мен — Муҳандис AI. Саволингизни оддий тилда ёзинг ёки смета файлини юборинг. Ҳисоб-китобни тизим алгоритмлари бажаради, мен эса тушунтириб, керакли жойга олиб бораман.</p>
+        </div>
+        <div class="ai-sug" id="ai-sug">
+          {% for t, h, p in suggest %}<button type="button" data-p="{{ p }}"><b>{{ t }}</b><span>{{ h }}</span></button>{% endfor %}
+        </div>
+        <div class="ai-caps" id="ai-caps">
+          {% for ic, t, d in caps %}<div class="ai-cap"><span class="ai-cap-ic">{% icon ic "h-4 w-4" %}</span><div><b>{{ t }}</b><p>{{ d }}</p></div></div>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="ai-msgs" id="ai-msgs"></div>
+      </div>
+    </div>
+
+    <div class="ai-dock">
+      <div class="ai-col">
+        <form id="ai-form" class="ai-box" autocomplete="off">
+          <div class="ai-pend" id="ai-pend" hidden></div>
+          <textarea id="ai-text" rows="1" placeholder="Савол ёзинг ёки смета файлини бириктиринг…">{{ q }}</textarea>
+          <div class="ai-box-row">
+            <label class="ai-icon-btn" title="Файл бириктириш (.xls, .xlsx)" style="cursor:pointer">{% icon "paperclip" "h-5 w-5" %}
+              <input type="file" id="ai-file" multiple accept=".xls,.xlsx,.xlsm" hidden></label>
+            <span class="ai-note" style="margin:0;text-align:left">Enter — юбориш · Shift+Enter — янги қатор</span>
+            <button type="submit" class="ai-send" id="ai-send" title="Юбориш" aria-label="Юбориш" disabled>{% icon "arrow-up" "h-5 w-5" "2.5" %}</button>
+          </div>
+        </form>
+        <div class="ai-note">Ҳисоблар тизим формулалари билан бажарилади. Муҳим қарорлардан олдин натижани текширинг.</div>
+      </div>
+    </div>
+  </section>
+</div>
+{{ msgs_json|json_script:"ai-init" }}
+<script>
+(function () {
+  var chatId = "{% if chat %}{{ chat.id }}{% endif %}";
+  var sendUrl = "{% url 'muhandis:send' %}";
+  var csrf = (document.querySelector('meta[name=csrf-token]') || {}).content || "";
+  var $ = function (id) { return document.getElementById(id); };
+  var msgs = $("ai-msgs"), scroll = $("ai-scroll"), form = $("ai-form"), ta = $("ai-text"),
+      fileIn = $("ai-file"), pend = $("ai-pend"), btn = $("ai-send");
+  var files = [], busy = false;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  function ic(name, cls) { return '<svg class="' + (cls || "h-4 w-4") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ"; }
+
+  // ---- кичик markdown (HTML аввал тозаланади; ҳавола фақат / ёки http(s)) ----
+  function inline(s) {
+    return s.replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>")
+      .replace(/\[([^\]]+)\]\(((?:\/|https?:\/\/)[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  }
+  function md(src) {
+    var lines = esc(src).split("\n"), out = [], i = 0;
+    while (i < lines.length) {
+      var l = lines[i];
+      if (/^```/.test(l)) { var code = []; i++; while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]); i++; out.push("<pre><code>" + code.join("\n") + "</code></pre>"); continue; }
+      if (/^\s*\|.*\|\s*$/.test(l)) {
+        var rows = []; while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+        var cells = function (r) { return r.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return inline(c.trim()); }); };
+        var h = "<table>", start = 0;
+        if (rows[1] && /^[\s|:-]+$/.test(rows[1])) { h += "<tr>" + cells(rows[0]).map(function (c) { return "<th>" + c + "</th>"; }).join("") + "</tr>"; start = 2; }
+        for (var r = start; r < rows.length; r++) h += "<tr>" + cells(rows[r]).map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
+        out.push(h + "</table>"); continue;
+      }
+      if (/^\s*([-*•]|\d+[.)])\s+/.test(l)) {
+        var ord = /^\s*\d/.test(l), items = [];
+        while (i < lines.length && /^\s*([-*•]|\d+[.)])\s+/.test(lines[i])) items.push("<li>" + inline(lines[i++].replace(/^\s*([-*•]|\d+[.)])\s+/, "")) + "</li>");
+        out.push((ord ? "<ol>" : "<ul>") + items.join("") + (ord ? "</ol>" : "</ul>")); continue;
+      }
+      var hm = l.match(/^#{1,4}\s+(.*)/);
+      if (hm) { out.push("<h3>" + inline(hm[1]) + "</h3>"); i++; continue; }
+      if (!l.trim()) { i++; continue; }
+      var para = []; while (i < lines.length && lines[i].trim() && !/^(```|\s*\||\s*([-*•]|\d+[.)])\s+|#{1,4}\s)/.test(lines[i])) para.push(inline(lines[i++]));
+      out.push("<p>" + para.join("<br>") + "</p>");
+    }
+    return out.join("");
+  }
+
+  function card(c) {
+    var b = '<div class="ai-card"><div class="ai-card-h">' + ic(c.icon || "check") + esc(c.title) + '<span class="tag">тизим ҳисоби</span></div><div class="ai-card-b">';
+    if (c.big) b += '<div class="ai-card-big">' + esc(c.big) + "</div>";
+    if (c.lines && c.lines.length) b += '<ul style="margin:.3rem 0 0 1rem;list-style:disc">' + c.lines.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    if (c.table && c.table.length) {
+      var links = {}; (c.links || []).forEach(function (p) { links[p[0]] = p[1]; });
+      b += "<table>" + c.table.map(function (r) { return "<tr>" + r.map(function (x, k) { var v = esc(x); if (k === 0 && links[x]) v = '<a href="' + esc(links[x]) + '" style="color:#4338ca">' + v + "</a>"; return "<td" + (k ? ' class="num"' : "") + ">" + v + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";
+    }
+    if (c.foot) b += '<div class="ai-card-foot">' + esc(c.foot) + "</div>";
+    if (c.url && /^\//.test(c.url)) b += '<a class="ai-card-link" href="' + esc(c.url) + '">' + esc(c.link || "Очиш") + ic("arrow-right", "h-3.5 w-3.5") + "</a>";
+    return b + "</div></div>";
+  }
+
+  function add(m) {
+    var el = document.createElement("div");
+    if (m.role === "user") {
+      el.className = "ai-m u";
+      var f = (m.files || []).map(function (x) { return '<span class="ai-chip">' + ic("sheet") + esc(x.name) + "</span>"; }).join("");
+      el.innerHTML = '<div style="max-width:80%;display:flex;flex-direction:column;align-items:flex-end">' + (f ? '<div class="ai-files">' + f + "</div>" : "") +
+        (m.text ? '<div class="ai-u">' + esc(m.text) + "</div>" : "") + "</div>";
+    } else {
+      el.className = "ai-m";
+      el.innerHTML = '<span class="ai-av">' + ic("sparkles") + '</span><div class="ai-a">' + md(m.text || "") + (m.cards || []).map(card).join("") + (m.error ? '<div class="ai-err">' + esc(m.error) + "</div>" : "") + "</div>";
+    }
+    msgs.appendChild(el);
+    return el;
+  }
+  function down() { scroll.scrollTop = scroll.scrollHeight; }
+
+  function hideIntro() { ["ai-hero", "ai-sug", "ai-caps"].forEach(function (id) { var e = $(id); if (e) e.remove(); }); }
+
+  function refresh() {
+    btn.disabled = busy || (!ta.value.trim() && !files.length);
+    ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 224) + "px";
+    pend.hidden = !files.length;
+    pend.innerHTML = files.map(function (f, k) { return '<span class="ai-chip">' + ic("sheet") + esc(f.name) + ' <small style="color:#94a3b8">' + kb(f.size) + '</small><span class="x" data-k="' + k + '">' + ic("x", "h-3.5 w-3.5") + "</span></span>"; }).join("");
+  }
+  function addFiles(list) {
+    Array.prototype.forEach.call(list, function (f) { if (/\.(xlsx?|xlsm)$/i.test(f.name)) files.push(f); else alert(f.name + ": фақат .xls, .xlsx, .xlsm"); });
+    refresh(); ta.focus();
+  }
+  pend.addEventListener("click", function (e) { var x = e.target.closest(".x"); if (x) { files.splice(+x.dataset.k, 1); refresh(); } });
+  fileIn.addEventListener("change", function () { addFiles(fileIn.files); fileIn.value = ""; });
+  ta.addEventListener("input", refresh);
+  ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!btn.disabled) form.requestSubmit(); } });
+  ["dragover", "dragenter"].forEach(function (t) { form.addEventListener(t, function (e) { e.preventDefault(); form.classList.add("drag"); }); });
+  ["dragleave", "drop"].forEach(function (t) { form.addEventListener(t, function (e) { e.preventDefault(); form.classList.remove("drag"); }); });
+  form.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+  document.querySelectorAll("#ai-sug button").forEach(function (b) { b.addEventListener("click", function () { ta.value = b.dataset.p; refresh(); ta.focus(); }); });
+  var hb = $("ai-hist-btn"); if (hb) hb.addEventListener("click", function () { $("ai-wrap").classList.toggle("hist-open"); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (btn.disabled) return;
+    var text = ta.value.trim(), sent = files.slice();
+    var fd = new FormData();
+    fd.append("text", text); if (chatId) fd.append("chat", chatId);
+    sent.forEach(function (f) { fd.append("files", f); });
+    hideIntro();
+    add({role: "user", text: text, files: sent.map(function (f) { return {name: f.name}; })});
+    var wait = add({role: "assistant", text: ""});
+    var steps = sent.length ? ["Файллар юкланяпти…", "Листлар ўқиляпти…", "Тизим ишляпти…"] : ["Ўйлаяпти…", "Тизим асбоблари ишляпти…"], si = 0;
+    var box = wait.querySelector(".ai-a");
+    box.innerHTML = '<span class="ai-typing"><span class="ai-dots"><i></i><i></i><i></i></span><span>' + steps[0] + "</span></span>";
+    var timer = setInterval(function () { si = Math.min(si + 1, steps.length - 1); var s = box.querySelector(".ai-typing span:last-child"); if (s) s.textContent = steps[si]; }, 3500);
+    ta.value = ""; files = []; busy = true; refresh(); down();
+    fetch(sendUrl, {method: "POST", body: fd, headers: {"X-CSRFToken": csrf, "X-Requested-With": "XMLHttpRequest"}})
+      .then(function (r) { return r.json().catch(function () { return {ok: false, error: "Сервер жавоби тушунарсиз (" + r.status + ")"}; }); })
+      .then(function (d) {
+        wait.remove();
+        if (!d.ok) { add({role: "assistant", text: "", error: d.error || "Хатолик"}); return; }
+        add(d.assistant);
+        if (!chatId) {
+          chatId = d.chat; history.replaceState(null, "", d.url); $("ai-title").textContent = d.title;
+          var em = $("ai-hist-empty"); if (em) em.remove();
+          var a = document.createElement("a"); a.href = d.url; a.className = "is-on"; a.textContent = d.title; a.title = d.title;
+          var cap = document.querySelector(".ai-hist-cap"); cap.parentNode.insertBefore(a, cap.nextSibling);
+        }
+      })
+      .catch(function () { wait.remove(); add({role: "assistant", text: "", error: "Интернет алоқаси узилди. Қайта юборинг."}); })
+      .then(function () { clearInterval(timer); busy = false; refresh(); down(); });
+  });
+
+  JSON.parse($("ai-init").textContent || "[]").forEach(add);
+  refresh();
+  if (chatId) down(); else ta.focus({preventScroll: true});
+  if (!chatId && ta.value.trim() && /[?&]q=/.test(location.search)) form.requestSubmit();  // Иш столидан келган савол
+})();
+</script>
+{% endblock %}

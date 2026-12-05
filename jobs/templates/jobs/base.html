@@ -25,6 +25,16 @@
     .side-nav .side-link.is-on { background: #fff; color: rgb(var(--ok-800)); font-weight: 650; box-shadow: 0 0 0 1px rgb(var(--ok-200)), 0 2px 8px -2px rgb(var(--ok-600) / .25); }
     .side-nav .side-link.is-on svg { color: rgb(var(--ok-600)); }
     .side-nav .side-link.is-on::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--ok-500)); }
+    /* Муҳандис AI банди — менюда ажралиб турсин */
+    .side-nav .side-link.side-ai { margin: .1rem 0 .35rem; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); box-shadow: 0 6px 18px -8px rgb(79 70 229 / .7); }
+    .side-nav .side-link.side-ai:hover { color: #fff; filter: brightness(1.08); background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); }
+    .side-nav .side-link.side-ai svg, .side-nav .side-link.side-ai:hover svg { color: #fff; }
+    .side-nav .side-link.side-ai.is-on { color: #fff; box-shadow: 0 0 0 2px #c4b5fd, 0 6px 18px -8px rgb(79 70 229 / .7); }
+    .side-nav .side-link.side-ai.is-on::before { background: #7c3aed; }
+    .side-ai-ic { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin: -.2rem 0; border-radius: .5rem; background: rgb(255 255 255 / .18); flex: none; }
+    .side-ai-new { border-radius: 999px; background: rgb(255 255 255 / .22); padding: 0 .45rem; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1rem; }
+    .hdr-ai { display: inline-flex; flex-shrink: 0; align-items: center; gap: .4rem; border-radius: .6rem; padding: .38rem .7rem; font-size: .875rem; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 60%, #0d9488); box-shadow: 0 4px 14px -6px rgb(79 70 229 / .7); }
+    .hdr-ai:hover { filter: brightness(1.08); }
     .side-badge { margin-left: auto; min-width: 1.25rem; border-radius: 999px; background: rgb(var(--bad-600)); padding: 0 .4rem; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.25rem; color: #fff; }
     html[data-side=rail] .app-side .side-badge { position: absolute; top: 2px; right: 6px; min-width: 1rem; font-size: 10px; line-height: 1rem; }
     .side-cap { display: flex; align-items: center; gap: .5rem; padding: 1rem .7rem .4rem; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgb(var(--ink-500)); }
@@ -80,7 +90,8 @@
       {% if user.is_authenticated %}
       {% if crumbs %}{% include "jobs/_crumbs.html" %}{% endif %}
       {% block header_extra %}{% endblock %}
-      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
+      {% if nav != "ai" %}<a href="{% url 'muhandis:index' %}" class="hdr-ai ml-auto" title="Муҳандис AI: савол беринг, файл юборинг — тизим бажаради">{% icon "sparkles" "h-4 w-4" %}<span class="hidden sm:inline">Муҳандис AI</span></a>{% endif %}
+      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="{% if nav == 'ai' %}ml-auto {% endif %}inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
         {% icon "help" "h-4 w-4" %}<span class="hidden sm:inline">Йўриқнома</span></a>
       {% page_videos %}
       {% include "jobs/_plan_chip.html" %}

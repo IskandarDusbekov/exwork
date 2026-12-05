@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "support",
     "news",
     "billing",
+    "muhandis",  # Муҳандис AI
 ]
 
 MIDDLEWARE = [
@@ -350,5 +351,10 @@ NARXLASH_BASE_NEAR_MIN = 92  # нарх базаси: шу фоиздан ўхш
 NARXLASH_SIGNUP = os.environ.get("NARXLASH_SIGNUP", "open")
 if NARXLASH_SIGNUP not in ("open", "closed"):
     raise ImproperlyConfigured("NARXLASH_SIGNUP: open yoki closed")
+# Муҳандис AI (muhandis/): калит бўлмаса саҳифа оддий қоидалар билан ишлайди (файл → нархлаш, «ишларим»)
+MUHANDIS_AI_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+MUHANDIS_AI_MODEL = os.environ.get("MUHANDIS_AI_MODEL", "claude-opus-5-5")
+MUHANDIS_AI_EFFORT = os.environ.get("MUHANDIS_AI_EFFORT", "medium")  # low | medium | high
+MUHANDIS_AI_DAILY = int(os.environ.get("MUHANDIS_AI_DAILY", "150"))  # битта фойдаланувчи кунига; 0 — чексиз
 DATA_UPLOAD_MAX_NUMBER_FILES = 1000  # butun papka yuklanadi
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 3000

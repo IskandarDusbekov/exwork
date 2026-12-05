@@ -30,6 +30,23 @@
     <span class="h-2 w-2 rounded-full bg-sky-500"></span>Фонда иш бор — саҳифа ўзи янгиланади</span>{% endif %}
 </div>
 
+{# ================= Муҳандис AI — тез савол (AI саҳифасига ўтади) ================= #}
+<style>
+  .ds-ai { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 16px; padding: 14px 16px; border-radius: 18px; color: #fff; background: linear-gradient(120deg, #4338ca, #7c3aed 55%, #0f766e); box-shadow: 0 14px 30px -18px rgb(67 56 202 / .9); }
+  .ds-ai-ic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 13px; background: rgb(255 255 255 / .16); }
+  .ds-ai form { display: flex; flex: 1 1 22rem; align-items: center; gap: 6px; min-width: 0; border-radius: 999px; background: #fff; padding: 4px 4px 4px 16px; }
+  .ds-ai input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: rgb(var(--ink-900)); font-size: 14px; }
+  .ds-ai button { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: rgb(var(--ink-900)); color: #fff; }
+</style>
+<div class="ds-ai">
+  <span class="ds-ai-ic">{% icon "sparkles" "h-6 w-6" %}</span>
+  <div class="min-w-0" style="flex:0 1 15rem"><div class="font-bold">Муҳандис AI</div><div class="text-xs" style="opacity:.85">Сўранг ёки файл юборинг — тизим бажаради</div></div>
+  <form method="get" action="{% url 'muhandis:index' %}">
+    <input name="q" placeholder="Масалан: Ø16 арматура, 12 м, 40 дона — неча тонна?" aria-label="Муҳандис AI га савол">
+    <button type="submit" aria-label="Сўраш">{% icon "arrow-up" "h-4 w-4" "2.5" %}</button>
+  </form>
+</div>
+
 {# ================= иккита бўлим: смета нархлаш ва офёрта / далолатнома ================= #}
 <div class="grid grid-cols-1 gap-4 md:grid-cols-2" role="tablist" aria-label="Бўлимлар" id="ds-tabs" data-guide="sections">
   <div class="ds-card ds-smeta" role="tab" tabindex="0" data-tab="smeta" aria-selected="{% if pane == 'smeta' %}true{% else %}false{% endif %}" aria-controls="pane-smeta">

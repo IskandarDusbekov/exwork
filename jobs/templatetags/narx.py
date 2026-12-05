@@ -234,6 +234,8 @@ _ICONS = {
     "message": '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
     "paperclip": '<path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.5-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.3-2.4l7.9-7.9"/>',
     "send": '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
+    "sparkles": '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 2l.6 1.4L7 4l-1.4.6L5 6l-.6-1.4L3 4l1.4-.6z"/>',
+    "arrow-up": '<path d="M12 19V5M5 12l7-7 7 7"/>',
     "logo": '<path d="M5.5 15V9.25a2.5 2.5 0 0 1 5 0V15M10.5 9.25a2.5 2.5 0 0 1 5 0V15"/><path d="M4 20h16M4 18.5v3M20 18.5v3"/><circle cx="19" cy="5.5" r=".6"/>',
 }
 _SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" '

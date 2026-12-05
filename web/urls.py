@@ -26,6 +26,7 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path(settings.PANEL_URL, include("panel.urls")),
     path("texnazor/", include("texnazor.urls")),
+    path("ai/", include("muhandis.urls")),  # Муҳандис AI
     path("support/", include("support.urls")),
     path("news/", include("news.urls")),
     path("balance/", include("billing.urls")),  # баланс ва тариф
