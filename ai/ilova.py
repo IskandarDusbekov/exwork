@@ -4,9 +4,12 @@
   (``jobs.services.create_batch``): объект яратилади, листлар ва жуфтликлар аниқланади;
 * ``ishlar`` — сўнгги ишлар ва ҳолати («ишларим», «сметаларим ҳолати»);
 * ``natija`` — битта смета / объект / папка натижаси (ҳавола ёки ID бўйича);
-* ``texnazor`` — офёрта объектлари ва далолатномалар.
+* ``oxirgi`` — охирги нархланган смета: ҚҚС, топилмаган қаторлар, иш ҳақи / машина / материал / кабель / ускуна;
+* ``yoriqnoma`` — «сметани нархлаб бер» (файлсиз): файлни қандай юбориш;
+* ``texnazor`` — офёрта объектлари: шартнома, бажарилган, қолдиқ.
 
-Фақат кирган фойдаланувчига; жавоб — ``Ilova`` (``jobs/_ai_ilova.html`` кўрсатади)."""
+Фақат кирган фойдаланувчига; жавоб — ``Ilova`` (``jobs/_ai_ilova.html`` кўрсатади). Саволлар ``router.norm`` дан
+кейин текширилади: лотин → кирилл, «ў/қ/ғ/ҳ/ё» → «у/к/г/х/е» («smetamdan» = «сметамдан»)."""
 import re
 import uuid
 from dataclasses import dataclass, field
@@ -17,11 +20,18 @@ from django.urls import reverse
 from .router import norm
 
 # «ишларим», «сметаларим», «менинг ишларим ҳолати», «мои сметы» — ўз иши ҳақида савол (нарх ёки расценка эмас)
-_ISHLAR = re.compile(r"\bишлар(им|имни|имиз)\b|\bсметалар(им|имни)\b|\bменинг (иш|смета|объект|папка)|"
+_ISHLAR = re.compile(r"\bишлар(им|имни|имиз)\b|\bсметалар(им|имни)\b|\bменинг (иш|объект|папка)|"
                      r"\b(мои|моих) (смет|работ|объект)|\bобъектлар(им|имни)\b|\bпапкалар(им|имни)\b|"
-                     r"\bохирги (иш|смета)|\bсунгги (иш|смета)|\bнархланмаган\b")
-_TEXNAZOR = re.compile(r"\bдалолатномалар(им|имни)\b|\bоферта(лар)?(им|имни)\b|\bофёрта(лар)?(им|имни)\b|"
-                       r"\bтехназор\b|\bтехник назорат(им)?\b")
+                     r"\bохирги иш|\bсунгги иш|\bнархланмаган\b")
+# битта (охирги) смета ҳақида: «сметамдан ндс қанча», «охирги нархлаган сметам», «последняя смета»
+_OXIRGI = re.compile(r"\bсмета(м|мдан|мни|мнинг|ми|мда|мга)\b|\bменинг сметам|\b(охирги|сунгги|энг охирги) (нархла\w*|смета\w*)|"
+                     r"\bпоследн\w* смет\w*|\bмоя смета")
+# «сметани нархлаб бер», «нархлай оласанми» — файлсиз: нима юбориш кераклиги. «қандай» / «как» — тушунтириш (эски йўл)
+_NARXLAB = re.compile(r"\bнархлаб бер|\bнархлай ол|\bнархлаб бераол|\bсмета(ни|мни|ларни|ларимни) нархла|"
+                      r"\b(посчита|просчита|расцени)\w* смет")
+_HOW = re.compile(r"\bкандай\b|\bкак\b|\bнима учун\b|\bнега\b|\bпочему\b")
+_TEXNAZOR = re.compile(r"\bдалолатнома(лар)?(им|имни|имдан)\b|\bоферта(лар)?(им|имни|имдан)\b|"
+                       r"\bтехназор\b|\bтехник назорат(им)?\b|\bколдик(им|ни)?\b|\bшартнома(м|мдан|мни)\b")
 _UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 ALLOWED = (".xls", ".xlsx", ".xlsm")
 
@@ -35,6 +45,7 @@ class Ilova:
     lines: List[str] = field(default_factory=list)
     table: List[list] = field(default_factory=list)  # [[ном, ҳавола|"", ...устунлар]]
     head: List[str] = field(default_factory=list)
+    kv: List[list] = field(default_factory=list)  # [[номи, қиймат, ажратилсинми]] — сводка қаторлари
     url: str = ""
     link: str = ""
     error: str = ""
@@ -53,6 +64,10 @@ def detect(q: str, files=None) -> str:
     t = norm(q)
     if _TEXNAZOR.search(t):
         return "texnazor"
+    if _OXIRGI.search(t):
+        return "oxirgi"
+    if _NARXLAB.search(t) and not _HOW.search(t):
+        return "yoriqnoma"
     if _ISHLAR.search(t):
         return "ishlar"
     return ""
@@ -125,6 +140,8 @@ def natija(user, q) -> Ilova:
             jobs, title, url = list(Job.objects.filter(batch__project=p)), p.name, reverse("project", args=[p.id])
         else:
             return Ilova("natija", error="Бундай иш топилмади (ёки у бошқа фойдаланувчиники).")
+    if len(jobs) == 1 and jobs[0].status == Job.Status.DONE:
+        return _one_job(jobs[0], "natija")
     rows = [_job_row(x) for x in jobs]
     total = sum(float((x.result or {}).get("totals", {}).get("s_nds") or 0) for x in jobs)
     left = sum(int(r[3]) for r in rows)
@@ -133,13 +150,75 @@ def natija(user, q) -> Ilova:
                  head=["Смета", "Аниқ топилди", "Нархланмаган", "ҚҚС билан"], url=url, link="Очиш")
 
 
+# сводка қаторлари (core.svodka.SVODKA_ROWS) — одам тилида; транспорт бир қаторга йиғилади
+_KV = [("zarplata", "Иш ҳақи (ишчилар)"), ("mashina", "Машина ва механизмлар"), ("materialy", "Материаллар"),
+       ("kabel", "Кабель маҳсулотлари"), ("oborudovanie", "Ускуналар"), ("transport", "Транспорт хизматлари"),
+       ("pryamye", "Тўғри харажатлар жами"), ("prochie", "Пудратчининг бошқа харажатлари"), ("strahovanie", "Суғурта")]
+
+
+def _job_kv(totals: dict, nds_rate: float) -> list:
+    """Сводка: [[номи, сумма, ажратилсинми]]. Ҳисоб тизимники (``result.totals``) — бу ер фақат йиғади ва айиради."""
+    t = {k: float(v or 0) for k, v in (totals or {}).items() if isinstance(v, (int, float))}
+    t["transport"] = t.get("transport_mat", 0) + t.get("transport_kabel", 0) + t.get("transport_obor", 0)
+    rows = [[label, money(t[k]), k == "pryamye"] for k, label in _KV if t.get(k)]
+    if "bez_nds" in t:
+        rows.append(["ҚҚСсиз жами", money(t["bez_nds"]), True])
+    if "s_nds" in t and "bez_nds" in t:
+        rows.append([f"ҚҚС ({round(nds_rate * 100, 2):g}%)", money(t["s_nds"] - t["bez_nds"]), False])
+        rows.append(["ҚҚС билан жами", money(t["s_nds"]), True])
+    return rows
+
+
+def _one_job(j, kind) -> Ilova:
+    from core.svodka import DEFAULT_PERCENTS
+    res = j.result or {}
+    st = res.get("stats") or {}
+    totals = res.get("totals") or {}
+    rate = float((j.percents or {}).get("s_nds", DEFAULT_PERCENTS["s_nds"]))
+    left = int(st.get("NOT_PRICED", 0) or 0)
+    nds = float(totals.get("s_nds") or 0) - float(totals.get("bez_nds") or 0)
+    lead = (f"«{j.local_name}» ({j.created:%d.%m.%Y}): ҚҚС — {money(nds)} сўм, "
+            + (f"{left} та қатор топилмаган (нархланмаган) — уларга қўлда нарх ёзинг." if left else "ҳамма қаторлар нархланган."))
+    lines = [f"Аниқ топилди: {st.get('EXACT', 0)} та", f"Нархланмаган: {left} та"]
+    if st.get("MANUAL"):
+        lines.append(f"Қўлда нархланган: {st['MANUAL']} та")
+    if st.get("BASE"):
+        lines.append(f"Ресурс базасидан: {st['BASE']} та")
+    return Ilova(kind, title=j.local_name, lead=lead, big=f"{money(totals.get('s_nds'))} сўм (ҚҚС билан)", lines=lines,
+                 kv=_job_kv(totals, rate), url=reverse("job", args=[j.id]), link="Сметани очиш",
+                 sug=["ишларим ҳолати"] + (["нархланмаган қаторларни қандай тўлдираман"] if left else []))
+
+
+def oxirgi(user) -> Ilova:
+    from jobs.models import Job
+    j = Job.objects.filter(owner=user, status=Job.Status.DONE).order_by("-created").first()
+    if not j:
+        return Ilova("oxirgi", title="Охирги смета", lead="Ҳали нархланган сметангиз йўқ. Смета файлини 📎 билан бириктиринг — "
+                     "нархлашга қўяман.", url=reverse("index"), link="Смета юклаш")
+    return _one_job(j, "oxirgi")
+
+
+def yoriqnoma(user) -> Ilova:
+    return Ilova("yoriqnoma", title="Сметани нархлаш", lead="Ҳа, нархлаб бераман. Пастдаги 📎 тугмаси билан файлларни бириктиринг "
+                 "(ёки суриб ташланг) ва юборинг — тизим ўзи нархлайди.",
+                 lines=["Локал смета файли (.xls, .xlsx) ва ресурс нархлари файли (RES) — иккаласини бирга",
+                        "Ёки битта файл: ичида локал смета ва ресурс листлари бўлса",
+                        "Бутун объект папкаси (ZIP/RAR) — «Смета нархлаш» саҳифасидан",
+                        "Нарх фақат номи аниқ ва бирлиги бир хил бўлганда ёзилади; топилмаганини алоҳида кўрсатаман"],
+                 url=reverse("index"), link="Смета нархлаш саҳифаси")
+
+
 def texnazor(user) -> Ilova:
-    from jobs.views import _tn_recent
-    rows = [[getattr(r["o"], "name", "") or str(r["o"]), r["url"], f"{r['acts']} та", f"{r['closed']} та"]
-            for r in _tn_recent(user, limit=15)]
-    return Ilova("texnazor", title="Офёрта ва далолатномалар",
-                 lead=f"{len(rows)} та объект." if rows else "Ҳали офёрта объекти йўқ.", table=rows,
-                 head=["Объект", "Далолатнома", "Ёпилган"], url=reverse("texnazor:index"), link="Бўлимни очиш")
+    from texnazor.services import object_cards
+    cards = object_cards(user)
+    rows = [[getattr(c["o"], "name", "") or str(c["o"]), reverse("texnazor:object", args=[c["o"].pk]), money(c["contract"]),
+             money(c["done"]), money(c["left"]), f"{c['pct']:.1f}%".replace(".", ",")] for c in cards[:15]]
+    contract = sum(c["contract"] for c in cards)
+    done = sum(c["done"] for c in cards)
+    lead = (f"{len(cards)} та объект: шартнома {money(contract)}, бажарилган {money(done)}, қолдиқ {money(contract - done)} сўм."
+            if cards else "Ҳали офёрта объекти йўқ. «Офёрта ва далолатнома» бўлимида шартнома офёртасини юкланг.")
+    return Ilova("texnazor", title="Офёрта ва далолатномалар", lead=lead, table=rows,
+                 head=["Объект", "Шартнома", "Бажарилган", "Қолдиқ", "%"], url=reverse("texnazor:index"), link="Бўлимни очиш")
 
 
 def answer(user, kind: str, q: str, files=None) -> Optional[Ilova]:
@@ -151,4 +230,8 @@ def answer(user, kind: str, q: str, files=None) -> Optional[Ilova]:
         return natija(user, q)
     if kind == "texnazor":
         return texnazor(user)
+    if kind == "oxirgi":
+        return oxirgi(user)
+    if kind == "yoriqnoma":
+        return yoriqnoma(user)
     return None

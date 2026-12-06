@@ -42,9 +42,28 @@
   .aimenu { display: none; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); cursor: pointer; }
   .aiscroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .aithread { max-width: 800px; margin: 0 auto; padding: 24px 20px 28px 58px; display: grid; gap: 18px; }
-  .aiempty { display: grid; justify-items: center; gap: 10px; max-width: 640px; margin: 0 auto; padding: clamp(16px, 6vh, 56px) 20px 20px; text-align: center; }
+  /* Муҳандис AI бренди: индиго → бинафша → яшил градиент (ilovadagi меню банди, сарлавҳа тугмаси билан бир хил) */
+  .aiapp { --ai-grad: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); }
+  .aiempty { display: grid; justify-items: center; gap: 10px; max-width: 760px; margin: 0 auto; padding: clamp(16px, 6vh, 56px) 20px 20px; text-align: center; }
   .aiempty[hidden] { display: none; }
-  .aiempty .aii { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 15px; color: #fff; background: linear-gradient(135deg, var(--acc), var(--acc-ink)); }
+  .aiempty .aii { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 17px; color: #fff; background: var(--ai-grad);
+                  box-shadow: 0 12px 30px -12px rgba(79, 70, 229, .8); }
+  /* таклиф карталари: сарлавҳа + изоҳ (босса — савол кетади; «Сметани нархлаш» — файл танлаш) */
+  .aicards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 14px; }
+  .aicards button { display: grid; align-content: start; gap: 3px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 11px 12px;
+                    text-align: left; font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .aicards button:hover { border-color: #a5b4fc; box-shadow: 0 6px 18px -10px rgba(79, 70, 229, .55); transform: translateY(-1px); }
+  .aicards b { font-size: 13.5px; color: var(--ink); }
+  .aicards button > span:last-child { font-size: 12px; line-height: 1.35; color: var(--mute); }
+  .aicard-ic { display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 4px; border-radius: 9px; background: #eef2ff; color: #4f46e5; }
+  .aicard-ic svg { width: 15px; height: 15px; }
+  /* «нима қила оламан» — умумий сўзлар билан */
+  .aicaps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; width: 100%; margin-top: 22px; padding-top: 18px;
+            border-top: 1px dashed var(--line); text-align: left; }
+  .aicap { display: flex; gap: 10px; }
+  .aicap-ic { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: #eef2ff; color: #4f46e5; }
+  .aicap b { font-size: 13.5px; color: var(--ink); }
+  .aiempty .aicap p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--mute); }
   .aiempty .aii svg { width: 26px; height: 26px; }
   .aiempty h2 { margin: 6px 0 0; font-size: clamp(1.3rem, 2.4vw, 1.7rem); letter-spacing: -.02em; }
   .aiempty p { margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
@@ -55,8 +74,9 @@
   .aime { display: flex; justify-content: flex-end; }
   .aime span { max-width: 80%; border-radius: 16px 16px 4px 16px; background: #eef1f0; color: var(--ink); padding: 9px 14px; font-size: 14.5px; line-height: 1.5; overflow-wrap: anywhere; }
   .aians { position: relative; }
-  .aians::before { content: ""; position: absolute; left: -38px; top: 0; width: 28px; height: 28px; border-radius: 9px; background: var(--acc-soft)
-                   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a5b39' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3C/svg%3E") center / 16px no-repeat; }
+  .aians::before { content: ""; position: absolute; left: -38px; top: 0; width: 28px; height: 28px; border-radius: 9px;
+                   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/%3E%3C/svg%3E") center / 16px no-repeat,
+                               var(--ai-grad, linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488)); }
   .aiload { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--mute); }
   .aiload i { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); animation: aidot 1s infinite ease-in-out; }
   .aiload i:nth-child(2) { animation-delay: .15s; } .aiload i:nth-child(3) { animation-delay: .3s; margin-right: 6px; }
@@ -64,13 +84,14 @@
 
   /* ---- ёзиш майдони ---- */
   .aicomp { flex: none; padding: 0 20px 12px; }
-  .aiform { display: flex; align-items: flex-end; gap: 8px; max-width: 760px; margin: 0 auto; border: 1px solid var(--ink-200); border-radius: 18px; background: #fff;
-            padding: 8px 8px 8px 14px; box-shadow: 0 8px 28px -16px rgba(16,24,20,.35); }
-  .aiform:focus-within { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+  .aiform { display: flex; align-items: flex-end; gap: 8px; max-width: 760px; margin: 0 auto; border: 1px solid var(--ink-200); border-radius: 24px; background: #fff;
+            padding: 8px 8px 8px 14px; box-shadow: 0 8px 30px -16px rgba(15,23,42,.35); }
+  .aiform:focus-within { border-color: #a5b4fc; box-shadow: 0 0 0 3px #eef2ff, 0 8px 30px -16px rgba(15,23,42,.35); }
   .aiform textarea { flex: 1; min-height: 40px; max-height: 180px; resize: none; border: 0; outline: 0; background: none; padding: 9px 0;
                      font: inherit; font-size: 15px; line-height: 1.45; color: var(--ink); }
-  .aisend { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 12px; background: var(--ink); color: #fff; cursor: pointer; }
-  .aisend:hover { background: var(--acc-ink); }
+  .aisend { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 999px; background: var(--ink); color: #fff; cursor: pointer; }
+  .aisend:hover { background: #4338ca; }
+  .aisend svg { width: 19px; height: 19px; stroke-width: 2.5; }
   .aihint { max-width: 760px; margin: 6px auto 0; font-size: 11.5px; color: var(--mute); text-align: center; }
   /* файл бириктириш (смета → нархлаш): 📎 тугма, танланган файллар, суриб ташлаш */
   .aiattach { display: grid; place-items: center; width: 40px; height: 40px; flex: none; margin-left: -8px; border-radius: 12px; color: var(--mute); cursor: pointer; }
@@ -101,6 +122,10 @@
   .ilc-t td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ilc-t a { color: var(--acc-ink); font-weight: 600; text-decoration: none; }
   .ilc-t a:hover { text-decoration: underline; }
+  .ilc-kv { width: 100%; max-width: 520px; margin-top: 10px; border-collapse: collapse; font-size: 13.5px; }
+  .ilc-kv td { padding: 5px 0; border-bottom: 1px dashed #e6e9e8; color: var(--ink-2); }
+  .ilc-kv td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .ilc-kv tr.s td { font-weight: 700; color: var(--ink); border-bottom-style: solid; }
   .ilc-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
   .aioff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; max-width: 760px; margin: 0 auto; border: 1px solid var(--line);
            border-radius: 16px; background: #f7f9f8; padding: 12px 14px; font-size: 14px; color: var(--ink-2); }
@@ -412,3 +437,5 @@
     .aiex { grid-template-columns: minmax(0, 1fr); }
     .aihint { display: none; }
   }
+  @media (max-width: 1100px) { .aicards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .aicaps { grid-template-columns: minmax(0, 1fr); } .aicards button > span:last-child { display: none; } }

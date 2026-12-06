@@ -5,10 +5,13 @@
 {% else %}
 {% if il.lead %}<p class="ailead">{{ il.lead }}</p>{% endif %}
 <article class="ilc">
-  <div class="ilc-h">{% if il.kind == "narxlash" %}{% icon "upload" %}{% elif il.kind == "texnazor" %}{% icon "building" %}{% elif il.kind == "natija" %}{% icon "sheet" %}{% else %}{% icon "list" %}{% endif %}<b>{{ il.title }}</b><span class="ilc-tag">тизим ҳисоби</span></div>
+  <div class="ilc-h">{% if il.kind == "narxlash" %}{% icon "upload" %}{% elif il.kind == "texnazor" %}{% icon "building" %}{% elif il.kind == "natija" or il.kind == "oxirgi" %}{% icon "sheet" %}{% elif il.kind == "yoriqnoma" %}{% icon "paperclip" %}{% else %}{% icon "list" %}{% endif %}<b>{{ il.title }}</b><span class="ilc-tag">тизим ҳисоби</span></div>
   <div class="ilc-b">
     {% if il.big %}<div class="ilc-big">{{ il.big }}</div>{% endif %}
     {% if il.lines %}<ul class="ilc-l">{% for l in il.lines %}<li>{{ l }}</li>{% endfor %}</ul>{% endif %}
+    {% if il.kv %}
+    <table class="ilc-kv">{% for label, value, strong in il.kv %}<tr{% if strong %} class="s"{% endif %}><td>{{ label }}</td><td class="num">{{ value }}</td></tr>{% endfor %}</table>
+    {% endif %}
     {% if il.table %}
     <div class="ilc-tw"><table class="ilc-t">
       {% if il.head %}<thead><tr>{% for h in il.head %}<th>{{ h }}</th>{% endfor %}</tr></thead>{% endif %}

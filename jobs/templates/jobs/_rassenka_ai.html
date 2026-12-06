@@ -9,7 +9,7 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
     {% if tz.answer %}<span class="aisrc">{% icon "sparkles" %} {% if tz.deep %}батафсил{% else %}тезкор жавоб{% endif %}{% if tz.source == "cache" %} · аввалги жавоб{% endif %}</span>{% endif %}
     {% if calc.kind %}<span class="aisrc algo">{% icon "calculator" %} ҳисоб · формула{% if calc.by_ai %} · рақамлар AI'дан{% endif %}</span>{% endif %}
     {% if kb %}<span class="aisrc algo">{% icon "book" %} билим китобидан</span>{% endif %}
-    {% if il and not il.error %}<span class="aisrc algo">{% icon "check" %} {% if il.kind == "narxlash" %}смета нархлаш тизими{% else %}сизнинг ишларингиздан{% endif %}</span>{% endif %}
+    {% if il and not il.error %}<span class="aisrc algo">{% icon "check" %} {% if il.kind == "narxlash" %}смета нархлаш тизими{% elif il.kind == "yoriqnoma" %}йўриқнома{% else %}сизнинг ишларингиздан{% endif %}</span>{% endif %}
     {% if hj.cards %}<span class="aisrc algo">{% icon "file" %} шаблонлар кутубхонаси</span>{% endif %}
     {% if nx.cards or nx.nb %}<span class="aisrc algo">{% icon "tag" %} нарх · {% if nx.cards %}каталог{% endif %}{% if nx.cards and nx.nb %} + {% endif %}{% if nx.nb %}сметалар{% endif %}</span>{% endif %}
   </div>

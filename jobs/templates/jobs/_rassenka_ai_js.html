@@ -206,6 +206,7 @@
     }
     var op = t.closest("[data-open]"); if (op) { show(op.dataset.open); return; }
     var ex = t.closest("[data-ex]"); if (ex) { ask(ex.dataset.ex); return; }
+    if (t.closest("[data-pick]")) { if (fileIn) fileIn.click(); return; }  // «Сметани нархлаш» картаси — файл танлаш
     var fo = t.closest("[data-force]"); if (fo) { ask(fo.dataset.force, fo.dataset.skill || "rassenka"); return; }
     var sg = t.closest("a[data-sig]"); if (sg) signal(sg, "open", sg.dataset.sig);
     var sl = t.closest("a[data-sigl]"); if (sl) signal(sl, "open", sl.dataset.sigl);

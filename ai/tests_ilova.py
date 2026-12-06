@@ -25,6 +25,14 @@ class DetectTests(TestCase):
             "далолатномаларим": "texnazor",
             "техназор объектлари": "texnazor",
             "/job/7f6e1f1c-0000-4000-8000-000000000001/ натижаси": "natija",
+            # сайтдаги ҳақиқий саволлар (лотинда; илгари «нарх» деб кетиб, «топилмади» деярди)
+            "menga smetani narxlab bera olasinmi": "yoriqnoma",
+            "eng oxirgi narxlagan smetamdan nds qancha edi va nechta topilmagan qator bor edi va material uskuna "
+            "va ish haqi alohida alohida narxlar qanchadan boladi": "oxirgi",
+            "oxirgi smetam": "oxirgi",
+            "последняя смета ндс": "oxirgi",
+            "ofyortalarim qoldigi": "texnazor",
+            "smeta narxlash qanday boladi": "",  # тушунтириш — эски йўл (китоб / тезкор жавоб)
             "бетон М200 нархи": "",  # нарх — эски кўникма
             "ғишт терим 380 мм": "",  # расценка
             "яширин ишлар акти намунаси": "",  # шаблон
@@ -64,6 +72,40 @@ class ViewTests(TestCase):
         self.assertEqual((il.kind, il.big, il.error), ("narxlash", "Объект 1", ""))
         self.assertContains(r, reverse("batch", args=[batch.id]))
         self.assertContains(r, "Нархлашга қўйилди")
+
+    def test_last_estimate_breakdown(self):
+        """«Охирги сметам ндс…» — охирги нархланган смета: ҚҚС, топилмаган қаторлар ва сводка (ҳисоб — result.totals дан)."""
+        from jobs.models import Job
+        totals = {"zarplata": 1000.0, "mashina": 200.0, "materialy": 5000.0, "transport_mat": 150.0, "kabel": 0,
+                  "transport_kabel": 0.0, "oborudovanie": 3000.0, "transport_obor": 60.0, "pryamye": 9410.0,
+                  "prochie": 1787.9, "strahovanie": 30.1, "bez_nds": 11228.0, "s_nds": 12575.36}
+        from datetime import timedelta
+        from django.utils import timezone
+        old = Job.objects.create(owner=self.user, status="done", local_name="эски.xlsx", res_name="r.xlsx",
+                                 result={"totals": {"s_nds": 1}, "stats": {}})
+        Job.objects.filter(pk=old.pk).update(created=timezone.now() - timedelta(hours=1))
+        Job.objects.create(owner=self.user, status="done", local_name="Мактаб.xlsx", res_name="r.xlsx",
+                           result={"totals": totals, "stats": {"EXACT": 40, "NOT_PRICED": 3}})
+        self.client.force_login(self.user)
+        with NO_AI:
+            r = self.client.post(self.url, {"q": "eng oxirgi narxlagan smetamdan nds qancha edi va nechta topilmagan qator bor edi"})
+        il = r.context["il"]
+        self.assertEqual((il.kind, il.title), ("oxirgi", "Мактаб.xlsx"))
+        kv = {k: v for k, v, _s in il.kv}
+        self.assertEqual(kv["Иш ҳақи (ишчилар)"], "1 000,00")
+        self.assertEqual(kv["Ускуналар"], "3 000,00")
+        self.assertEqual(kv["Транспорт хизматлари"], "210,00")
+        self.assertEqual(kv["ҚҚС (12%)"], "1 347,36")  # 12 575,36 − 11 228,00
+        self.assertNotIn("Кабель маҳсулотлари", kv)  # 0 — кўрсатилмайди
+        self.assertIn("3 та қатор топилмаган", il.lead)
+        self.assertContains(r, "ҚҚС билан жами")
+
+    def test_how_to_price_without_file(self):
+        self.client.force_login(self.user)
+        with NO_AI:
+            r = self.client.post(self.url, {"q": "menga smetani narxlab bera olasinmi"})
+        self.assertEqual(r.context["il"].kind, "yoriqnoma")
+        self.assertContains(r, "📎")
 
     def test_wrong_file_type(self):
         self.client.force_login(self.user)
