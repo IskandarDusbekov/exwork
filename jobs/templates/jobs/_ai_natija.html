@@ -1,5 +1,9 @@
-{% load narx %}{% comment %} Муҳандис AI — чатнинг ўзида нархлаш натижаси (ai/ilova.py → result): ҳар смета — сумма, сводка,
-топилмаган ресурслар ва энг яқин таклиф («Қабул қилиш» — jobs.views.job_prices, action=accept). Ҳисоб — тизимники. {% endcomment %}
+{% load narx %}{% comment %} Муҳандис AI — чатнинг ўзида нархлаш натижаси (ai/ilova.py → result). Оддий бўлсин: ҳар смета — сумма ва
+учта аниқ тугма; рўйхат фақат тугма босилганда очилади (бир вақтда биттаси):
+  «Таклиф бор» — эн яқин ресурс билан, «Ҳаммасини қабул қилиш» (job_prices, action=accept);
+  «Нархи йўқ» — нархни жадвалда ёзиш (модал, «Топилмаганлар» бўлими);
+  «Ёзувли қаторлар» — бўлим номи / изоҳ «ТОПИЛМАДИ» деб қизил турибди: «Қизилни олиб ташлаш» (job_not_found, clear).
+Ҳисоб — тизимники. {% endcomment %}
 <div class="aians" data-skill="natija" data-result-url="{% url 'rassenka_ai_result' batch.id %}"{% if pending %} data-pending{% endif %}>
   <div class="aiwho"><b>Муҳандис AI</b><span class="aisrc algo">{% icon "check" %} нархлаш тугади · тизим ҳисоби</span></div>
   {% if rerun %}
@@ -14,55 +18,71 @@
     </div>
   </div>
   {% endif %}
-  <p class="ailead">{% if left %}Нархладим. {{ left }} та ресурс топилмади ёки текширишни талаб қилади — пастда энг яқин таклифлар билан.{% else %}Нархладим — ҳамма ресурслар нархланди.{% endif %}</p>
+  <p class="ailead">{% if left %}Нархладим. Қолган ишни пастдаги тугмалар билан бир босишда тугатамиз.{% else %}Нархладим — ҳамма ресурслар нархланди.{% endif %}</p>
   {% for x in jobs %}
   <article class="nzc">
     {% if x.error %}
-    <div class="nzc-h"><b>{{ x.job.local_name }}</b></div>
+    <div class="nzc-t"><b>{{ x.job.local_name }}</b></div>
     <p class="ainote">{% icon "alert-circle" %}<span>{{ x.error }}</span></p>
-    <a class="btn ilc-ghost" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">Сметани очиш {% icon "arrow-right" %}</a>
+    <div class="nzc-act"><a class="btn" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">{% icon "table" %} Сметани очиш</a></div>
     {% else %}
-    <div class="nzc-h">
-      <div class="nzc-t"><b>{{ x.job.local_name }}</b><span class="nzc-sum">{{ x.total }} <small>сўм · ҚҚС билан</small></span></div>
-      <div class="nzc-chips">
-        <span class="ok">{% icon "check" %} аниқ {{ x.exact }}</span>
-        {% if x.left %}<span class="bad">{% icon "alert-circle" %} топилмади {{ x.left }}</span>{% endif %}
-        {% if x.base %}<span>{% icon "database" %} базадан {{ x.base }}</span>{% endif %}
-        {% if x.manual %}<span>{% icon "pencil" %} қўлда {{ x.manual }}</span>{% endif %}
-        <span>ҚҚС {{ x.nds }}</span>
-      </div>
+    <div class="nzc-t"><b>{{ x.job.local_name }}</b><span class="nzc-sum">{{ x.total }} <small>сўм · ҚҚС билан</small></span></div>
+    <div class="nzc-sub">{% icon "check" %} {{ x.exact }} та аниқ топилди{% if x.base %} · {{ x.base }} та базадан{% endif %}{% if x.manual %} · {{ x.manual }} та қўлда{% endif %} · ҚҚС {{ x.nds }}</div>
+
+    {# ===== учта тугма — учта иш ===== #}
+    <div class="nzf">
+      {% if x.sug %}<button type="button" class="nzf-b sug" data-filter="sug">{% icon "sparkles" %}<b>{{ x.acceptable|length }}</b> та таклиф бор</button>{% endif %}
+      {% if x.left %}<button type="button" class="nzf-b nf" data-filter="nf">{% icon "alert-circle" %}<b>{{ x.left }}</b> та нархи йўқ</button>{% endif %}
+      {% if x.text %}<button type="button" class="nzf-b txt" data-filter="txt">{% icon "x-circle" %}<b>{{ x.text_rows|length }}</b> та ёзувли қатор қизил</button>{% endif %}
+      {% if not x.left and not x.text %}<span class="nzf-ok">{% icon "check-circle" %} Ҳаммаси тайёр — юклаб олишингиз мумкин</span>{% endif %}
     </div>
-    {% if x.rows %}
-    <div class="nzr">
-      {% for r in x.rows %}
-      <div class="nzr-i{% if not r.sug %} plain{% endif %}{% if forloop.counter > x.shown %} extra{% endif %}" data-row="{{ r.row }}"{% if forloop.counter > x.shown %} hidden{% endif %}>
-        <div class="nzr-n"><b>{{ r.name }}</b><span>{{ r.unit }}{% if r.qty is not None %} · {{ r.qty }}{% endif %} · <em>{{ r.status }}</em>{% if not r.sug %} · таклиф йўқ{% endif %}</span></div>
-        {% if r.sug %}
+
+    {% if x.sug %}
+    <div class="nzp" data-panel="sug" hidden>
+      <p class="nzp-h">Тизим энг яқин ресурсни топди — фоизи ва бирлигини кўриб, қабул қилинг:</p>
+      {% for r in x.sug %}
+      <div class="nzr-i" data-row="{{ r.row }}">
+        <div class="nzr-n"><b>{{ r.name }}</b><span>{{ r.unit }}{% if r.qty is not None %} · {{ r.qty }}{% endif %}</span></div>
         <div class="nzr-s">
           <span class="nzr-arrow">↳</span>
           <span class="nzr-sn">{{ r.sug.name }} <i>{{ r.sug.unit }}</i></span>
           <span class="nzr-sp">{{ r.sug.price }}</span>
           <span class="nzr-sc{% if r.sug.score >= 90 and r.sug.same_unit %} hi{% elif not r.sug.same_unit %} lo{% endif %}" title="{% if r.sug.same_unit %}бирлиги бир хил{% else %}бирлиги бошқа — эҳтиёт бўлинг{% endif %}">{{ r.sug.score }}%{% if not r.sug.same_unit %} · бирлик ≠{% endif %}</span>
-          {% if r.can %}<button type="button" class="nzr-ok" data-accept="{{ x.prices_url }}" data-rows="[{{ r.row }}]">{% icon "check" %} Қабул қилиш</button>{% endif %}
+          <button type="button" class="nzr-ok" data-accept="{{ x.prices_url }}" data-rows="[{{ r.row }}]">{% icon "check" %} Қабул</button>
         </div>
-        {% endif %}
       </div>
       {% endfor %}
-      {% if x.hidden %}<button type="button" class="nzr-more" data-more>Яна {{ x.hidden }} тасини кўрсатиш {% icon "chevron-down" %}</button>{% endif %}
-      {% if x.more %}<a class="nzr-more" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">Яна {{ x.more }} та — сметада кўриш {% icon "arrow-right" %}</a>{% endif %}
+      <div class="nzp-act"><button type="button" class="btn btn-p" data-accept="{{ x.prices_url }}" data-rows="[{{ x.acceptable|join:',' }}]">{% icon "check" %} Ҳаммасини қабул қилиш ({{ x.acceptable|length }})</button></div>
     </div>
     {% endif %}
-    <details class="nzc-kv"{% if jobs|length == 1 and not x.rows %} open{% endif %}><summary>Сводка: иш ҳақи, материал, ускуна…</summary>
-      <table class="ilc-kv">{% for label, value, strong in x.kv %}<tr{% if strong %} class="s"{% endif %}><td>{{ label }}</td><td class="num">{{ value }}</td></tr>{% endfor %}</table>
-    </details>
+
+    {% if x.left %}
+    <div class="nzp" data-panel="nf" hidden>
+      <p class="nzp-h">Буларнинг нархи RES'да ҳам, базада ҳам топилмади. Нархни жадвалда ёзинг — сиз учун эслаб қолинади, кейинги сметаларда ўзи қўйилади.</p>
+      <ul class="nzl">{% for r in x.rows %}<li><b>{{ r.name }}</b><span>{{ r.unit }}{% if r.qty is not None %} · {{ r.qty }}{% endif %}</span>{% if r.sug %}<em>таклиф бор</em>{% endif %}</li>{% endfor %}</ul>
+      {% if x.more %}<p class="nzp-h">… яна {{ x.more }} та</p>{% endif %}
+      <div class="nzp-act"><a class="btn btn-p" href="{{ x.nf_page }}" data-modal="{{ x.job.local_name }} — нархи йўқлар">{% icon "pencil" %} Нархини жадвалда ёзиш</a></div>
+    </div>
+    {% endif %}
+
+    {% if x.text %}
+    <div class="nzp" data-panel="txt" hidden>
+      <p class="nzp-h">Бу қаторлар ресурс эмас — бўлим номи ёки изоҳ (бирлиги йўқ). Улар «ТОПИЛМАДИ» деб қизил турибди. Олиб ташласам суммага таъсир қилмайди:</p>
+      <ul class="nzl txt">{% for r in x.text %}<li><b>{{ r.name }}</b></li>{% endfor %}</ul>
+      <div class="nzp-act"><button type="button" class="btn btn-p" data-clear="{{ x.clear_url }}" data-rows="[{{ x.text_rows|join:',' }}]">{% icon "check" %} Қизилни олиб ташлаш ({{ x.text_rows|length }})</button></div>
+    </div>
+    {% endif %}
+
     <div class="nzc-act">
-      {% if x.acceptable|length > 1 %}<button type="button" class="btn btn-p" data-accept="{{ x.prices_url }}" data-rows="[{{ x.acceptable|join:',' }}]">{% icon "check" %} Ҳамма таклифни қабул қилиш ({{ x.acceptable|length }})</button>{% endif %}
-      <a class="btn" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">{% icon "table" %} Жадвални очиш</a>
       <a class="btn" href="{{ x.download }}">{% icon "download" %} Excel</a>
+      <a class="btn" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">{% icon "table" %} Жадвал</a>
+      <button type="button" class="btn" data-filter="kv">{% icon "list" %} Сводка</button>
+    </div>
+    <div class="nzp" data-panel="kv" hidden>
+      <table class="ilc-kv">{% for label, value, strong in x.kv %}<tr{% if strong %} class="s"{% endif %}><td>{{ label }}</td><td class="num">{{ value }}</td></tr>{% endfor %}</table>
     </div>
     {% endif %}
   </article>
   {% endfor %}
   <div class="nzc-refresh" data-refresh{% if not pending %} hidden{% endif %}>{% icon "loader" %} Нарх қўйилди — сумма қайта ҳисобланяпти… <button type="button" class="ailink" data-reload>Янгилаш</button></div>
-  <div class="aisug"><small>{% icon "sparkles" %} Яна сўраш мумкин</small><div><button type="button" data-ex="ишларим ҳолати">ишларим ҳолати {% icon "arrow-right" %}</button><button type="button" data-ex="охирги сметам ндс ва харажатлари">охирги сметам сводкаси {% icon "arrow-right" %}</button></div></div>
 </div>

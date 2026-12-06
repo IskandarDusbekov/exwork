@@ -223,7 +223,8 @@
   var modal = document.getElementById("aimodal"), mframe = document.getElementById("aimodal-f");
   function openModal(url, title) {
     if (!modal) { location.href = url; return; }
-    var u = url + (url.indexOf("?") < 0 ? "?" : "&") + "embed=1";
+    var hash = url.indexOf("#") >= 0 ? url.slice(url.indexOf("#")) : "", base = hash ? url.slice(0, url.indexOf("#")) : url;
+    var u = base + (base.indexOf("?") < 0 ? "?" : "&") + "embed=1" + hash;  // «#t-1» — керакли бўлим очилади
     document.getElementById("aimodal-t").textContent = title || "Жадвал";
     document.getElementById("aimodal-new").href = url;
     mframe.src = u; modal.hidden = false;
@@ -295,6 +296,26 @@
         keep();
         setTimeout(function () { if (nz.isConnected) addResult(nz.dataset.resultUrl, nz); }, 1500);  // янги сумма ва қолган қаторлар
       }).catch(function () { ac.disabled = false; });
+      return;
+    }
+    // натижа карточкаси: тугма → шу рўйхат очилади (бир вақтда биттаси), иккинчи марта босилса — ёпилади
+    var fl = t.closest("[data-filter]");
+    if (fl) {
+      var card = fl.closest(".nzc"), panel = card.querySelector('[data-panel="' + fl.dataset.filter + '"]'), open = panel && panel.hidden;
+      card.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = true; });
+      card.querySelectorAll("[data-filter]").forEach(function (b) { b.classList.remove("on"); });
+      if (panel && open) { panel.hidden = false; fl.classList.add("on"); }
+      return;
+    }
+    // ёзувли қаторлар (бўлим номи, изоҳ): «ТОПИЛМАДИ» қизилини олиб ташлаш — бир босишда
+    var cl = t.closest("[data-clear]");
+    if (cl) {
+      var na = cl.closest(".aians"); cl.disabled = true;
+      postJSON(cl.dataset.clear, { rows: JSON.parse(cl.dataset.rows || "[]"), action: "clear" }).then(function (d) {
+        if (!d.ok) { cl.disabled = false; alert(d.error || "Бўлмади"); return; }
+        cl.outerHTML = '<span class="nzr-done">✓ олиб ташланди</span>';
+        setTimeout(function () { if (na.isConnected) addResult(na.dataset.resultUrl, na); }, 1200);
+      }).catch(function () { cl.disabled = false; });
       return;
     }
     var mo = t.closest("[data-more]");

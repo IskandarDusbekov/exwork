@@ -99,7 +99,7 @@ class ViewTests(TestCase):
             self.assertContains(page, "ҚҚС билан жами")
             for x in jobs:
                 self.assertContains(page, x["job"].local_name)
-            pick = next(((x, r) for x in jobs for r in x["rows"] if r["can"]), None)
+            pick = next(((x, r) for x in jobs for r in x["sug"]), None)
             if pick:  # таклифли қатор — «Қабул қилиш» → нарх қўйилади, натижада бу қатор қолмайди
                 x, row = pick
                 self.assertContains(page, f'data-rows="[{row["row"]}]"')
@@ -108,6 +108,22 @@ class ViewTests(TestCase):
                 self.assertTrue(ok["ok"])
                 again = [j for j in self.client.get(d["result"]).context["jobs"] if j["job"].pk == x["job"].pk][0]["rows"]
                 self.assertNotIn(row["row"], [r["row"] for r in again])
+            # ёзувли қаторлар (бўлим номи): «Қизилни олиб ташлаш» — бир босишда, кейин рўйхатда қолмайди
+            from ai.ilova import _text_rows
+            job = batch.jobs.order_by("batch_order").first()
+            job.auto_cleared = True
+            res = dict(job.result)
+            res["rows"] = [dict(r) for r in res["rows"]]
+            fake = next(r for r in res["rows"] if r.get("name") and not r.get("unit"))
+            fake.update(status="NOT_FOUND", cleared=False, marked=False)
+            job.result = res
+            job.save(update_fields=["result", "auto_cleared"])
+            self.assertIn(fake["row"], [r["row"] for r in _text_rows(job)])
+            ok = self.client.post(reverse("job_not_found", args=[job.id]), {"rows": [fake["row"]], "action": "clear"},
+                                  content_type="application/json").json()
+            self.assertTrue(ok["ok"], ok)
+            job.refresh_from_db()
+            self.assertIn(fake["row"], job.cleared)
 
     def test_no_res_asks_price_base_with_period(self):
         """RES топилмади, нарх базаси ёқиқ — савол «Нарх базасидан нархлаймизми?», вилоят / йил шу ерда; танланган давр

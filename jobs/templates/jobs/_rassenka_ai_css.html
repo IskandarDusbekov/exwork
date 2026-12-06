@@ -199,6 +199,28 @@
   .nzr-done { font-size: 12px; font-weight: 600; color: #047857; }
   .nzr-more { font-size: 12.5px; color: var(--acc-ink); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
   .nzc-kv summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
+  /* учта тугма — учта аниқ иш; рўйхат фақат босилганда */
+  .nzc-sub { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--mute); }
+  .nzc-sub svg { width: 13px; height: 13px; color: #10b981; }
+  .nzf { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nzf-b { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; padding: 9px 13px;
+           font: inherit; font-size: 13.5px; color: var(--ink-2); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .nzf-b b { font-size: 15px; color: var(--ink); }
+  .nzf-b.sug { border-color: #c7d2fe; background: #f5f7ff; } .nzf-b.sug svg { color: #4f46e5; }
+  .nzf-b.nf { border-color: #fecdd3; background: #fff7f8; } .nzf-b.nf svg { color: #e11d48; }
+  .nzf-b.txt { border-color: #e5e7eb; background: #fafafa; } .nzf-b.txt svg { color: #9ca3af; }
+  .nzf-b:hover, .nzf-b.on { box-shadow: 0 0 0 3px #eef2ff; border-color: #6366f1; }
+  .nzf-ok { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: #047857; }
+  .nzp { display: grid; gap: 6px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .nzp[hidden] { display: none; }
+  .nzp-h { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  .nzp-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .nzp-act .btn { display: inline-flex; align-items: center; gap: 6px; }
+  .nzl { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; max-height: 280px; overflow-y: auto; }
+  .nzl li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 5px 8px; border-radius: 8px; background: #fafbfb; font-size: 12.5px; }
+  .nzl li b { font-weight: 600; color: var(--ink); } .nzl li span { color: var(--mute); }
+  .nzl li em { font-style: normal; font-size: 11px; color: #4f46e5; }
+  .nzl.txt li b { font-weight: 500; color: var(--ink-2); }
   .nzc-act { display: flex; flex-wrap: wrap; gap: 8px; }
   .nzc-act .btn { display: inline-flex; align-items: center; gap: 6px; }
   .nzc-refresh { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--mute); }

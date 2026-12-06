@@ -214,6 +214,15 @@ def _unpriced(job) -> list:
     return out
 
 
+def _text_rows(job) -> list:
+    """Ёзувли қаторлар: бирлиги йўқ (бўлим номи, изоҳ, сарлавҳа), лекин «ТОПИЛМАДИ» деб қизил турибди — ресурс эмас.
+    Бир босишда «қизилни олиб ташлаш» (``job_not_found``, action=clear): G ва H бўшайди, суммага таъсир қилмайди."""
+    from jobs.views import _has_unit
+    return [{"row": r["row"], "name": r.get("name") or ""} for r in (job.result or {}).get("rows", [])
+            if r.get("status") in UNPRICED_LABELS and not r.get("cleared") and not r.get("marked")
+            and r.get("name") and not _has_unit(r)]
+
+
 def result(user, batch) -> dict:
     """Нархлаш натижаси чат учун: ҳар смета — сумма, сводка, топилмаганлар ва таклифлар (ҳисоб — тизимники)."""
     from core.svodka import DEFAULT_PERCENTS
@@ -226,14 +235,19 @@ def result(user, batch) -> dict:
         res = j.result or {}
         st, totals = res.get("stats") or {}, res.get("totals") or {}
         rows = _unpriced(j)
+        sug = [r for r in rows if r["sug"] and r["can"]]
+        text = _text_rows(j)
         rate = float((j.percents or {}).get("s_nds", DEFAULT_PERCENTS["s_nds"]))
-        out.append({"job": j, "url": reverse("job", args=[j.id]), "download": reverse("job_download", args=[j.id]),
-                    "prices_url": reverse("job_prices", args=[j.id]), "total": money(totals.get("s_nds")),
+        url = reverse("job", args=[j.id])
+        out.append({"job": j, "url": url, "nf_page": url + "#t-1", "download": reverse("job_download", args=[j.id]),
+                    "prices_url": reverse("job_prices", args=[j.id]), "clear_url": reverse("job_not_found", args=[j.id]),
+                    "total": money(totals.get("s_nds")),
                     "nds": money(float(totals.get("s_nds") or 0) - float(totals.get("bez_nds") or 0)),
                     "exact": st.get("EXACT", 0), "base": st.get("BASE", 0), "manual": st.get("MANUAL", 0),
-                    "left": len(rows), "rows": rows[:MAX_ROWS], "shown": SHOW_ROWS,
-                    "hidden": max(min(len(rows), MAX_ROWS) - SHOW_ROWS, 0), "more": max(len(rows) - MAX_ROWS, 0),
-                    "acceptable": [r["row"] for r in rows if r["can"]], "kv": _job_kv(totals, rate)})
+                    # учта тугма — учта аниқ иш: топилмаганлар / таклифи борлар (бир босишда қабул) / ёзувли қаторлар (қизилни олиш)
+                    "left": len(rows), "rows": rows[:MAX_ROWS], "more": max(len(rows) - MAX_ROWS, 0),
+                    "sug": sug[:MAX_ROWS], "acceptable": [r["row"] for r in sug],
+                    "text": text[:MAX_ROWS], "text_rows": [r["row"] for r in text], "kv": _job_kv(totals, rate)})
     pending = any(getattr(x["job"], "recalc_pending", False) for x in out)  # қабул қилинган нарх — қайта ҳисоб фонда
     # нарх базасидан деярли ҳеч нарса топилмади, RES файли эса бор — шу ернинг ўзида RES билан қайта нархлашни таклиф қиламиз
     done = [x for x in out if "error" not in x]
