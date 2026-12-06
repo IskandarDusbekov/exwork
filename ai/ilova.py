@@ -50,6 +50,7 @@ class Ilova:
     link: str = ""
     error: str = ""
     sug: List[str] = field(default_factory=list)
+    plan: dict = field(default_factory=dict)  # нархлаш режаси (``plan``): чатнинг ўзида бошлаш учун
 
     def log(self) -> dict:
         return {"source": "ilova", "kind": self.kind, "title": self.title, "rows": len(self.table), "error": self.error}
@@ -91,14 +92,123 @@ def narxlash(user, files) -> Ilova:
         batch = create_batch(user, list(files))
     except UploadError as e:
         return Ilova("narxlash", error=str(e))
-    pairs = len(batch.pairs or [])
-    url = reverse("batch", args=[batch.id])
-    lead = ("Файллар нархлашга қўйилди. Тизим локал смета ва ресурс файлини жуфтлади — текшириб, «Ҳисоблаш»ни босинг."
-            if pairs else "Файллар юкланди, лекин тизим локал смета ↔ ресурс жуфтлигини ўзи топа олмади — объект саҳифасида "
-                          "листларни белгиланг.")
-    return Ilova("narxlash", title="Нархлашга қўйилди", lead=lead, big=batch.name,
-                 lines=[f"Файллар: {', '.join(f.name for f in files)}", f"Топилган жуфтликлар: {pairs}"],
-                 url=url, link="Объектни очиш", sug=["ишларим ҳолати"])
+    pl = plan(user, batch)
+    if pl["ready"] or pl["ask"]:
+        lead = (f"Файлларни ўқидим: {len(pl['pairs'])} та локал смета топилди. "
+                + ("Нарх қаердан олинсин — танланг ва «Ҳисоблашни бошлаш»ни босинг, жараённи шу ерда кўрсатаман."
+                   if pl["ask"] else "«Ҳисоблашни бошлаш»ни босинг — жараённи шу ерда кўрсатаман."))
+    elif pl["pairs"]:
+        lead = "Локал смета топилди, лекин нарх манбаи йўқ: ресурс (RES) файлини ҳам бириктиринг ёки объект саҳифасида танланг."
+    else:
+        lead = ("Файлларда нархланадиган локал смета топилмади (аллақачон нархланган, сводка ёки бўш лист бўлиши мумкин). "
+                "Объект саҳифасида листларни ўзингиз белгилашингиз мумкин.")
+    return Ilova("narxlash", title=batch.name, lead=lead, lines=[f"Файллар: {', '.join(f.name for f in files)}"],
+                 url=reverse("batch", args=[batch.id]), link="Объект саҳифаси", plan=pl)
+
+
+# ===================== чатнинг ўзида нархлаш: режа → бошлаш → натижа =====================
+def plan(user, batch) -> dict:
+    """Нархлашдан олдин: жуфтликлар, нарх манбаи ва аниқлаштирувчи савол (алгоритм: иккала манба ҳам бўлсагина).
+    ``ask`` — «RES файлдан ёки нарх базасидан?» сўралсинми; ``ready`` — бошласа бўладими."""
+    from jobs.services import base_period_of, base_ready, pair_ready, price_source_of, sync_source, unpriced_res
+    from resbase.services import period_label
+    if not batch.jobs.exists() and sync_source(batch):
+        batch.save(update_fields=["pairs"])
+    resources = [s for s in batch.sheets if s.get("role") == "resource" and not s.get("duplicate_of")]
+    empty = unpriced_res(batch)
+    pairs = []
+    for p in batch.pairs or []:
+        src, warn = "", ""
+        if p.get("res"):
+            s = batch.sheet(p["res"])
+            src = f'{batch.files[s["file"]]["name"]} · {s["sheet"]}'
+            warn = "RES'да нарх йўқ" if p["res"] in empty else ""
+        elif p.get("base"):
+            src = "нарх базаси"
+        pairs.append({"label": p.get("label", ""), "src": src, "warn": warn, "ready": pair_ready(p)})
+    can_base, can_res = base_ready(user), bool(resources)
+    source = price_source_of(user)
+    if source == "base" and not can_base or source == "res" and not can_res and can_base:
+        source = "base" if can_base else "res"
+    return {"batch": str(batch.id), "pairs": pairs, "source": source, "can_res": can_res, "can_base": can_base,
+            "period": period_label(base_period_of(user)) if can_base else "", "ask": bool(pairs) and can_res and can_base,
+            "ready": any(p["ready"] for p in pairs) or (bool(pairs) and can_base)}
+
+
+def start(user, batch, source: str) -> str:
+    """Нархлашни фонда бошлайди (``jobs.pricing``, «Объект» саҳифасидаги «Ҳисоблаш» билан бир хил). Хато матни ёки «»."""
+    from jobs import pricing
+    from jobs.services import BASE_RES, batch_auto, pair_ready, remember_price_source, sync_source
+    from jobs.views import manual_left
+    if source in ("res", "base"):
+        remember_price_source(user, source)
+        if sync_source(batch):
+            batch.save(update_fields=["pairs"])
+    if not batch_auto(batch) and manual_left(batch):
+        return "«Қўлда» усули ёқилган: объект саҳифасида листлар турини белгиланг, кейин шу ерда бошлаймиз."
+    if not any(pair_ready(p) for p in batch.pairs or []):
+        return "Нархлаш учун тайёр жуфтлик йўқ: ресурс (RES) файлини бириктиринг ёки нарх базасини танланг."
+    decisions = {n: {"include": bool(p.get("include")), "res": p.get("res") or (BASE_RES if p.get("base") else ""),
+                     "label": p.get("label", "")} for n, p in enumerate(batch.pairs)}
+    if pricing.queue(batch, decisions):
+        pricing.start(batch.id)
+    batch.refresh_from_db()
+    return batch.price_error or ""
+
+
+UNPRICED_LABELS = {"NOT_FOUND": "топилмади", "FUZZY": "ўхшаш — текширинг", "AMBIGUOUS": "шубҳали",
+                   "UNIT_MISMATCH": "бирлиги бошқа", "NO_PRICE": "нархсиз ресурс"}
+SHOW_ROWS = 6   # аввал шунча кўринади; қолгани «Яна N та» билан шу ернинг ўзида очилади
+MAX_ROWS = 40   # чатда кўпи билан; ундан кўпи — сметанинг ўзида
+
+
+def _unpriced(job) -> list:
+    """Нархланмаган ресурслар (бўлим номлари ва тозалангани эмас) — энг яқин таклифи билан."""
+    from jobs.views import _has_unit
+    out = []
+    for r in (job.result or {}).get("rows", []):
+        if r.get("status") not in UNPRICED_LABELS or r.get("cleared") or not _has_unit(r) or str(r["row"]) in (job.prices or {}):
+            continue
+        near = r.get("near") or {}
+        sug = None
+        if near.get("name"):
+            sug = {"name": near["name"], "unit": near.get("unit") or "", "price": money(near.get("price")),
+                   "score": round(float(near.get("score") or 0) * 100), "same_unit": bool(near.get("same_unit"))}
+        qty = r.get("qty")
+        if isinstance(qty, (int, float)):
+            qty = f"{qty:,.3f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",")
+        out.append({"row": r["row"], "name": r.get("name") or "", "unit": r.get("unit") or "", "qty": qty,
+                    "status": UNPRICED_LABELS[r["status"]], "sug": sug,
+                    "can": r.get("suggested_price") is not None, "marked": bool(r.get("marked"))})
+    return out
+
+
+def result(user, batch) -> dict:
+    """Нархлаш натижаси чат учун: ҳар смета — сумма, сводка, топилмаганлар ва таклифлар (ҳисоб — тизимники)."""
+    from core.svodka import DEFAULT_PERCENTS
+    from jobs.models import Job
+    out = []
+    for j in batch.jobs.order_by("batch_order"):
+        if j.status != Job.Status.DONE:
+            out.append({"job": j, "error": j.error or "Нархлаб бўлмади", "url": reverse("job", args=[j.id])})
+            continue
+        res = j.result or {}
+        st, totals = res.get("stats") or {}, res.get("totals") or {}
+        rows = _unpriced(j)
+        rate = float((j.percents or {}).get("s_nds", DEFAULT_PERCENTS["s_nds"]))
+        out.append({"job": j, "url": reverse("job", args=[j.id]), "download": reverse("job_download", args=[j.id]),
+                    "prices_url": reverse("job_prices", args=[j.id]), "total": money(totals.get("s_nds")),
+                    "nds": money(float(totals.get("s_nds") or 0) - float(totals.get("bez_nds") or 0)),
+                    "exact": st.get("EXACT", 0), "base": st.get("BASE", 0), "manual": st.get("MANUAL", 0),
+                    "left": len(rows), "rows": rows[:MAX_ROWS], "shown": SHOW_ROWS,
+                    "hidden": max(min(len(rows), MAX_ROWS) - SHOW_ROWS, 0), "more": max(len(rows) - MAX_ROWS, 0),
+                    "acceptable": [r["row"] for r in rows if r["can"]], "kv": _job_kv(totals, rate)})
+    pending = any(getattr(x["job"], "recalc_pending", False) for x in out)  # қабул қилинган нарх — қайта ҳисоб фонда
+    # нарх базасидан деярли ҳеч нарса топилмади, RES файли эса бор — шу ернинг ўзида RES билан қайта нархлашни таклиф қиламиз
+    done = [x for x in out if "error" not in x]
+    has_res = any(s.get("role") == "resource" for s in batch.sheets or [])
+    rerun = bool(done) and has_res and all(not x["job"].res_path for x in done) and sum(x["exact"] for x in done) == 0
+    return {"batch": batch, "jobs": out, "left": sum(x.get("left", 0) for x in out), "pending": pending, "rerun": rerun}
 
 
 def ishlar(user, n=10) -> Ilova:

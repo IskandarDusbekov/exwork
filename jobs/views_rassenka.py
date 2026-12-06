@@ -529,6 +529,30 @@ def _save_signal(request, call_id, kind, value) -> bool:
     return True
 
 
+@require_POST
+def rassenka_ai_price(request, batch_id):
+    """Чатнинг ўзида нархлашни бошлаш (ai/ilova.py → start): танланган нарх манбаи билан, фонда. Жавоб — JSON:
+    жараённи кўриш манзили (``batch_progress``) ва тугагач натижа карточкаси (``rassenka_ai_result``)."""
+    from django.http import JsonResponse
+    from ai import ilova
+    from jobs.models import Batch
+    batch = get_object_or_404(Batch, pk=batch_id, owner=request.user, project__isnull=True)
+    error = ilova.start(request.user, batch, request.POST.get("source", ""))
+    if error:
+        return JsonResponse({"ok": False, "error": error, "url": reverse("batch", args=[batch.id])}, status=400)
+    return JsonResponse({"ok": True, "progress": reverse("batch_progress", args=[batch.id]),
+                         "result": reverse("rassenka_ai_result", args=[batch.id])})
+
+
+@require_safe
+def rassenka_ai_result(request, batch_id):
+    """Нархлаш натижаси чат учун (HTML бўлак): сумма, сводка, топилмаганлар ва таклифлар — AI'сиз."""
+    from ai import ilova
+    from jobs.models import Batch
+    batch = get_object_or_404(Batch, pk=batch_id, owner=request.user)
+    return render(request, "jobs/_ai_natija.html", ilova.result(request.user, batch))
+
+
 @login_not_required
 @require_POST
 def rassenka_ai_signal(request):

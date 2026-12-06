@@ -296,6 +296,19 @@ Pro narxi — keyin.
 - Ilovada: chap menyuning eng tepasida rangli «Муҳандис AI» bandi, sarlavhada tugma, «Иш столи»da savol qatori.
 - Testlar: `ai/tests_ilova.py`.
 
+### Chatning o'zida narxlash (qilindi, 2026-12-07)
+- Fayl yuborilgach — **reja** (`ilova.plan`): topilgan smetalar va qaysi RES bilan; ikkala manba ham bo'lsa (RES bor va
+  narx bazasi davri tanlangan) — **algoritm bilan aniqlashtiruvchi savol** «Нарх қаердан олинсин?» (RES / narx bazasi).
+- «Ҳисоблашни бошлаш» → `rastsenka/ai/price/<batch>/` (`ilova.start`: `remember_price_source` + `sync_source` +
+  `jobs.pricing` — «Объект» sahifasidagi bilan bir xil) → JS `batch_progress`ni so'rab, jonli chiziq (smeta N/M, qatorlar).
+- Tugagach `rastsenka/ai/result/<batch>/` (`ilova.result`, `jobs/_ai_natija.html`): har smeta — summa, ҚҚС, chiplar
+  (aniq / topilmadi / bazadan / qo'lda), topilmaganlar (6 ta, qolgani «Яна N та» bilan shu yerda) va `near` dan eng yaqin
+  taklif (nomi, narxi, o'xshashlik %, birlik farqi) — «Қабул қилиш» / «Ҳаммасини» → `job_prices` (action=accept);
+  qayta hisob tugagunча karta o'zi yangilanadi. Svodka yig'ma, «Сметани очиш», «Excel».
+- Narx bazasidan hech narsa topilmasa va RES bor — «RES файл билан қайта нархлаш» shu yerda.
+- Keyingi bosqich (foydalanuvchi bilan kelishilgan): smeta auditi, topilmaganga bir bosishda taklif (narx bazasidan),
+  «shu smetada…» konteksti.
+
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
 - Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.

@@ -193,8 +193,74 @@
     return Promise.resolve();
   }
 
+  // ---- чатнинг ўзида нархлаш: манба танлаш → бошлаш → жонли жараён → натижа (ai/ilova.py) ----
+  function postJSON(url, data) {
+    return fetch(url, { method: "POST", body: JSON.stringify(data), credentials: "same-origin",
+                        headers: { "Content-Type": "application/json", "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "fetch" } })
+      .then(function (r) { return r.json(); });
+  }
+  function addResult(url, replace, tries) {
+    return fetch(url, { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (html) {
+      var box = document.createElement("div"); box.innerHTML = html;
+      var ans = box.firstElementChild;
+      if (replace) replace.replaceWith(ans); else log.appendChild(ans);
+      keep(); if (!replace) reveal(ans);
+      // қабул қилинган нарх — сумма фонда қайта ҳисобланяпти: тугагунча бир неча марта янгиланади
+      if (ans.hasAttribute("data-pending") && (tries || 0) < 8) setTimeout(function () { if (ans.isConnected) addResult(url, ans, (tries || 0) + 1); }, 2500);
+    });
+  }
+  function runPricing(planEl) {
+    var btn = planEl.querySelector("[data-start]"), run = planEl.querySelector("[data-run]");
+    var on = planEl.querySelector("[data-src].on"), fd = new FormData();
+    fd.append("source", on ? on.dataset.src : "");
+    btn.disabled = true;
+    post(planEl.dataset.startUrl, fd).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) { btn.disabled = false; run.hidden = false; run.innerHTML = '<p class="ainote">' + esc(d.error || "Бошлаб бўлмади") + "</p>"; return; }
+      btn.hidden = true; var ask = planEl.querySelector("[data-ask]"); if (ask) ask.classList.add("done");
+      run.hidden = false; keep();
+      var txt = run.querySelector("[data-run-text]"), pct = run.querySelector("[data-run-pct]"),
+          bar = run.querySelector("[data-run-bar]"), sub = run.querySelector("[data-run-sub]"), fails = 0;
+      (function tick() {
+        fetch(d.progress, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (p) {
+          fails = 0;
+          if (p.error) { run.innerHTML = '<p class="ainote">' + esc(p.error) + "</p>"; keep(); return; }
+          var part = p.rows ? p.rows_done / p.rows : 0, total = p.total || 1;
+          var v = p.finished ? 100 : Math.max(3, Math.min(99, Math.round(100 * ((Math.max(p.at, 1) - 1) + part) / total)));
+          bar.style.width = v + "%"; pct.textContent = v + "%";
+          txt.textContent = p.finished ? "Тайёр" : (p.queued && p.ahead ? "Навбатда: олдингизда " + p.ahead + " та иш" : (p.text || "Ишлаяпти…"));
+          sub.textContent = p.total ? (Math.min(p.at, p.total) + " / " + p.total + " смета" + (p.rows ? " · " + p.rows_done.toLocaleString("ru") + " / " + p.rows.toLocaleString("ru") + " қатор" : "")) : "";
+          if (p.finished) { run.classList.add("fin"); keep(); addResult(d.result); return; }
+          setTimeout(tick, 1200);
+        }).catch(function () { if (++fails < 5) setTimeout(tick, 2500); else { txt.textContent = "Алоқа узилди — объект саҳифасида кўринг"; } });
+      })();
+    }).catch(function () { btn.disabled = false; });
+  }
+
   app.addEventListener("click", function (ev) {
     var t = ev.target;
+    var src = t.closest("[data-src]");
+    if (src) { src.parentNode.querySelectorAll("[data-src]").forEach(function (x) { x.classList.toggle("on", x === src); }); return; }
+    var st = t.closest("[data-start]"); if (st) { runPricing(st.closest("[data-plan]")); return; }
+    var ac = t.closest("[data-accept]");
+    if (ac) {
+      var rows = JSON.parse(ac.dataset.rows || "[]"), nz = ac.closest(".aians");
+      ac.disabled = true;
+      postJSON(ac.dataset.accept, { rows: rows, action: "accept" }).then(function (d) {
+        if (!d.ok) { ac.disabled = false; alert(d.error || "Бўлмади"); return; }
+        rows.forEach(function (n) {
+          var it = nz.querySelector('.nzr-i[data-row="' + n + '"]');
+          if (it) { it.classList.add("done"); var b = it.querySelector("[data-accept]"); if (b) b.outerHTML = '<span class="nzr-done">✓ нарх қўйилди</span>'; }
+        });
+        if (ac.isConnected) ac.remove();
+        var rf = nz.querySelector("[data-refresh]"); if (rf) rf.hidden = false;
+        keep();
+        setTimeout(function () { if (nz.isConnected) addResult(nz.dataset.resultUrl, nz); }, 1500);  // янги сумма ва қолган қаторлар
+      }).catch(function () { ac.disabled = false; });
+      return;
+    }
+    var mo = t.closest("[data-more]");
+    if (mo) { mo.parentNode.querySelectorAll(".nzr-i.extra").forEach(function (x) { x.hidden = false; }); mo.remove(); keep(); return; }
+    var rl = t.closest("[data-reload]"); if (rl) { var a2 = rl.closest(".aians"); addResult(a2.dataset.resultUrl, a2); return; }
     if (t.closest("[data-aiside]")) { app.classList.toggle("side-on"); return; }
     if (t.closest("[data-ainew]")) { show(null); if (q) q.focus(); return; }
     var del = t.closest("[data-del]");

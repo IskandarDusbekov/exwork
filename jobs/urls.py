@@ -18,6 +18,8 @@ urlpatterns = [
     path("rastsenka/ai/ask/", views_rassenka.rassenka_ai, name="rassenka_ai"),
     path("rastsenka/ai/vote/", views_rassenka.rassenka_ai_vote, name="rassenka_ai_vote"),
     path("rastsenka/ai/signal/", views_rassenka.rassenka_ai_signal, name="rassenka_ai_signal"),
+    path("rastsenka/ai/price/<uuid:batch_id>/", views_rassenka.rassenka_ai_price, name="rassenka_ai_price"),
+    path("rastsenka/ai/result/<uuid:batch_id>/", views_rassenka.rassenka_ai_result, name="rassenka_ai_result"),
     path("rastsenka/<str:shifr>/", views_rassenka.rassenka_rate, name="rassenka_rate"),
     path("rastsenka/<str:shifr>/excel/", views_rassenka.rassenka_excel, name="rassenka_excel"),
     re_path(r"^rassenka/(?P<rest>.*)$", views_rassenka.old_url),  # эски (хато ёзилган) манзил → 301

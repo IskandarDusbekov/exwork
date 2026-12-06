@@ -59,19 +59,71 @@ class ViewTests(TestCase):
         c = Call.objects.get()
         self.assertEqual((c.task, c.status, c.intent, c.chat), ("ilova", Call.Status.ALGO, "ilova", "c1"))
 
-    def test_files_go_to_pricing(self):
+    def test_files_priced_inside_chat(self):
+        """Файл → режа (жуфтлик, «Ҳисоблашни бошлаш») → чатдан бошлаш → натижа (топилмаганлар ва таклифлар) →
+        таклифни қабул қилиш. AI чақирилмайди; нархлаш — «Объект» саҳифасидаги билан бир хил алгоритм."""
+        import tempfile
+        from pathlib import Path
+        from core.tests.test_batch import OBJ_LOCAL, OBJ_RES
+        from jobs.models import Batch
+        media = tempfile.mkdtemp(prefix="ai_media_")
+        self.addCleanup(__import__("shutil").rmtree, media, True)
         self.client.force_login(self.user)
-        batch = SimpleNamespace(id="7f6e1f1c-0000-4000-8000-000000000001", name="Объект 1", pairs=[["a", "b"]])
-        f1 = SimpleUploadedFile("local.xlsx", b"PK..")
-        f2 = SimpleUploadedFile("res.xls", b"..")
-        with NO_AI, mock.patch("jobs.services.create_batch", return_value=batch) as cb, \
-                mock.patch("jobs.services.check_quota"):
-            r = self.client.post(self.url, {"q": "", "files": [f1, f2]})
-        self.assertEqual([f.name for f in cb.call_args[0][1]], ["local.xlsx", "res.xls"])
+        with override_settings(MEDIA_ROOT=media), NO_AI:
+            files = [SimpleUploadedFile(Path(p).name, Path(p).read_bytes()) for p in (OBJ_LOCAL, OBJ_RES)]
+            r = self.client.post(self.url, {"q": "", "files": files})
+            il = r.context["il"]
+            batch = Batch.objects.get(owner=self.user)
+            self.assertEqual(il.kind, "narxlash")
+            self.assertTrue(il.plan["ready"])
+            self.assertEqual(len(il.plan["pairs"]), 4)
+            self.assertTrue(all("·" in p["src"] for p in il.plan["pairs"]))  # «файл · лист» — қайси RES билан
+            self.assertContains(r, "Ҳисоблашни бошлаш")
+            self.assertContains(r, reverse("rassenka_ai_price", args=[batch.id]))
+
+            d = self.client.post(reverse("rassenka_ai_price", args=[batch.id]), {"source": "res"}).json()
+            self.assertTrue(d["ok"], d)
+            batch.refresh_from_db()
+            self.assertEqual(batch.status, Batch.Status.DONE)
+            p = self.client.get(d["progress"]).json()
+            self.assertTrue(p["finished"])
+
+            page = self.client.get(d["result"])
+            jobs = page.context["jobs"]
+            self.assertEqual(len(jobs), 4)
+            self.assertFalse(page.context["rerun"])  # RES билан топилди — «қайта нархлаш» таклифи йўқ
+            self.assertContains(page, "нархлаш тугади")
+            self.assertContains(page, "ҚҚС билан жами")
+            for x in jobs:
+                self.assertContains(page, x["job"].local_name)
+            pick = next(((x, r) for x in jobs for r in x["rows"] if r["can"]), None)
+            if pick:  # таклифли қатор — «Қабул қилиш» → нарх қўйилади, натижада бу қатор қолмайди
+                x, row = pick
+                self.assertContains(page, f'data-rows="[{row["row"]}]"')
+                ok = self.client.post(reverse("job_prices", args=[x["job"].id]), {"rows": [row["row"]], "action": "accept"},
+                                      content_type="application/json").json()
+                self.assertTrue(ok["ok"])
+                again = [j for j in self.client.get(d["result"]).context["jobs"] if j["job"].pk == x["job"].pk][0]["rows"]
+                self.assertNotIn(row["row"], [r["row"] for r in again])
+
+    def test_price_start_only_own_batch(self):
+        from jobs.models import Batch
+        other = User.objects.create_user("o2@test.uz", "Kuchli-parol-2026")
+        b = Batch.objects.create(owner=other, name="сир")
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(reverse("rassenka_ai_price", args=[b.id])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("rassenka_ai_result", args=[b.id])).status_code, 404)
+
+    def test_files_no_pairs(self):
+        self.client.force_login(self.user)
+        from jobs.models import Batch
+        batch = Batch.objects.create(owner=self.user, name="Объект 1", pairs=[], sheets=[])
+        with NO_AI, mock.patch("jobs.services.create_batch", return_value=batch), mock.patch("jobs.services.check_quota"):
+            r = self.client.post(self.url, {"q": "", "files": [SimpleUploadedFile("a.xlsx", b"x")]})
         il = r.context["il"]
-        self.assertEqual((il.kind, il.big, il.error), ("narxlash", "Объект 1", ""))
-        self.assertContains(r, reverse("batch", args=[batch.id]))
-        self.assertContains(r, "Нархлашга қўйилди")
+        self.assertFalse(il.plan["ready"])
+        self.assertIn("локал смета топилмади", il.lead)
+        self.assertNotContains(r, "Ҳисоблашни бошлаш")
 
     def test_last_estimate_breakdown(self):
         """«Охирги сметам ндс…» — охирги нархланган смета: ҚҚС, топилмаган қаторлар ва сводка (ҳисоб — result.totals дан)."""

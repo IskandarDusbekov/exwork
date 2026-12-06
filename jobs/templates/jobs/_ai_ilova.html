@@ -21,7 +21,36 @@
       </tr>{% endfor %}</tbody>
     </table></div>
     {% endif %}
-    {% if il.url %}<a class="btn btn-p ilc-go" href="{{ il.url }}" target="_blank" rel="noopener">{{ il.link|default:"Очиш" }} {% icon "arrow-right" %}</a>{% endif %}
+    {% if il.plan %}{% with p=il.plan %}
+    {# нархлаш режаси: жуфтликлар → аниқлаштирувчи савол (нарх манбаи) → «Ҳисоблашни бошлаш»; жараён ва натижа — шу ерда (JS) #}
+    <div class="ilp" data-plan data-start-url="{% url 'rassenka_ai_price' p.batch %}">
+      {% if p.pairs %}<ul class="ilp-pairs">{% for x in p.pairs %}
+        <li{% if not x.ready and not p.can_base %} class="off"{% endif %}>{% icon "sheet" %}<div><b>{{ x.label }}</b>
+          <span>{% if x.src %}нарх: {{ x.src }}{% else %}ресурс файли топилмади{% endif %}{% if x.warn %} · <em>{{ x.warn }}</em>{% endif %}</span></div></li>
+      {% endfor %}</ul>{% endif %}
+      {% if p.ask %}
+      <div class="ilp-ask" data-ask>
+        <div class="ilp-q">{% icon "help" %}<div><small>Аниқлаштирайлик</small><b>Нарх қаердан олинсин?</b></div></div>
+        <div class="ilp-opts">
+          <button type="button" data-src="res"{% if p.source == "res" %} class="on"{% endif %}><b>{% icon "file" %} Ресурс файлидан (RES)</b>
+            <span>Сиз юборган нарх файли. Унда йўқ ресурс «топилмади» деб белгиланади.</span></button>
+          <button type="button" data-src="base"{% if p.source == "base" %} class="on"{% endif %}><b>{% icon "database" %} Нарх базасидан</b>
+            <span>{{ p.period }} — ҳақиқий сметалардан йиғилган нархлар.</span></button>
+        </div>
+      </div>
+      {% elif p.source == "base" and p.period %}<p class="ilp-note">{% icon "database" %} Нарх манбаи: нарх базаси · {{ p.period }}</p>{% endif %}
+      <div class="ilp-btns">
+        {% if p.ready %}<button type="button" class="btn btn-p ilp-go" data-start>{% icon "play" %} Ҳисоблашни бошлаш</button>{% endif %}
+        <a class="btn ilc-ghost" href="{{ il.url }}" target="_blank" rel="noopener">{{ il.link }} {% icon "arrow-right" %}</a>
+      </div>
+      <div class="ilp-run" data-run hidden>
+        <div class="ilp-run-h"><span class="ilp-spin"></span><b data-run-text>Навбатга қўйилди…</b><em data-run-pct></em></div>
+        <div class="ilp-bar"><i data-run-bar></i></div>
+        <small data-run-sub></small>
+      </div>
+    </div>
+    {% endwith %}{% endif %}
+    {% if il.url and not il.plan %}<a class="btn btn-p ilc-go" href="{{ il.url }}" target="_blank" rel="noopener">{{ il.link|default:"Очиш" }} {% icon "arrow-right" %}</a>{% endif %}
   </div>
 </article>
 {% endif %}
