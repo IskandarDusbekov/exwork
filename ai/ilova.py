@@ -93,12 +93,18 @@ def narxlash(user, files) -> Ilova:
     except UploadError as e:
         return Ilova("narxlash", error=str(e))
     pl = plan(user, batch)
-    if pl["ready"] or pl["ask"]:
-        lead = (f"Файлларни ўқидим: {len(pl['pairs'])} та локал смета топилди. "
-                + ("Нарх қаердан олинсин — танланг ва «Ҳисоблашни бошлаш»ни босинг, жараённи шу ерда кўрсатаман."
-                   if pl["ask"] else "«Ҳисоблашни бошлаш»ни босинг — жараённи шу ерда кўрсатаман."))
+    n = len(pl["pairs"])
+    if pl["ask"] == "base":
+        lead = (f"Файлларни ўқидим: {n} та локал смета топилди, лекин ресурс (RES) нархлари файли ёки листи топилмади. "
+                "Нарх базасидан нархлаймизми? Вилоят ва йилни текширинг.")
+    elif pl["ask"] == "src":
+        lead = (f"Файлларни ўқидим: {n} та локал смета ва ресурс нархлари топилди. Нарх қаердан олинсин — танланг ва "
+                "«Ҳисоблашни бошлаш»ни босинг, жараённи шу ерда кўрсатаман.")
+    elif pl["ready"]:
+        lead = f"Файлларни ўқидим: {n} та локал смета ва ресурс нархлари топилди. «Ҳисоблашни бошлаш»ни босинг."
     elif pl["pairs"]:
-        lead = "Локал смета топилди, лекин нарх манбаи йўқ: ресурс (RES) файлини ҳам бириктиринг ёки объект саҳифасида танланг."
+        lead = ("Локал смета топилди, лекин ресурс (RES) нархлари йўқ ва нарх базаси ўчиқ: RES файлини ҳам бириктиринг "
+                "(ёки битта файлда локал ва ресурс листлари бўлсин).")
     else:
         lead = ("Файлларда нархланадиган локал смета топилмади (аллақачон нархланган, сводка ёки бўш лист бўлиши мумкин). "
                 "Объект саҳифасида листларни ўзингиз белгилашингиз мумкин.")
@@ -107,39 +113,64 @@ def narxlash(user, files) -> Ilova:
 
 
 # ===================== чатнинг ўзида нархлаш: режа → бошлаш → натижа =====================
+def _sheet_ref(batch, key) -> dict:
+    s = batch.sheet(key)
+    return {"file": batch.files[s["file"]]["name"], "sheet": s["sheet"], "fi": s["file"]}
+
+
 def plan(user, batch) -> dict:
-    """Нархлашдан олдин: жуфтликлар, нарх манбаи ва аниқлаштирувчи савол (алгоритм: иккала манба ҳам бўлсагина).
-    ``ask`` — «RES файлдан ёки нарх базасидан?» сўралсинми; ``ready`` — бошласа бўладими."""
-    from jobs.services import base_period_of, base_ready, pair_ready, price_source_of, sync_source, unpriced_res
-    from resbase.services import period_label
-    if not batch.jobs.exists() and sync_source(batch):
-        batch.save(update_fields=["pairs"])
+    """Нархлашдан олдин: қайси локал (файл · лист) қайси ресурс (файл · лист) билан, ва алгоритм саволи:
+    ``ask`` = ``"src"`` — RES ҳам, нарх базаси ҳам бор: «қаердан?»; ``"base"`` — RES топилмади, база ёқиқ:
+    «нарх базасидан нархлаймизми?» (вилоят, йил, нарх даражаси шу ерда танланади); ``""`` — савол йўқ.
+    ``ready`` — бошласа бўладими."""
+    from django.utils import timezone
+    from jobs.services import base_period_of, pair_ready, price_source_of, unpriced_res
+    from resbase.regions import REGIONS
+    from resbase.services import base_on, new_base_on, period_complete, period_label
     resources = [s for s in batch.sheets if s.get("role") == "resource" and not s.get("duplicate_of")]
     empty = unpriced_res(batch)
     pairs = []
     for p in batch.pairs or []:
-        src, warn = "", ""
-        if p.get("res"):
-            s = batch.sheet(p["res"])
-            src = f'{batch.files[s["file"]]["name"]} · {s["sheet"]}'
-            warn = "RES'да нарх йўқ" if p["res"] in empty else ""
-        elif p.get("base"):
-            src = "нарх базаси"
-        pairs.append({"label": p.get("label", ""), "src": src, "warn": warn, "ready": pair_ready(p)})
-    can_base, can_res = base_ready(user), bool(resources)
+        loc = _sheet_ref(batch, p["local"])
+        res = _sheet_ref(batch, p["res"]) if p.get("res") else None
+        pairs.append({"label": p.get("label", ""), "local": loc, "res": res, "same": bool(res) and res["fi"] == loc["fi"],
+                      "warn": "RES листида нарх йўқ" if p.get("res") in empty else "", "has_res": bool(res),
+                      "ready": pair_ready(p) and bool(res)})
+    on = base_on()
+    period = base_period_of(user) or {}
+    has_res = any(x["has_res"] for x in pairs) and bool(resources)
+    ask = "" if not pairs or not on else ("src" if has_res else "base")
     source = price_source_of(user)
-    if source == "base" and not can_base or source == "res" and not can_res and can_base:
-        source = "base" if can_base else "res"
-    return {"batch": str(batch.id), "pairs": pairs, "source": source, "can_res": can_res, "can_base": can_base,
-            "period": period_label(base_period_of(user)) if can_base else "", "ask": bool(pairs) and can_res and can_base,
-            "ready": any(p["ready"] for p in pairs) or (bool(pairs) and can_base)}
+    if not has_res:
+        source = "base"
+    elif not on:
+        source = "res"
+    out = {"batch": str(batch.id), "pairs": pairs, "source": source, "ask": ask, "base_on": on,
+           "period": period, "period_label": period_label(period) if period_complete(period) else "",
+           "ready": bool(pairs) and (has_res or on), "no_res": sum(1 for x in pairs if not x["has_res"])}
+    if on:
+        y = timezone.now().year
+        out.update(regions=REGIONS, years=list(range(y + 1, 2017, -1)))
+        if new_base_on():
+            from narxbaza.models import LEVELS
+            out["levels"] = LEVELS
+            out["level"] = period.get("level") or "mid"
+    return out
 
 
-def start(user, batch, source: str) -> str:
-    """Нархлашни фонда бошлайди (``jobs.pricing``, «Объект» саҳифасидаги «Ҳисоблаш» билан бир хил). Хато матни ёки «»."""
+def start(user, batch, source: str, data=None) -> str:
+    """Нархлашни фонда бошлайди (``jobs.pricing``, «Объект» саҳифасидаги «Ҳисоблаш» билан бир хил). Хато матни ёки «».
+    ``data`` — чатда танланган вилоят / йил / нарх даражаси (нарх базасидан нархланса — шу эслаб қолинади)."""
     from jobs import pricing
-    from jobs.services import BASE_RES, batch_auto, pair_ready, remember_price_source, sync_source
+    from jobs.services import (BASE_RES, base_period_of, batch_auto, pair_ready, remember_base_period,
+                               remember_price_source, sync_source)
     from jobs.views import manual_left
+    from resbase.services import parse_period, period_complete
+    if source == "base" and data is not None and data.get("region"):
+        period = parse_period(data)
+        if not period_complete(period):
+            return "Нарх базаси учун вилоят ва йилни танланг."
+        remember_base_period(user, {**(base_period_of(user) or {}), **period})
     if source in ("res", "base"):
         remember_price_source(user, source)
         if sync_source(batch):

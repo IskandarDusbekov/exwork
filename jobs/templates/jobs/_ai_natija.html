@@ -20,7 +20,7 @@
     {% if x.error %}
     <div class="nzc-h"><b>{{ x.job.local_name }}</b></div>
     <p class="ainote">{% icon "alert-circle" %}<span>{{ x.error }}</span></p>
-    <a class="btn ilc-ghost" href="{{ x.url }}" target="_blank" rel="noopener">Сметани очиш {% icon "arrow-right" %}</a>
+    <a class="btn ilc-ghost" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">Сметани очиш {% icon "arrow-right" %}</a>
     {% else %}
     <div class="nzc-h">
       <div class="nzc-t"><b>{{ x.job.local_name }}</b><span class="nzc-sum">{{ x.total }} <small>сўм · ҚҚС билан</small></span></div>
@@ -49,7 +49,7 @@
       </div>
       {% endfor %}
       {% if x.hidden %}<button type="button" class="nzr-more" data-more>Яна {{ x.hidden }} тасини кўрсатиш {% icon "chevron-down" %}</button>{% endif %}
-      {% if x.more %}<a class="nzr-more" href="{{ x.url }}" target="_blank" rel="noopener">Яна {{ x.more }} та — сметада кўриш {% icon "arrow-right" %}</a>{% endif %}
+      {% if x.more %}<a class="nzr-more" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">Яна {{ x.more }} та — сметада кўриш {% icon "arrow-right" %}</a>{% endif %}
     </div>
     {% endif %}
     <details class="nzc-kv"{% if jobs|length == 1 and not x.rows %} open{% endif %}><summary>Сводка: иш ҳақи, материал, ускуна…</summary>
@@ -57,7 +57,7 @@
     </details>
     <div class="nzc-act">
       {% if x.acceptable|length > 1 %}<button type="button" class="btn btn-p" data-accept="{{ x.prices_url }}" data-rows="[{{ x.acceptable|join:',' }}]">{% icon "check" %} Ҳамма таклифни қабул қилиш ({{ x.acceptable|length }})</button>{% endif %}
-      <a class="btn" href="{{ x.url }}" target="_blank" rel="noopener">{% icon "table" %} Сметани очиш</a>
+      <a class="btn" href="{{ x.url }}" data-modal="{{ x.job.local_name }}">{% icon "table" %} Жадвални очиш</a>
       <a class="btn" href="{{ x.download }}">{% icon "download" %} Excel</a>
     </div>
     {% endif %}

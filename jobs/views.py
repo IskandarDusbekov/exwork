@@ -45,6 +45,7 @@ from .services import (
     can_undo_file, refresh_file_jobs, undo_batch_file,
 )
 from .templatetags.narx import file_title, pct as pct_text, pct_input, readable, som
+from web.framing import self_frame
 from web.i18n import ui
 from django.utils.translation import gettext as _, gettext_lazy as _l
 
@@ -676,6 +677,7 @@ def _part_nodes(node, out):
     return out
 
 
+@self_frame  # Муҳандис AI'дан модалда очилади
 def project_detail(request, project_id):
     project = _get_work(request, Project, id=project_id)
     ensure_running(project)
@@ -1201,6 +1203,7 @@ def _picker_ctx(batch, embed=False) -> dict:
             "sheets_id": f"pk-sheets-{batch.id}"}
 
 
+@self_frame  # Муҳандис AI'дан модалда очилади
 def batch_detail(request, batch_id):
     batch = _get_work(request, Batch, id=batch_id)
     if not batch.jobs.exists() and sync_source(batch):  # нарх манбаи юклангандан кейин алмашган
@@ -1678,6 +1681,7 @@ def batch_download(request, batch_id):
     return FileResponse(open(path, "rb"), as_attachment=True, filename=brandfile.name(path.name))
 
 
+@self_frame  # Муҳандис AI'дан модалда очилади
 def job_detail(request, job_id):
     job = _get_work(request, Job, id=job_id)
     if job.recalc_pending:

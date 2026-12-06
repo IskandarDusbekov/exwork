@@ -1,5 +1,5 @@
 {% load narx static %}<!doctype html>
-<html lang="{{ LANG_HTML|default:'uz-Cyrl' }}" data-side="{% block side %}wide{% endblock %}" class="{% if ui and not ui.tips %}no-tips{% endif %}{% if ui.dense %} is-dense{% endif %}">
+<html lang="{{ LANG_HTML|default:'uz-Cyrl' }}" data-side="{% block side %}wide{% endblock %}" class="{% if ui and not ui.tips %}no-tips{% endif %}{% if ui.dense %} is-dense{% endif %}{% if request.GET.embed %} is-embed{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,6 +28,8 @@
     .side-nav .side-link.is-on { background: #fff; color: rgb(var(--ok-800)); font-weight: 650; box-shadow: 0 0 0 1px rgb(var(--ok-200)), 0 2px 8px -2px rgb(var(--ok-600) / .25); }
     .side-nav .side-link.is-on svg { color: rgb(var(--ok-600)); }
     .side-nav .side-link.is-on::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--ok-500)); }
+    /* Муҳандис AI суҳбатидаги модал ичида (?embed=1): меню, сарлавҳа ва ёрдам тугмаси керак эмас */
+    html.is-embed #app-side, html.is-embed .app-hdr, html.is-embed .side-backdrop, html.is-embed #sup-btn { display: none !important; }
     /* Муҳандис AI банди — менюда ажралиб турсин */
     .side-nav .side-link.side-ai { margin: .1rem 0 .35rem; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); box-shadow: 0 6px 18px -8px rgb(79 70 229 / .7); }
     .side-nav .side-link.side-ai:hover { color: #fff; filter: brightness(1.08); background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); }
@@ -84,7 +86,7 @@
   <div class="{% if user.is_authenticated %}lg:flex{% endif %}">
   {% if user.is_authenticated %}{% include "jobs/_side.html" %}{% endif %}
   <div class="min-w-0 flex-1">
-  <header class="bg-white border-b border-slate-200">
+  <header class="app-hdr bg-white border-b border-slate-200">
     <div class="{% block header_class %}px-4 lg:px-6{% endblock %} py-3 flex min-h-[61px] flex-wrap items-center gap-x-3 gap-y-2 md:flex-nowrap">
       {% if user.is_authenticated %}
       <button type="button" data-side-open class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Меню" aria-controls="app-side">{% icon "menu" "h-5 w-5" %}</button>
@@ -184,7 +186,7 @@
     })();
   </script>
   <script>window.narxGuide = {% block guide %}null{% endblock %};</script>
-  {% include "jobs/_guide.html" %}
+  {% if not request.GET.embed %}{% include "jobs/_guide.html" %}{% endif %}{# Муҳандис AI модалида қўлланма очилмасин #}
   {% include "jobs/_dialog.html" %}
   {% include "jobs/_dl_button.html" %}
   {% if not request.viewing_owner %}{% include "support/_widget.html" %}{% endif %}

@@ -16,7 +16,7 @@
     <div class="ilc-tw"><table class="ilc-t">
       {% if il.head %}<thead><tr>{% for h in il.head %}<th>{{ h }}</th>{% endfor %}</tr></thead>{% endif %}
       <tbody>{% for r in il.table %}<tr>
-        <td>{% if r.1 %}<a href="{{ r.1 }}" target="_blank" rel="noopener">{{ r.0 }}</a>{% else %}{{ r.0 }}{% endif %}</td>
+        <td>{% if r.1 %}<a href="{{ r.1 }}" data-modal="{{ r.0 }}">{{ r.0 }}</a>{% else %}{{ r.0 }}{% endif %}</td>
         {% for x in r|slice:"2:" %}<td class="num">{{ x }}</td>{% endfor %}
       </tr>{% endfor %}</tbody>
     </table></div>
@@ -25,23 +25,35 @@
     {# нархлаш режаси: жуфтликлар → аниқлаштирувчи савол (нарх манбаи) → «Ҳисоблашни бошлаш»; жараён ва натижа — шу ерда (JS) #}
     <div class="ilp" data-plan data-start-url="{% url 'rassenka_ai_price' p.batch %}">
       {% if p.pairs %}<ul class="ilp-pairs">{% for x in p.pairs %}
-        <li{% if not x.ready and not p.can_base %} class="off"{% endif %}>{% icon "sheet" %}<div><b>{{ x.label }}</b>
-          <span>{% if x.src %}нарх: {{ x.src }}{% else %}ресурс файли топилмади{% endif %}{% if x.warn %} · <em>{{ x.warn }}</em>{% endif %}</span></div></li>
+        <li{% if not x.has_res and not p.base_on %} class="off"{% endif %}>
+          <div class="ilp-side"><small>Локал смета</small><b>{{ x.local.sheet }}</b><span>{{ x.local.file }}</span></div>
+          <span class="ilp-arrow" aria-hidden="true">←</span>
+          {% if x.res %}<div class="ilp-side"><small>Ресурс (RES){% if x.same %} · шу файлнинг ичида{% endif %}</small><b>{{ x.res.sheet }}</b><span>{{ x.res.file }}{% if x.warn %} · <em>{{ x.warn }}</em>{% endif %}</span></div>
+          {% else %}<div class="ilp-side none"><small>Ресурс (RES)</small><b>топилмади</b><span>{% if p.base_on %}нарх базасидан нархланади{% else %}RES файлини бириктиринг{% endif %}</span></div>{% endif %}
+        </li>
       {% endfor %}</ul>{% endif %}
       {% if p.ask %}
       <div class="ilp-ask" data-ask>
-        <div class="ilp-q">{% icon "help" %}<div><small>Аниқлаштирайлик</small><b>Нарх қаердан олинсин?</b></div></div>
+        <div class="ilp-q">{% icon "help" %}<div><small>Аниқлаштирайлик</small>
+          <b>{% if p.ask == "base" %}Ресурс файли топилмади. Нарх базасидан нархлаймизми?{% else %}Нарх қаердан олинсин?{% endif %}</b></div></div>
+        {% if p.ask == "src" %}
         <div class="ilp-opts">
           <button type="button" data-src="res"{% if p.source == "res" %} class="on"{% endif %}><b>{% icon "file" %} Ресурс файлидан (RES)</b>
-            <span>Сиз юборган нарх файли. Унда йўқ ресурс «топилмади» деб белгиланади.</span></button>
+            <span>Юқоридаги RES листлари. Унда йўқ ресурс «топилмади» деб белгиланади{% if p.no_res %}; RES'сиз {{ p.no_res }} та смета нархланмайди{% endif %}.</span></button>
           <button type="button" data-src="base"{% if p.source == "base" %} class="on"{% endif %}><b>{% icon "database" %} Нарх базасидан</b>
-            <span>{{ p.period }} — ҳақиқий сметалардан йиғилган нархлар.</span></button>
+            <span>Ҳақиқий сметалардан йиғилган нархлар — вилоят ва йил бўйича (пастда).</span></button>
+        </div>
+        {% else %}<button type="button" data-src="base" class="on" hidden></button>{% endif %}
+        <div class="ilp-per" data-per{% if p.ask == "src" and p.source != "base" %} hidden{% endif %}>
+          <label><small>Вилоят</small><select name="region">{% for k, l in p.regions %}<option value="{{ k }}"{% if k == p.period.region %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+          <label><small>Йил</small><select name="year">{% for y in p.years %}<option value="{{ y }}"{% if y == p.period.year %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+          {% if p.levels %}<label><small>Нарх</small><select name="level">{% for k, l in p.levels %}<option value="{{ k }}"{% if k == p.level %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>{% endif %}
         </div>
       </div>
-      {% elif p.source == "base" and p.period %}<p class="ilp-note">{% icon "database" %} Нарх манбаи: нарх базаси · {{ p.period }}</p>{% endif %}
+      {% endif %}
       <div class="ilp-btns">
-        {% if p.ready %}<button type="button" class="btn btn-p ilp-go" data-start>{% icon "play" %} Ҳисоблашни бошлаш</button>{% endif %}
-        <a class="btn ilc-ghost" href="{{ il.url }}" target="_blank" rel="noopener">{{ il.link }} {% icon "arrow-right" %}</a>
+        {% if p.ready %}<button type="button" class="btn btn-p ilp-go" data-start>{% icon "play" %} {% if p.ask == "base" %}Ҳа, нарх базасидан ҳисоблаш{% else %}Ҳисоблашни бошлаш{% endif %}</button>{% endif %}
+        <a class="btn ilc-ghost" href="{{ il.url }}" data-modal="{{ il.title }}">{{ il.link }} {% icon "arrow-right" %}</a>
       </div>
       <div class="ilp-run" data-run hidden>
         <div class="ilp-run-h"><span class="ilp-spin"></span><b data-run-text>Навбатга қўйилди…</b><em data-run-pct></em></div>
@@ -50,7 +62,7 @@
       </div>
     </div>
     {% endwith %}{% endif %}
-    {% if il.url and not il.plan %}<a class="btn btn-p ilc-go" href="{{ il.url }}" target="_blank" rel="noopener">{{ il.link|default:"Очиш" }} {% icon "arrow-right" %}</a>{% endif %}
+    {% if il.url and not il.plan %}<a class="btn btn-p ilc-go" href="{{ il.url }}" data-modal="{{ il.title }}">{{ il.link|default:"Очиш" }} {% icon "arrow-right" %}</a>{% endif %}
   </div>
 </article>
 {% endif %}

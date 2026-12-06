@@ -537,7 +537,7 @@ def rassenka_ai_price(request, batch_id):
     from ai import ilova
     from jobs.models import Batch
     batch = get_object_or_404(Batch, pk=batch_id, owner=request.user, project__isnull=True)
-    error = ilova.start(request.user, batch, request.POST.get("source", ""))
+    error = ilova.start(request.user, batch, request.POST.get("source", ""), request.POST)
     if error:
         return JsonResponse({"ok": False, "error": error, "url": reverse("batch", args=[batch.id])}, status=400)
     return JsonResponse({"ok": True, "progress": reverse("batch_progress", args=[batch.id]),

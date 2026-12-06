@@ -147,6 +147,7 @@
     text = (text || "").replace(/\s+/g, " ").trim();
     var sending = skill ? [] : files.slice();
     if (busy || (text.length < 3 && !sending.length)) { if (q) q.focus(); return; }
+    if (form && form.classList.contains("locked")) return;  // нархлаш кетяпти — тугагач
     if (!form) return;
     busy = true; empty.hidden = true; touch(text || sending[0].name);
     var me = document.createElement("div"); me.className = "aime";
@@ -209,13 +210,44 @@
       if (ans.hasAttribute("data-pending") && (tries || 0) < 8) setTimeout(function () { if (ans.isConnected) addResult(url, ans, (tries || 0) + 1); }, 2500);
     });
   }
+  // жараён давомида ёзиш майдони ва юбориш тугмаси ёпиқ (бир вақтда иккинчи иш бошланмасин)
+  function lock(on) {
+    if (!form) return;
+    form.classList.toggle("locked", on);
+    q.disabled = on;
+    var sb = form.querySelector(".aisend"); if (sb) sb.disabled = on;
+    if (fileIn) fileIn.disabled = on;
+    q.placeholder = on ? "Нархлаш тугашини кутинг…" : "Саволингизни ёзинг…";
+  }
+  // ---- смета / объект жадвали — модалда, саҳифадан чиқмасдан ----
+  var modal = document.getElementById("aimodal"), mframe = document.getElementById("aimodal-f");
+  function openModal(url, title) {
+    if (!modal) { location.href = url; return; }
+    var u = url + (url.indexOf("?") < 0 ? "?" : "&") + "embed=1";
+    document.getElementById("aimodal-t").textContent = title || "Жадвал";
+    document.getElementById("aimodal-new").href = url;
+    mframe.src = u; modal.hidden = false;
+  }
+  function closeModal() {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true; mframe.src = "about:blank";
+    // жадвалда нарх ёзилган бўлиши мумкин — охирги натижа карточкаси янгиланади
+    var last = [].slice.call(log.querySelectorAll(".aians[data-result-url]")).pop();
+    if (last) addResult(last.dataset.resultUrl, last);
+  }
+  if (modal) {
+    modal.addEventListener("click", function (ev) { if (ev.target === modal || ev.target.closest("[data-modal-close]")) closeModal(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeModal(); });
+  }
+
   function runPricing(planEl) {
     var btn = planEl.querySelector("[data-start]"), run = planEl.querySelector("[data-run]");
     var on = planEl.querySelector("[data-src].on"), fd = new FormData();
     fd.append("source", on ? on.dataset.src : "");
-    btn.disabled = true;
+    if (on && on.dataset.src === "base") planEl.querySelectorAll("[data-per] select").forEach(function (s) { fd.append(s.name, s.value); });
+    btn.disabled = true; lock(true);
     post(planEl.dataset.startUrl, fd).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) { btn.disabled = false; run.hidden = false; run.innerHTML = '<p class="ainote">' + esc(d.error || "Бошлаб бўлмади") + "</p>"; return; }
+      if (!d.ok) { btn.disabled = false; lock(false); run.hidden = false; run.innerHTML = '<p class="ainote">' + esc(d.error || "Бошлаб бўлмади") + "</p>"; return; }
       btn.hidden = true; var ask = planEl.querySelector("[data-ask]"); if (ask) ask.classList.add("done");
       run.hidden = false; keep();
       var txt = run.querySelector("[data-run-text]"), pct = run.querySelector("[data-run-pct]"),
@@ -223,23 +255,30 @@
       (function tick() {
         fetch(d.progress, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (p) {
           fails = 0;
-          if (p.error) { run.innerHTML = '<p class="ainote">' + esc(p.error) + "</p>"; keep(); return; }
+          if (p.error) { run.innerHTML = '<p class="ainote">' + esc(p.error) + "</p>"; lock(false); keep(); return; }
           var part = p.rows ? p.rows_done / p.rows : 0, total = p.total || 1;
           var v = p.finished ? 100 : Math.max(3, Math.min(99, Math.round(100 * ((Math.max(p.at, 1) - 1) + part) / total)));
           bar.style.width = v + "%"; pct.textContent = v + "%";
           txt.textContent = p.finished ? "Тайёр" : (p.queued && p.ahead ? "Навбатда: олдингизда " + p.ahead + " та иш" : (p.text || "Ишлаяпти…"));
           sub.textContent = p.total ? (Math.min(p.at, p.total) + " / " + p.total + " смета" + (p.rows ? " · " + p.rows_done.toLocaleString("ru") + " / " + p.rows.toLocaleString("ru") + " қатор" : "")) : "";
-          if (p.finished) { run.classList.add("fin"); keep(); addResult(d.result); return; }
+          if (p.finished) { run.classList.add("fin"); keep(); lock(false); addResult(d.result); return; }
           setTimeout(tick, 1200);
-        }).catch(function () { if (++fails < 5) setTimeout(tick, 2500); else { txt.textContent = "Алоқа узилди — объект саҳифасида кўринг"; } });
+        }).catch(function () { if (++fails < 5) setTimeout(tick, 2500); else { lock(false); txt.textContent = "Алоқа узилди — объект саҳифасида кўринг"; } });
       })();
-    }).catch(function () { btn.disabled = false; });
+    }).catch(function () { btn.disabled = false; lock(false); });
   }
 
   app.addEventListener("click", function (ev) {
     var t = ev.target;
+    var md = t.closest("a[data-modal]");
+    if (md && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey) { ev.preventDefault(); openModal(md.getAttribute("href"), md.dataset.modal); return; }
     var src = t.closest("[data-src]");
-    if (src) { src.parentNode.querySelectorAll("[data-src]").forEach(function (x) { x.classList.toggle("on", x === src); }); return; }
+    if (src) {
+      src.parentNode.querySelectorAll("[data-src]").forEach(function (x) { x.classList.toggle("on", x === src); });
+      var per = src.closest("[data-ask]") && src.closest("[data-ask]").querySelector("[data-per]");
+      if (per) per.hidden = src.dataset.src !== "base";  // вилоят ва йил — фақат нарх базасидан нархланганда
+      return;
+    }
     var st = t.closest("[data-start]"); if (st) { runPricing(st.closest("[data-plan]")); return; }
     var ac = t.closest("[data-accept]");
     if (ac) {

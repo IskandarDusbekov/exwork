@@ -63,6 +63,17 @@
     </div>
   </section>
 </div>
+{# смета / объект жадвали — саҳифадан чиқмасдан, модалда (сайтнинг ўзи, ?embed=1: менюсиз) #}
+<div class="aimodal" id="aimodal" hidden role="dialog" aria-modal="true" aria-labelledby="aimodal-t">
+  <div class="aimodal-box">
+    <div class="aimodal-h">
+      {% icon "table" %}<b id="aimodal-t"></b>
+      <a class="aimodal-new" id="aimodal-new" href="#" target="_blank" rel="noopener" title="Янги ойнада очиш">{% icon "external" %}<span>Янги ойнада</span></a>
+      <button type="button" class="aimodal-x" data-modal-close aria-label="Ёпиш" title="Ёпиш (Esc)">{% icon "x" %}</button>
+    </div>
+    <iframe id="aimodal-f" title="Жадвал" src="about:blank"></iframe>
+  </div>
+</div>
 {% include "jobs/_rassenka_ai_js.html" %}
 {% endblock %}
 {% block footer %}{% endblock %}

@@ -77,7 +77,10 @@ class ViewTests(TestCase):
             self.assertEqual(il.kind, "narxlash")
             self.assertTrue(il.plan["ready"])
             self.assertEqual(len(il.plan["pairs"]), 4)
-            self.assertTrue(all("·" in p["src"] for p in il.plan["pairs"]))  # «файл · лист» — қайси RES билан
+            for p in il.plan["pairs"]:  # қайси локал (файл · лист) қайси RES (файл · лист) билан
+                self.assertTrue(p["local"]["sheet"] and p["local"]["file"] and p["res"]["sheet"] and p["res"]["file"])
+            self.assertTrue(il.plan["pairs"][0]["same"])  # биринчиси: RES листи локал файлнинг ўзида
+            self.assertContains(r, "шу файлнинг ичида")
             self.assertContains(r, "Ҳисоблашни бошлаш")
             self.assertContains(r, reverse("rassenka_ai_price", args=[batch.id]))
 
@@ -105,6 +108,41 @@ class ViewTests(TestCase):
                 self.assertTrue(ok["ok"])
                 again = [j for j in self.client.get(d["result"]).context["jobs"] if j["job"].pk == x["job"].pk][0]["rows"]
                 self.assertNotIn(row["row"], [r["row"] for r in again])
+
+    def test_no_res_asks_price_base_with_period(self):
+        """RES топилмади, нарх базаси ёқиқ — савол «Нарх базасидан нархлаймизми?», вилоят / йил шу ерда; танланган давр
+        эслаб қолинади ва жуфтлик базадан нархланади."""
+        from jobs.models import Batch
+        from jobs.services import base_period_of, price_source_of
+        batch = Batch.objects.create(owner=self.user, name="Мактаб", files=[{"name": "local.xlsx", "path": "x", "sheets": []}],
+                                     sheets=[{"key": "0:Л", "file": 0, "sheet": "Смета 1", "role": "local"}],
+                                     pairs=[{"local": "0:Л", "res": None, "label": "Смета 1", "include": False, "base": False}])
+        self.client.force_login(self.user)
+        with mock.patch("resbase.services.base_on", return_value=True), mock.patch("resbase.services.new_base_on", return_value=False):
+            from ai import ilova
+            pl = ilova.plan(self.user, batch)
+            self.assertEqual((pl["ask"], pl["source"], pl["ready"]), ("base", "base", True))
+            self.assertIsNone(pl["pairs"][0]["res"])
+            with mock.patch("jobs.pricing.queue", return_value=False) as q:
+                err = ilova.start(self.user, batch, "base", {"region": "toshkent_sh", "year": "2026"})
+            period = base_period_of(self.user)
+        self.assertEqual(err, "")
+        self.assertEqual(price_source_of(self.user), "base")
+        self.assertEqual((period["region"], period["year"]), ("toshkent_sh", 2026))
+        decisions = q.call_args[0][1]
+        from jobs.services import BASE_RES
+        self.assertEqual(decisions[0]["res"], BASE_RES)
+
+    def test_job_page_can_open_in_own_modal(self):
+        """Смета саҳифаси модалда (iframe) очилади — фақат шу сайтнинг ўзида; бошқа саҳифалар аввалгидек ёпиқ."""
+        from jobs.models import Job
+        job = Job.objects.create(owner=self.user, local_name="a.xlsx", res_name="r.xlsx")
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("job", args=[job.id]) + "?embed=1")
+        self.assertEqual(r["X-Frame-Options"], "SAMEORIGIN")
+        self.assertIn("frame-ancestors 'self'", r["Content-Security-Policy"])
+        self.assertContains(r, "is-embed")
+        self.assertEqual(self.client.get(reverse("dashboard"))["X-Frame-Options"], "DENY")
 
     def test_price_start_only_own_batch(self):
         from jobs.models import Batch

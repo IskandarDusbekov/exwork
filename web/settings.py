@@ -251,7 +251,8 @@ SECURE_CSP = {
     "form-action": [CSP.SELF],
     "frame-ancestors": [CSP.NONE],
     # 6-босқич: панелда қўшилган видео дарслар — фақат YouTube'нинг cookie'сиз манзили ва унинг расмлари
-    "frame-src": ["https://www.youtube-nocookie.com"],
+    # 'self' — Муҳандис AI смета / объект жадвалини модалда очади (у саҳифалар фақат шу сайтга рамка рухсат беради)
+    "frame-src": [CSP.SELF, "https://www.youtube-nocookie.com"],
 }
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
