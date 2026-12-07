@@ -143,6 +143,28 @@
     form.addEventListener("drop", function (ev) { if (ev.dataTransfer && ev.dataTransfer.files) addFiles(ev.dataTransfer.files); });
   }
 
+  // файллар фонда очиляпти (ai/yuklash.py): ҳолатни сўраб туради, тайёр бўлгач — шу ерда режа карточкаси
+  function pollUpload(card) {
+    var txt = card.querySelector("[data-uptext]"), bar = card.querySelector("[data-upbar]"), v = 8, fails = 0;
+    lock(true, "Файллар очилишини кутинг…");
+    (function tick() {
+      fetch(card.dataset.upload, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (s) {
+        fails = 0;
+        if (s.state === "done") {
+          var box = document.createElement("div"); box.innerHTML = s.html;
+          var ans = box.firstElementChild; card.replaceWith(ans); lock(false); keep(); reveal(ans); return;
+        }
+        if (s.state === "error" || s.state === "gone") {
+          card.querySelector("[data-uprun]").outerHTML = '<p class="ainote">' + esc(s.text || "Файлларни очиб бўлмади") + "</p>";
+          lock(false); keep(); return;
+        }
+        if (s.text) txt.textContent = s.text;
+        v = Math.min(92, v + (92 - v) * 0.07); bar.style.width = v + "%";
+        setTimeout(tick, 1500);
+      }).catch(function () { if (++fails < 8) setTimeout(tick, 3000); else { lock(false); txt.textContent = "Алоқа узилди — «Ишларим ҳолати»дан кўринг."; } });
+    })();
+  }
+
   function ask(text, skill, mode) {
     text = (text || "").replace(/\s+/g, " ").trim();
     var sending = skill ? [] : files.slice();
@@ -167,15 +189,25 @@
       data = fd; files = []; drawFiles();
     }
     post(app.dataset.url, data)
-      .then(function (r) { if (r.redirected) { location.href = r.url; return null; } return r.text(); })
+      .then(function (r) {
+        if (r.redirected) { location.href = r.url; return null; }
+        if (r.status === 413) throw new Error("Файл жуда катта");
+        if (r.status >= 500) throw new Error("сервер хатоси " + r.status);
+        return r.text();
+      })
       .then(function (html) {
         stop(); wait.remove(); if (html === null) return;
         var box = document.createElement("div"); box.innerHTML = html;
         var ans = box.firstElementChild || box; log.appendChild(ans);
         if (left && ans.dataset && ans.dataset.left) left.innerHTML = ans.dataset.left;
         keep(); reveal(me);
+        if (ans.dataset && ans.dataset.upload) pollUpload(ans);  // файллар фонда очиляпти
       })
-      .catch(function () { stop(); wait.className = "aiw"; wait.textContent = sending.length ? "Файлларни юбориб бўлмади. Қайта бириктириб кўринг." : "Уланиб бўлмади. Қайта уриниб кўринг."; })
+      .catch(function (e) {
+        stop(); wait.className = "aiw";
+        var why = e && e.message && e.message !== "Failed to fetch" ? " (" + e.message + ")" : "";
+        wait.textContent = (sending.length ? "Файлларни юбориб бўлмади" : "Уланиб бўлмади") + why + ". Интернетни текшириб, қайта уриниб кўринг.";
+      })
       .then(function () { busy = false; });
   }
 
@@ -225,13 +257,13 @@
     });
   }
   // жараён давомида ёзиш майдони ва юбориш тугмаси ёпиқ (бир вақтда иккинчи иш бошланмасин)
-  function lock(on) {
+  function lock(on, hint) {
     if (!form) return;
     form.classList.toggle("locked", on);
     q.disabled = on;
     var sb = form.querySelector(".aisend"); if (sb) sb.disabled = on;
     if (fileIn) fileIn.disabled = on;
-    q.placeholder = on ? "Нархлаш тугашини кутинг…" : "Саволингизни ёзинг…";
+    q.placeholder = on ? (hint || "Нархлаш тугашини кутинг…") : "Саволингизни ёзинг…";
   }
   // ---- смета / объект жадвали — модалда, саҳифадан чиқмасдан ----
   var modal = document.getElementById("aimodal"), mframe = document.getElementById("aimodal-f");

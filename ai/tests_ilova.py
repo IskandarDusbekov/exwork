@@ -14,6 +14,45 @@ from rassenka.tests_ai import AI_ON
 NO_AI = mock.patch.object(provider, "complete", side_effect=AssertionError("ўз иши — AI чақирилмасин"))
 
 
+@override_settings(**AI_ON, AI_UPLOAD_INLINE=False)
+class BackgroundUploadTests(TestCase):
+    """Файллар фонда очилади: сўров дарҳол «қабул қилинди» карточкасини қайтаради, чат ҳолатни сўраб туради."""
+
+    def test_upload_returns_at_once_then_plan(self):
+        import tempfile
+        from pathlib import Path
+        from core.tests.test_batch import OBJ_LOCAL
+        from ai import yuklash
+        user = User.objects.create_user("bg@test.uz", "Kuchli-parol-2026")
+        other = User.objects.create_user("bg2@test.uz", "Kuchli-parol-2026")
+        media = tempfile.mkdtemp(prefix="ai_bg_")
+        self.addCleanup(__import__("shutil").rmtree, media, True)
+        started = []
+
+        class FakeThread:  # оқимни сўровдан кейин қўлда ишга туширамиз (синовда — шу уланишда)
+            def __init__(self, target, args, **kw):
+                self.run = lambda: target(*args)
+
+            def start(self):
+                started.append(self)
+        self.client.force_login(user)
+        with override_settings(MEDIA_ROOT=media), NO_AI, mock.patch.object(yuklash.threading, "Thread", FakeThread), \
+                mock.patch.object(yuklash, "close_old_connections"):
+            r = self.client.post(reverse("rassenka_ai"),
+                                 {"q": "", "files": [SimpleUploadedFile(Path(OBJ_LOCAL).name, Path(OBJ_LOCAL).read_bytes())]})
+            self.assertContains(r, "файллар қабул қилинди")
+            url = r.context["token"] and reverse("rassenka_ai_upload", args=[r.context["token"]])
+            self.assertContains(r, url)
+            self.assertEqual(self.client.get(url).json()["state"], "wait")
+            started[0].run()
+            s = self.client.get(url).json()
+            self.assertEqual(s["state"], "done", s)
+            self.assertIn("Ҳисоблашни бошлаш", s["html"])
+            self.client.force_login(other)  # бошқанинг юклаши кўринмайди
+            self.assertEqual(self.client.get(url).json()["state"], "gone")
+        self.assertFalse((Path(media) / "ai_upload" / r.context["token"] / "in").exists())  # нусхалар ўчирилди
+
+
 class DetectTests(TestCase):
     def test_kinds(self):
         cases = {
@@ -43,7 +82,7 @@ class DetectTests(TestCase):
         self.assertEqual(ilova.detect("бетон нархи", files=["x"]), "narxlash")  # файл бор — доим нархлаш
 
 
-@override_settings(**AI_ON)
+@override_settings(**AI_ON, AI_UPLOAD_INLINE=True)  # файл очиш шу сўровда (фон йўли — BackgroundUploadTests)
 class ViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("il@test.uz", "Kuchli-parol-2026", first_name="I", last_name="L")

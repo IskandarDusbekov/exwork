@@ -429,12 +429,23 @@ def rassenka_ai(request):
         from ai import ilova
         kind = ilova.detect(q, files)
         if kind:
-            il = ilova.answer(request.user, kind, q, files)
             from ai.models import Call
-            call = Call.objects.create(user=request.user, task="ilova", status=Call.Status.ALGO, query=q[:300],
-                                       chat=chat, intent="ilova", found=not il.error, answer=il.log()).pk
-            return render(request, "jobs/_rassenka_ai.html", {"il": il, "q": q, "call_id": call, "sug": il.sug,
-                                                              **_ai_left(request)})
+            left = _ai_left(request)
+            user = request.user
+
+            def card(il):
+                call = Call.objects.create(user=user, task="ilova", status=Call.Status.ALGO, query=q[:300],
+                                           chat=chat, intent="ilova", found=not il.error, answer=il.log()).pk
+                return {"il": il, "q": q, "call_id": call, "sug": il.sug, "user": user, **left}
+            if kind == "narxlash":
+                from ai import yuklash
+                if not yuklash.inline():
+                    # файлларни очиш (.xls ўгириш) — фонда: сўров дарҳол қайтади, чат ҳолатни сўраб туради
+                    from django.template.loader import render_to_string
+                    token = yuklash.start(user, files, lambda il: render_to_string("jobs/_rassenka_ai.html", card(il)))
+                    return render(request, "jobs/_ai_yuklash.html", {"token": token, "files": [f.name for f in files], **left})
+            il = ilova.answer(request.user, kind, q, files)
+            return render(request, "jobs/_rassenka_ai.html", card(il))
     deep = request.POST.get("mode", "") == "deep"  # «Батафсил» тугмаси
     # суҳбат контексти: вилоят эслаб қолинади; «Самарқандда-чи?», «380 мм бўлса-чи», «нархи қанча?» — олдингиси билан
     from ai import kontekst
@@ -542,6 +553,14 @@ def rassenka_ai_price(request, batch_id):
         return JsonResponse({"ok": False, "error": error, "url": reverse("batch", args=[batch.id])}, status=400)
     return JsonResponse({"ok": True, "progress": reverse("batch_progress", args=[batch.id]),
                          "result": reverse("rassenka_ai_result", args=[batch.id])})
+
+
+@require_safe
+def rassenka_ai_upload(request, token):
+    """Фонда очилаётган файллар ҳолати (ai/yuklash.py): JSON {state, text, html}."""
+    from django.http import JsonResponse
+    from ai import yuklash
+    return JsonResponse(yuklash.status(token, request.user.pk))
 
 
 @require_safe

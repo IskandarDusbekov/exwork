@@ -1,0 +1,10 @@
+{% load narx %}{% comment %} Муҳандис AI — файллар фонда очиляпти (ai/yuklash.py): JS ``data-upload`` манзилини сўраб туради,
+тайёр бўлгач шу карточка ўрнига режа (жуфтликлар, савол, «Ҳисоблашни бошлаш») чиқади. {% endcomment %}
+<div class="aians" data-upload="{% url 'rassenka_ai_upload' token %}">
+  <div class="aiwho"><b>Муҳандис AI</b><span class="aisrc algo">{% icon "upload" %} файллар қабул қилинди</span></div>
+  <div class="ilp-run" data-uprun>
+    <div class="ilp-run-h"><span class="ilp-spin"></span><b data-uptext>Файллар очиляпти…</b></div>
+    <div class="ilp-bar"><i data-upbar style="width:8%"></i></div>
+    <small>{{ files|join:", " }} · .xls бўлса — Excel'га ўгирилади, бир неча сония ёки дақиқа олиши мумкин</small>
+  </div>
+</div>

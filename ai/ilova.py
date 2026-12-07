@@ -82,7 +82,8 @@ def money(v) -> str:
 
 
 # ===================== кўникмалар =====================
-def narxlash(user, files) -> Ilova:
+def narxlash(user, files, queue=True) -> Ilova:
+    """``queue`` — LibreOffice навбатини шу ерда 180 с билан чеклаш (сўров ичида); фонда (``ai.yuklash``) — чақирувчи ўзи."""
     from jobs.services import UploadError, check_quota, create_batch
     bad = [f.name for f in files if not f.name.lower().endswith(ALLOWED)]
     if bad:
@@ -92,7 +93,10 @@ def narxlash(user, files) -> Ilova:
         check_quota(user)
         # .xls → .xlsx (LibreOffice) навбати: «Смета нархлаш» саҳифасидагидек кўпи билан 180 с — сўров узилиб қолмасин
         # (сукут 900 с сервер чегарасидан узун: файл «қабул қилинмади» бўлиб кўринарди)
-        with lo_queue.notify(None, max_wait=180):
+        if queue:
+            with lo_queue.notify(None, max_wait=180):
+                batch = create_batch(user, list(files))
+        else:
             batch = create_batch(user, list(files))
     except UploadError as e:
         return Ilova("narxlash", error=str(e))
