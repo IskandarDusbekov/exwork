@@ -200,12 +200,26 @@
                         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf ? csrf.value : "", "X-Requested-With": "fetch" } })
       .then(function (r) { return r.json(); });
   }
+  // нархланган жадвал: қаторлар бирма-бир чиқади, нархи «қўйилади» (ҳақиқий натижа, фақат биринчи марта)
+  function play(box) {
+    if (!box) return;
+    var rows = [].slice.call(box.querySelectorAll("tbody tr")), body = box.querySelector("tbody"), i = 0;
+    box.classList.add("playing");
+    (function step() {
+      if (i > 0) { rows[i - 1].classList.remove("cur"); rows[i - 1].classList.add("priced"); }
+      if (i >= rows.length) { setTimeout(function () { box.classList.remove("playing"); keep(); }, 400); return; }
+      var r = rows[i++]; r.classList.add("in", "cur");
+      if (body.scrollHeight > body.clientHeight) body.scrollTop = Math.max(0, r.offsetTop - body.clientHeight + r.offsetHeight + 8);
+      setTimeout(step, 160);
+    })();
+  }
   function addResult(url, replace, tries) {
     return fetch(url, { credentials: "same-origin" }).then(function (r) { return r.text(); }).then(function (html) {
       var box = document.createElement("div"); box.innerHTML = html;
       var ans = box.firstElementChild;
       if (replace) replace.replaceWith(ans); else log.appendChild(ans);
-      keep(); if (!replace) reveal(ans);
+      if (!replace) { reveal(ans); play(ans.querySelector(".nzv[data-play]")); }
+      keep();
       // қабул қилинган нарх — сумма фонда қайта ҳисобланяпти: тугагунча бир неча марта янгиланади
       if (ans.hasAttribute("data-pending") && (tries || 0) < 8) setTimeout(function () { if (ans.isConnected) addResult(url, ans, (tries || 0) + 1); }, 2500);
     });
@@ -252,18 +266,36 @@
       btn.hidden = true; var ask = planEl.querySelector("[data-ask]"); if (ask) ask.classList.add("done");
       run.hidden = false; keep();
       var txt = run.querySelector("[data-run-text]"), pct = run.querySelector("[data-run-pct]"),
-          bar = run.querySelector("[data-run-bar]"), sub = run.querySelector("[data-run-sub]"), fails = 0;
+          bar = run.querySelector("[data-run-bar]"), sub = run.querySelector("[data-run-sub]"), fails = 0, shown = 2;
+      // смета ичидаги босқичлар (jobs.services.PHASE_TEXT): ҳар бирининг улуши; «price» ва «write» — қаторлар сони бўйича
+      var PH = [["read", "Excel ўқиляпти", 0, 12], ["price", "Ресурслар солиштириляпти, нарх қўйиляпти", 12, 72],
+                ["auto", "Таклифлар текширилмоқда", 72, 80], ["write", "Нархланган Excel ёзиляпти", 80, 95], ["save", "Сақланяпти", 95, 99]];
+      var steps = document.createElement("ol"); steps.className = "ilp-steps";
+      steps.innerHTML = PH.map(function (x) { return '<li data-ph="' + x[0] + '"><i></i>' + x[1] + "</li>"; }).join("");
+      sub.parentNode.insertBefore(steps, sub);
       (function tick() {
         fetch(d.progress, { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (p) {
           fails = 0;
           if (p.error) { run.innerHTML = '<p class="ainote">' + esc(p.error) + "</p>"; lock(false); keep(); return; }
-          var part = p.rows ? p.rows_done / p.rows : 0, total = p.total || 1;
-          var v = p.finished ? 100 : Math.max(3, Math.min(99, Math.round(100 * ((Math.max(p.at, 1) - 1) + part) / total)));
+          var total = p.total || 1, idx = -1, local = 0;
+          PH.forEach(function (x, i) { if (x[0] === p.phase) idx = i; });
+          if (idx >= 0) {
+            var ph = PH[idx], frac = p.rows ? Math.min(1, p.rows_done / p.rows) : 0;
+            local = ph[2] + (ph[3] - ph[2]) * frac;
+            // сонсиз босқичда ҳам чизиқ қотиб турмасин: шу босқич чегарасигача секин яқинлашади
+            var cap = (Math.max(p.at, 1) - 1 + ph[3] / 100) / total * 100;
+            var target = (Math.max(p.at, 1) - 1 + local / 100) / total * 100;
+            shown = Math.max(shown, target, shown + (cap - shown) * 0.06);
+          }
+          var v = p.finished ? 100 : Math.max(2, Math.min(99, Math.round(shown)));
           bar.style.width = v + "%"; pct.textContent = v + "%";
-          txt.textContent = p.finished ? "Тайёр" : (p.queued && p.ahead ? "Навбатда: олдингизда " + p.ahead + " та иш" : (p.text || "Ишлаяпти…"));
-          sub.textContent = p.total ? (Math.min(p.at, p.total) + " / " + p.total + " смета" + (p.rows ? " · " + p.rows_done.toLocaleString("ru") + " / " + p.rows.toLocaleString("ru") + " қатор" : "")) : "";
+          steps.querySelectorAll("li").forEach(function (li, i) {
+            li.className = p.finished || (idx >= 0 && i < idx) ? "ok" : (i === idx ? "now" : "");
+          });
+          txt.textContent = p.finished ? "Тайёр — натижа пастда" : (p.queued && p.ahead ? "Навбатда: олдингизда " + p.ahead + " та иш" : (p.text || "Ишлаяпти…"));
+          sub.textContent = p.total ? (Math.min(Math.max(p.at, 1), p.total) + " / " + p.total + " смета" + (p.rows ? " · " + p.rows_done.toLocaleString("ru") + " / " + p.rows.toLocaleString("ru") + " қатор" : "")) : "";
           if (p.finished) { run.classList.add("fin"); keep(); lock(false); addResult(d.result); return; }
-          setTimeout(tick, 1200);
+          setTimeout(tick, 1000);
         }).catch(function () { if (++fails < 5) setTimeout(tick, 2500); else { lock(false); txt.textContent = "Алоқа узилди — объект саҳифасида кўринг"; } });
       })();
     }).catch(function () { btn.disabled = false; lock(false); });

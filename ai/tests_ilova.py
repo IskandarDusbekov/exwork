@@ -95,6 +95,10 @@ class ViewTests(TestCase):
             jobs = page.context["jobs"]
             self.assertEqual(len(jobs), 4)
             self.assertFalse(page.context["rerun"])  # RES билан топилди — «қайта нархлаш» таклифи йўқ
+            prev = jobs[0]["preview"]  # жадвал тўлиб бориши — ҳақиқий нархлар билан
+            self.assertTrue(prev and all(v["name"] and v["cls"] in ("ok", "nf", "zero") for v in prev))
+            self.assertTrue(any(v["cls"] == "ok" and v["price"] for v in prev))
+            self.assertContains(page, "data-play", count=1)  # фақат биринчи сметада ўзи ўйнайди
             self.assertContains(page, "нархлаш тугади")
             self.assertContains(page, "ҚҚС билан жами")
             for x in jobs:
@@ -158,7 +162,28 @@ class ViewTests(TestCase):
         self.assertEqual(r["X-Frame-Options"], "SAMEORIGIN")
         self.assertIn("frame-ancestors 'self'", r["Content-Security-Policy"])
         self.assertContains(r, "is-embed")
+        self.assertContains(r, "embed=1/.test(location.search)")  # модалда доим «Оддий» режим
+        self.assertNotContains(r, 'id="guide-pop"')
         self.assertEqual(self.client.get(reverse("dashboard"))["X-Frame-Options"], "DENY")
+
+    def test_xls_conversion_waits_like_upload_page(self):
+        """.xls (LibreOffice навбати) — «Смета нархлаш» саҳифасидагидек кўпи билан 180 с кутади: сўров сервер
+        чегарасидан (300 с) олдин тушунарли хато билан қайтади, «қабул қилинмади» бўлиб узилмайди."""
+        from jobs import lo_queue
+        from jobs.models import Batch
+        seen = []
+        real = lo_queue.notify
+
+        def spy(cb, max_wait=None):
+            seen.append(max_wait)
+            return real(cb, max_wait)
+        batch = Batch.objects.create(owner=self.user, name="x", pairs=[], sheets=[])
+        self.client.force_login(self.user)
+        with NO_AI, mock.patch.object(lo_queue, "notify", side_effect=spy), \
+                mock.patch("jobs.services.create_batch", return_value=batch), mock.patch("jobs.services.check_quota"):
+            r = self.client.post(self.url, {"q": "", "files": [SimpleUploadedFile("smeta.xls", b"x")]})
+        self.assertEqual(seen, [180])
+        self.assertEqual(r.context["il"].kind, "narxlash")
 
     def test_price_start_only_own_batch(self):
         from jobs.models import Batch

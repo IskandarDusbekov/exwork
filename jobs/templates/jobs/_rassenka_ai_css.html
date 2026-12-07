@@ -164,6 +164,17 @@
   .ilp-bar { height: 8px; margin: 8px 0 6px; border-radius: 99px; background: #eef2ff; overflow: hidden; }
   .ilp-bar i { display: block; height: 100%; width: 3%; border-radius: 99px; background: var(--ai-grad, #4f46e5); transition: width .6s ease; }
   .ilp-run small { font-size: 12px; color: var(--mute); }
+  .ilp-steps { margin: 6px 0 6px; padding: 0; list-style: none; display: grid; gap: 3px; }
+  .ilp-steps li { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: #9ca3af; }
+  .ilp-steps li i { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid #e5e7eb; }
+  .ilp-steps li.now { color: var(--ink); font-weight: 600; }
+  .ilp-steps li.now i { border-color: #c7d2fe; border-top-color: #4f46e5; animation: ilspin .8s linear infinite; }
+  .ilp-steps li.ok { color: #047857; }
+  .ilp-steps li.ok i { border-color: #10b981; background: #10b981 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 9px no-repeat; }
+  .ilp-bar i { position: relative; overflow: hidden; }
+  .ilp-run:not(.fin) .ilp-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+                                         animation: ilshine 1.4s linear infinite; }
+  @keyframes ilshine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
   /* нархлаш натижаси (jobs/_ai_natija.html) */
   .nzc { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 12px 14px; display: grid; gap: 10px; }
   .nzc + .nzc { margin-top: 10px; }
@@ -199,6 +210,29 @@
   .nzr-done { font-size: 12px; font-weight: 600; color: #047857; }
   .nzr-more { font-size: 12.5px; color: var(--acc-ink); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; }
   .nzc-kv summary { cursor: pointer; font-size: 13px; color: var(--ink-2); }
+  /* нархланган жадвал (биринчи қаторлар) — тўлиб бориш анимацияси */
+  .nzv { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .nzv table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .nzv thead th { position: sticky; top: 0; background: #f8fafc; padding: 6px 8px; text-align: left; font-weight: 600; color: var(--mute);
+                  border-bottom: 1px solid var(--line); }
+  .nzv tbody { display: block; max-height: 260px; overflow-y: auto; }
+  .nzv thead, .nzv tbody tr { display: table; width: 100%; table-layout: fixed; }
+  .nzv th:nth-child(1), .nzv td:nth-child(1) { width: 52%; } .nzv th:nth-child(2), .nzv td:nth-child(2) { width: 12%; }
+  .nzv td { padding: 5px 8px; border-bottom: 1px solid #f2f4f3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .nzv .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .nzv td.p { font-weight: 700; color: var(--ink); }
+  .nzv tr.ok td.p { color: #047857; } .nzv tr.nf td.p { color: #be123c; font-weight: 600; } .nzv tr.zero td.p { color: #9ca3af; }
+  .nzv tr.nf td:first-child { box-shadow: inset 3px 0 0 #fb7185; } .nzv tr.ok td:first-child { box-shadow: inset 3px 0 0 #34d399; }
+  .nzv-f { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px; background: #fafbfb; font-size: 12px; color: var(--mute); }
+  .nzv-f a { display: inline-flex; align-items: center; gap: 4px; color: #4338ca; font-weight: 600; text-decoration: none; }
+  .nzv-f svg { width: 12px; height: 12px; }
+  .nzv.playing tbody tr { opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+  .nzv.playing tbody tr.in { opacity: 1; transform: none; }
+  .nzv.playing tbody tr td.p { color: transparent; }
+  .nzv.playing tbody tr.priced td.p { color: inherit; animation: nzpop .35s ease; }
+  .nzv.playing tbody tr.ok.priced td.p { color: #047857; } .nzv.playing tbody tr.nf.priced td.p { color: #be123c; }
+  .nzv.playing tbody tr.cur { background: #eef2ff; }
+  @keyframes nzpop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
   /* учта тугма — учта аниқ иш; рўйхат фақат босилганда */
   .nzc-sub { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--mute); }
   .nzc-sub svg { width: 13px; height: 13px; color: #10b981; }

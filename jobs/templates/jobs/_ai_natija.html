@@ -29,6 +29,14 @@
     <div class="nzc-t"><b>{{ x.job.local_name }}</b><span class="nzc-sum">{{ x.total }} <small>сўм · ҚҚС билан</small></span></div>
     <div class="nzc-sub">{% icon "check" %} {{ x.exact }} та аниқ топилди{% if x.base %} · {{ x.base }} та базадан{% endif %}{% if x.manual %} · {{ x.manual }} та қўлда{% endif %} · ҚҚС {{ x.nds }}</div>
 
+    {% if x.preview %}{# нархланган жадвал — қаторлар ҳақиқий нархлари билан бирма-бир тўлиб чиқади (биринчи сметада ўзи) #}
+    <div class="nzv"{% if forloop.first %} data-play{% endif %}>
+      <table><thead><tr><th>Ресурс</th><th>Бирлик</th><th class="num">Миқдор</th><th class="num">Нарх</th></tr></thead>
+        <tbody>{% for v in x.preview %}<tr class="{{ v.cls }}"><td>{{ v.name }}</td><td>{{ v.unit }}</td><td class="num">{{ v.qty }}</td><td class="num p">{{ v.price }}</td></tr>{% endfor %}</tbody></table>
+      <div class="nzv-f">Биринчи {{ x.preview|length }} та ресурс{% if x.rows_total > x.preview|length %} ({{ x.rows_total }} тадан){% endif %} · <a href="{{ x.url }}" data-modal="{{ x.job.local_name }}">Тўлиқ жадвал {% icon "arrow-right" %}</a></div>
+    </div>
+    {% endif %}
+
     {# ===== учта тугма — учта иш ===== #}
     <div class="nzf">
       {% if x.sug %}<button type="button" class="nzf-b sug" data-filter="sug">{% icon "sparkles" %}<b>{{ x.acceptable|length }}</b> та таклиф бор</button>{% endif %}

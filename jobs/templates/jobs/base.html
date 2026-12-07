@@ -29,7 +29,10 @@
     .side-nav .side-link.is-on svg { color: rgb(var(--ok-600)); }
     .side-nav .side-link.is-on::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--ok-500)); }
     /* Муҳандис AI суҳбатидаги модал ичида (?embed=1): меню, сарлавҳа ва ёрдам тугмаси керак эмас */
-    html.is-embed #app-side, html.is-embed .app-hdr, html.is-embed .side-backdrop, html.is-embed #sup-btn { display: none !important; }
+    html.is-embed #app-side, html.is-embed .app-hdr, html.is-embed .side-backdrop, html.is-embed #sup-btn, html.is-embed .app-email { display: none !important; }
+    /* смета саҳифаси модалда: фақат асосий иш — такрорланувчи ва қўшимча тугмалар яширилади («Оддий» режим) */
+    html.is-embed [aria-label="Кўриниш режими"], html.is-embed .tab-btn.adv, html.is-embed #step-next, html.is-embed #reprice-form,
+    html.is-embed a[href*="/tender"], html.is-embed a[data-dl] { display: none !important; }
     /* Муҳандис AI банди — менюда ажралиб турсин */
     .side-nav .side-link.side-ai { margin: .1rem 0 .35rem; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); box-shadow: 0 6px 18px -8px rgb(79 70 229 / .7); }
     .side-nav .side-link.side-ai:hover { color: #fff; filter: brightness(1.08); background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); }
@@ -127,7 +130,7 @@
   </div>
   {% endwith %}{% endif %}
   {% if user.is_authenticated and not user.email_verified and not user.tg_only and not request.viewing_owner %}
-  <div class="border-b border-amber-200 bg-amber-50 text-sm text-amber-900" role="status">
+  <div class="app-email border-b border-amber-200 bg-amber-50 text-sm text-amber-900" role="status">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
       <span class="inline-flex items-center gap-1.5 font-semibold">{% icon "mail" "h-4 w-4" %} Email тасдиқланмаган</span>
       <span>{{ user.email }} манзилини тасдиқланг — акс ҳолда паролни унутсангиз, тиклай олмайсиз.</span>

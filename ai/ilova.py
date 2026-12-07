@@ -87,9 +87,13 @@ def narxlash(user, files) -> Ilova:
     bad = [f.name for f in files if not f.name.lower().endswith(ALLOWED)]
     if bad:
         return Ilova("narxlash", error=f"Фақат Excel (.xls, .xlsx, .xlsm) файллар нархланади: {', '.join(bad)}")
+    from jobs import lo_queue
     try:
         check_quota(user)
-        batch = create_batch(user, list(files))
+        # .xls → .xlsx (LibreOffice) навбати: «Смета нархлаш» саҳифасидагидек кўпи билан 180 с — сўров узилиб қолмасин
+        # (сукут 900 с сервер чегарасидан узун: файл «қабул қилинмади» бўлиб кўринарди)
+        with lo_queue.notify(None, max_wait=180):
+            batch = create_batch(user, list(files))
     except UploadError as e:
         return Ilova("narxlash", error=str(e))
     pl = plan(user, batch)
@@ -214,6 +218,34 @@ def _unpriced(job) -> list:
     return out
 
 
+PREVIEW_ROWS = 25
+_OK = {"EXACT", "BASE", "MANUAL"}
+_ZERO = {"WORK_HEADER", "MACHINIST", "ZERO_RULE", "CLEARED"}
+
+
+def _preview(job) -> list:
+    """Нархланган жадвалнинг бошидан ресурс қаторлари — чатда «жадвал тўлиб бориши» учун (ҳақиқий нархлар)."""
+    from jobs.views import _has_unit
+    out = []
+    for r in (job.result or {}).get("rows", []):
+        if not r.get("name") or not _has_unit(r):
+            continue
+        st = r.get("status") or ""
+        if st in _ZERO:  # иш сарлавҳаси, машинист — нархи доим 0: жадвални оғирлаштирмасин
+            continue
+        g = r.get("g")
+        price = money(g) if isinstance(g, (int, float)) and not isinstance(g, bool) else ""
+        cls = "ok" if st in _OK or (price and st not in UNPRICED_LABELS and st not in _ZERO) else "zero" if st in _ZERO else "nf"
+        qty = r.get("qty")
+        if isinstance(qty, (int, float)):
+            qty = f"{qty:,.3f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",")
+        out.append({"name": r["name"], "unit": r.get("unit") or "", "qty": qty if qty is not None else "",
+                    "price": price if cls != "nf" else "топилмади", "cls": cls})
+        if len(out) >= PREVIEW_ROWS:
+            break
+    return out
+
+
 def _text_rows(job) -> list:
     """Ёзувли қаторлар: бирлиги йўқ (бўлим номи, изоҳ, сарлавҳа), лекин «ТОПИЛМАДИ» деб қизил турибди — ресурс эмас.
     Бир босишда «қизилни олиб ташлаш» (``job_not_found``, action=clear): G ва H бўшайди, суммага таъсир қилмайди."""
@@ -247,7 +279,8 @@ def result(user, batch) -> dict:
                     # учта тугма — учта аниқ иш: топилмаганлар / таклифи борлар (бир босишда қабул) / ёзувли қаторлар (қизилни олиш)
                     "left": len(rows), "rows": rows[:MAX_ROWS], "more": max(len(rows) - MAX_ROWS, 0),
                     "sug": sug[:MAX_ROWS], "acceptable": [r["row"] for r in sug],
-                    "text": text[:MAX_ROWS], "text_rows": [r["row"] for r in text], "kv": _job_kv(totals, rate)})
+                    "text": text[:MAX_ROWS], "text_rows": [r["row"] for r in text], "kv": _job_kv(totals, rate),
+                    "preview": _preview(j), "rows_total": sum(1 for r in res.get("rows", []) if r.get("unit"))})
     pending = any(getattr(x["job"], "recalc_pending", False) for x in out)  # қабул қилинган нарх — қайта ҳисоб фонда
     # нарх базасидан деярли ҳеч нарса топилмади, RES файли эса бор — шу ернинг ўзида RES билан қайта нархлашни таклиф қиламиз
     done = [x for x in out if "error" not in x]
