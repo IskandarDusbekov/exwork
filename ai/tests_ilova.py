@@ -224,6 +224,21 @@ class ViewTests(TestCase):
         self.assertEqual(seen, [180])
         self.assertEqual(r.context["il"].kind, "narxlash")
 
+    def test_client_error_goes_to_server_log(self):
+        """Брузерда файлни юбориб / ўқиб бўлмаса — сабаби сервер журналига (панел → «Тизим»), кўпи билан 20 та."""
+        from django.core.cache import cache
+        cache.clear()
+        self.client.force_login(self.user)
+        url = reverse("rassenka_ai_clientlog")
+        with self.assertLogs("ai.chat", level="WARNING") as cm:
+            self.assertTrue(self.client.post(url, {"kind": "file-read", "detail": "bv800ЛС.xls | online=true"}).json()["ok"])
+        self.assertIn("bv800ЛС.xls", cm.output[0])
+        with self.assertLogs("ai.chat", level="WARNING") as cm:
+            for _ in range(30):
+                self.client.post(url, {"kind": "send", "detail": "x"})
+        self.assertEqual(len(cm.output), 19)
+        self.assertContains(self.client.get(reverse("rassenka_ai_page")), url)
+
     def test_price_start_only_own_batch(self):
         from jobs.models import Batch
         other = User.objects.create_user("o2@test.uz", "Kuchli-parol-2026")

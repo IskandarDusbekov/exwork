@@ -165,6 +165,12 @@
     })();
   }
 
+  // браузер томонидаги хато — сервер журналига (панел → «Тизим»): сабабини кўриш учун
+  function clientLog(kind, detail) {
+    if (!app.dataset.logUrl) return;
+    post(app.dataset.logUrl, { kind: kind, detail: detail }).catch(function () {});
+  }
+
   function ask(text, skill, mode) {
     text = (text || "").replace(/\s+/g, " ").trim();
     var sending = skill ? [] : files.slice();
@@ -182,13 +188,23 @@
     var data = { q: text, chat: store.cur || "" };
     if (skill) data.skill = skill;
     if (mode) data.mode = mode;
+    var what = sending.map(function (f) { return f.name + " (" + kb(f.size) + ")"; }).join(", ");
+    var ready = Promise.resolve(data);
     if (sending.length) {
-      var fd = new FormData();
-      Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
-      sending.forEach(function (f) { fd.append("files", f); });
-      data = fd; files = []; drawFiles();
+      files = []; drawFiles();
+      // файл аввал браузер хотирасига ўқилади: Excel'да очиқ (қулфланган) ёки танлангандан кейин ўзгарган файл бўлса —
+      // аниқ сабаб билан шу ерда тўхтайди («Failed to fetch» эмас); юборилгани — хотирадаги нусха
+      ready = Promise.all(sending.map(function (f) {
+        return f.arrayBuffer().then(function (b) { return new File([b], f.name, { type: f.type || "application/octet-stream" }); },
+          function () { var e = new Error("read"); e.file = f.name; throw e; });
+      })).then(function (copies) {
+        var fd = new FormData();
+        Object.keys(data).forEach(function (k) { fd.append(k, data[k]); });
+        copies.forEach(function (f) { fd.append("files", f); });
+        return fd;
+      });
     }
-    post(app.dataset.url, data)
+    ready.then(function (body) { return post(app.dataset.url, body); })
       .then(function (r) {
         if (r.redirected) { location.href = r.url; return null; }
         if (r.status === 413) throw new Error("Файл жуда катта");
@@ -205,8 +221,15 @@
       })
       .catch(function (e) {
         stop(); wait.className = "aiw";
-        var why = e && e.message && e.message !== "Failed to fetch" ? " (" + e.message + ")" : "";
-        wait.textContent = (sending.length ? "Файлларни юбориб бўлмади" : "Уланиб бўлмади") + why + ". Интернетни текшириб, қайта уриниб кўринг.";
+        if (e && e.message === "read") {
+          wait.textContent = "«" + e.file + "» файлини ўқиб бўлмади. У Excel'да очиқ ёки танлангандан кейин ўзгарган бўлиши мумкин — " +
+                             "Excel'ни ёпиб (ёки файлни сақлаб), 📎 билан қайта бириктиринг.";
+        } else {
+          var why = e && e.message && e.message !== "Failed to fetch" ? " (" + e.message + ")" : "";
+          wait.textContent = (sending.length ? "Файлларни юбориб бўлмади" : "Уланиб бўлмади") + why + ". Интернетни текшириб, қайта уриниб кўринг.";
+        }
+        clientLog(e && e.message === "read" ? "file-read" : "send", (e && (e.file || e.message) || "") + " | " + what +
+                  " | online=" + navigator.onLine + " | " + navigator.userAgent.slice(0, 120));
       })
       .then(function () { busy = false; });
   }

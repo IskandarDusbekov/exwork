@@ -555,6 +555,21 @@ def rassenka_ai_price(request, batch_id):
                          "result": reverse("rassenka_ai_result", args=[batch.id])})
 
 
+@require_POST
+def rassenka_ai_clientlog(request):
+    """Чатда браузер томонидаги хато (файлни юбориб / ўқиб бўлмади) — сервер журналига (панел → «Тизим»), сабабини
+    кўриш учун: файл номи, ҳажми, хато тури. Фойдаланувчига 10 дақиқада кўпи билан 20 та."""
+    import logging
+    from django.http import JsonResponse
+    key = f"ai:clientlog:{request.user.pk}"
+    n = cache.get(key, 0)
+    if n < 20:
+        cache.set(key, n + 1, 600)
+        logging.getLogger("ai.chat").warning("Муҳандис AI (браузер): %s | %s", request.POST.get("kind", "")[:40],
+                                             request.POST.get("detail", "")[:600], extra={"request": request})
+    return JsonResponse({"ok": True})
+
+
 @require_safe
 def rassenka_ai_upload(request, token):
     """Фонда очилаётган файллар ҳолати (ai/yuklash.py): JSON {state, text, html}."""

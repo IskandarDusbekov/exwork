@@ -9,7 +9,7 @@
 {% include "jobs/_rassenka_ai_css.html" %}
 {% endblock %}
 {% block content %}
-<div class="aiapp" id="aiapp" data-url="{% url 'rassenka_ai' %}" data-vote-url="{% url 'rassenka_ai_vote' %}" data-signal-url="{% url 'rassenka_ai_signal' %}" data-store="rs-ai:{{ user.pk|default:'0' }}">
+<div class="aiapp" id="aiapp" data-url="{% url 'rassenka_ai' %}"{% if user.is_authenticated %} data-log-url="{% url 'rassenka_ai_clientlog' %}"{% endif %} data-vote-url="{% url 'rassenka_ai_vote' %}" data-signal-url="{% url 'rassenka_ai_signal' %}" data-store="rs-ai:{{ user.pk|default:'0' }}">
   {% csrf_token %}
   <aside class="aiside" id="aiside" aria-label="Суҳбатлар">
     <div class="aiside-h">
