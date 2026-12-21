@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.tokens import default_token_generator
+from django.http import HttpResponseForbidden
 from django.core import signing
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -27,6 +28,7 @@ from .models import AuthAttempt, TwoFactor, User, normalize_email
 from django.utils.translation import gettext as _, gettext_lazy as _l
 
 BLOCKED = _l("Жуда кўп уриниш. 15 дақиқадан кейин қайта уриниб кўринг.")
+FLOODED = "<h1>403</h1><p>Сизнинг манзилингиздан кириш блокланган.</p>"  # i18n: ok — BlockedIPMiddleware билан бир хил
 logger = logging.getLogger(__name__)
 
 
@@ -51,6 +53,8 @@ def _next_url(request) -> str:
 def login_view(request):
     if request.user.is_authenticated:
         return redirect(_next_url(request) or HOME)
+    if request.method == "POST" and throttle.flood(request, "login"):
+        return HttpResponseForbidden(FLOODED)
     form = LoginForm(request.POST or None)
     error = None
     if request.method == "POST":
@@ -175,6 +179,8 @@ def register_view(request):
     if conf.get("signup") != "open":
         # ҳисобни фақат админ очади — форма ҳам, POST ҳам йўқ
         return render(request, "accounts/register.html", {"closed": True}, status=403 if request.method == "POST" else 200)
+    if request.method == "POST" and throttle.flood(request, "register"):
+        return HttpResponseForbidden(FLOODED)
     form = RegisterForm(request.POST or None)
     error = None
     if request.method == "POST":
@@ -220,6 +226,8 @@ def _code_hash(code):
 @never_cache
 @require_http_methods(["GET", "HEAD", "POST"])
 def reset_request_view(request):
+    if request.method == "POST" and throttle.flood(request, "password"):
+        return HttpResponseForbidden(FLOODED)
     form = ResetRequestForm(request.POST or None)
     error = None
     if request.method == "POST" and form.is_valid():

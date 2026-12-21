@@ -9,21 +9,20 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
-from . import conf, seo
+from . import seo
 from .audit import log as audit
 from .models import Event
 from .views import _ctx, staff_required, superuser_required
 
 # Қидирувга керак бўлмаган (кирилгандан кейинги) бўлимлар. Панел манзили бу ерга ЁЗИЛМАЙДИ — у сир.
-PRIVATE = ("/login/code/", "/password/", "/account/", "/dashboard/", "/object/", "/job/", "/folder/", "/texnazor/",
+# кириш ва рўйхат саҳифалари қидирувга керак эмас: ботлар (Semrush ва б.) уларни кунига минглаб марта сўрарди
+PRIVATE = ("/login/", "/register/", "/password/", "/account/", "/dashboard/", "/object/", "/job/", "/folder/", "/texnazor/",
            "/calc/", "/help/", "/delete/", "/rename/")
 
 
 def public_pages():
     """sitemap.xml даги саҳифалар: (манзил, муҳимлиги)."""
-    pages = [(reverse("index"), "1.0"), (reverse("login"), "0.5")]
-    if conf.get("signup") == "open":
-        pages.insert(1, (reverse("register"), "0.6"))
+    pages = [(reverse("index"), "1.0")]
     # блог: видео дарслар (бўлимлари билан) ва мақолалар — қидирув тизими ҳар бирини алоҳида саҳифа сифатида кўради
     from jobs import site
     from .models import Category, Post

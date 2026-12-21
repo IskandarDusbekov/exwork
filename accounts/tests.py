@@ -494,3 +494,53 @@ class VerifyEmailTests(TestCase):
 def models_now():
     from django.utils import timezone
     return timezone.now()
+
+
+class FloodBlockTests(TestCase):
+    """Формага кетма-кет POST юборган IP ўзи блокланади (бот /register/ ни кунига минглаб марта айлантирарди)."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def test_register_flood_blocks_ip(self):
+        from django.test import Client
+
+        from panel.models import BlockedIP, Event
+        from .throttle import FLOOD_LIMIT
+        bot = Client(REMOTE_ADDR="45.83.84.216")
+        for _ in range(FLOOD_LIMIT - 1):
+            self.assertEqual(bot.post(reverse("register"), {"email": "x"}).status_code, 200)  # хато форма
+        self.assertFalse(BlockedIP.objects.exists())
+        self.assertEqual(bot.post(reverse("register"), {"email": "x"}).status_code, 403)
+        b = BlockedIP.objects.get()
+        self.assertEqual(b.ip, "45.83.84.216")
+        self.assertIn("Авто", b.reason)
+        self.assertIsNone(b.created_by)
+        self.assertTrue(Event.objects.filter(kind=Event.Kind.ADMIN_IP, ip="45.83.84.216").exists())
+        self.assertEqual(bot.get(reverse("index")).status_code, 403)  # энди бутун сайт ёпиқ
+        self.assertEqual(Client(REMOTE_ADDR="45.83.84.217").get(reverse("register")).status_code, 200)
+
+    def test_login_and_reset_flood(self):
+        from django.test import Client
+
+        from panel.models import BlockedIP
+        from .throttle import FLOOD_LIMIT
+        for url, ip in ((reverse("login"), "77.73.131.220"), (reverse("reset_request"), "77.73.131.221")):
+            c = Client(REMOTE_ADDR=ip)
+            codes = [c.post(url, {"email": "a@b.uz"}).status_code for _ in range(FLOOD_LIMIT)]
+            self.assertEqual(codes[-1], 403, url)
+            self.assertTrue(BlockedIP.objects.filter(ip=ip).exists(), url)
+
+    def test_get_and_private_ip_never_blocked(self):
+        from django.test import Client
+
+        from panel.models import BlockedIP
+        from .throttle import FLOOD_LIMIT
+        guest = Client(REMOTE_ADDR="45.83.84.216")
+        for _ in range(FLOOD_LIMIT + 5):
+            guest.get(reverse("register"))
+        local = Client(REMOTE_ADDR="127.0.0.1")  # прокси нотўғри бўлса ҳамма шу IP'да — блокласа сайт ёпилади
+        for _ in range(FLOOD_LIMIT + 5):
+            local.post(reverse("register"), {"email": "x"})
+        self.assertFalse(BlockedIP.objects.exists())

@@ -110,7 +110,8 @@ class SeoTests(TestCase):
         self.assertNotIn(settings.PANEL_URL.strip("/"), body)  # панел манзили сир
         sm = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("<loc>http://testserver/</loc>", sm)
-        self.assertIn("<loc>http://testserver/login/</loc>", sm)
+        self.assertNotIn("/login/", sm)  # кириш/рўйхат — қидирувга эмас
+        self.assertIn("Disallow: /register/", body)
 
     def test_noindex_closes_everything(self):
         self.save(index="")

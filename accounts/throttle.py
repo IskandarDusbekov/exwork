@@ -72,6 +72,41 @@ def verify_wait(email) -> int:
     return 0
 
 
+FLOOD_WINDOW = 600      # сония
+FLOOD_LIMIT = 30        # битта IP'дан шу вақтда битта формага (рўйхат, кириш, тиклаш) нечта POST — одам бунча юбормайди
+
+
+def flood(request, scope) -> bool:
+    """Формага кетма-кет POST юбораётган бот: ``FLOOD_WINDOW`` ичида ``FLOOD_LIMIT`` дан ошса IP ўзи блокланади
+    (панел «Блокланган IP'лар»да «Авто» сабаби билан; блокдан чиқариш — ўша ерда). True — шу сўровни рад этиш.
+    Ички ва локал манзиллар ҳеч қачон блокланмайди: прокси нотўғри созланса ҳамма nginx IP'си билан келади."""
+    from django.core.cache import cache
+    ip = client_ip(request)
+    if ip is None:
+        return False
+    addr = ipaddress.ip_address(ip)
+    if addr.is_private or addr.is_loopback or addr.is_link_local:
+        return False
+    key = f"auth:flood:{scope}:{ip}"
+    cache.add(key, 0, FLOOD_WINDOW)
+    try:
+        n = cache.incr(key)
+    except ValueError:  # калит шу орада эскирди
+        cache.set(key, 1, FLOOD_WINDOW)
+        n = 1
+    if n < FLOOD_LIMIT:
+        return False
+    from panel import sessions
+    from panel.audit import log as audit
+    from panel.models import BlockedIP, Event
+    _, created = BlockedIP.objects.get_or_create(
+        ip=ip, defaults={"reason": f"Авто: {FLOOD_WINDOW // 60} дақиқада {n} та POST /{scope}/"})
+    if created:
+        sessions.blocked_changed()
+        audit(request, Event.Kind.ADMIN_IP, actor=False, detail=f"{ip}: авто-блок, /{scope}/ га {n} та POST")
+    return True
+
+
 def record(request, kind, email=""):
     if kind == AuthAttempt.Kind.LOGIN:
         request.access_kind = "login_fail"  # панел «Кириш уринишлари»
