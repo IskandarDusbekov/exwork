@@ -202,6 +202,25 @@ def rassenka_excel(request, shifr):
 
 # ===================== AI ёрдамчи: расценка танлаш =====================
 AI_EXAMPLES = ["розетка накладной", "ғишт терим 380 мм", "бетон М200 нархи", "яширин ишлар далолатномаси намунаси"]  # i18n: ok
+# Бўш суҳбатдаги таклиф карталари: (сарлавҳа, изоҳ, юбориладиган савол, белги, фақат кирганга).
+# Савол ``pick`` бўлса — карта файл танлаш ойнасини очади (смета → нархлаш, ai/ilova.py).
+AI_CARDS = [  # i18n: ok
+    ("Сметани нархлаш", "Файлни бириктиринг — тизим ўзи нархлайди", "pick", "upload", True),
+    ("Охирги сметам", "ҚҚС, топилмаган қаторлар, иш ҳақи / материал / ускуна", "охирги сметам ндс ва харажатлари", "sheet", True),
+    ("Ишларим ҳолати", "Қайси смета тайёр, қаерда эътибор керак", "ишларим ҳолати", "list", True),
+    ("Офёрта қолдиғи", "Шартнома, бажарилган, қолдиқ — объектлар бўйича", "офёрталарим қолдиғи", "building", True),
+    ("Расценка топиш", "Ишни ўз сўзингиз билан ёзинг", "розетка накладной", "search", False),
+    ("Материал нархи", "Заводлар, вилоятлар, чораклар бўйича", "бетон М200 нархи", "tag", False),
+    ("Ҳисоб-китоб", "Ғишт, бетон, арматура, ҚҚС — формула билан", "10 м² деворга 380 мм нечта ғишт", "calculator", False),
+    ("Шаблон", "Акт, Ф-2, далолатнома — Word/Excel файли", "яширин ишлар далолатномаси намунаси", "file", False),
+]
+# «Нима қила оламан» — умумий сўзлар билан (бўш суҳбат пастида)
+AI_CAPS = [  # i18n: ok
+    ("upload", "Ҳужжат билан ишлайди", "Смета файлларини қабул қилиб, нархлаш жараёнини ўзи бошлайди; офёрта ва далолатномаларни кўради."),
+    ("calculator", "Ҳисобни алгоритм қилади", "Нарх, масса, ҳажм, ҚҚС, қолдиқ — тизим формуласи билан; AI рақам ўйлаб топмайди."),
+    ("database", "Сизнинг ишларингизни билади", "Ишлар ҳолати, нархланмаган қаторлар, сводка — фақат ўзингизга кўринади."),
+    ("book", "Оддий тилда тушунтиради", "Қурилиш саволига билим китобларидан жавоб, кейинги қадам ва керакли бўлим."),
+]
 
 
 def _guest(request) -> str:
@@ -373,7 +392,10 @@ def rassenka_ai_page(request):
     """«Муҳандис AI» саҳифаси: чапда суҳбатлар тарихи (браузерда), ўнгда чат. Меҳмонга — кунига бир-икки савол
     (панелда ``ai_anon_daily``), кейин «рўйхатдан ўтинг». ``?q=`` — «Расценкалар»даги матн майдонга тушади."""
     q = " ".join(request.GET.get("q", "").split())[:300]
+    member = request.user.is_authenticated
+    cards = [c for c in AI_CARDS if member or not c[4]]
     return render(request, "jobs/rassenka_ai.html", {"q": q, "ai_on": _ai_on(), "ai_examples": AI_EXAMPLES,
+                                                     "ai_cards": cards, "ai_caps": AI_CAPS,
                                                      **_ai_left(request)})
 
 
@@ -386,8 +408,13 @@ def rassenka_ai(request):
     from ai import router
     from rassenka import aipick
     q = " ".join(request.POST.get("q", "").split())[:300]
+    files = request.FILES.getlist("files")[:10]
+    if files and len(q) < 3:
+        q = "Шу файлларни нархлаб бер"  # i18n: ok — фақат файл юборилди
     if len(q) < 3:
         return _ai_msg(request, q, "Ишни бир-икки сўз билан ёзинг.")
+    if files and not request.user.is_authenticated:
+        return _ai_msg(request, q, "Сметани нархлаш учун тизимга киринг — бу бепул.")
     if not AI.is_on():
         return _ai_msg(request, q, "Муҳандис AI ҳозир ўчиқ. Оддий қидирувдан фойдаланинг.")
     if not request.user.is_authenticated and not int(AI.conf("ai_anon_daily")):
@@ -397,6 +424,28 @@ def rassenka_ai(request):
     chat = request.POST.get("chat", "")
     chat = chat if re.fullmatch(r"[a-z0-9]{1,16}", chat) else ""
     skill = request.POST.get("skill", "")
+    # ўз иши: бириктирилган файллар → нархлаш, «ишларим», смета натижаси, техназор — AI'сиз (ai/ilova.py)
+    if request.user.is_authenticated and not skill:
+        from ai import ilova
+        kind = ilova.detect(q, files)
+        if kind:
+            from ai.models import Call
+            left = _ai_left(request)
+            user = request.user
+
+            def card(il):
+                call = Call.objects.create(user=user, task="ilova", status=Call.Status.ALGO, query=q[:300],
+                                           chat=chat, intent="ilova", found=not il.error, answer=il.log()).pk
+                return {"il": il, "q": q, "call_id": call, "sug": il.sug, "user": user, **left}
+            if kind == "narxlash":
+                from ai import yuklash
+                if not yuklash.inline():
+                    # файлларни очиш (.xls ўгириш) — фонда: сўров дарҳол қайтади, чат ҳолатни сўраб туради
+                    from django.template.loader import render_to_string
+                    token = yuklash.start(user, files, lambda il: render_to_string("jobs/_rassenka_ai.html", card(il)))
+                    return render(request, "jobs/_ai_yuklash.html", {"token": token, "files": [f.name for f in files], **left})
+            il = ilova.answer(request.user, kind, q, files)
+            return render(request, "jobs/_rassenka_ai.html", card(il))
     deep = request.POST.get("mode", "") == "deep"  # «Батафсил» тугмаси
     # суҳбат контексти: вилоят эслаб қолинади; «Самарқандда-чи?», «380 мм бўлса-чи», «нархи қанча?» — олдингиси билан
     from ai import kontekst
@@ -489,6 +538,53 @@ def _save_signal(request, call_id, kind, value) -> bool:
         Signal.objects.filter(call=call, value=value, kind__in=(Signal.Kind.GOOD, Signal.Kind.BAD)).exclude(kind=kind).delete()
     Signal.objects.get_or_create(call=call, kind=kind, value=value, defaults={"rank": rank})
     return True
+
+
+@require_POST
+def rassenka_ai_price(request, batch_id):
+    """Чатнинг ўзида нархлашни бошлаш (ai/ilova.py → start): танланган нарх манбаи билан, фонда. Жавоб — JSON:
+    жараённи кўриш манзили (``batch_progress``) ва тугагач натижа карточкаси (``rassenka_ai_result``)."""
+    from django.http import JsonResponse
+    from ai import ilova
+    from jobs.models import Batch
+    batch = get_object_or_404(Batch, pk=batch_id, owner=request.user, project__isnull=True)
+    error = ilova.start(request.user, batch, request.POST.get("source", ""), request.POST)
+    if error:
+        return JsonResponse({"ok": False, "error": error, "url": reverse("batch", args=[batch.id])}, status=400)
+    return JsonResponse({"ok": True, "progress": reverse("batch_progress", args=[batch.id]),
+                         "result": reverse("rassenka_ai_result", args=[batch.id])})
+
+
+@require_POST
+def rassenka_ai_clientlog(request):
+    """Чатда браузер томонидаги хато (файлни юбориб / ўқиб бўлмади) — сервер журналига (панел → «Тизим»), сабабини
+    кўриш учун: файл номи, ҳажми, хато тури. Фойдаланувчига 10 дақиқада кўпи билан 20 та."""
+    import logging
+    from django.http import JsonResponse
+    key = f"ai:clientlog:{request.user.pk}"
+    n = cache.get(key, 0)
+    if n < 20:
+        cache.set(key, n + 1, 600)
+        logging.getLogger("ai.chat").warning("Муҳандис AI (браузер): %s | %s", request.POST.get("kind", "")[:40],
+                                             request.POST.get("detail", "")[:600], extra={"request": request})
+    return JsonResponse({"ok": True})
+
+
+@require_safe
+def rassenka_ai_upload(request, token):
+    """Фонда очилаётган файллар ҳолати (ai/yuklash.py): JSON {state, text, html}."""
+    from django.http import JsonResponse
+    from ai import yuklash
+    return JsonResponse(yuklash.status(token, request.user.pk))
+
+
+@require_safe
+def rassenka_ai_result(request, batch_id):
+    """Нархлаш натижаси чат учун (HTML бўлак): сумма, сводка, топилмаганлар ва таклифлар — AI'сиз."""
+    from ai import ilova
+    from jobs.models import Batch
+    batch = get_object_or_404(Batch, pk=batch_id, owner=request.user)
+    return render(request, "jobs/_ai_natija.html", ilova.result(request.user, batch))
 
 
 @login_not_required

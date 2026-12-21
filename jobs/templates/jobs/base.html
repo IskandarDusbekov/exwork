@@ -1,5 +1,5 @@
 {% load narx static %}<!doctype html>
-<html lang="{{ LANG_HTML|default:'uz-Cyrl' }}" data-side="{% block side %}wide{% endblock %}" class="{% if ui and not ui.tips %}no-tips{% endif %}{% if ui.dense %} is-dense{% endif %}">
+<html lang="{{ LANG_HTML|default:'uz-Cyrl' }}" data-side="{% block side %}wide{% endblock %}" class="{% if ui and not ui.tips %}no-tips{% endif %}{% if ui.dense %} is-dense{% endif %}{% if request.GET.embed %} is-embed{% endif %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,6 +28,21 @@
     .side-nav .side-link.is-on { background: #fff; color: rgb(var(--ok-800)); font-weight: 650; box-shadow: 0 0 0 1px rgb(var(--ok-200)), 0 2px 8px -2px rgb(var(--ok-600) / .25); }
     .side-nav .side-link.is-on svg { color: rgb(var(--ok-600)); }
     .side-nav .side-link.is-on::before { content: ""; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: rgb(var(--ok-500)); }
+    /* Муҳандис AI суҳбатидаги модал ичида (?embed=1): меню, сарлавҳа ва ёрдам тугмаси керак эмас */
+    html.is-embed #app-side, html.is-embed .app-hdr, html.is-embed .side-backdrop, html.is-embed #sup-btn, html.is-embed .app-email { display: none !important; }
+    /* смета саҳифаси модалда: фақат асосий иш — такрорланувчи ва қўшимча тугмалар яширилади («Оддий» режим) */
+    html.is-embed [aria-label="Кўриниш режими"], html.is-embed .tab-btn.adv, html.is-embed #step-next, html.is-embed #reprice-form,
+    html.is-embed a[href*="/tender"], html.is-embed a[data-dl] { display: none !important; }
+    /* Муҳандис AI банди — менюда ажралиб турсин */
+    .side-nav .side-link.side-ai { margin: .1rem 0 .35rem; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); box-shadow: 0 6px 18px -8px rgb(79 70 229 / .7); }
+    .side-nav .side-link.side-ai:hover { color: #fff; filter: brightness(1.08); background: linear-gradient(135deg, #4f46e5, #7c3aed 55%, #0d9488); }
+    .side-nav .side-link.side-ai svg, .side-nav .side-link.side-ai:hover svg { color: #fff; }
+    .side-nav .side-link.side-ai.is-on { color: #fff; box-shadow: 0 0 0 2px #c4b5fd, 0 6px 18px -8px rgb(79 70 229 / .7); }
+    .side-nav .side-link.side-ai.is-on::before { background: #7c3aed; }
+    .side-ai-ic { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin: -.2rem 0; border-radius: .5rem; background: rgb(255 255 255 / .18); flex: none; }
+    .side-ai-new { border-radius: 999px; background: rgb(255 255 255 / .22); padding: 0 .45rem; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.1rem; }
+    .hdr-ai { display: inline-flex; flex-shrink: 0; align-items: center; gap: .4rem; border-radius: .6rem; padding: .38rem .7rem; font-size: .875rem; font-weight: 600; color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed 60%, #0d9488); box-shadow: 0 4px 14px -6px rgb(79 70 229 / .7); }
+    .hdr-ai:hover { filter: brightness(1.08); }
     .side-badge { margin-left: auto; min-width: 1.25rem; border-radius: 999px; background: rgb(var(--bad-600)); padding: 0 .4rem; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.25rem; color: #fff; }
     .top-link { display: inline-flex; align-items: center; gap: .4rem; border-radius: .5rem; padding: .4rem .6rem; font-size: .875rem; font-weight: 500; color: rgb(var(--ink-600)); white-space: nowrap; }
     .top-link:hover { background: rgb(var(--ink-100)); color: rgb(var(--ink-900)); }
@@ -74,7 +89,7 @@
   <div class="{% if user.is_authenticated %}lg:flex{% endif %}">
   {% if user.is_authenticated %}{% include "jobs/_side.html" %}{% endif %}
   <div class="min-w-0 flex-1">
-  <header class="bg-white border-b border-slate-200">
+  <header class="app-hdr bg-white border-b border-slate-200">
     <div class="{% block header_class %}px-4 lg:px-6{% endblock %} py-3 flex min-h-[61px] flex-wrap items-center gap-x-3 gap-y-2 md:flex-nowrap">
       {% if user.is_authenticated %}
       <button type="button" data-side-open class="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden" aria-label="Меню" aria-controls="app-side">{% icon "menu" "h-5 w-5" %}</button>
@@ -88,7 +103,8 @@
       {% if crumbs %}{% include "jobs/_crumbs.html" %}{% endif %}
       {% block header_extra %}{% endblock %}
       {% include "jobs/_top_links.html" %}
-      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="ml-auto lg:ml-0 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
+      {% if nav != "ai" %}<a href="{% url 'rassenka_ai_page' %}" class="hdr-ai ml-auto lg:ml-0" title="Муҳандис AI: савол беринг, файл юборинг — тизим бажаради">{% icon "sparkles" "h-4 w-4" %}<span class="hidden sm:inline">Муҳандис AI</span></a>{% endif %}
+      <a href="{% url 'help' %}" id="guide-btn" data-guide="help-btn" class="{% if nav == 'ai' %}ml-auto lg:ml-0 {% endif %}inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-sm font-medium text-violet-700 hover:bg-violet-100" title="Йўриқнома: иш тартиби ва огоҳлантиришлар">
         {% icon "help" "h-4 w-4" %}<span class="hidden sm:inline">Йўриқнома</span></a>
       {% page_videos %}
       {% include "jobs/_plan_chip.html" %}
@@ -114,7 +130,7 @@
   </div>
   {% endwith %}{% endif %}
   {% if user.is_authenticated and not user.email_verified and not user.tg_only and not request.viewing_owner %}
-  <div class="border-b border-amber-200 bg-amber-50 text-sm text-amber-900" role="status">
+  <div class="app-email border-b border-amber-200 bg-amber-50 text-sm text-amber-900" role="status">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2">
       <span class="inline-flex items-center gap-1.5 font-semibold">{% icon "mail" "h-4 w-4" %} Email тасдиқланмаган</span>
       <span>{{ user.email }} манзилини тасдиқланг — акс ҳолда паролни унутсангиз, тиклай олмайсиз.</span>
@@ -173,7 +189,7 @@
     })();
   </script>
   <script>window.narxGuide = {% block guide %}null{% endblock %};</script>
-  {% include "jobs/_guide.html" %}
+  {% if not request.GET.embed %}{% include "jobs/_guide.html" %}{% endif %}{# Муҳандис AI модалида қўлланма очилмасин #}
   {% include "jobs/_dialog.html" %}
   {% include "jobs/_dl_button.html" %}
   {% if not request.viewing_owner %}{% include "support/_widget.html" %}{% endif %}

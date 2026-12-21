@@ -9,7 +9,7 @@
 {% include "jobs/_rassenka_ai_css.html" %}
 {% endblock %}
 {% block content %}
-<div class="aiapp" id="aiapp" data-url="{% url 'rassenka_ai' %}" data-vote-url="{% url 'rassenka_ai_vote' %}" data-signal-url="{% url 'rassenka_ai_signal' %}" data-store="rs-ai:{{ user.pk|default:'0' }}">
+<div class="aiapp" id="aiapp" data-url="{% url 'rassenka_ai' %}"{% if user.is_authenticated %} data-log-url="{% url 'rassenka_ai_clientlog' %}"{% endif %} data-vote-url="{% url 'rassenka_ai_vote' %}" data-signal-url="{% url 'rassenka_ai_signal' %}" data-store="rs-ai:{{ user.pk|default:'0' }}">
   {% csrf_token %}
   <aside class="aiside" id="aiside" aria-label="Суҳбатлар">
     <div class="aiside-h">
@@ -33,18 +33,16 @@
     <div class="aiscroll" id="aiscroll">
       <div class="aiempty" id="aiempty">
         <span class="aii">{% icon "sparkles" %}</span>
-        <h2>Салом! Мен — Муҳандис AI</h2>
-        <p>Смета учун расценка танлайман, материал нархини ва керакли шаблонни топаман — mhisobot базаси, завод каталоги, сметалар ва шаблонлар кутубхонасидан.</p>
-        <div class="aiintro"><ul>
-          <li>{% icon "search" %}<span>Ишни ўз сўзингиз билан ёзсангиз — энг мос расценкани топиб, нима учун мослигини айтаман.</span></li>
-          <li>{% icon "check-circle" %}<span>Шифрни текшираман: «Ц08-03-591-9 розетка наполныйга мос келадими?»</span></li>
-          <li>{% icon "tag" %}<span>Нархни айтаман: «бетон М200 нархи Самарқанд» — заводлар, вилоятлар, чораклар бўйича.</span></li>
-          <li>{% icon "file" %}<span>Шаблон топиб бераман: «яширин ишлар далолатномаси», «Ф-2 бланк» — Word/Excel файли билан.</span></li>
-          <li>{% icon "book" %}<span>Қурилиш саволини тушунтираман: «котлован қазиш кетма-кетлиги», «ертўла гидроизоляцияси» — билим китобларидан.</span></li>
-          <li>{% icon "help" %}<span>Иш аниқ бўлмаса — битта аниқлаштирувчи савол бераман, вариантни босасиз.</span></li>
-          <li>{% icon "layers" %}<span>Ҳар расценканинг таркиби: меҳнат, машиналар, материаллар.</span></li>
-        </ul></div>
-        {% if ai_on and not ai_closed %}<div class="aiex">{% for x in ai_examples %}<button type="button" data-ex="{{ x }}">{{ x }}</button>{% endfor %}</div>{% endif %}
+        <h2>Қандай иш қиламиз?</h2>
+        <p>Мен — Муҳандис AI. Саволингизни оддий тилда ёзинг{% if user.is_authenticated %} ёки смета файлини бириктиринг{% endif %}. Ҳисоб-китобни тизим алгоритмлари бажаради, мен эса тушунтириб, керакли жойга олиб бораман.</p>
+        {% if ai_on and not ai_closed %}
+        <div class="aicards">
+          {% for t, h, x, ic, _m in ai_cards %}<button type="button" {% if x == "pick" %}data-pick{% else %}data-ex="{{ x }}"{% endif %}><span class="aicard-ic">{% icon ic %}</span><b>{{ t }}</b><span>{{ h }}</span></button>{% endfor %}
+        </div>
+        {% endif %}
+        <div class="aicaps">
+          {% for ic, t, d in ai_caps %}<div class="aicap"><span class="aicap-ic">{% icon ic %}</span><div><b>{{ t }}</b><p>{{ d }}</p></div></div>{% endfor %}
+        </div>
       </div>
       <div class="aithread" id="ailog" aria-live="polite"></div>
     </div>
@@ -52,9 +50,11 @@
       {% if not ai_on %}
       <div class="aioff"><span>Муҳандис AI ҳозир ўчиқ. Оддий қидирувдан фойдаланинг.</span><a class="btn" href="{% url 'rassenka_public' %}">Расценкалар</a></div>
       {% elif not ai_closed %}
+      {% if user.is_authenticated %}<div class="aifiles" id="aifiles" hidden></div>{% endif %}
       <form id="aiform" class="aiform" autocomplete="off">
+        {% if user.is_authenticated %}<label class="aiattach" title="Смета файлини бириктириш (.xls, .xlsx) — нархлашга қўяман" aria-label="Файл бириктириш">{% icon "paperclip" %}<input type="file" id="aifile" multiple accept=".xls,.xlsx,.xlsm" hidden></label>{% endif %}
         <textarea name="q" id="aiq" rows="1" maxlength="300" placeholder="Саволингизни ёзинг…" aria-label="AI'га савол">{{ q }}</textarea>
-        <button type="submit" class="aisend" aria-label="Юбориш" title="Юбориш (Enter)">{% icon "send" %}</button>
+        <button type="submit" class="aisend" aria-label="Юбориш" title="Юбориш (Enter)">{% icon "arrow-up" %}</button>
       </form>
       <p class="aihint">Муҳандис AI адашиши мумкин — танловни расмий норматив билан текширинг · Enter — юбориш</p>
       {% else %}
@@ -62,6 +62,17 @@
       {% endif %}
     </div>
   </section>
+</div>
+{# смета / объект жадвали — саҳифадан чиқмасдан, модалда (сайтнинг ўзи, ?embed=1: менюсиз) #}
+<div class="aimodal" id="aimodal" hidden role="dialog" aria-modal="true" aria-labelledby="aimodal-t">
+  <div class="aimodal-box">
+    <div class="aimodal-h">
+      {% icon "table" %}<b id="aimodal-t"></b>
+      <a class="aimodal-new" id="aimodal-new" href="#" target="_blank" rel="noopener" title="Янги ойнада очиш">{% icon "external" %}<span>Янги ойнада</span></a>
+      <button type="button" class="aimodal-x" data-modal-close aria-label="Ёпиш" title="Ёпиш (Esc)">{% icon "x" %}</button>
+    </div>
+    <iframe id="aimodal-f" title="Жадвал" src="about:blank"></iframe>
+  </div>
 </div>
 {% include "jobs/_rassenka_ai_js.html" %}
 {% endblock %}

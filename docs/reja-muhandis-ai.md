@@ -284,6 +284,31 @@ Pro narxi — keyin.
   4. tushuntirish → «yana», «-chi», «unda», «а если» → «<oldingi savol> — <yangi>».
 - Javobda «давоми: …» belgisi — nima tushunilgani ko'rinadi. Variant tugmasi savol turini saqlaydi (1-bosqichdan).
 
+### O'z ishim + fayl yuborish (qilindi, 2026-12-05; ikki AI birlashtirildi)
+- Boshqa kompyuterda alohida `muhandis/` ilovasi (Claude, o'z chat sahifasi) yozilgan edi — **olib tashlandi**, foydali
+  qismlari shu `ai/` ga ko'chirildi. Provayder bitta: OpenAI. Yagona sahifa — `/rastsenka/ai/`; `/ai/` — qisqa manzil.
+- `ai/ilova.py` — **AI chaqirilmaydi**, faqat kirgan foydalanuvchiga, faqat o'z ma'lumoti (kesh yo'q):
+  `narxlash` (bириктирилган Excel → `jobs.services.create_batch`, obyekt havolasi), `ishlar` («ишларим», «сметаларим»,
+  «нархланмаган»), `natija` (UUID/havola bo'yicha smeta/obyekt/papka), `texnazor` («далолатномаларим», «техназор»).
+  `views_rassenka.rassenka_ai` — routerdan oldin (`skill` tugmasi bosilmagan bo'lsa); `ai.Call`: `task=ilova`, `intent=ilova`.
+- Sahifa: 📎 tugma, fayl chiplari, sudrab tashlash (FormData, 10 tagacha); mehmonga 📎 yo'q. Javob — `jobs/_ai_ilova.html`
+  («тизим ҳисоби» kartasi, `.ilc*` CSS).
+- Ilovada: chap menyuning eng tepasida rangli «Муҳандис AI» bandi, sarlavhada tugma, «Иш столи»da savol qatori.
+- Testlar: `ai/tests_ilova.py`.
+
+### Chatning o'zida narxlash (qilindi, 2026-12-07)
+- Fayl yuborilgach — **reja** (`ilova.plan`): topilgan smetalar va qaysi RES bilan; ikkala manba ham bo'lsa (RES bor va
+  narx bazasi davri tanlangan) — **algoritm bilan aniqlashtiruvchi savol** «Нарх қаердан олинсин?» (RES / narx bazasi).
+- «Ҳисоблашни бошлаш» → `rastsenka/ai/price/<batch>/` (`ilova.start`: `remember_price_source` + `sync_source` +
+  `jobs.pricing` — «Объект» sahifasidagi bilan bir xil) → JS `batch_progress`ni so'rab, jonli chiziq (smeta N/M, qatorlar).
+- Tugagach `rastsenka/ai/result/<batch>/` (`ilova.result`, `jobs/_ai_natija.html`): har smeta — summa, ҚҚС, chiplar
+  (aniq / topilmadi / bazadan / qo'lda), topilmaganlar (6 ta, qolgani «Яна N та» bilan shu yerda) va `near` dan eng yaqin
+  taklif (nomi, narxi, o'xshashlik %, birlik farqi) — «Қабул қилиш» / «Ҳаммасини» → `job_prices` (action=accept);
+  qayta hisob tugagunча karta o'zi yangilanadi. Svodka yig'ma, «Сметани очиш», «Excel».
+- Narx bazasidan hech narsa topilmasa va RES bor — «RES файл билан қайта нархлаш» shu yerda.
+- Keyingi bosqich (foydalanuvchi bilan kelishilgan): smeta auditi, topilmaganga bir bosishda taklif (narx bazasidan),
+  «shu smetada…» konteksti.
+
 ## 5. Pullik tarif taklifi (qaror kutilmoqda)
 - Alohida «AI tarifi» emas — mavjud `billing.Tariff`ga `ai_daily` (kunlik savol) va `ai_pro` (vizual) maydonlari.
 - Mehmon 2 → Bepul 5 → Pullik tarif 50/kun + vizual + to'liq narx tarixi.

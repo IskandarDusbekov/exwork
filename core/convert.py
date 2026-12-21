@@ -157,6 +157,46 @@ def find_soffice(soffice: Optional[str] = None) -> str:
     )
 
 
+# ===================== Gnumeric (ssconvert) =====================
+# ``NARXLASH_CONVERTER=gnumeric``: .xls аввал Gnumeric билан (LibreOffice 24.x баъзи .xls ни 1–1,5 дақиқа очади —
+# катак форматларини бирма-бир солиштиради; Gnumeric ўша файлни ~3 с да ўгиради), ўгира олмаса — LibreOffice.
+SSCONVERT_ENV = "NARXLASH_SSCONVERT"
+
+
+def find_ssconvert() -> str:
+    c = os.environ.get(SSCONVERT_ENV)
+    if c:
+        if Path(c).is_file() or shutil.which(c):
+            return c
+        raise ConversionError(f"ssconvert topilmadi: {c}")
+    found = shutil.which("ssconvert")
+    if found:
+        return found
+    raise ConversionError("ssconvert (Gnumeric) o'rnatilmagan: sudo apt install --no-install-recommends gnumeric")
+
+
+def _convert_gnumeric(exe: str, path: Path, out_dir: Path, timeout: int) -> Path:
+    out = out_dir / (path.stem + ".xlsx")
+    out.unlink(missing_ok=True)
+    limit = _LIMITER(path.name) if _LIMITER else contextlib.nullcontext()
+    # begona fayl: sirlarsiz muhit; Gnumeric sozlamalarini yozadigan HOME — vaqtinchalik (har chaqiruvga alohida)
+    with limit, tempfile.TemporaryDirectory(prefix="narxlash_gn_") as home:
+        env = {**tool_env(), "HOME": home, "XDG_CONFIG_HOME": home, "XDG_CACHE_HOME": home}
+        cmd = [exe, str(path), str(out)]  # формат — номидан (.xlsx): серверда шу усулда синалган
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+        except subprocess.TimeoutExpired as e:
+            raise ConversionError(f"Gnumeric {timeout} soniyada javob bermadi") from e
+        except OSError as e:
+            raise ConversionError(f"Gnumeric ishga tushmadi: {e}") from e
+    if proc.returncode != 0 or not out.is_file() or not zipfile.is_zipfile(out):
+        out.unlink(missing_ok=True)
+        err = (proc.stderr or proc.stdout or "").strip().splitlines()
+        raise ConversionError(f"Gnumeric: kod {proc.returncode}: {err[-1] if err else 'natija yo`q'}"[:300])
+    check_xlsx(out)
+    return out
+
+
 def excel_available() -> bool:
     return sys.platform == "win32" and importlib.util.find_spec("win32com") is not None
 
@@ -166,6 +206,12 @@ def converter_name(soffice: Optional[str] = None, converter: Optional[str] = Non
     mode = (converter or os.environ.get(CONVERTER_ENV) or "auto").lower()
     if mode in ("excel", "libreoffice"):
         return mode
+    if mode == "gnumeric":
+        try:
+            find_ssconvert()
+            return "gnumeric"
+        except ConversionError:
+            return "libreoffice"
     try:
         find_soffice(soffice)
         return "libreoffice"
@@ -203,6 +249,16 @@ def ensure_xlsx(path: Path, out_dir: Path, soffice: Optional[str] = None, timeou
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     mode = (converter or os.environ.get(CONVERTER_ENV) or "auto").lower()
+    if mode == "gnumeric":
+        # Gnumeric (ssconvert) — баъзи .xls ни LibreOffice'дан ўнлаб баравар тез очади; ўгира олмаса — LibreOffice
+        try:
+            exe_gn = find_ssconvert()
+            return _cached(path, out_dir, "gn", lambda: _convert_gnumeric(exe_gn, path, out_dir, timeout))
+        except ConversionError as e:
+            import logging
+            logging.getLogger(__name__).warning("Gnumeric ўгира олмади (%s) — LibreOffice: %s", e, path.name)
+        exe = find_soffice(soffice)
+        return _cached(path, out_dir, "lo", lambda: _convert_libreoffice(exe, path, out_dir, timeout))
     if mode == "excel":
         return _cached(path, out_dir, "excel", lambda: _convert_excel(path, out_dir))
     if mode == "libreoffice":

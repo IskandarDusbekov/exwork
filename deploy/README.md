@@ -165,6 +165,22 @@ Keyin `/srv/narxlash/.env` ga `NARXLASH_OFFICE=127.0.0.1:2003,127.0.0.1:2004` yo
 (`narxlash.W008` chiqmasin), jurnal — `journalctl -u narxlash-office@2003 -f` (har o'girish va vaqti yoziladi).
 O'chirish: `.env` dan `NARXLASH_OFFICE` ni olib tashlab, sayt va workerni qayta yoqish.
 
+### 6b. Gnumeric (ixtiyoriy): og'ir `.xls` lar uchun
+
+LibreOffice 24.x ba'zi `.xls` smetalarni (ko'p uslubli, minglab birlashgan katakli) 1–1,5 daqiqa ochadi —
+katak formatlarini birma-bir solishtiradi. Gnumeric (`ssconvert`) o'sha fayllarni ~3 s da o'giradi.
+`NARXLASH_CONVERTER=gnumeric` bo'lsa, `.xls` avval Gnumeric bilan o'giriladi, o'gira olmasa — LibreOffice.
+
+**Yoqishdan oldin** haqiqiy fayllarda solishtiring (qiymat, formula, birlashgan katak, uslub, ustun eni):
+
+```bash
+sudo apt install -y --no-install-recommends gnumeric
+sudo -u narxlash /srv/narxlash/app/deploy/manage.sh compare_converters --limit 20
+```
+
+`ЖАМИ` qatorida farqlar yo'q (yoki faqat ahamiyatsiz uslub farqlari) va «нарх базаси қаторлари бир хил: N/N»
+bo'lsa — `.env` ga `NARXLASH_CONVERTER=gnumeric` yozib, `sudo systemctl restart narxlash-web narxlash-worker`.
+
 ## 7. nginx va HTTPS
 
 Domen: **mhisobot.uz** va **www.mhisobot.uz**. DNS serverga ulangan bo'lishi kerak — domen panelida

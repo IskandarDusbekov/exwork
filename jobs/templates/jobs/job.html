@@ -4,7 +4,7 @@
 {% block side %}rail{% endblock %}
 {% block main_class %}px-4 lg:px-6 py-4{% endblock %}
 {% block content %}
-<script>try { if (localStorage.getItem("narx-job-mode") === "simple") document.documentElement.classList.add("simple-mode"); } catch (e) {}</script>
+<script>try { if (/[?&]embed=1/.test(location.search) || localStorage.getItem("narx-job-mode") === "simple") document.documentElement.classList.add("simple-mode"); } catch (e) {}</script>{# Муҳандис AI модалида — доим «Оддий» #}
 {% include "jobs/_recalc.html" %}
 <div class="job-page">
 

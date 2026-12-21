@@ -16,3 +16,11 @@ def _policy():
 
 def telegram_frame(view):
     return xframe_options_exempt(csp_override(_policy())(view))
+
+
+def self_frame(view):
+    """Муҳандис AI суҳбатидан смета / объект саҳифаси шу сайтнинг ўз ойнасида (модал) очилади: рамка фақат
+    шу сайтнинг ўзига (SAMEORIGIN, ``frame-ancestors 'self'``) — бошқа сайтлар учун аввалгидек ёпиқ."""
+    from django.utils.csp import CSP
+    from django.views.decorators.clickjacking import xframe_options_sameorigin
+    return xframe_options_sameorigin(csp_override({**settings.SECURE_CSP, "frame-ancestors": [CSP.SELF]})(view))
