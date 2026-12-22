@@ -1,0 +1,84 @@
+{% extends "jobs/base.html" %}
+{% load narx %}
+{% comment %}«Нарх базаси» (/narx-baza/): нарх базаси ва завод каталогидан битта жонли қидирув. jobs/views_narxbaza.py,
+қидирув қоидаси — narxbaza/qidiruv.py. Фақат рухсати борларга.{% endcomment %}
+{% block title %}Нарх базаси — mhisobot{% endblock %}
+{% block main_class %}mx-auto w-full max-w-[1400px] px-4 pb-24 pt-6 lg:px-8 xl:pb-6{% endblock %}
+{% block content %}
+<form id="nbform" method="get" action="{% url 'narxbaza_page' %}" role="search" class="nb">
+  <div class="nb-hero">
+    <div class="nb-hero-t">
+      <h1>Нарх базаси</h1>
+      <p>Нарх базаси ва завод нархларидан бир вақтда қидиринг — ёзишингиз билан натижа алмашади.</p>
+    </div>
+    <label class="nb-q">
+      {% icon "search" "h-5 w-5 shrink-0 text-slate-400" %}
+      <input type="search" name="q" id="nbq" value="{{ q }}" placeholder="Номи: цемент, кабель ВВГнг 3х2,5, ғишт, труба ПЭ 110…" aria-label="Маҳсулот ёки ресурс номи" autocomplete="off" autofocus>
+      <span class="nb-spin" aria-hidden="true"></span>
+      <button type="button" class="nb-clear" data-clear aria-label="Тозалаш"{% if not q %} hidden{% endif %}>{% icon "x" "h-4 w-4" %}</button>
+    </label>
+    <div class="nb-bar">
+      <div class="nb-seg" role="radiogroup" aria-label="Қаердан қидириш">
+        {% for k, label in sources %}<label class="nb-seg-i"><input type="radio" name="src" value="{{ k }}"{% if src == k %} checked{% endif %}><span>{% if k == "narx" %}{% icon "database" "h-4 w-4" %}{% elif k == "zavod" %}{% icon "building" "h-4 w-4" %}{% else %}{% icon "layers" "h-4 w-4" %}{% endif %}{{ label }}</span></label>{% endfor %}
+      </div>
+      <label class="nb-reg">{% icon "map-pin" "h-4 w-4 text-slate-400" %}
+        <select name="region" aria-label="Вилоят">
+          <option value="">Ҳамма вилоятлар</option>
+          {% for k, label in regions %}<option value="{{ k }}"{% if region == k %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+    </div>
+    <div class="nb-ex">Масалан:{% for x in examples %}<button type="button" class="nb-chip" data-ex="{{ x }}">{{ x }}</button>{% endfor %}</div>
+  </div>
+</form>
+<div id="nbres" aria-live="polite">{% include "jobs/_narxbaza_results.html" %}</div>
+{% include "jobs/_narxbaza_css.html" %}
+<script>
+(function () {
+  var form = document.getElementById("nbform"), input = document.getElementById("nbq"), box = document.getElementById("nbres");
+  if (!form || !input || !box || !window.fetch) return;
+  var timer = null, ctrl = null, last = null, clear = form.querySelector("[data-clear]");
+  function params(part) {
+    var p = new URLSearchParams(new FormData(form));
+    p.forEach(function (v, k) { if (!v) p.delete(k); });
+    if (part) p.set("part", "1");
+    return p.toString();
+  }
+  function run(force) {
+    var v = input.value.trim(), key = params(false);
+    if (clear) clear.hidden = !v;
+    if (!force && key === last) return;
+    if (v.length === 1) return;  // битта ҳарф — кутамиз
+    last = key;
+    if (ctrl) ctrl.abort();
+    ctrl = window.AbortController ? new AbortController() : null;
+    form.classList.add("busy"); box.setAttribute("aria-busy", "true");
+    fetch(form.getAttribute("action") + "?" + params(true), { signal: ctrl ? ctrl.signal : undefined, headers: { "X-Requested-With": "fetch" } })
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        box.innerHTML = html; box.removeAttribute("aria-busy"); form.classList.remove("busy");
+        if (history.replaceState) history.replaceState(null, "", form.getAttribute("action") + (key ? "?" + key : ""));
+      })
+      .catch(function () { box.removeAttribute("aria-busy"); });
+  }
+  last = params(false);
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 250); });
+  form.addEventListener("change", function () { clearTimeout(timer); run(); });
+  form.addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(timer); run(true); });
+  document.addEventListener("click", function (e) {
+    var ex = e.target.closest("[data-ex]");
+    if (ex) { input.value = ex.getAttribute("data-ex"); input.focus(); run(); return; }
+    if (e.target.closest("[data-clear]")) { input.value = ""; input.focus(); run(); return; }
+    var sw = e.target.closest("[data-src]");
+    if (sw) { var r = form.querySelector('input[name=src][value="' + sw.getAttribute("data-src") + '"]'); if (r) { r.checked = true; run(); window.scrollTo({ top: 0, behavior: "smooth" }); } return; }
+    var b = e.target.closest("[data-copy]");
+    if (b) {
+      var t = b.getAttribute("data-copy");
+      (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () {
+        var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
+        try { document.execCommand("copy"); } catch (x) { /* йўқ */ } document.body.removeChild(a);
+      }).then(function () { b.classList.add("ok"); setTimeout(function () { b.classList.remove("ok"); }, 1200); });
+    }
+  });
+})();
+</script>
+{% endblock %}

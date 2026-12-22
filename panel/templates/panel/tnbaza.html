@@ -1,0 +1,92 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}TN Qurilish базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_tnbaza_tabs.html" %}
+
+<section class="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700 shadow-sm">
+  <h2 class="mb-2 font-semibold text-slate-900">Бу нима?</h2>
+  <p class="max-w-3xl">«TN Qurilish» смета дастурининг очиқ маълумотлари шу ерга бўлимма-бўлим олинади. Манба — дастурдан чиқарилган
+    <span class="num rounded bg-slate-100 px-1">tnqurilish_baza.sqlite</span> файли (ёки уни ичига олган ZIP). Ҳар бўлим ўз жадвалини тўлдиради ва
+    бизнинг бошқа бўлимларимизда ишлатилади. Нормаларнинг асосий базаси дастурда парол билан ёпиқ — уни олмаймиз.</p>
+  <ol class="mt-3 grid gap-2 sm:grid-cols-3">
+    <li class="rounded-lg bg-slate-50 p-3"><b class="text-slate-900">1. Файлни танланг</b><br>.sqlite ёки ZIP — пастдаги «Юклаш» қисмида. Энг қулайи — tnqurilish-data.zip: ичида база ҳам, китоблар ҳам бор.</li>
+    <li class="rounded-lg bg-slate-50 p-3"><b class="text-slate-900">2. Бўлимни белгиланг</b><br>Фақат тайёр бўлимлар белгиланади. Қайта юкланса — шу бўлим тўлиқ янгиланади.</li>
+    <li class="rounded-lg bg-slate-50 p-3"><b class="text-slate-900">3. Натижа</b><br>Нечта ёзув олингани журналда; маълумот дарҳол ишлатилади.</li>
+  </ol>
+</section>
+
+<h2 class="mb-2 font-semibold text-slate-900">Бўлимлар</h2>
+<div class="mb-6 grid gap-3 lg:grid-cols-2">
+  {% for x in parts %}{% with p=x.p last=x.last %}
+  <article class="rounded-xl border {% if p.ready %}border-slate-200 bg-white{% else %}border-dashed border-slate-300 bg-slate-50{% endif %} p-4 shadow-sm">
+    <div class="mb-2 flex flex-wrap items-center gap-2">
+      <span class="num grid h-7 w-7 place-items-center rounded-full {% if p.ready %}bg-emerald-600 text-white{% else %}bg-slate-200 text-slate-600{% endif %} text-sm font-semibold">{{ p.num }}</span>
+      <h3 class="font-semibold text-slate-900">{{ p.title }}</h3>
+      {% if last %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">олинган</span>
+      {% elif p.ready %}<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">тайёр, ҳали юкланмаган</span>
+      {% else %}<span class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">кейин қилинади</span>{% endif %}
+    </div>
+    <dl class="space-y-1.5 text-sm">
+      <div><dt class="inline font-medium text-slate-500">Нима олинади:</dt> <dd class="inline text-slate-700">{{ p.what }}</dd></div>
+      <div><dt class="inline font-medium text-slate-500">Қаерда ишлатилади:</dt> <dd class="inline text-slate-700">{{ p.use }}</dd></div>
+      <div><dt class="inline font-medium text-slate-500">Қайси файл:</dt> <dd class="inline text-slate-700">{{ p.needs }}</dd></div>
+      <div><dt class="inline font-medium text-slate-500">Ичидан:</dt> <dd class="num inline text-xs text-slate-600">{{ p.tables|join:", " }}</dd></div>
+    </dl>
+    {% if last %}
+    <div class="mt-3 flex flex-wrap gap-1.5 text-xs">
+      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{{ last.created|date:"d.m.Y H:i" }}{% if last.created_by %} · {{ last.created_by.get_full_name|default:last.created_by.email }}{% endif %}</span>
+      <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">{{ last.rows }} та ёзув</span>
+      {% if last.stats.shnk_tables %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">ШНК жадваллари: {{ last.stats.shnk_tables }}</span>{% endif %}
+      {% if last.stats.with_works %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">иш таркиби бор: {{ last.stats.with_works }}</span>{% endif %}
+      {% if last.stats.books %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">тўплам: {{ last.stats.books }}</span>{% endif %}
+      {% if last.stats.shifrs %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">амалдаги шифр: {{ last.stats.shifrs }}</span>{% endif %}
+      {% if last.stats.resources %}<span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">ресурс қатори: {{ last.stats.resources }}</span>{% endif %}
+      {% if last.stats.fixed or last.stats.partial %}<span class="rounded-full bg-amber-50 px-2 py-0.5 text-amber-800">тузатилган: {{ last.stats.fixed }} · қўшимча/олиш: {{ last.stats.partial }}</span>{% endif %}
+      {% if last.stats.conflicts %}<span class="rounded-full bg-rose-50 px-2 py-0.5 text-rose-800" title="Манбада бир норма коди икки хил жадвалда — биринчиси олинди">манбадаги зиддият: {{ last.stats.conflicts }}</span>{% endif %}
+    </div>
+    {% endif %}
+    {% if p.ready and p.links %}<div class="mt-3 flex flex-wrap gap-2">{% for u, label in p.links %}<a href="{% url u %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">{% icon "arrow-right" "h-4 w-4" %} {{ label }}</a>{% endfor %}</div>{% endif %}
+  </article>
+  {% endwith %}{% endfor %}
+</div>
+
+<h2 class="mb-2 font-semibold text-slate-900">Юклаш</h2>
+{% if can_act %}
+<form method="post" action="{% url 'panel:tnbaza_upload' %}" enctype="multipart/form-data" class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm" data-tn-upload>{% csrf_token %}
+  <label class="block text-sm font-medium text-slate-700">Файл <span class="font-normal text-slate-500">({{ allowed }})</span>
+    <input type="file" name="file" required accept="{{ allowed }}" class="mt-1 block w-full max-w-lg rounded-lg border border-slate-300 px-3 py-1.5 text-sm"></label>
+  <fieldset class="mt-3"><legend class="text-sm font-medium text-slate-700">Қайси бўлимлар олинсин</legend>
+    <div class="mt-1 flex flex-wrap gap-3 text-sm">
+    {% for p in ready %}<label class="inline-flex items-center gap-2"><input type="checkbox" name="part" value="{{ p.key }}" checked class="h-4 w-4"> {{ p.num }}. {{ p.title }}</label>{% endfor %}
+    </div></fieldset>
+  <div class="mt-4 flex flex-wrap items-center gap-3">
+    <button class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700" data-tn-btn>Юклаш ва олиш</button>
+    <span class="text-xs text-slate-500">Катта файл (70 МБ) бир неча сонияда юкланади; тугагач шу саҳифа натижа билан очилади.</span>
+  </div>
+</form>
+<script>
+  document.querySelector("[data-tn-upload]")?.addEventListener("submit", function () {
+    const b = this.querySelector("[data-tn-btn]"); b.disabled = true; b.textContent = "Юкланмоқда…";
+  });
+</script>
+{% else %}<p class="mb-6 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-500">Юклаш — фақат суперфойдаланувчига.</p>{% endif %}
+
+<h2 class="mb-2 font-semibold text-slate-900">Журнал</h2>
+<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><div class="overflow-x-auto"><table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-2 font-medium">Қачон</th><th class="px-3 py-2 font-medium">Бўлим</th><th class="px-3 py-2 font-medium">Файл</th><th class="px-3 py-2 font-medium">Ким</th><th class="px-3 py-2 text-right font-medium">Ёзув</th><th class="px-3 py-2 font-medium">Натижа</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">
+  {% for h in history %}
+    <tr class="align-top">
+      <td class="num whitespace-nowrap px-4 py-2 text-slate-600">{{ h.created|date:"d.m.Y H:i" }}</td>
+      <td class="px-3 py-2">{{ h.part }}</td>
+      <td class="max-w-xs break-words px-3 py-2 text-slate-700">{{ h.file_name }}</td>
+      <td class="px-3 py-2 text-slate-600">{% if h.created_by %}{{ h.created_by.get_full_name|default:h.created_by.email }}{% else %}буйруқ (manage.py){% endif %}</td>
+      <td class="num whitespace-nowrap px-3 py-2 text-right">{{ h.rows }}</td>
+      <td class="px-3 py-2">{% if h.status == "ok" %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">олинди · {{ h.seconds }} с</span>{% else %}<span class="text-xs text-rose-700">{{ h.error }}</span>{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Ҳали ҳеч нарса юкланмаган.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

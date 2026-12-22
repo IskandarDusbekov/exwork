@@ -3,6 +3,7 @@
 статистика; сайтда кирмаганларга нечтаси кўриниши; тўплам номлари; ҳамма сметалардан қайта йиғиш.
 Кўриш — ``is_staff``, ўзгартириш — фақат ``is_superuser`` (журналга ёзилади)."""
 import datetime as dt
+import re
 import shutil
 import threading
 import uuid
@@ -28,6 +29,8 @@ from rassenka import sitestats as SS
 from rassenka import uploads as U
 from rassenka.models import SITE_MODES, Config, Rate, RateJob, RateUse, Upload, UploadFile
 from resbase import normbook
+from tnbaza import codes as tn_codes
+from tnbaza import lookup as tn_lookup
 from resbase.services import book_names, save_book_names
 
 from .audit import log as audit
@@ -59,7 +62,7 @@ def mode_label(cfg) -> str:
 def _filters(get) -> dict:
     t = get.get("t", "")
     return {"q": " ".join(get.get("q", "").split())[:100], "book": get.get("book", "")[:6],
-            "t": t if t in dict(TRUST_OPTS) else ""}
+            "t": t if t in dict(TRUST_OPTS) else "", "tn": tn_codes.table_key(get.get("tn", "")[:40])}
 
 
 def _url(f, **change) -> str:
@@ -87,6 +90,8 @@ def rassenka_page(request):
         qs = qs.filter(n_variants__gt=0)
     elif f["t"] == "upload":
         qs = qs.filter(id__in=_upload_rates())
+    if f["tn"]:  # TN каталогидаги битта ШНК жадвалининг расценкалари (шифр турли ёзилади — калит бўйича)
+        qs = qs.filter(shifr__in=[s for s in qs.values_list("shifr", flat=True) if tn_codes.rate_table_key(s) == f["tn"]])
     books = dict(qs.values_list("book").annotate(n=Count("id")).order_by())
     if f["book"]:
         qs = qs.filter(book=f["book"])
@@ -128,9 +133,17 @@ def rassenka_rate(request, shifr):
     for u in uses:
         u["job"] = jobs.get(u["job_id"])
         u["file"] = files.get(u["job_id"])
+    dop = tn_lookup.dop_for(rate.shifr)  # TN Qurilish → ДОПОЛНЕНИЕ нормаси (бўлса) ва фарқи
+    dop_cmp = tn_lookup.compare(rate, dop["norm"]) if dop and dop["norm"] else None
+    dop_title = f"ДОПОЛНЕНИЕ {dop['norm'].dop} нормаси" if dop_cmp else ""
+    # сметаларда кейинги дополнение ёзилган бўлса («… ДОП. 11») — бизда 1–6, фарқ шундан бўлиши мумкин
+    shnk = tn_lookup.shnk_for(rate.shifr)  # TN Qurilish → қисман ШНК нормаси (бўлса)
+    shnk_cmp = tn_lookup.compare(rate, shnk) if shnk else None
+    dop_used = max((int(m) for raw, _ in raws.items() for m in re.findall(r"ДОП\.?\s*(\d+)", raw, re.I)), default=0)
     return render(request, "panel/rassenka_rate.html", _rctx(
         request, "list", rate=rate, uses=uses, raws=raws.most_common(8), trust=Config.get().trust,
-        book_label=book_names().get(rate.book, ""), **B.detail(rate)))
+        book_label=book_names().get(rate.book, ""), tn=tn_lookup.table_for(rate.shifr), dop=dop, dop_cmp=dop_cmp, dop_used=dop_used, dop_title=dop_title,
+        shnk=shnk, shnk_cmp=shnk_cmp, tex=tn_lookup.tex_for(rate.shifr), **B.detail(rate)))
 
 
 @staff_required
@@ -141,18 +154,23 @@ def rassenka_books(request):
         if not request.user.is_superuser:
             return redirect("panel:rassenka_books")
         known = set(Rate.objects.values_list("book", flat=True).distinct())  # фақат базадаги тўпламлар
-        new = {k[5:]: v for k, v in request.POST.items() if k.startswith("name_") and k[5:] in known}
+        if request.POST.get("fill_tn"):  # TN каталогидан — фақат бўш турганлари (админ ёзгани ўзгармайди)
+            new = {k: v for k, v in tn_lookup.book_titles().items() if k in known and not names.get(k)}
+        else:
+            new = {k[5:]: v for k, v in request.POST.items() if k.startswith("name_") and k[5:] in known}
         n = save_book_names(new, user=request.user)
         if n:
             audit(request, Event.Kind.ADMIN_BASE, detail=f"расценка: тўплам номлари ўзгарди ({n} та)")
         messages.success(request, f"Сақланди: {n} та ном ўзгарди." if n else "Ўзгариш йўқ.")
         return redirect("panel:rassenka_books")
     rows = []
+    tn_titles = tn_lookup.book_titles()
     counts = dict(Rate.objects.values_list("book").annotate(n=Count("id")).order_by())
     for key in sorted(counts, key=normbook.book_sort):
         ex = list(Rate.objects.filter(book=key).order_by("-n_smeta").values_list("name", flat=True)[:3])
-        rows.append({"key": key, "n": counts[key], "name": names.get(key, ""), "examples": ex})
-    return render(request, "panel/rassenka_books.html", _rctx(request, "books", rows=rows))
+        rows.append({"key": key, "n": counts[key], "name": names.get(key, ""), "examples": ex, "tn": tn_titles.get(key, "")})
+    n_fill = sum(1 for r in rows if r["tn"] and not r["name"])
+    return render(request, "panel/rassenka_books.html", _rctx(request, "books", rows=rows, n_fill=n_fill))
 
 
 def _harvest_thread(force):

@@ -25,7 +25,7 @@ deep — матнли батафсил: бўлимлар ва битта мас�
     <div class="aifb" data-fb="t1"><span>Фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат!</em></div>
   </div>
   {% if tz.sources %}
-  <div class="tusrc">{% icon "book" %}<div><small>Манба — билим китоби</small>{% for x in tz.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}</p>{% endfor %}</div></div>
+  <div class="tusrc">{% icon "book" %}<div><small>Манба — {% if tz.sources.0.id %}билим китоби{% else %}ШНК техник қисми (TN){% endif %}</small>{% for x in tz.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}</p>{% endfor %}</div></div>
   {% for x in kb_more %}
   <details class="kbmore"><summary>{% icon "book" %} Китобдаги матн: {{ x.b.title }}</summary>
     <div class="kbbody">{{ x.html }}</div>
@@ -33,6 +33,6 @@ deep — матнли батафсил: бўлимлар ва битта мас�
   </details>
   {% endfor %}
   {% endif %}
-  <p class="aidisc">{% if tz.sources %}Жавоб билим китобига асосланган.{% else %}AI'нинг умумий билимидан.{% endif %} Ишда амалдаги ШНК ва лойиҳа талаблари устун.</p>
+  <p class="aidisc">{% if tz.sources %}Жавоб юқоридаги манбага асосланган.{% else %}AI'нинг умумий билимидан.{% endif %} Ишда амалдаги ШНК ва лойиҳа талаблари устун.</p>
 </div>
 {% endif %}

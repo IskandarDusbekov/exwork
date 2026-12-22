@@ -42,7 +42,8 @@ INSTALLED_APPS = [
     "ai",
     "prochie",
     "bozor",
-    "api",]
+    "api",
+    "tnbaza",]
 
 MIDDLEWARE = [
     "panel.access.AccessLogMiddleware",  # кириш уринишлари (хотирада йиғиб, дақиқада бир ёзади) — энг биринчи
@@ -401,6 +402,8 @@ AI_ANON_CALLS = int(os.environ.get("AI_ANON_CALLS", "100"))  # ҳамма меҳ
 NDS_RATE = float(os.environ.get("NDS_RATE", "12"))  # НДС ставкаси, % (Муҳандис AI ҳисоби — ai/hisob.py)
 AI_QUICK = os.environ.get("AI_QUICK", "members")  # тезкор AI жавоби (арзон модель): off / members / all
 AI_VISUAL = os.environ.get("AI_VISUAL", "admin")  # кўргазмали тушунтириш: off / admin / paid / members
+NARXBAZA_PAGE = os.environ.get("NARXBAZA_PAGE", "granted")  # сайтдаги «Нарх базаси»: off / granted / members
+AI_TN = os.environ.get("AI_TN", "admin")  # TN Qurilish базаси AI жавобларида: off / admin / members (лицензия — tnbaza)
 BOZOR_DAYS = 5  # эски эълонлар учун захира; эгаси 2…BOZOR_MAX_DAYS кун танлайди
 BOZOR_MAX_DAYS = 5  # эълон энг кўпи шунча кун туради (панелда ўзгаради)
 BOZOR_MAX_OFFER = 1  # битта одам: «Хизмат кўрсатаман» эълонлари (ҳамма хизматлари битта эълонда)

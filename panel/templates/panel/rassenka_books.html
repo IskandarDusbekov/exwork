@@ -6,6 +6,12 @@
 {% include "panel/_rassenka_tabs.html" %}
 <p class="mb-4 max-w-3xl text-sm text-slate-600">Шифрнинг бошидаги тўплам — иш тури: <span class="num">Е1101-011-01</span> → <b>Е11</b>. Тизим номни ўзи тахмин қилмайди (нотўғри ном чалғитади) —
   норматив тўпламнинг номини шу ерга ёзинг. Сайтдаги «Расценкалар» фильтрида ва сарлавҳада кўринади. Бўш қолдирилса — фақат коди. Ёнида — шу тўпламдаги энг кўп ишлатиладиган ишлар (ёзишга ёрдам).</p>
+{% if can_act and n_fill %}
+<form method="post" class="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm">{% csrf_token %}
+  <span class="flex-1 text-sky-900"><b class="num">{{ n_fill }}</b> та тўпламнинг номи бўш, TN Qurilish каталогида эса бор. Бир тугма билан ёзиш мумкин — сиз ёзган номлар ўзгармайди.</span>
+  <button name="fill_tn" value="1" class="rounded-lg bg-sky-700 px-4 py-2 font-semibold text-white hover:bg-sky-800">TN каталогидан тўлдириш</button>
+</form>
+{% endif %}
 <form method="post" class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{% csrf_token %}
   <div class="overflow-x-auto"><table class="w-full text-sm">
     <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-2 font-medium">Тўплам</th><th class="px-3 py-2 font-medium">Номи</th><th class="px-3 py-2 font-medium">Мисол ишлар</th></tr></thead>
@@ -13,7 +19,8 @@
     {% for b in rows %}
       <tr class="align-top">
         <td class="whitespace-nowrap px-4 py-2.5"><a href="{% url 'panel:rassenka' %}?book={{ b.key }}" class="num font-semibold text-emerald-700 hover:underline">{{ b.key }}</a><div class="text-xs text-slate-500">{{ b.n }} та</div></td>
-        <td class="px-3 py-2.5"><input name="name_{{ b.key }}" value="{{ b.name }}" maxlength="200" {% if not can_act %}disabled{% endif %} placeholder="масалан: Полы" class="w-64 max-w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"></td>
+        <td class="px-3 py-2.5"><input name="name_{{ b.key }}" value="{{ b.name }}" maxlength="200" {% if not can_act %}disabled{% endif %} placeholder="масалан: Полы" class="w-64 max-w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+          {% if b.tn and b.tn != b.name %}<div class="mt-1 text-xs text-sky-700" title="TN Qurilish каталогидаги номи">TN: {{ b.tn }}</div>{% endif %}</td>
         <td class="max-w-xl px-3 py-2.5 text-xs text-slate-600">{% for e in b.examples %}<div class="truncate" title="{{ e }}">{{ e }}</div>{% endfor %}</td>
       </tr>
     {% empty %}<tr><td colspan="3" class="px-4 py-8 text-center text-slate-500">Базада ҳали расценка йўқ.</td></tr>{% endfor %}

@@ -2,7 +2,7 @@ from django.urls import path
 
 from . import (views, views_access, views_help, views_katalog, views_lm, views_mail, views_memo, views_narx, views_rassenka,
                views_blog, views_bozor, views_prochie, views_shablon, views_seo, views_site,
-               views_settings, views_support, views_tender, views_tn, views_tg, views_track, views_usage, views_billing, views_news, views_pages, views_tizim, views_ai)
+               views_settings, views_support, views_tender, views_tn, views_tg, views_track, views_usage, views_billing, views_news, views_pages, views_tizim, views_ai, views_tnbaza)
 
 app_name = "panel"
 
@@ -35,6 +35,7 @@ urlpatterns = [
     path("users/<int:pk>/", views.user_detail, name="user"),
     path("users/<int:pk>/toggle/<str:field>/", views.user_toggle, name="user_toggle"),
     path("users/<int:pk>/unlock/", views.user_unlock, name="user_unlock"),
+    path("users/<int:pk>/narxbaza/", views.user_narxbaza, name="user_narxbaza"),
     path("users/<int:pk>/sessions/end/", views.session_revoke, name="sessions_revoke"),
     path("users/<int:pk>/sessions/<int:sid>/end/", views.session_revoke, name="session_revoke"),
     path("work/<str:kind>/<uuid:work_id>/", views.work, name="work"),
@@ -179,6 +180,14 @@ urlpatterns = [
     path("rassenka/site/", views_rassenka.rassenka_site, name="rassenka_site"),
     path("rassenka/config/", views_rassenka.rassenka_config, name="rassenka_config"),
     path("rassenka/ai/", views_rassenka.rassenka_ai, name="rassenka_ai"),
+    path("tn/", views_tnbaza.tnbaza_page, name="tnbaza"),
+    path("tn/upload/", views_tnbaza.tnbaza_upload, name="tnbaza_upload"),
+    path("tn/katalog/", views_tnbaza.tnbaza_katalog, name="tnbaza_katalog"),
+    path("tn/dop/", views_tnbaza.tnbaza_dop, name="tnbaza_dop"),
+    path("tn/dop/<int:pk>/", views_tnbaza.tnbaza_dop_norm, name="tnbaza_dop_norm"),
+    path("tn/shnk/", views_tnbaza.tnbaza_shnk, name="tnbaza_shnk"),
+    path("tn/shnk/<int:pk>/", views_tnbaza.tnbaza_shnk_norm, name="tnbaza_shnk_norm"),
+    path("tn/tex/", views_tnbaza.tnbaza_tex, name="tnbaza_tex"),
     path("ai/", views_ai.ai_home, name="ai"),
     path("ai/suhbatlar/", views_ai.ai_chats, name="ai_chats"),
     path("ai/savollar/", views_ai.ai_questions, name="ai_questions"),

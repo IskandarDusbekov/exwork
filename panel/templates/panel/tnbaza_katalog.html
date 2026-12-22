@@ -1,0 +1,78 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Иш каталоги — TN Qurilish базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_tnbaza_tabs.html" %}
+
+{% if empty %}
+<div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+  Каталог ҳали юкланмаган. <a href="{% url 'panel:tnbaza' %}" class="font-medium text-emerald-700 hover:underline">«Бўлимлар ва юклаш»</a> саҳифасидан
+  tnqurilish_baza.sqlite файлини юкланг.</div>
+{% else %}
+<p class="mb-3 max-w-3xl text-sm text-slate-600">Тўплам → бўлим → жадвал. Ҳар жадвалнинг расмий номи ва иш таркиби (состав работ). Нормаси бу ерда йўқ.
+  Расценка базасидаги <b class="num">{{ cover.matched }}</b> та шифр (<span class="num">{{ cover.rates }}</span> тадан) шу каталогдаги жадвалга уланади —
+  расценка саҳифасида жадвал номи ва иш таркиби кўринади.</p>
+
+<form method="get" class="mb-4 flex flex-wrap items-center gap-2">
+  <div class="relative w-full max-w-md">{% icon "search" "pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" %}
+    <input name="q" value="{{ q }}" placeholder="Код (Е08-02-001-07, E8-2) ёки сўз (кладка кирпич)" class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm"></div>
+  <select name="root" class="rounded-lg border border-slate-300 px-2 py-2 text-sm">
+    {% for k, label in roots %}{% if k != "res" %}<option value="{{ k }}" {% if root == k %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
+    <option value="all" {% if root == "all" %}selected{% endif %}>Ҳаммаси</option>
+  </select>
+  <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700">Қидириш</button>
+  {% if q %}<a href="{% url 'panel:tnbaza_katalog' %}" class="text-sm text-slate-500 hover:underline">тозалаш</a>{% endif %}
+</form>
+
+{% if not q %}
+<nav class="mb-3 flex flex-wrap items-center gap-1 text-sm text-slate-500" aria-label="Йўл">
+  <a href="{% url 'panel:tnbaza_katalog' %}" class="hover:underline">Каталог</a>
+  {% for p in path %}{% icon "chevron-right" "h-3.5 w-3.5" %}<a href="?n={{ p.id }}" class="hover:underline">{{ p.name|truncatechars:60 }}</a>{% endfor %}
+  {% if node %}{% icon "chevron-right" "h-3.5 w-3.5" %}<span class="font-medium text-slate-800">{{ node.name|truncatechars:80 }}</span>{% endif %}
+</nav>
+{% if node and node.kind == "table" %}{# жадвалнинг ўзи (одатда рўйхатдан очилади) #}
+<section class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="num text-lg font-semibold text-slate-900">{{ node.code }}</div>
+  <p class="mt-1 font-medium text-slate-800">{{ node.name }}</p>
+  {% if node.works %}<h3 class="mt-3 text-xs font-semibold uppercase text-slate-500">Иш таркиби</h3><div class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ node.works }}</div>{% endif %}
+</section>
+{% endif %}
+{% else %}
+<p class="mb-2 text-sm text-slate-600">Топилди: <b class="num">{{ page.paginator.count }}</b> та жадвал.</p>
+{% endif %}
+
+{% if rows %}
+<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><ul class="divide-y divide-slate-100">
+  {% for r in rows %}
+  <li class="px-4 py-2.5 text-sm">
+    {% if r.kind == "group" %}
+      <a href="?n={{ r.id }}" class="flex items-center gap-2 hover:text-emerald-700">{% icon "folder" "h-4 w-4 shrink-0 text-slate-400" %}
+        <span class="flex-1 font-medium text-slate-800">{{ r.name }}</span>
+        <span class="num text-xs text-slate-500">{{ r.n_children }} та</span>{% icon "chevron-right" "h-4 w-4 text-slate-400" %}</a>
+    {% else %}
+      <details class="group">
+        <summary class="flex cursor-pointer list-none items-start gap-2">
+          <span class="num w-28 shrink-0 font-semibold text-slate-900">{{ r.code }}</span>
+          <span class="flex-1 text-slate-800">{{ r.name }}
+            {% if q %}<span class="block text-xs text-slate-500">{% if r.root == "kmk" %}КМК (эски){% else %}ШНК{% endif %} · {{ r.book }}</span>{% endif %}</span>
+          {% if r.n_rates %}<a href="{% url 'panel:rassenka' %}?tn={{ r.key|urlencode }}" class="num shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-200" title="Расценка базасида шу жадвалдан нечта шифр бор">{{ r.n_rates }} та расценка</a>{% endif %}
+          {% if r.works %}<span class="shrink-0 text-xs text-slate-400 group-open:hidden">иш таркиби ▾</span>{% endif %}
+        </summary>
+        {% if r.works %}<div class="ml-0 mt-2 whitespace-pre-line rounded-lg bg-slate-50 p-3 text-xs text-slate-700">{{ r.works }}</div>
+        {% else %}<div class="mt-2 text-xs text-slate-400">Иш таркиби ёзилмаган.</div>{% endif %}
+      </details>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul></div>
+{% if page and page.paginator.num_pages > 1 %}
+<div class="mt-3 flex items-center gap-3 text-sm">
+  {% if page.has_previous %}<a href="?{% if q %}q={{ q|urlencode }}&root={{ root }}{% else %}n={{ node.id }}{% endif %}&page={{ page.previous_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">← олдинги</a>{% endif %}
+  <span class="num text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?{% if q %}q={{ q|urlencode }}&root={{ root }}{% else %}n={{ node.id }}{% endif %}&page={{ page.next_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">кейинги →</a>{% endif %}
+</div>
+{% endif %}
+{% elif q %}<p class="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">Ҳеч нарса топилмади.</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from . import views, views_bozor, views_katalog, views_ofyorta, views_prochie, views_rassenka, views_search, views_shablon, views_site, views_tender
+from . import views, views_bozor, views_katalog, views_narxbaza, views_ofyorta, views_prochie, views_rassenka, views_search, views_shablon, views_site, views_tender
 
 urlpatterns = [
     path("", views.index, name="index"),
@@ -12,6 +12,7 @@ urlpatterns = [
     path("img/<path:name>", views_site.site_img, name="site_img"),
     path("qollanma/", views_site.guide_page, name="guide"),
     path("katalog/", views_katalog.katalog_public, name="katalog_public"),
+    path("narx-baza/", views_narxbaza.narxbaza_page, name="narxbaza_page"),
     path("katalog/ping/", views_katalog.katalog_ping, name="katalog_ping"),
     path("rastsenka/", views_rassenka.rassenka_public, name="rassenka_public"),
     path("rastsenka/ai/", views_rassenka.rassenka_ai_page, name="rassenka_ai_page"),

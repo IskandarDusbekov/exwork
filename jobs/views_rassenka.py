@@ -312,11 +312,13 @@ def _general(request, q, route, chat, books, rassenka=None, deep=False):
     Ҳеч бири бўлмаса — None (чақирган жой ўз жавобини беради).
     ``rassenka`` — аввал расценка қидирилиб топилмаган бўлса (журналда шу савол битта ёзув бўлиб қолади)."""
     from ai import kitob, tezkor, tushuntir
+    from tnbaza import aiseek
     pro = tushuntir.allowed(request.user)
+    tn = aiseek.find_points(q) if aiseek.allowed(request.user) else []  # ШНК техник қисми (TN, панел ``ai_tn``)
     deep = deep or tezkor.wants_deep(q)
     if not (deep and pro and route.intent == "savol") and tezkor.allowed(request.user):
         tz = tezkor.answer(request.user, q, deep=deep, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"),
-                           guest=_guest(request), chat=chat, books=books)
+                           guest=_guest(request), chat=chat, books=books, tn=tn)
         if not tz.error or (not books and rassenka is None):
             from ai.models import Call
             call = tz.call_id
@@ -331,7 +333,8 @@ def _general(request, q, route, chat, books, rassenka=None, deep=False):
         if rassenka is not None and not books:
             return None
     if route.intent == "savol" and pro and (deep or not tezkor.allowed(request.user)):
-        tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat, books=books)
+        tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat, books=books,
+                              tn=tn)
         if tu.error and rassenka is not None:
             return None
         from ai.models import Call
@@ -495,13 +498,15 @@ def rassenka_ai(request):
                                                           "call_id": call, **_ai_left(request)})
     res = aipick.choose(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), guest=_guest(request), chat=chat)
     call = _ai_log(request, res, chat)
+    from tnbaza import aiseek
+    tn_card = aiseek.rate_card(res.picks[0].rate.shifr) if res.picks and aiseek.allowed(request.user) else None
     lost = not res.picks and not res.ask and not res.error and res.source != "intro"
     if lost and not route.sure:  # иш номи эмас экан: китобдан ёки Pro'га тушунтириш («mhisobot'ни ким яратган?»)
         from ai import kitob
         resp = _general(request, q, router.Route("savol", False), chat, kitob.find(q), rassenka=res)
         if resp:
             return resp
-    return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, "call_id": call,
+    return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, "call_id": call, "tn_card": tn_card,
                                                       "switch": _switch(request, "rassenka") if lost else [],
                                                       **_ai_left(request)})
 

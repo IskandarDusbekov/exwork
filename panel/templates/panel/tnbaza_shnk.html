@@ -1,0 +1,67 @@
+{% extends "panel/base.html" %}
+{% block title %}ШНК нормалари — TN Qurilish базаси — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_tnbaza_tabs.html" %}
+
+{% if empty %}
+<div class="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+  Нормалар ҳали юкланмаган. <a href="{% url 'panel:tnbaza' %}" class="font-medium text-emerald-700 hover:underline">«Бўлимлар ва юклаш»</a> саҳифасидан
+  tnqurilish_baza.sqlite (ёки уни ичига олган ZIP) юкланг ва «Қисман ШНК нормалари»ни белгиланг.</div>
+{% else %}
+<p class="mb-3 max-w-3xl text-sm text-slate-600">TN дастури базасидан очиқ ўқилган нормалар: 1 бирлик ишга ресурс сарфи. Бу тўлиқ база эмас —
+  дастурнинг асосий норма базаси паролли, у ўқилмайди. Ресурс номлари TN ресурс луғатидан олинган.</p>
+<div class="mb-4 grid gap-3 sm:grid-cols-4">
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">Нормалар</div><div class="num text-xl font-semibold">{{ kpi.total }}</div></div>
+  <a href="?rate=yes" class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm hover:bg-slate-50"><div class="text-xs text-slate-500">Расценкада бор</div><div class="num text-xl font-semibold text-emerald-700">{{ kpi.in_rate }}</div></a>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm"><div class="text-xs text-slate-500">ДОПОЛНЕНИЕда ҳам бор</div><div class="num text-xl font-semibold text-sky-700">{{ kpi.in_dop }}</div></div>
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm" title="TN'да бирлик рақам билан сақланган; шу файлдаги бошқа нормалардан аниқланди"><div class="text-xs text-slate-500">Бирлиги тахминий</div><div class="num text-xl font-semibold text-amber-700">{{ kpi.guess }}</div></div>
+</div>
+
+<div class="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+  <aside class="h-max overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-sm">
+    <a href="?{{ params }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm {% if not f.book %}bg-slate-900 text-white{% else %}hover:bg-slate-50{% endif %}"><span class="flex-1">Ҳамма тўпламлар</span></a>
+    <div class="max-h-[60vh] overflow-y-auto">
+    {% for b, title, n in books %}
+      <a href="?{{ params }}&book={{ b|urlencode }}" class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm {% if f.book == b %}bg-slate-900 text-white{% else %}hover:bg-slate-50{% endif %}" title="{{ title }}">
+        <span class="num font-medium">{{ b }}</span><span class="min-w-0 flex-1 truncate text-xs {% if f.book == b %}text-slate-300{% else %}text-slate-500{% endif %}">{{ title }}</span><span class="num text-xs {% if f.book == b %}text-slate-300{% else %}text-slate-400{% endif %}">{{ n }}</span></a>
+    {% endfor %}
+    </div>
+  </aside>
+
+  <section class="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <form method="get" class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
+      {% if f.book %}<input type="hidden" name="book" value="{{ f.book }}">{% endif %}
+      <input type="search" name="q" value="{{ f.q }}" placeholder="Шифр (Е01-01-001) ёки сўз (экскаватор)" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:max-w-xs">
+      <select name="rate" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" onchange="this.form.submit()">{% for k, label in in_rate %}<option value="{{ k }}" {% if f.rate == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Қидириш</button>
+      <a href="?" class="text-sm text-slate-500 hover:underline">тозалаш</a>
+      <span class="ml-auto text-xs text-slate-500">{{ page.paginator.count }} та</span>
+    </form>
+    {% if page.object_list %}
+    <div class="overflow-x-auto"><table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-2 font-medium">Шифр</th><th class="px-3 py-2 font-medium">Номи</th><th class="px-3 py-2 font-medium">Бирлиги</th><th class="px-3 py-2 text-right font-medium">Ресурс</th><th class="px-3 py-2 font-medium">Расценкада</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+      {% for n in page %}
+        <tr class="align-top hover:bg-slate-50">
+          <td class="whitespace-nowrap px-4 py-2"><a href="{% url 'panel:tnbaza_shnk_norm' n.pk %}" class="num font-semibold text-emerald-700 hover:underline">{{ n.shifr }}</a></td>
+          <td class="max-w-xl px-3 py-2">{{ n.name|capfirst }}</td>
+          <td class="px-3 py-2 text-xs {% if n.unit_guess %}text-amber-700{% else %}text-slate-600{% endif %}" {% if n.unit_guess %}title="тахминий"{% endif %}>{{ n.unit|default:"—" }}{% if n.unit_guess %}*{% endif %}</td>
+          <td class="num px-3 py-2 text-right text-slate-600">{{ n.n_res }}</td>
+          <td class="px-3 py-2">{% if n.in_rate %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">бор</span>{% else %}<span class="rounded-full bg-sky-50 px-2 py-0.5 text-xs text-sky-800">йўқ</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    {% if page.paginator.num_pages > 1 %}
+    <div class="flex items-center gap-3 border-t border-slate-100 px-4 py-3 text-sm">
+      {% if page.has_previous %}<a href="?{{ params }}{% if f.book %}&book={{ f.book|urlencode }}{% endif %}&page={{ page.previous_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">← олдинги</a>{% endif %}
+      <span class="num text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?{{ params }}{% if f.book %}&book={{ f.book|urlencode }}{% endif %}&page={{ page.next_page_number }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50">кейинги →</a>{% endif %}
+    </div>
+    {% endif %}
+    {% else %}<div class="px-4 py-10 text-center text-sm text-slate-500">Бундай норма йўқ.</div>{% endif %}
+  </section>
+</div>
+{% endif %}
+{% endblock %}

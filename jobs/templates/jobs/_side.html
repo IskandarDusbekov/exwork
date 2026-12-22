@@ -29,6 +29,7 @@
     {% endif %}
     <div class="contents lg:hidden">{# катта экранда булар юқори қаторда (jobs/_top_links.html) #}
     {% if not side or side.baza %}<div class="side-cap">Базалар</div>{% endif %}
+    {% if nb_on and "narxbaza" not in side.off %}{% include "jobs/_side_link.html" with key="narxbaza" url="narxbaza_page" ic="database" label=_("Нарх базаси") %}{% endif %}
     {% if "katalog" not in side.off %}{% include "jobs/_side_link.html" with key="katalog" url="katalog_public" ic="tag" label=_("Нархлар каталоги") %}{% endif %}
     {% if "rassenka" not in side.off %}{% include "jobs/_side_link.html" with key="rassenka" url="rassenka_public" ic="layers" label=_("Расценкалар") %}{% endif %}
     {% if sh_on and "shablon" not in side.off %}{% include "jobs/_side_link.html" with key="shablon" url="shablon_list" ic="file" label=_("Шаблонлар") %}{% endif %}

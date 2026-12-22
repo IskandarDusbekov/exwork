@@ -47,12 +47,13 @@
   <section class="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
     <form method="get" class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
       {% if f.book %}<input type="hidden" name="book" value="{{ f.book }}">{% endif %}
+      {% if f.tn %}<input type="hidden" name="tn" value="{{ f.tn }}"><span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs text-sky-800" title="TN каталогидаги жадвал">ШНК жадвали: <b class="num">{{ f.tn }}</b></span>{% endif %}
       <input type="search" name="q" value="{{ f.q }}" placeholder="Иш номи ёки шифр (Е1101, стяжк…)" class="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:max-w-sm">
       <select name="t" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm" onchange="this.form.submit()">
         {% for k, label, url in trust_opts %}<option value="{{ k }}" {% if f.t == k %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
       <button class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50">Қидириш</button>
-      {% if f.q or f.book or f.t %}<a href="{{ clear_url }}" class="text-sm text-slate-500 hover:underline">тозалаш</a>{% endif %}
+      {% if f.q or f.book or f.t or f.tn %}<a href="{{ clear_url }}" class="text-sm text-slate-500 hover:underline">тозалаш</a>{% endif %}
       <span class="ml-auto text-xs text-slate-500">{{ page.paginator.count|som }} та{% if f.book %} · {{ f.book }}{% if book_label %} {{ book_label }}{% endif %}{% endif %}</span>
     </form>
     {% if page.object_list %}

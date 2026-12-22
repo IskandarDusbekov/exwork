@@ -1,0 +1,16 @@
+{# ДОПОЛНЕНИЕ нормаси ва Расценка ёнма-ён: rows — tnbaza.lookup.compare()["rows"] #}
+<div class="overflow-x-auto"><table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="px-4 py-2 font-medium">Ресурс</th><th class="px-3 py-2 font-medium">Бирлиги</th><th class="px-3 py-2 text-right font-medium">Нормада</th><th class="px-3 py-2 text-right font-medium">Сметаларда</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">
+  {% for r in rows %}
+    <tr class="{% if r.state == 'diff' %}bg-rose-50{% elif r.state == 'theirs' %}bg-sky-50{% elif r.state == 'ours' %}bg-amber-50{% endif %}">
+      <td class="px-4 py-2"><span class="num text-xs text-slate-500">{{ r.code }}</span> {{ r.name }}
+        {% if r.by_name %}<div class="mt-0.5 text-xs text-slate-500" title="Код бошқа, номи бўйича жуфтланди">номи бўйича ↔ {{ r.ours_name|truncatechars:60 }}{% if r.n_alike > 1 %} (ва яна {{ r.n_alike|add:"-1" }} вариант){% endif %}</div>{% endif %}</td>
+      <td class="whitespace-nowrap px-3 py-2 text-xs text-slate-600">{{ r.unit }}</td>
+      <td class="num whitespace-nowrap px-3 py-2 text-right {% if r.state == 'diff' %}font-semibold text-rose-800{% endif %}">{{ r.theirs_s }}</td>
+      <td class="num whitespace-nowrap px-3 py-2 text-right {% if r.state == 'diff' %}font-semibold text-rose-800{% endif %}">{{ r.ours_s }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="border-t border-slate-100 px-4 py-2 text-xs text-slate-500"><span class="rounded bg-rose-50 px-1">қизил</span> — фарқ бор, <span class="rounded bg-sky-50 px-1">кўк</span> — фақат нормада, <span class="rounded bg-amber-50 px-1">сариқ</span> — фақат сметаларда (смета­чилар қўшган ёки нормадан ташлаб кетган).</p>

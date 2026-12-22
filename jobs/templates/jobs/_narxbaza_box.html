@@ -1,0 +1,47 @@
+{% load narx %}{# битта манба натижалари: box = {"items", "total", "partial"}; kind = narx | zavod #}
+<section class="nb-box {{ kind }}">
+  <header class="nb-box-h">
+    <span class="nb-ic">{% icon ic "h-5 w-5" %}</span>
+    <div class="min-w-0 flex-1"><h2>{{ title }} <span class="nb-n">{{ box.total|som|default:"0" }}</span></h2><p>{{ sub }}</p></div>
+    {% if not src and box.total > box.items|length %}<button type="button" class="nb-more" data-src="{{ kind }}">Ҳаммаси {% icon "arrow-right" "h-4 w-4" %}</button>{% endif %}
+  </header>
+  {% if box.items %}<p class="nb-legend"><span><b>Ўрта</b> — {% if kind == "narx" %}энг кўп учрайдиган (асосий) нарх{% else %}заводлар нархининг медианаси{% endif %}</span><span>Паст / Юқори — энг арзони ва энг қиммати</span></p>{% endif %}
+  {% if box.partial %}<p class="nb-part">{% icon "alert-circle" "h-4 w-4" %} Ҳамма сўз бирга топилмади — биттаси тушиб қолганлари кўрсатилмоқда.</p>{% endif %}
+  {% if box.items %}
+  <ul class="nb-list">
+    {% for i in box.items %}
+    {% with st=i.st %}
+    <li class="nb-row">
+      <div class="nb-name">
+        <p>{% for t, on in i.parts %}{% if on %}<mark>{{ t }}</mark>{% else %}{{ t }}{% endif %}{% endfor %}</p>
+        <div class="nb-meta">
+          <span class="nb-unit">{{ i.unit|default:"—" }}</span>
+          {% if kind == "narx" %}{% if i.cat %}<span>{{ i.cat }}</span>{% endif %}{% if st %}<span>{{ i.region_label }}{% if st.year %}, {{ st.year }}{% endif %}</span><span>{{ st.n }} та нарх асосида</span>{% endif %}
+          {% else %}<span>{{ i.region_label }}</span><span>{{ st.firms }} та завод нархи</span>{% if i.n_regions > 1 %}<span>яна {{ i.n_regions|add:"-1" }} вилоятда</span>{% endif %}{% if i.currency != "UZS" %}<span class="nb-cur">{{ i.currency }}</span>{% endif %}{% endif %}
+        </div>
+      </div>
+      {% if st %}
+      {# уч нарх: паст / ўрта / юқори — ўртаси катта ва рангли; битта ёки ўртасиз ҳолат аниқ ёзилади #}
+      <div class="nb-3{% if st.low == st.high %} one{% endif %}">
+        {% if st.low == st.high %}
+        <div class="nb-p mid"><small>Нарх · битта</small><b class="num">{{ st.low|som }}</b><button type="button" class="nb-cp" data-copy="{{ st.low|som }}" title="Нархни нусхалаш" aria-label="Нархни нусхалаш">{% icon "copy" "h-3.5 w-3.5" %}</button></div>
+        {% else %}
+        <div class="nb-p lo"><small>Паст</small><span class="num">{{ st.low|som }}</span></div>
+        {% if st.mid is not None %}
+        <div class="nb-p mid"><small>Ўрта</small><b class="num">{{ st.mid|som }}</b><button type="button" class="nb-cp" data-copy="{{ st.mid|som }}" title="Ўрта нархни нусхалаш" aria-label="Ўрта нархни нусхалаш">{% icon "copy" "h-3.5 w-3.5" %}</button></div>
+        {% else %}
+        <div class="nb-p mid none"><small>Ўрта</small><b>—</b></div>
+        {% endif %}
+        <div class="nb-p hi"><small>Юқори</small><span class="num">{{ st.high|som }}</span></div>
+        {% endif %}
+      </div>
+      {% endif %}
+      <button type="button" class="nb-cp nb-cpn" data-copy="{{ i.name }}" title="Номни нусхалаш" aria-label="Номни нусхалаш">{% icon "file" "h-3.5 w-3.5" %}</button>
+    </li>
+    {% endwith %}
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="nb-none">Бу ерда топилмади{% if region %} ({{ region_label }}){% endif %}.</div>
+  {% endif %}
+</section>

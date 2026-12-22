@@ -98,7 +98,7 @@ class Result:
     def log(self) -> dict:
         return {"source": "tushuntir", "title": self.title, "answer": self.answer[:300],
                 "blocks": [b["type"] for b in self.blocks], "ask": self.ask,
-                "books": [x["id"] for x in self.sources]}
+                "books": [x["id"] for x in self.sources if x["id"]], "tn": [x["tn"] for x in self.sources if x.get("tn")]}
 
 
 def allowed(user) -> bool:
@@ -236,6 +236,16 @@ def clean(data: dict) -> dict:
     return out if out["answer"] or out["blocks"] else {}
 
 
+def _tn_text(tn) -> str:
+    from tnbaza import aiseek
+    return aiseek.prompt_text(tn)
+
+
+def _tn_key(tn) -> str:
+    from tnbaza import aiseek
+    return aiseek.key_part(tn)
+
+
 def _book_text(books) -> str:
     out = []
     for h in books[:2]:
@@ -245,18 +255,22 @@ def _book_text(books) -> str:
     return "\n\n".join(out)
 
 
-def answer(user, text: str, *, lang="uz-cyrl", guest="", chat="", books=()) -> Result:
-    """``books`` — ``ai.kitob.find`` топган бўлимлар: AI жавобни шунга асослайди, пастда манба кўрсатилади."""
+def answer(user, text: str, *, lang="uz-cyrl", guest="", chat="", books=(), tn=()) -> Result:
+    """``books`` — ``ai.kitob.find`` топган бўлимлар: AI жавобни шунга асослайди, пастда манба кўрсатилади.
+    ``tn`` — ``tnbaza.aiseek.find_points`` топган техник қисм бандлари (китоб каби манба)."""
     q = " ".join((text or "").split())[:300]
     res = Result(query=q)
     lang = lang if lang in LANG_RULE else "uz-cyrl"
     books = list(books)[:2]
     model = AI.provider.model_name("pro")
     key = AI.make_key("tushuntir", VERSION, lang, model, router.norm(q).strip("?.! "),
-                      ",".join(f"{h.bolim.pk}:{int(h.bolim.updated.timestamp())}" for h in books))
+                      ",".join(f"{h.bolim.pk}:{int(h.bolim.updated.timestamp())}" for h in books),
+                      _tn_key(tn))
     prompt = f"САВОЛ: {q}"
     if books:
         prompt = _book_text(books) + "\n\n" + prompt
+    if tn:
+        prompt = _tn_text(tn) + "\n\n" + prompt
     try:
         data = AI.run("tushuntir", user=user, key=key, query=q, system=CORE + "\n" + LANG_RULE[lang],
                       prompt=prompt, check=clean, guest=guest, chat=chat, max_tokens=MAX_TOKENS, model=model)
@@ -270,6 +284,9 @@ def answer(user, text: str, *, lang="uz-cyrl", guest="", chat="", books=()) -> R
     res.ask, res.options = data.get("ask", ""), data.get("options", [])
     res.sources = [{"id": h.bolim.pk, "kitob": h.bolim.kitob.title, "title": h.bolim.title,
                     "source": h.bolim.source, "author": h.bolim.author} for h in books]
+    if tn:
+        from tnbaza import aiseek
+        res.sources += aiseek.sources(tn)
     if not res.answer and not res.blocks:
         res.error = "Жавобни тузиб бўлмади. Саволни бошқача ёзиб кўринг."
     return res

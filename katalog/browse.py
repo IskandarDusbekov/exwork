@@ -105,11 +105,13 @@ def _base(ed):
     return stats, meta
 
 
-def browse(ed, *, q="", region="", currency="", kind="", flag="", sort="", eds=None) -> dict:
+def browse(ed, *, q="", region="", currency="", kind="", flag="", sort="", eds=None, match=None) -> dict:
     """Маҳсулотлар (бир нашр бўйича): ``{"items", "kind_n", "region_n", "cur_n", "flag_n", "prev"}``.
 
     ``items`` — ҳар маҳсулот учун битта қатор: кўрсатилган вилоят/валюта статистикаси, бошқа вилоятлар сони, олдинги
-    нашрдаги медиана ва ўзгариш. Ҳисоблагичлар — шу қидирув бўйича (чап фильтрда)."""
+    нашрдаги медиана ва ўзгариш. Ҳисоблагичлар — шу қидирув бўйича (чап фильтрда).
+
+    ``match(search) -> бал | None`` — ўз қидирув қоидаси (``narxbaza.qidiruv``): ``q`` ўрнига; натижа балл бўйича."""
     eds = eds if eds is not None else editions()
     out = {"items": [], "kind_n": Counter(), "region_n": Counter(), "cur_n": Counter(), "flag_n": {}, "prev": None}
     if ed is None:
@@ -122,7 +124,10 @@ def browse(ed, *, q="", region="", currency="", kind="", flag="", sort="", eds=N
     items = []
     for pid, keys in stats.items():
         m = meta.get(pid)
-        if m is None or (words and not all(w in m["search"] for w in words)):
+        if m is None:
+            continue
+        sc = match(m["search"]) if match else 0
+        if sc is None or (not match and words and not all(w in m["search"] for w in words)):
             continue
         # чап фильтр: вилоят — шу тур ва валюта ичида; валюта — шу тур ва вилоят ичида
         if not kind or m["kind"] == kind:
@@ -142,7 +147,8 @@ def browse(ed, *, q="", region="", currency="", kind="", flag="", sort="", eds=N
         it = {"pk": pid, "name": m["name"], "unit": m["unit"], "sig": m["sig"], "kind": m["kind"], "lname": m["lname"],
               "region": key[0], "region_label": REGION_LABELS.get(key[0], key[0]), "currency": key[1], "st": st,
               "n_regions": len({reg for reg, _ in keys}), "other_cur": len({cur for _, cur in keys}) > 1,
-              "base": R.per_base(st["mid"], m["unit"]), "prev": None, "growth": None, "prev_known": prev is not None}
+              "base": R.per_base(st["mid"], m["unit"]), "prev": None, "growth": None, "prev_known": prev is not None,
+              "score": sc}
         ps = (pstats.get(pid) or {}).get(key) if pstats is not None else None
         if ps and ps["mid"]:
             it["prev"] = ps
@@ -162,6 +168,8 @@ def browse(ed, *, q="", region="", currency="", kind="", flag="", sort="", eds=N
         "up": lambda i: -(i["growth"] if i["growth"] is not None else -big),
         "down": lambda i: (i["growth"] if i["growth"] is not None else big),
     }[sort if sort in dict(SORTS) else ""]
+    if match and not sort:
+        keyf = lambda i: (-i["score"], -i["st"]["firms"], i["lname"])  # noqa: E731
     items.sort(key=keyf)
     out["items"] = items
     return out

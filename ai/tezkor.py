@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from ai import service as AI
 
 from . import router
-from .tushuntir import LANG_RULE, _book_text, _list, _s
+from .tushuntir import LANG_RULE, _book_text, _list, _s, _tn_key, _tn_text
 
 VERSION = "q1"  # промпт ёки схема ўзгарса — оширинг (эски кеш ишлатилмайди)
 MAX_TOKENS = 450
@@ -76,7 +76,7 @@ class Result:
 
     def log(self) -> dict:
         return {"source": "tezkor", "deep": self.deep, "answer": self.answer[:300], "points": len(self.points),
-                "sections": [x["t"] for x in self.sections], "ask": self.ask, "books": [x["id"] for x in self.sources]}
+                "sections": [x["t"] for x in self.sections], "ask": self.ask, "books": [x["id"] for x in self.sources if x["id"]], "tn": [x["tn"] for x in self.sources if x.get("tn")]}
 
 
 def allowed(user) -> bool:
@@ -108,18 +108,22 @@ def clean(data: dict) -> dict:
     return out if out["answer"] or out["sections"] else {}
 
 
-def answer(user, text: str, *, deep=False, lang="uz-cyrl", guest="", chat="", books=()) -> Result:
-    """``books`` — ``ai.kitob.find`` топган бўлимлар (жавоб шунга асосланади). Модель — асосий (арзон) модель."""
+def answer(user, text: str, *, deep=False, lang="uz-cyrl", guest="", chat="", books=(), tn=()) -> Result:
+    """``books`` — ``ai.kitob.find`` топган бўлимлар (жавоб шунга асосланади). Модель — асосий (арзон) модель.
+    ``tn`` — ``tnbaza.aiseek.find_points`` топган техник қисм бандлари (китоб каби манба, остида кўрсатилади)."""
     q = " ".join((text or "").split())[:300]
     res = Result(query=q, deep=bool(deep))
     lang = lang if lang in LANG_RULE else "uz-cyrl"
     books = list(books)[:2]
     model = AI.provider.model_name()
     key = AI.make_key("tezkor", VERSION, "deep" if deep else "quick", lang, model, router.norm(q).strip("?.! "),
-                      ",".join(f"{h.bolim.pk}:{int(h.bolim.updated.timestamp())}" for h in books))
+                      ",".join(f"{h.bolim.pk}:{int(h.bolim.updated.timestamp())}" for h in books),
+                      _tn_key(tn))
     prompt = f"САВОЛ: {q}"
     if books:
         prompt = _book_text(books) + "\n\n" + prompt
+    if tn:
+        prompt = _tn_text(tn) + "\n\n" + prompt
     try:
         data = AI.run("tezkor", user=user, key=key, query=q, system=(DEEP if deep else QUICK) + "\n" + LANG_RULE[lang],
                       prompt=prompt, check=clean, guest=guest, chat=chat,
@@ -133,6 +137,9 @@ def answer(user, text: str, *, deep=False, lang="uz-cyrl", guest="", chat="", bo
         setattr(res, k, data.get(k) or getattr(res, k))
     res.sources = [{"id": h.bolim.pk, "kitob": h.bolim.kitob.title, "title": h.bolim.title,
                     "source": h.bolim.source, "author": h.bolim.author} for h in books]
+    if tn:
+        from tnbaza import aiseek
+        res.sources += aiseek.sources(tn)
     if not res.answer and not res.sections:
         res.error = "Жавобни тузиб бўлмади. Саволни бошқача ёзиб кўринг."
     return res

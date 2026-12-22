@@ -1,0 +1,10 @@
+{# Танланган расценканинг расмий манбаси (tnbaza.aiseek.rate_card): каталог жадвали, ДОПОЛНЕНИЕ, техник қисм бандлари. AI'сиз. #}
+{% load narx %}
+<div class="tusrc tncard">{% icon "book" %}<div>
+  <small>Расмий манба — {{ shifr }}</small>
+  {% if c.table %}<p><b>{{ c.table.code }}</b> {{ c.table.name|truncatechars:140 }}</p>
+    {% if c.works %}<p class="tnw">Иш таркиби: {{ c.works }}</p>{% endif %}{% endif %}
+  {% if c.dop %}<p>ДОПОЛНЕНИЕ {{ c.dop.dop }}да ҳам бор{% if c.dop.change == "fix" %} (тузатилган){% endif %}{% if c.dop.unit %} · {{ c.dop.unit }}{% endif %}</p>{% endif %}
+  {% for p in c.points %}<p class="tnp"><b>{{ p.doc.book|default:p.doc.shnk }} техник қисми, {{ p.num }}-банд{% if p.coef %} · коэффициент{% endif %}:</b> {{ p.text|truncatechars:320 }}</p>{% endfor %}
+  {% if user.is_staff %}<p class="tnl"><a href="{% url 'panel:rassenka_rate' shifr %}" target="_blank" rel="noopener">Панелда солиштириш →</a></p>{% endif %}
+</div></div>

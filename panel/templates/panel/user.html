@@ -198,6 +198,12 @@
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">{% if u.is_staff %}Панел рухсатини олиш{% else %}Панелни кўришга рухсат бериш{% endif %}</button>
         </form>
+        {% if not u.is_staff %}
+        <form method="post" action="{% url 'panel:user_narxbaza' u.pk %}" data-confirm="{% if nb_granted %}Сайтдаги «Нарх базаси» саҳифаси ёпилсинми?{% else %}Сайтда «Нарх базаси» очилсинми? Менюда пайдо бўлади: нарх базаси ва завод нархларидан қидиради (ўзгартира олмайди).{% endif %}" data-confirm-title="Нарх базаси (сайт)" data-confirm-ok="{% if nb_granted %}Ёпиш{% else %}Очиш{% endif %}"{% if nb_granted %} data-danger{% endif %}>{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"><span>{% if nb_granted %}Нарх базаси рухсатини олиш{% else %}Нарх базасига рухсат бериш{% endif %}</span>{% if nb_granted %}<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">очиқ</span>{% endif %}</button>
+        </form>
+        {% endif %}
         <form method="post" action="{% url 'panel:sessions_revoke' u.pk %}" data-confirm="Барча қурилмалардан тизимдан чиқарилсинми? (блокланмайди — қайта кира олади)" data-confirm-title="Тизимдан чиқариш" data-confirm-ok="Чиқариш" data-danger>{% csrf_token %}
           <button class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Барча қурилмалардан чиқариш</button>
         </form>

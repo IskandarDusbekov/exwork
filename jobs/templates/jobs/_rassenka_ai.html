@@ -72,6 +72,7 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
   </article>
   {% endfor %}
   </div>
+  {% if tn_card %}{% include "jobs/_ai_tn_card.html" with c=tn_card shifr=res.picks.0.rate.shifr %}{% endif %}
   {% endif %}
   {% if res.ask %}
   <div class="aiask">

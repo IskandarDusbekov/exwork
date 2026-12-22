@@ -1,0 +1,62 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}{{ norm.shifr }} — ДОПОЛНЕНИЕ — Панел{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_tnbaza_tabs.html" %}
+<nav class="mb-2 text-sm text-slate-500"><a href="{% url 'panel:tnbaza_dop' %}" class="hover:underline">ДОПОЛНЕНИЕ нормалари</a> / <a href="{% url 'panel:tnbaza_dop' %}?book={{ norm.book|urlencode }}" class="hover:underline">{{ norm.book }}</a></nav>
+
+<div class="mb-4">
+  <h2 class="num text-xl font-semibold text-slate-900">{{ norm.shifr }}</h2>
+  <p class="mt-1 max-w-3xl font-medium text-slate-800">{{ norm.name }}</p>
+  <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
+    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">бирлиги: <b>{{ norm.unit|default:"—" }}</b></span>
+    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">ДОПОЛНЕНИЕ {{ norm.dop }}</span>
+    <span class="rounded-full {% if norm.change == 'fix' %}bg-amber-100 text-amber-800{% elif norm.change %}bg-violet-100 text-violet-800{% else %}bg-slate-100 text-slate-700{% endif %} px-2 py-0.5 font-semibold">{{ change_label }}</span>
+    {% if norm.current %}<span class="rounded-full bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">амалдаги вариант</span>{% elif norm.change == "" or norm.change == "fix" %}<span class="rounded-full bg-slate-200 px-2 py-0.5 text-slate-600">эски вариант — кейинги дополнениеда ўзгарган</span>{% endif %}
+  </div>
+  {% if norm.change == "add" or norm.change == "excl" %}<p class="mt-2 max-w-3xl rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-sm text-violet-900">Бу тўлиқ норма эмас: мавжуд {{ norm.shifr }} нормасига пастдаги ресурслар {% if norm.change == "add" %}қўшилади{% else %}олиб ташланади{% endif %}.</p>{% endif %}
+</div>
+
+<div class="grid gap-4 xl:grid-cols-2">
+<div class="min-w-0">
+  <section class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-sm">
+    <h3 class="font-semibold text-slate-900">Жадвал {{ norm.table_code }} — {{ norm.table_title }}</h3>
+    {% if table %}<p class="mt-1 text-xs text-slate-500">Каталогда: <a href="{% url 'panel:tnbaza_katalog' %}?n={{ table.parent_id }}" class="num text-sky-700 hover:underline">{{ table.code }}</a> {{ table.name|truncatechars:80 }}</p>{% endif %}
+    {% if norm.works %}<h4 class="mt-3 text-xs font-semibold uppercase text-slate-500">Иш таркиби</h4><div class="mt-1 whitespace-pre-line text-slate-700">{{ norm.works }}</div>{% endif %}
+  </section>
+
+  {% for label, items in groups %}
+  <section class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <h3 class="border-b border-slate-100 px-4 py-2.5 font-semibold">{{ label }} <span class="text-xs font-normal text-slate-500">1 {{ norm.unit|default:"бирлик" }} учун</span></h3>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><tbody class="divide-y divide-slate-100">
+      {% for r in items %}<tr><td class="num whitespace-nowrap px-4 py-2 text-slate-600">{{ r.code|default:"—" }}</td><td class="px-3 py-2">{{ r.name }}</td><td class="whitespace-nowrap px-3 py-2 text-slate-600">{{ r.unit }}</td>
+        <td class="num whitespace-nowrap px-4 py-2 text-right font-semibold">{% if r.norma is not None %}{{ r.norma_s }}{% else %}<span title="«П» — лойиҳа бўйича">{{ r.raw }}</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  {% endfor %}
+
+  {% if others %}
+  <section class="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-sm">
+    <h3 class="mb-2 font-semibold text-slate-900">Шу шифрнинг бошқа ёзувлари</h3>
+    <ul class="space-y-1">{% for o in others %}<li><a href="{% url 'panel:tnbaza_dop_norm' o.pk %}" class="text-emerald-700 hover:underline">ДОП {{ o.dop }} · {{ o.get_change_display }}</a>{% if o.current %} <span class="text-xs text-emerald-700">(амалдаги)</span>{% endif %} <span class="text-xs text-slate-500">{{ o.n_res }} та ресурс</span></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+</div>
+
+<div class="min-w-0">
+  {% if cmp %}
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-100 px-4 py-2.5">
+      <h3 class="font-semibold">Расценка базаси билан солиштириш</h3>
+      <p class="mt-0.5 text-xs text-slate-500"><a href="{% url 'panel:rassenka_rate' rate.shifr %}" class="num text-emerald-700 hover:underline">{{ rate.shifr }}</a> — смета­чилардан йиғилган ·
+        <span class="text-emerald-700">тенг {{ cmp.same }}</span> · <span class="text-rose-700">фарқ {{ cmp.diff }}</span> · <span class="text-sky-700">фақат нормада {{ cmp.theirs }}</span> · <span class="text-amber-700">фақат сметаларда {{ cmp.ours }}</span></p>
+    </div>
+    {% include "panel/_tnbaza_compare.html" with rows=cmp.rows %}
+  </section>
+  {% else %}
+  <div class="rounded-xl border border-dashed border-sky-300 bg-sky-50 p-4 text-sm text-sky-900">Бу шифр Расценка базасида ҳали йўқ — смета­чиларнинг нархланган сметаларида учрамаган.</div>
+  {% endif %}
+</div>
+</div>
+{% endblock %}

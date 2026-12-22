@@ -20,6 +20,46 @@
   <a href="{% url 'rassenka_excel' rate.shifr %}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm hover:bg-slate-50">{% icon "download" "h-4 w-4" %} Excel</a>
 </div>
 
+{% if tn %}{% with n=tn.node %}{# TN каталогидан: шу шифр тегишли ШНК жадвали (tnbaza.lookup.table_for) #}
+<section class="mb-4 rounded-xl border border-sky-200 bg-sky-50 p-4 shadow-sm">
+  <div class="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+    <span class="rounded-full bg-sky-100 px-2 py-0.5 font-semibold text-sky-800">{% if n.root == "kmk" %}КМК (эски){% else %}ШНК{% endif %} каталогида</span>
+    {% for p in tn.path %}{% if not forloop.first %}<span>{{ p.name|truncatechars:50 }}</span>{% if not forloop.last %}<span>›</span>{% endif %}{% endif %}{% endfor %}
+  </div>
+  <h2 class="font-semibold text-slate-900"><a href="{% url 'panel:tnbaza_katalog' %}?n={{ n.parent_id }}" class="num hover:underline">{{ n.code }}</a> {{ n.name }}</h2>
+  {% if n.works %}<h3 class="mt-2 text-xs font-semibold uppercase text-slate-500">Иш таркиби</h3><div class="mt-1 whitespace-pre-line text-sm text-slate-700">{{ n.works }}</div>
+  {% else %}<p class="mt-1 text-xs text-slate-500">Каталогда иш таркиби ёзилмаган.</p>{% endif %}
+  {% if tn.others %}<p class="mt-2 text-xs text-slate-500">Шу код эски КМК'да ҳам бор: {% for o in tn.others %}«{{ o.name|truncatechars:60 }}»{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  <p class="mt-2 text-xs text-slate-500">Манба: TN Qurilish базаси → Иш каталоги. <a href="{% url 'panel:rassenka' %}?tn={{ n.key|urlencode }}" class="text-sky-700 hover:underline">Шу жадвалдаги бошқа расценкалар</a></p>
+</section>
+{% endwith %}{% endif %}
+
+{# TN Qurilish: расмий норма ва смета­чилардан йиғилгани ёнма-ён (2- ва 3-бўлим) #}
+{% if dop_cmp %}{% url 'panel:tnbaza_dop_norm' dop.norm.pk as dop_url %}
+{% include "panel/_tnbaza_norm_block.html" with title=dop_title cmp=dop_cmp url=dop_url later=dop_used n_dop=dop.norm.dop %}{% endif %}
+{% if shnk_cmp %}{% url 'panel:tnbaza_shnk_norm' shnk.pk as shnk_url %}
+{% include "panel/_tnbaza_norm_block.html" with title="ШНК нормаси (TN базаси)" cmp=shnk_cmp url=shnk_url %}{% endif %}
+{% if tex.points or tex.doc %}{# TN → техник қисм: шу жадвални тилга олган бандлар #}
+<details class="mb-4 overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm" {% if tex.points %}open{% endif %}>
+  <summary class="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-2.5">
+    <span class="font-semibold">Техник қисмда</span>
+    {% if tex.points %}<span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">шу жадвал ҳақида {{ tex.points|length }} банд</span>
+    {% else %}<span class="text-xs text-slate-500">шу жадвал алоҳида тилга олинмаган — умумий қоидалар тўплам техник қисмида</span>{% endif %}
+    {% if tex.doc %}<a href="{% url 'panel:tnbaza_tex' %}?d={{ tex.doc.pk }}" class="ml-auto text-xs text-sky-700 hover:underline">{{ tex.doc.book }} {{ tex.doc.title|truncatechars:40 }} техник қисми →</a>{% endif %}
+  </summary>
+  {% if tex.points %}<div class="divide-y divide-slate-100 border-t border-slate-100">
+  {% for p in tex.points %}
+    <div class="flex gap-3 px-4 py-2 text-sm">
+      <a href="{% url 'panel:tnbaza_tex' %}?d={{ p.doc_id }}#p{{ p.pk }}" class="num w-14 shrink-0 font-semibold text-sky-700 hover:underline" title="{{ p.doc.book|default:p.doc.shnk }} {{ p.section }}">{{ p.doc.book|default:"ШНК" }} {{ p.num }}</a>
+      {% if p.kind == "table" %}<details class="min-w-0 flex-1"><summary class="cursor-pointer text-slate-700">{{ p.num }} <span class="text-xs text-slate-500">— очиш (катаклар қаторга йиғилган)</span></summary>
+        <div class="mt-1 max-h-60 overflow-y-auto text-xs text-slate-600">{{ p.text }}</div></details>
+      {% else %}<div class="min-w-0 flex-1 whitespace-pre-line text-slate-800">{{ p.text|truncatechars:600 }}</div>{% endif %}
+      {% if p.coef %}<span class="h-max rounded-full bg-amber-100 px-2 text-xs text-amber-800">коэфф.</span>{% endif %}
+    </div>
+  {% endfor %}</div>{% endif %}
+</details>
+{% endif %}
+
 {% for g in groups %}
 <section class="mb-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
   <h2 class="border-b border-slate-100 px-4 py-2.5 font-semibold">{{ g.label }} <span class="text-xs font-normal text-slate-500">1 {{ rate.unit }} учун</span></h2>

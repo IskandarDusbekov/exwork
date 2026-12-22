@@ -12,7 +12,8 @@ def ui(request):
     from billing import services as bs
     on = bs.enabled()
     mine = on and not getattr(request, "viewing_owner", None)
-    return {"ui": request._ui_prefs, "side": side_menu(), "billing_on": on,
+    from .views_narxbaza import allowed as nb_allowed
+    return {"ui": request._ui_prefs, "side": side_menu(), "billing_on": on, "nb_on": nb_allowed(user),
             "my_balance": bs.account(user).total if mine else None,
             "my_plan": _my_plan(user) if mine and not bs.exempt(user) else None}
 

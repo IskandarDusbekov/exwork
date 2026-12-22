@@ -320,6 +320,8 @@ def user_detail(request, pk):
         ctx["bill"] = user_billing(u)
     else:
         ctx["events"] = Event.objects.filter(Q(actor=u) | Q(target=u) | Q(email=u.email)).select_related("actor", "target")[:100]
+    from jobs.views_narxbaza import GROUP
+    ctx["nb_granted"] = u.groups.filter(name=GROUP).exists()
     return render(request, "panel/user.html", _ctx(request, "users", **ctx))
 
 
@@ -355,6 +357,22 @@ def user_toggle(request, pk, field):
         AuthAttempt.objects.filter(kind=AuthAttempt.Kind.LOGIN, email=u.email).delete()
     if field == "is_active" and not value:
         sessions.revoke_all(u, "blocked")  # очиқ сессиялари дарҳол ёпилади
+    return _back(request, reverse("panel:user", args=[u.pk]))
+
+
+@require_POST
+@superuser_required
+def user_narxbaza(request, pk):
+    """Сайтдаги «Нарх базаси» саҳифасига рухсат бериш / олиш (``jobs.views_narxbaza.GROUP`` гуруҳи)."""
+    from django.contrib.auth.models import Group
+
+    from jobs.views_narxbaza import GROUP
+    u = get_object_or_404(User, pk=pk)
+    group, _new = Group.objects.get_or_create(name=GROUP)
+    on = not u.groups.filter(pk=group.pk).exists()
+    (u.groups.add if on else u.groups.remove)(group)
+    audit(request, Event.Kind.ADMIN_USER, target=u,
+          detail=f"{u.email}: Нарх базаси (сайт) — {'рухсат берилди' if on else 'рухсат олинди'}")
     return _back(request, reverse("panel:user", args=[u.pk]))
 
 
