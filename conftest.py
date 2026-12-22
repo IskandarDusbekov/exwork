@@ -15,6 +15,20 @@ def _staff_2fa_off(request):
 
 
 @pytest.fixture(autouse=True)
+def _botcheck_off(request):
+    """Ro'yxat formasini yuboradigan testlar sahifani ochmasdan POST qiladi — bot tekshiruvi faqat
+    ``@pytest.mark.botcheck`` testlarda."""
+    if request.node.get_closest_marker("botcheck"):
+        yield
+        return
+    from django.conf import settings
+    old = getattr(settings, "NARXLASH_FORM_BOTCHECK", True)
+    settings.NARXLASH_FORM_BOTCHECK = False
+    yield
+    settings.NARXLASH_FORM_BOTCHECK = old
+
+
+@pytest.fixture(autouse=True)
 def _no_convert_cache(monkeypatch):
     """Testлар ўгириш кешини (``NARXLASH_CONVERT_CACHE``) ишлатмайди — бир тестнинг ўгиргани бошқасига ўтмасин.
     Кешнинг ўзи ``core/tests/test_convert.py`` да ``set_cache`` билан текширилади."""

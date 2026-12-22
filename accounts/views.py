@@ -184,7 +184,11 @@ def register_view(request):
     form = RegisterForm(request.POST or None)
     error = None
     if request.method == "POST":
-        if throttle.register_blocked(request):
+        if throttle.bot_post(request):
+            # форма текширилмайди: бот «бу email билан ҳисоб бор» жавобидан почталарни ҳам била олмайди
+            form = RegisterForm()
+            error = _("Форма тўлиқ юкланмай юборилди. Яна бир марта «Рўйхатдан ўтиш»ни босинг.")
+        elif throttle.register_blocked(request):
             error = BLOCKED
         elif form.is_valid():
             throttle.record(request, AuthAttempt.Kind.REGISTER, form.cleaned_data["email"])
@@ -195,7 +199,9 @@ def register_view(request):
                 messages.error(request, MAIL_FAILED)
             return redirect("verify_email")
     from jobs.pages import promo
-    return render(request, "accounts/register.html", {"form": form, "error": error, "promo": promo()})
+    return render(request, "accounts/register.html", {"form": form, "error": error, "promo": promo(),
+                                                     "form_t": throttle.form_token(), "honeypot": throttle.HONEYPOT,
+                                                     "form_t_name": throttle.FORM_TOKEN})
 
 
 @require_POST

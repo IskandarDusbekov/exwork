@@ -507,9 +507,9 @@ class FloodBlockTests(TestCase):
         from django.test import Client
 
         from panel.models import BlockedIP, Event
-        from .throttle import FLOOD_LIMIT
+        from .throttle import FLOOD_LIMITS
         bot = Client(REMOTE_ADDR="45.83.84.216")
-        for _ in range(FLOOD_LIMIT - 1):
+        for _ in range(FLOOD_LIMITS["register"] - 1):
             self.assertEqual(bot.post(reverse("register"), {"email": "x"}).status_code, 200)  # хато форма
         self.assertFalse(BlockedIP.objects.exists())
         self.assertEqual(bot.post(reverse("register"), {"email": "x"}).status_code, 403)
@@ -525,10 +525,11 @@ class FloodBlockTests(TestCase):
         from django.test import Client
 
         from panel.models import BlockedIP
-        from .throttle import FLOOD_LIMIT
-        for url, ip in ((reverse("login"), "77.73.131.220"), (reverse("reset_request"), "77.73.131.221")):
+        from .throttle import FLOOD_LIMITS
+        for url, ip, scope in ((reverse("login"), "77.73.131.220", "login"),
+                               (reverse("reset_request"), "77.73.131.221", "password")):
             c = Client(REMOTE_ADDR=ip)
-            codes = [c.post(url, {"email": "a@b.uz"}).status_code for _ in range(FLOOD_LIMIT)]
+            codes = [c.post(url, {"email": "a@b.uz"}).status_code for _ in range(FLOOD_LIMITS[scope])]
             self.assertEqual(codes[-1], 403, url)
             self.assertTrue(BlockedIP.objects.filter(ip=ip).exists(), url)
 
@@ -536,11 +537,58 @@ class FloodBlockTests(TestCase):
         from django.test import Client
 
         from panel.models import BlockedIP
-        from .throttle import FLOOD_LIMIT
+        from .throttle import FLOOD_LIMITS
         guest = Client(REMOTE_ADDR="45.83.84.216")
-        for _ in range(FLOOD_LIMIT + 5):
+        for _ in range(FLOOD_LIMITS["register"] + 5):
             guest.get(reverse("register"))
         local = Client(REMOTE_ADDR="127.0.0.1")  # прокси нотўғри бўлса ҳамма шу IP'да — блокласа сайт ёпилади
-        for _ in range(FLOOD_LIMIT + 5):
+        for _ in range(FLOOD_LIMITS["register"] + 5):
             local.post(reverse("register"), {"email": "x"})
         self.assertFalse(BlockedIP.objects.exists())
+
+
+@pytest.mark.botcheck
+class RegisterBotCheckTests(TestCase):
+    """Рўйхат формасида captcha ўрнига: кўринмас тузоқ майдони ва «саҳифа очилгандан камида 3 сония» текшируви."""
+    DATA = {"first_name": "Ali", "last_name": "Valiyev", "email": "ali@mail.uz",
+            "password1": PASSWORD, "password2": PASSWORD, "agree": "on"}
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+
+    def _post(self, **over):
+        import time
+
+        from .throttle import FORM_TOKEN, form_token
+        data = {**self.DATA, FORM_TOKEN: form_token(time.time() - 20), **over}
+        return self.client.post(reverse("register"), data)
+
+    def test_page_has_trap_and_token(self):
+        from .throttle import FORM_TOKEN, HONEYPOT
+        html = self.client.get(reverse("register")).content.decode()
+        self.assertIn(f'name="{HONEYPOT}"', html)
+        self.assertIn(f'name="{FORM_TOKEN}"', html)
+
+    def test_human_passes(self):
+        self.assertRedirects(self._post(), reverse("verify_email"))
+        self.assertTrue(User.objects.filter(email="ali@mail.uz").exists())
+
+    def test_bots_rejected_without_validation(self):
+        import time
+
+        from .throttle import FORM_TOKEN, HONEYPOT, form_token
+        User.objects.create_user("bor@mail.uz", PASSWORD, first_name="B", last_name="B")
+        cases = [
+            {HONEYPOT: "http://spam"},                              # тузоқ тўлдирилди
+            {FORM_TOKEN: ""},                                       # саҳифа очилмасдан тўғридан POST
+            {FORM_TOKEN: "сохта"},
+            {FORM_TOKEN: form_token(time.time())},                  # 1 сония ичида — бот
+            {FORM_TOKEN: form_token(time.time() - 7 * 3600)},       # эскирган
+        ]
+        for over in cases:
+            r = self._post(email="bor@mail.uz", **over)
+            self.assertEqual(r.status_code, 200, over)
+            self.assertContains(r, "тўлиқ юкланмай", msg_prefix=str(over))
+            self.assertNotContains(r, "Бу email билан ҳисоб бор")  # почта борлиги ошкор бўлмайди
+        self.assertEqual(User.objects.count(), 1)

@@ -146,6 +146,10 @@ if REDIS_URL:
 # Panel va Django admin — faqat ikki bosqichli kirish bilan (is_staff). O'chirish faqat favqulodda: 0
 NARXLASH_STAFF_2FA = os.environ.get("NARXLASH_STAFF_2FA", "1") == "1"
 TEXNAZOR_MY_OFYORTA = os.environ.get("TEXNAZOR_MY_OFYORTA", "0") == "1"
+# Ro'yxat formasida botga qarshi ko'rinmas tuzoq va vaqt tekshiruvi (captcha o'rniga). Testlarda — faqat @pytest.mark.botcheck
+NARXLASH_FORM_BOTCHECK = os.environ.get("NARXLASH_FORM_BOTCHECK", "1") == "1"
+# API v1 (docs/reja-api-v1.md): sukut — o'chiq; panel «Созламалар → API» kaliti bilan yoqiladi
+NARXLASH_API = os.environ.get("NARXLASH_API", "0") == "1"
 # тайёр файлларда mhisobot.uz белгиси: файл номи ва LOG листидаги ёзув (файл хусусиятларидагиси — доим)
 NARXLASH_BRAND = os.environ.get("NARXLASH_BRAND", "1") == "1"
 # тендер жадваллари (ВОР, компонентлар, сводка) тугмалари — панелдан ўчирилиши мумкин
