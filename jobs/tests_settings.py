@@ -34,8 +34,14 @@ class UserSettingsTests(TestCase):
         self.assertEqual(set(self.user.guides_seen), set(GUIDE_PAGES))
         page = self.client.get(reverse("help"))
         self.assertContains(page, 'class="no-tips is-dense"')
-        # юклаш саҳифаси — шу усул
-        self.assertContains(self.client.get(reverse("index"), HTTP_REFERER="http://testserver/"), 'name="nf_mode" value="manual" checked')
+        # янги юкланган файллар — шу усулда (листлар блокида кўринади: jobs/tests.py NfModeTests)
+        from core.tests.test_batch import OBJ_LOCAL
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from pathlib import Path
+        from .models import Batch
+        self.client.post(reverse("index"), {"files": [SimpleUploadedFile(Path(OBJ_LOCAL).name, Path(OBJ_LOCAL).read_bytes())]})
+        picker = reverse("batch", args=[Batch.objects.latest("created").id]) + "?partial=picker"
+        self.assertContains(self.client.get(picker), 'name="nf_mode" value="manual" checked')
 
     def test_equipment_cable_mode(self):
         """«Ускуна ва кабель»: сукут — «Автоматик» (олдингидек); «Менга кўрсатилсин» сақланади ва қайтарилади."""

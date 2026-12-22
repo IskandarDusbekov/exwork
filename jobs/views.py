@@ -1186,7 +1186,9 @@ def _picker_ctx(batch, embed=False) -> dict:
     pair_rows = [r for r in rows if r["pair"]]
     # белгиланмаганлар («Қўлда»), жуфтсиз локал ва ҳеч қайси локалга танланмаган ресурслар — алоҳида
     loose = [r for r in rows if not r["pair"] and not (r["show"] == "resource" and r["key"] in used)]
-    return {"batch": batch, "pk_files": files, "pk_pairs": pairs, "pk_ready": ready,
+    # юклаш саҳифаси учун: нима топилди (тизим тахмини — «Қўлда»да ҳам), RES йўқ бўлса «базадан олинг» маслаҳати
+    found = {"files": len(files), "local": sum(f["locals"] for f in files), "res": sum(f["resources"] for f in files)}
+    return {"batch": batch, "pk_files": files, "pk_pairs": pairs, "pk_ready": ready, "pk_found": found,
             "pk_rows": rows, "pk_skipped": skipped, "pk_unclear": unclear, "pk_dropped": dropped,
             "pk_pending": sum(1 for s in sheets if s.get("pending")),
             "pk_undo": (pick_undo_list(batch)[-1:] or [{}])[0].get("label", ""),

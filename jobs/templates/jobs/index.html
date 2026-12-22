@@ -99,9 +99,10 @@
   .up-sel li .ok { color: rgb(var(--ok-600)); font-weight: 700; white-space: nowrap; }
   #pk-slot { margin-top: 22px; }
   #pk-slot:empty { display: none; }
-  #pk-slot .pk-modebar { display: none; }  /* усул тепада (1-қадам) танланади */
+  /* листлар блоки — 3-қадам (нарх манбаи ўчиқ бўлса 2-қадам); усул (Автоматик / Қўлда) шу блокнинг ўзида */
   #pk-slot .pk-step:not(.is-done) .pk-num { font-size: 0; }
-  #pk-slot .pk-step:not(.is-done) .pk-num::after { content: "2"; font-size: 18px; }
+  #pk-slot .pk-step:not(.is-done) .pk-num::after { content: "3"; font-size: 18px; }
+  .up.no-price #pk-slot .pk-step:not(.is-done) .pk-num::after { content: "2"; }
   .up-step-h { margin-top: 22px; display: flex; align-items: center; gap: 12px; }
   .up-step-h h2 { font-size: 18px; font-weight: 700; color: rgb(var(--ink-900)); }
   .up-step-h p { font-size: 13px; color: rgb(var(--ink-500)); }
@@ -131,13 +132,44 @@
   .up-cfg .up-src { margin: 0; padding: 0; background: none; gap: 6px; }
   .up-cfg .up-warn { margin-left: 56px; }
   @media (max-width: 640px) { .up-cfg-l { width: 100%; } .up-cfg .up-warn { margin-left: 0; } }
-  .up-set-all { justify-self: start; font-size: 12.5px; font-weight: 600; color: rgb(var(--brand-700)); }
+  .up-set-all { display: inline-block; margin-top: 18px; font-size: 13px; font-weight: 600; color: rgb(var(--brand-700)); }
+  .up-step-h.is-wait { opacity: .45; }
+  .up-step-h.is-wait .pk-num { background: rgb(var(--ink-300)); }
+  .up-step-h.is-wait[hidden], .up-got[hidden], .up-tip[hidden], .up-period[hidden] { display: none; }
+  /* юклангандан кейин: нима топилди */
+  .up-got { margin-top: 12px; display: flex; align-items: flex-start; gap: 8px; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid rgb(var(--ok-200)); background: rgb(var(--ok-50)); color: rgb(var(--ok-800)); font-size: 14.5px; line-height: 1.45; }
+  .up-got b { color: rgb(var(--ink-900)); }
+  .up-got .is-miss { color: rgb(var(--warn-700)); font-weight: 600; }
+  /* 2-қадам: нарх манбаи — иккита катта танлов */
+  .up-opts2 { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 640px) { .up-opts2 { grid-template-columns: 1fr; } }
+  .up-opt { position: relative; display: flex; gap: 12px; padding: 14px 16px; border: 1.5px solid rgb(var(--ink-200)); border-radius: 14px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+  .up-opt:hover { border-color: rgb(var(--ink-400)); }
+  .up-opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .up-opt.is-on { border-color: rgb(var(--ink-900)); background: rgb(var(--ink-50)); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+  .up-opt:has(input:focus-visible) { outline: 2px solid rgb(var(--brand-500)); outline-offset: 2px; }
+  .up-opt-dot { flex: none; margin-top: 2px; width: 18px; height: 18px; border-radius: 999px; border: 2px solid rgb(var(--ink-300)); background: #fff; }
+  .up-opt.is-on .up-opt-dot { border-color: rgb(var(--ink-900)); box-shadow: inset 0 0 0 4px #fff; background: rgb(var(--ink-900)); }
+  .up-opt b { display: block; font-size: 15px; color: rgb(var(--ink-900)); }
+  .up-opt small { display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: rgb(var(--ink-500)); }
+  .up-opt.is-tip { border-color: rgb(var(--warn-400)); box-shadow: 0 0 0 4px rgb(var(--warn-100)); }
+  .up-period { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: rgb(var(--ink-50)); font-size: 14px; color: rgb(var(--ink-700)); }
+  .up-period-l { font-weight: 600; }
+  .up-price .up-warn { margin-top: 6px; }
+  .up-tip { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5;
+    border: 1px solid rgb(var(--brand-200)); background: rgb(var(--brand-50)); color: rgb(var(--ink-800)); }
+  .up-tip.is-warn { border-color: rgb(var(--warn-300)); background: rgb(var(--warn-50)); }
+  .up-tip-t { flex: 1 1 280px; }
+  .up-tip-go { height: 38px; padding: 0 16px; border-radius: 10px; background: rgb(var(--ink-900)); color: #fff; font-weight: 600; white-space: nowrap; }
+  .up-tip-go:hover { background: rgb(var(--ink-800)); }
+  .up-tip-go[hidden] { display: none; }
   .up-set-all:hover { text-decoration: underline; }
 </style>
 
-<div class="up">
+<div class="up{% if not base_on %} no-price{% endif %}">
   <h1 class="up-h1">Смета юклаш</h1>
-  <p class="up-sub">Локал ва ресурс Excel файлларини юкланг — тизим нархлаб, тайёр Excel беради.</p>
+  <p class="up-sub">{% if base_on %}Уч қадам: <b>файлни юкланг</b> → <b>нарх қаердан олинишини танланг</b> → <b>«Бошлаш»</b>. Тизим нархлаб, тайёр Excel беради.{% else %}Локал ва ресурс Excel файлларини юкланг — тизим нархлаб, тайёр Excel беради.{% endif %}</p>
 
   {% if resume.working %}{# фақат ишланаётган бўлса; тугаганлари пастдаги «Охирги ишлар»да #}
   <a href="{{ resume.url }}" class="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-slate-900 hover:border-slate-400">
@@ -152,37 +184,9 @@
 
   <div class="up-flow">{% flow 1 %}</div>
 
-  {# созламалар — юклашдан олдин, доим очиқ ва ихчам; ҳаммаси эслаб қолинади #}
-  <section class="up-cfg" id="up-set" data-guide="nf-mode">
-    <div class="up-cfg-r">
-      <span class="up-cfg-l">Усул</span>
-      <form id="nf-mode" class="up-seg">{% csrf_token %}
-        <label class="up-seg-o{% if nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="auto" {% if nf_auto %}checked{% endif %}><span>Автоматик</span></label>
-        <label class="up-seg-o{% if not nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="manual" {% if not nf_auto %}checked{% endif %}><span>Қўлда</span></label>
-      </form>
-      <small class="up-cfg-h" id="mode-hint">{% if nf_auto %}Листларни тизим ўзи ажратади ва жуфтлайди — сиз текширасиз{% else %}Ҳар бир листни ўзингиз белгилайсиз{% endif %}</small>
-      <span class="up-ok" id="nf-saved" hidden>✓ сақланди</span>
-    </div>
-    {% if base_on %}<div class="up-cfg-r" data-guide="price-src">
-      <span class="up-cfg-l">Нарх</span>
-      <form id="price-source" class="up-seg">{% csrf_token %}
-        <label class="up-seg-o{% if price_source != "base" %} is-on{% endif %}"><input type="radio" name="source" value="res" {% if price_source != "base" %}checked{% endif %}><span>RES файлдан</span></label>
-        <label class="up-seg-o{% if price_source == "base" %} is-on{% endif %}"><input type="radio" name="source" value="base" {% if price_source == "base" %}checked{% endif %}><span>Ресурс базасидан</span></label>
-      </form>
-      <small class="up-cfg-h" id="src-hint"{% if price_source == "base" %} hidden{% endif %}>Локал билан бирга RES файлни ҳам юкланг</small>
-      <form id="base-period" class="up-src"{% if price_source != "base" %} hidden{% endif %}>{% csrf_token %}
-        {% include "panel/_base_period.html" with r=base_period.region y=base_period.year q=base_period.quarter %}
-        <span id="base-saved" class="up-ok hidden">✓ сақланди</span>
-      </form>
-      <span id="src-saved" class="up-ok hidden">✓ сақланди</span>
-    </div>
-    <p id="base-warn" class="up-warn"{% if price_source != "base" or base_period.region and base_period.year %} hidden{% endif %}>
-      Вилоят ва йилни танланг — акс ҳолда нарх RES файлдан олинади.</p>{% endif %}
-    <a href="{% url 'user_settings' %}" class="up-set-all">Бошқа созламалар →</a>
-  </section>
-
+  {# ================= 1-қадам: файл ================= #}
   <div class="up-step-h"><span class="pk-num" id="step1-n">1</span>
-    <div><h2>Файл ёки папкани танланг</h2></div></div>
+    <div><h2>Смета файлларини юкланг</h2><p>Локал (иш ҳажмлари) ва, бўлса, ресурс (RES) Excel файли — ёки бутун объект папкаси</p></div></div>
   {# bitta maydon: fayllar, papka yoki arxiv — tizim o'zi qaysi yo'l bilan yuklashni tanlaydi #}
   <div id="drop" class="up-zone" data-guide="drop">
     <span class="up-ic"><i class="up-ring"></i><i class="up-ring is-2"></i>{% icon "upload" "h-7 w-7" "1.75" %}</span>
@@ -209,37 +213,45 @@
   {% if error %}<div class="up-err" id="ferror">{% icon "alert-circle" "mt-0.5 h-4 w-4 shrink-0" %}<span>{{ error }}</span></div>
   {% else %}<div class="up-err" id="ferror" hidden></div>{% endif %}
   <div class="up-bar" id="fprogress" hidden><div><i id="fprogress-bar"></i></div><p><span id="fprogress-text">Юкланяпти…</span><span id="fprogress-pct" class="num">0%</span></p></div>
+  {# файллар очилгач — нима топилгани: смета­чи юклаганини аниқ кўрсин #}
+  <div class="up-got" id="up-got" hidden>{% icon "check-circle" "h-5 w-5 shrink-0" "2" %}<span id="up-got-t"></span></div>
 
+  {% if base_on %}
+  {# ================= 2-қадам: нарх манбаи ================= #}
+  <section class="up-price" data-guide="price-src">
+    <div class="up-step-h"><span class="pk-num" id="step2-n">2</span>
+      <div><h2>Нарх қаердан олинсин?</h2><p>Танловингиз эслаб қолинади</p></div>
+      <span id="src-saved" class="up-mode-saved hidden">✓ сақланди</span></div>
+    <form id="price-source" class="up-opts2">{% csrf_token %}
+      <label class="up-opt{% if price_source != "base" %} is-on{% endif %}"><input type="radio" name="source" value="res" {% if price_source != "base" %}checked{% endif %}>
+        <span class="up-opt-dot"></span>
+        <span><b>RES файлдан</b><small>Смета билан бирга ресурс (RES) файлини ҳам юклайсиз — нарх шу файлдан олинади.</small></span></label>
+      <label class="up-opt{% if price_source == "base" %} is-on{% endif %}"><input type="radio" name="source" value="base" {% if price_source == "base" %}checked{% endif %}>
+        <span class="up-opt-dot"></span>
+        <span><b>Нарх базасидан</b><small>RES файл йўқми? Нарх танланган вилоят ва йил бўйича тизимнинг ресурс базасидан олинади.</small></span></label>
+    </form>
+    <form id="base-period" class="up-period"{% if price_source != "base" %} hidden{% endif %}>{% csrf_token %}
+      <span class="up-period-l">Қайси вилоят ва йил нархи:</span>
+      {% include "panel/_base_period.html" with r=base_period.region y=base_period.year q=base_period.quarter %}
+      <span id="base-saved" class="up-ok hidden">✓ сақланди</span>
+    </form>
+    <p id="base-warn" class="up-warn"{% if price_source != "base" or base_period.region and base_period.year %} hidden{% endif %}>
+      Вилоят ва йилни танланг — акс ҳолда нарх RES файлдан олинади.</p>
+    {# юклангандан кейин маслаҳат: RES топилмади → базадан; ва ҳоказо (JS ёзади) #}
+    <div class="up-tip" id="up-tip" hidden><span class="up-tip-t" id="up-tip-t"></span><button type="button" class="up-tip-go" id="up-tip-go" hidden></button></div>
+  </section>
+  {% endif %}
 
+  {# папка / архив — «Бошлаш» нарх манбаи танлангандан кейин #}
   <button type="button" id="go" class="up-go" hidden data-guide="go">{% icon "play" "h-6 w-6" %}<span id="go-t">Бошлаш</span></button>
 
+  {# ================= 3-қадам: листлар ва «Бошлаш» ================= #}
+  <div class="up-step-h is-wait" id="step3-wait"><span class="pk-num">{% if base_on %}3{% else %}2{% endif %}</span>
+    <div><h2>Листларни текширинг ва «Бошлаш»ни босинг</h2><p>Файл юкланганда листлар шу ерда чиқади</p></div></div>
   {# Excel файллар юклангач: листлар, жуфтлик, усул ва «Бошлаш» — шу ерда (jobs/_picker.html) #}
   <div id="pk-slot"></div>
 
-  <script>
-  (function () {
-    function post(form, url, saved, done) {
-      fetch(url, {method: "POST", body: new FormData(form), headers: {"X-CSRFToken": form.csrfmiddlewaretoken.value}})
-        .then(function (r) { if (r.ok) { saved.classList.remove("hidden"); setTimeout(function () { saved.classList.add("hidden"); }, 1500); if (done) done(); } });
-    }
-    var src = document.getElementById("price-source"), period = document.getElementById("base-period");
-    if (!src) return;
-    // юкланган файл бўлса — листлар ва жуфтликлар янги манбага мос қайта чизилади
-    function changed() { document.dispatchEvent(new Event("narx:source")); }
-    function refresh() {
-      var base = src.querySelector("input[name=source]:checked").value === "base";
-      period.hidden = !base;  // давр фақат «базадан» режимида керак
-      document.getElementById("src-hint").hidden = base;
-      var full = Array.prototype.every.call(period.querySelectorAll("select"), function (s) { return s.value; });
-      document.getElementById("base-warn").hidden = !base || full;
-    }
-    src.addEventListener("change", function () {
-      refresh();
-      src.querySelectorAll(".up-seg-o").forEach(function (o) { o.classList.toggle("is-on", o.querySelector("input").checked); });
-      post(src, "{% url 'price_source' %}", document.getElementById("src-saved"), changed); });
-    period.addEventListener("change", function () { refresh(); post(period, "{% url 'base_period' %}", document.getElementById("base-saved"), changed); });
-  })();
-  </script>
+  <a href="{% url 'user_settings' %}" class="up-set-all">Бошқа созламалар →</a>
 
   <div class="up-more">
     <details data-guide="folder-rules">
@@ -286,6 +298,8 @@
       var has = mode === "files" ? files.length > 0 : mode === "folder" && tree.some(function (x) { return !why(x.path); });
       drop.classList.toggle("has", !!has);
       document.getElementById("step1-n").classList.toggle("is-ok", !!current);
+      document.getElementById("step3-wait").hidden = !!(current && slot.firstElementChild);
+      advise();
       sel.hidden = !has;
       go.hidden = !(has && mode === "folder");  // Excel файллар ўзи юкланади; папка — «Бошлаш» билан
       go.disabled = false;
@@ -416,28 +430,79 @@
       }).catch(function () { narxDialog.alert("Ташланган файлни ўқиб бўлмади. «Файл танлаш» ёки «ZIP / RAR» тугмаси билан танланг.", {title: "Файл олинмади"}); });
     });
 
-    // танланган вариант ажралиб турсин (:has() ишлатилмайди — эски браузерлар)
-    function marks() {
-      document.querySelectorAll("#price-source .up-seg-o").forEach(function (o) { o.classList.toggle("is-on", o.querySelector("input").checked); });
+    // ===== 2-қадам: нарх манбаи ва юклангандан кейинги маслаҳат =====
+    var src = document.getElementById("price-source"), period = document.getElementById("base-period");
+    var got = document.getElementById("up-got"), tip = document.getElementById("up-tip");
+    function srcBase() { return !!src && src.querySelector("input[name=source]:checked").value === "base"; }
+    function periodFull() { return !!period && Array.prototype.every.call(period.querySelectorAll("select[name=region], select[name=year]"), function (s) { return s.value; }); }
+    function saveTo(f, url, saved, done) {
+      fetch(url, {method: "POST", body: new FormData(f), credentials: "same-origin", headers: {"X-CSRFToken": f.csrfmiddlewaretoken.value}})
+        .then(function (r) { if (r.ok) { saved.classList.remove("hidden"); setTimeout(function () { saved.classList.add("hidden"); }, 1500); if (done) done(); } });
     }
-    document.querySelectorAll(".up-opts").forEach(function (el) { el.addEventListener("change", marks); });
-    marks();
+    function plural(n, w) { return n + " та " + w; }
+    // юкланган файлларда нима бор (picker'нинг data-n-* белгилари) — тизим тахмини, «Қўлда»да ҳам
+    function found() {
+      var pk = current && slot.firstElementChild;
+      if (!pk || !pk.dataset) return null;
+      return {files: +pk.dataset.nFiles || 0, loc: +pk.dataset.nLocal || 0, res: +pk.dataset.nRes || 0};
+    }
+    function advise() {
+      var f = found();
+      got.hidden = !f;
+      if (f) {
+        document.getElementById("up-got-t").innerHTML = "<b>Файллар очилди:</b> " + plural(f.files, "файл") + " · " + plural(f.loc, "локал смета") + " · " +
+          (f.res ? plural(f.res, "ресурс (RES)") : "<span class='is-miss'>ресурс (RES) топилмади</span>");
+      }
+      if (!src) return;
+      period.hidden = !srcBase();
+      document.getElementById("base-warn").hidden = !srcBase() || periodFull();
+      var t = "", warn = false, btn = "", opts = src.querySelectorAll(".up-opt");
+      opts.forEach(function (o) { o.classList.remove("is-tip"); });
+      if (f && !srcBase() && !f.res && f.loc) {
+        warn = true; btn = "base";
+        t = "<b>Юкланган файлларда ресурс (RES) йўқ</b> — нархни олишга жой йўқ. Икки йўл бор: <b>нархни базадан олинг</b> (вилоят ва йилни танлайсиз) ёки RES файлни ҳам юкланг («Яна файл қўшиш»).";
+        opts[1].classList.add("is-tip");
+      } else if (f && srcBase() && !periodFull()) {
+        warn = true;
+        t = "Нарх базадан олинади — қайси <b>вилоят ва йил</b> нархи эканини танланг.";
+      } else if (f && srcBase() && f.res) {
+        btn = "res";
+        t = "Файлларда RES ҳам бор, лекин нарх <b>базадан</b> олинади. Нархни RES файлдан олмоқчи бўлсангиз — «RES файлдан»ни танланг.";
+      } else if (f && f.loc) {
+        t = srcBase() ? "Тайёр: нарх базадан олинади. Пастда листларни текширинг ва <b>«Бошлаш»</b>ни босинг."
+                      : "Тайёр: нарх RES файлдан олинади. Пастда листларни текширинг ва <b>«Бошлаш»</b>ни босинг.";
+      }
+      tip.hidden = !t;
+      tip.classList.toggle("is-warn", warn);
+      document.getElementById("up-tip-t").innerHTML = t;
+      var go2 = document.getElementById("up-tip-go");
+      go2.hidden = !btn;
+      go2.dataset.to = btn;
+      go2.textContent = btn === "base" ? "Нархни базадан олиш" : "RES файлдан олиш";
+      document.getElementById("step2-n").classList.toggle("is-ok", !!f && f.loc > 0 && !warn);
+    }
+    function setSource(v) {
+      src.querySelectorAll("input[name=source]").forEach(function (i) { i.checked = i.value === v; });
+      src.dispatchEvent(new Event("change"));
+      if (v === "base" && !periodFull()) setTimeout(function () { var r = period.querySelector("select[name=region]"); if (r) r.focus(); }, 50);
+    }
+    if (src) {
+      src.addEventListener("change", function () {
+        src.querySelectorAll(".up-opt").forEach(function (o) { o.classList.toggle("is-on", o.querySelector("input").checked); });
+        advise();
+        // юкланган файл бўлса — листлар ва жуфтликлар янги манбага мос қайта чизилади
+        saveTo(src, "{% url 'price_source' %}", document.getElementById("src-saved"), function () { document.dispatchEvent(new Event("narx:source")); });
+      });
+      period.addEventListener("change", function () {
+        advise();
+        saveTo(period, "{% url 'base_period' %}", document.getElementById("base-saved"), function () { document.dispatchEvent(new Event("narx:source")); });
+      });
+      document.getElementById("up-tip-go").addEventListener("click", function () { setSource(this.dataset.to); });
+    }
 
     go.addEventListener("click", function () { if (mode === "folder") send(); });
 
     document.addEventListener("narx:source", function () { if (current && slot.firstElementChild) opened(current); });
-    var nf = document.getElementById("nf-mode");
-    nf.addEventListener("change", function (e) {
-      nf.querySelectorAll(".up-seg-o").forEach(function (m) { m.classList.toggle("is-on", m.querySelector("input").checked); });
-      document.getElementById("mode-hint").textContent = nf.querySelector("input:checked").value === "auto"
-        ? "Листларни тизим ўзи ажратади ва жуфтлайди — сиз текширасиз" : "Ҳар бир листни ўзингиз белгилайсиз";
-      fetch("{% url 'nf_mode' %}", {method: "POST", body: new FormData(nf), credentials: "same-origin",
-                                    headers: {"X-CSRFToken": nf.csrfmiddlewaretoken.value}}).then(function (r) {
-        if (!r.ok) return;
-        var ok = document.getElementById("nf-saved"); ok.hidden = false; setTimeout(function () { ok.hidden = true; }, 1500);
-        if (current && slot.firstElementChild) opened(current);  // листлар янги усулга мос қайта чизилади
-      });
-    });
 
     // файллар ҳам, папка ҳам XHR билан юборилади (DataTransfer орқали формага файл қўйиш Chrome'да саҳифани йиқитиши мумкин)
     function send() {
@@ -557,15 +622,16 @@
 <script src="{% static 'js/picker.js' %}"></script>
 {% endblock %}
 {% block guide %}{page: "upload", steps: [
-  {sel: '[data-guide="nf-mode"]', title: "1. Аввал — усул",
-   text: "<ul><li><b>Автоматик</b> — тизим локал ва ресурсни ўзи ажратади, сиз текширасиз.</li>" +
-         "<li><b>Қўлда</b> — ҳар бир листни ўзингиз белгилайсиз.</li></ul><div class='tip'>Танлов эслаб қолинади — кейинги сафар қайта танлаш шарт эмас.</div>"},
-  {sel: '[data-guide="drop"]', title: "2. Файл ёки папкани танланг",
-   text: "<ul><li><b>Файл танлаш</b> — битта смета: локал ва ресурс Excel файллари (ёки иккаласи битта файлда).</li>" +
+  {sel: '[data-guide="drop"]', title: "1. Файл ёки папкани юкланг",
+   text: "<ul><li><b>Файл танлаш</b> — битта смета: локал ва, бўлса, ресурс (RES) Excel файли (ёки иккаласи битта файлда).</li>" +
          "<li><b>Папка танлаш</b> ёки <b>ZIP / RAR</b> — бутун объект: кўп смета, ичма-ич папкалар ёки уларнинг архиви.</li></ul>" +
-         "<div class='tip'>Файлни сичқонча билан шу ерга судраб ташласангиз ҳам бўлади.</div>"},
-  {sel: '[data-guide="drop"]', title: "Кейин — шу ерда",
-   text: "<p>Excel файллар дарҳол очилади ва пастда битта жадвалда чиқади: ҳар бир лист — тури (Локал / Ресурс / Ўтказиш) ва локал бўлса қайси ресурс билан нархланиши. Кейин <b>«Бошлаш»</b>.</p>"},
+         "<div class='tip'>Файлни сичқонча билан шу ерга судраб ташласангиз ҳам бўлади. Юклангач, нечта локал ва ресурс топилгани ёзилади.</div>"},
+  {sel: '[data-guide="price-src"]', title: "2. Нарх қаердан олинсин?",
+   text: "<ul><li><b>RES файлдан</b> — смета билан бирга ресурс файлини ҳам юклайсиз.</li>" +
+         "<li><b>Нарх базасидан</b> — RES файл бўлмаса: вилоят ва йилни танлайсиз, нарх тизим базасидан олинади.</li></ul>" +
+         "<div class='tip'>RES топилмаса, тизим ўзи «базадан олинг» деб маслаҳат беради.</div>"},
+  {sel: '[data-guide="drop"]', title: "3. Листларни текширинг ва «Бошлаш»",
+   text: "<p>Excel файллар очилгач, пастда битта жадвал чиқади: ҳар бир лист — тури (Локал / Ресурс / Ўтказиш) ва локал бўлса қайси ресурс билан нархланиши. Усул (<b>Автоматик</b> / <b>Қўлда</b>) ҳам шу ерда. Кейин <b>«Бошлаш»</b>.</p>"},
   {sel: '[data-guide="folder-rules"]', title: "Қандай файл керак?",
    text: "<p>Шуни босиб, қисқа қоидаларни кўринг.</p><div class='tip'>Файл номи муҳим эмас — тизим ичига қараб ўзи ажратади.</div>"},
   {sel: '[data-guide="recent"]', title: "Охирги ишларингиз",

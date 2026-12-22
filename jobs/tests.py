@@ -52,11 +52,14 @@ class FlowTests(LoggedInTestCase):
         self.assertContains(r, 'name="files"')
         self.assertContains(r, "Файл танлаш")
         self.assertContains(r, "Папка танлаш")
-        html = r.content.decode()  # созламалар юклашдан олдин, доим очиқ ва ихчам
-        self.assertLess(html.index('name="nf_mode"'), html.index('id="drop"'))
-        self.assertIn('<section class="up-cfg" id="up-set" data-guide="nf-mode">', html)
-        self.assertNotIn('<details class="up-set"', html)
-        self.assertRegex(html, r'up-seg-o is-on"><input type="radio" name="nf_mode" value="auto"')
+        html = r.content.decode()  # кетма-кет: 1 — файл, 2 — нарх манбаи (база ёқилган бўлса), 3 — листлар ва «Бошлаш»
+        self.assertLess(html.index('id="drop"'), html.index('id="step3-wait"'))
+        self.assertLess(html.index('id="step3-wait"'), html.index('id="pk-slot"'))
+        if 'id="price-source"' in html:
+            self.assertLess(html.index('id="drop"'), html.index('id="price-source"'))
+            self.assertLess(html.index('id="price-source"'), html.index('id="step3-wait"'))
+        self.assertNotIn('name="nf_mode"', html)  # усул — листлар блокида (_picker.html), юклашдан кейин
+        self.assertIn('id="up-got"', html)  # юклангач: нечта локал ва RES топилди
 
     def test_fresh_visit_opens_dashboard(self):
         """Сайт янгидан очилса (Referer йўқ ёки бошқа сайт) — «Иш столи»; сайт ичидан — юклаш саҳифаси."""
@@ -1109,6 +1112,8 @@ class NfModeTests(LoggedInTestCase):
         batch = Batch.objects.latest("created")
         # бошқа жойда созлама ўзгарса — олдин юкланган пакет ўз усулида қолади
         self.assertEqual(self.client.post(reverse("nf_mode"), {"nf_mode": "manual"}).status_code, 200)
+        # юклаш саҳифаси учун: нима топилди (RES йўқ бўлса — «базадан олинг» маслаҳати)
+        self.assertRegex(self.client.get(picker).content.decode(), r'data-n-files="1" data-n-local="[1-9]\d*" data-n-res="\d+"')
         self.assertFalse(nf_auto_of(self.user))
         self.assertContains(self.client.get(picker), 'value="auto" checked')
         # шу пакетнинг ўзида танланса — фақат шу пакет ўзгаради
