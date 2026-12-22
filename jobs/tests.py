@@ -536,7 +536,10 @@ class FlowTests(LoggedInTestCase):
         x = next(r for r in job.result["rows"] if r["row"] == row)
         self.assertEqual((x["near"]["name"], x["near"]["price"]), ("ТКАНЬ МЕШОЧНАЯ", 105000))
         page = self.client.get(reverse("job", args=[job.id]))
-        self.assertContains(page, "нархни қўйиш")
+        # 1-босқич: қатор танланади, тепадаги панелда — «Таклифни қўйиш», «Нарх ёзиш», бўяш, «Бир хилларини қўшиш»
+        for t in ("Таклифни қўйиш", "Нарх ёзиш", "Сариққа бўяш", "Қизилга бўяш", "Бир хилларини қўшиш"):
+            self.assertContains(page, t)
+        self.assertRegex(page.content.decode(), rf'data-row="{row}" data-same="[\d,]*\b{row}\b[\d,]*"')
         self.assertContains(page, "локал · F")  # миқдор локал сметадан
         # «Кўриш»: локал / натижа — шу қатор, ресурс — таклиф қилинган ресурснинг RES қатори
         res_row = x["near"]["res_row"]
@@ -1109,11 +1112,11 @@ class NfModeTests(LoggedInTestCase):
         self.client.post(reverse("index"), {"files": files})
         picker = reverse("batch", args=[Batch.objects.latest("created").id]) + "?partial=picker"
         self.assertContains(self.client.get(picker), 'value="auto" checked')
+        # юклаш саҳифаси учун: нима топилди (RES йўқ бўлса — «базадан олинг» маслаҳати)
+        self.assertRegex(self.client.get(picker).content.decode(), r'data-n-files="1" data-n-local="[1-9]\d*" data-n-res="\d+"')
         batch = Batch.objects.latest("created")
         # бошқа жойда созлама ўзгарса — олдин юкланган пакет ўз усулида қолади
         self.assertEqual(self.client.post(reverse("nf_mode"), {"nf_mode": "manual"}).status_code, 200)
-        # юклаш саҳифаси учун: нима топилди (RES йўқ бўлса — «базадан олинг» маслаҳати)
-        self.assertRegex(self.client.get(picker).content.decode(), r'data-n-files="1" data-n-local="[1-9]\d*" data-n-res="\d+"')
         self.assertFalse(nf_auto_of(self.user))
         self.assertContains(self.client.get(picker), 'value="auto" checked')
         # шу пакетнинг ўзида танланса — фақат шу пакет ўзгаради

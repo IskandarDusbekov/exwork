@@ -258,8 +258,8 @@
 <div data-tab="1" class="tab-panel hidden" id="t-1">
 {% if nf %}
 {% with nf_pending=nf.pending %}
-<section id="stage-nf" class="scroll-mt-20 mb-5 overflow-hidden rounded-xl border {% if nf_pending %}border-rose-300{% else %}border-emerald-200{% endif %} bg-white shadow-sm">
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 {% if nf_pending %}bg-rose-50{% else %}bg-emerald-50{% endif %}">
+<section id="stage-nf" class="scroll-mt-20 mb-5 overflow-hidden rounded-xl border {% if nf_pending %}border-slate-200{% else %}border-emerald-200{% endif %} bg-white shadow-sm">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 {% if nf_pending %}border-b border-slate-200{% else %}bg-emerald-50{% endif %}">
     <h2 class="font-semibold">Топилмаганлар</h2>{% help "warn" "text-slate-500" %}
     {% if nf_pending %}
     <span class="text-sm text-slate-600"><b class="num text-rose-700">{{ nf_pending }}</b> та ресурс нархланмаган — таклифни қабул қилинг ёки нархни ўзингиз ёзинг.</span>
@@ -278,229 +278,89 @@
   {% endif %}
 
   {% if nf_pending %}
-  <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2.5">
-    <button type="button" class="chip nf-pick is-active" data-kind="all">Ҳаммаси <span class="num cnt">{{ nf_pending }}</span></button>
-    <button type="button" class="chip nf-pick" data-kind="bnear" {% if not nf.group_b_near %}disabled{% endif %}
-            title="RES'да ўхшаши бор: «нархни қўйиш» ёки «Батафсил» — бир нечта таклифдан танлаш">
-      <span class="dot bg-amber-400"></span>Таклиф бор <span class="num cnt">{{ nf.group_b_near|length }}</span></button>
-    <button type="button" class="chip nf-pick" data-kind="bnone" {% if not nf.group_b_none %}disabled{% endif %}
-            title="Бирлиги бор, лекин RES'да ўхшаши йўқ — нархни ўзингиз ёзасиз">
-      <span class="dot bg-rose-500"></span>Нарх йўқ <span class="num cnt">{{ nf.group_b_none|length }}</span></button>
-    {% if nf.group_a %}<button type="button" class="chip nf-pick" data-kind="a"
-            title="Бўлим номлари ва изоҳлар: бирлик ҳам, ўхшаш ресурс ҳам йўқ">
-      <span class="dot bg-slate-400"></span>Бирлиги йўқ <span class="num cnt">{{ nf.group_a|length }}</span></button>{% endif %}
-    <span class="ml-auto text-xs text-slate-500">гуруҳни боссангиз — ўшалар белгиланади</span>
-  </div>
-
-  {# ---- кўриниш (ресурслар / қаторлар), устун бўйича излаш, «базага ҳам сақлаш» ---- #}
-  <div class="nf-tools flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2">
-    {% if nf.groups %}
-    <div class="inline-flex overflow-hidden rounded-lg border border-slate-300 text-sm" role="group" aria-label="Кўриниш">
-      <button type="button" class="nf-view px-2.5 py-1" data-view="groups" title="Бир хил номи ва бирлиги бор қаторлар битта ресурс бўлиб кўринади — нарх бир марта ёзилади">Ресурслар бўйича <span class="num">{{ nf.groups|length }}</span></button>
-      <button type="button" class="nf-view border-l border-slate-300 px-2.5 py-1" data-view="rows" title="Ҳар бир қатор алоҳида">Қаторлар бўйича <span class="num">{{ nf_pending }}</span></button>
-    </div>
-    {% endif %}
-    <input type="search" id="nf-f-name" autocomplete="off" placeholder="Номи бўйича излаш…" aria-label="Номи бўйича излаш"
-           class="nf-filter w-56 rounded-lg border border-slate-300 px-2.5 py-1 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200">
-    <input type="search" id="nf-f-code" autocomplete="off" placeholder="Шифр / код" aria-label="Шифр бўйича излаш"
-           class="nf-filter w-32 rounded-lg border border-slate-300 px-2.5 py-1 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200">
-    <input type="search" id="nf-f-unit" autocomplete="off" placeholder="Бирлик" aria-label="Бирлик бўйича излаш"
-           class="nf-filter w-24 rounded-lg border border-slate-300 px-2.5 py-1 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200">
+  {# ---- тепада: излаш, охирги амал (бекор қилиш), асосий тугма ---- #}
+  <div class="nf2-top flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-slate-200 px-4 py-2">
+    <input type="search" id="nf-q" autocomplete="off" placeholder="Номи ёки шифри бўйича излаш" aria-label="Номи ёки шифри бўйича излаш"
+           class="w-64 rounded-md border border-slate-300 px-2.5 py-1 text-sm focus:border-sky-500 focus:outline-none">
     <span id="nf-found" class="text-xs text-slate-500"></span>
-    <label class="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-sm text-slate-700"
-           title="Ёзган нархингиз фақат сиз учун эслаб қолинади: кейинги сметаларингизда шу ном ва бирликдаги ресурсга таклиф бўлиб чиқади (ўзи қўйилмайди).">
-      <input type="checkbox" id="nf-to-base" class="h-4 w-4 accent-sky-600" checked> нарх сиз учун эслаб қолинсин
-    </label>
+    <span id="nf-status" class="text-sm text-slate-700" aria-live="polite"></span>
+    <label class="ml-auto inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-500"
+           title="Ёзган нархингиз фақат сиз учун эслаб қолинади: кейинги сметаларда шу ресурсга таклиф бўлиб чиқади.">
+      <input type="checkbox" id="nf-to-base" class="h-3.5 w-3.5 accent-slate-700" checked> нархни эслаб қолиш</label>
+    {% if nf.group_b_near %}
+    <button type="button" id="nf-accept-all" class="nf2-main" title="Таклифи бор ҳамма қаторга ўз таклиф нархини қўйиш">
+      Ҳамма таклифларни қабул қилиш <span class="num">({{ nf.group_b_near|length }})</span></button>
+    {% endif %}
   </div>
 
-  {% if nf.groups %}
-  <div id="nf-groups-view" class="hidden">
-    <p class="border-b border-slate-100 bg-slate-50 px-4 py-1.5 text-xs text-slate-500">
-      Номи ва бирлиги бир хил қаторлар — битта ресурс. Нархни бир марта ёзинг: у шу ресурснинг <b>ҳамма қаторига</b> G га ёзилади, H = ҳар қаторнинг ўз миқдори × нарх.
-      {% if nf.group_a %}Бирлиги йўқ <b class="num">{{ nf.group_a|length }}</b> та қатор — «Қаторлар бўйича» кўринишида.{% endif %}</p>
-    <div class="max-h-[60vh] overflow-auto">
-      <table class="nf-gtable w-full text-sm">
-        <thead class="sticky top-0 z-10 bg-slate-100 text-xs text-slate-600"><tr>
-          <th class="w-40 px-3 py-2 text-left">Шифр / код</th>
-          <th class="px-2 py-2 text-left">Ресурс номи</th>
-          <th class="w-20 px-2 py-2 text-left">Ед. изм.</th>
-          <th class="w-20 px-2 py-2 text-right" title="Сметада шу ресурс нечта қаторда">Қатор</th>
-          <th class="w-28 px-2 py-2 text-right" title="Ҳамма қаторлардаги миқдор йиғиндиси (локал F, бўш бўлса E)">Жами миқдор</th>
-          <th class="min-w-[220px] px-2 py-2 text-left">Яқин ресурс (таклиф)</th>
-          <th class="w-72 px-2 py-2 text-left">Нарх — ҳамма қаторига</th>
-        </tr></thead>
-        <tbody>
-        {% for g in nf.groups %}
-        <tr class="nf-grp border-t border-slate-100 align-top hover:bg-slate-50" data-kind="{{ g.kind }}" data-rows="{{ g.rows|join:',' }}"
-            data-f="{{ g.name|lower }}" data-c="{{ g.codes|join:' '|lower }}" data-u="{{ g.unit|default_if_none:''|lower }}">
-          <td class="px-3 py-1.5 text-xs text-slate-700">{% for c in g.codes|slice:":3" %}<div>{{ c }}</div>{% endfor %}{% if g.codes|length > 3 %}<div class="text-slate-400">+{{ g.codes|length|add:"-3" }} та</div>{% endif %}</td>
-          <td class="px-2 py-1.5">
-            <div class="font-medium text-slate-900">{{ g.name }}</div>
-            <details class="mt-0.5 text-xs text-slate-500"><summary class="cursor-pointer select-none hover:text-slate-700">{% if g.count > 1 %}<b class="num">{{ g.count }}</b> та қаторда{% else %}{{ g.first }}-қатор{% endif %}</summary>
-              <div class="mt-1 flex flex-wrap gap-1">{% for x in g.rows|slice:":200" %}<button type="button" class="nf-goto num rounded border border-slate-200 bg-white px-1 hover:bg-sky-50" data-row="{{ x }}" title="Жадвалда {{ x }}-қаторни кўрсатиш">{{ x }}</button>{% endfor %}{% if g.count > 200 %}<span>… яна {{ g.count|add:"-200" }} та</span>{% endif %}</div>
-            </details>
-          </td>
-          <td class="px-2 py-1.5">{{ g.unit }}</td>
-          <td class="num px-2 py-1.5 text-right font-semibold {% if g.count > 1 %}text-rose-700{% else %}text-slate-500{% endif %}">{{ g.count }}</td>
-          <td class="num px-2 py-1.5 text-right">{{ g.qty|qty }}</td>
-          <td class="px-2 py-1.5">
-            {% if g.near %}
-            <div class="flex items-start gap-2">
-              <div class="min-w-0 flex-1 text-xs">
-                <div class="leading-snug text-slate-800" title="{{ g.near.name }}">{{ g.near.name|truncatechars:70 }}</div>
-                <div class="mt-0.5 flex flex-wrap items-center gap-x-2">
-                  <span class="{% if g.near.same_unit %}text-slate-500{% else %}font-semibold text-amber-700{% endif %}">{{ g.near.unit }}{% if not g.near.same_unit %} ≠ {{ g.unit }}{% endif %}</span>
-                  <b class="num text-slate-900">{{ g.near.price|som }}</b>
-                  {% if g.near.catalog %}<span class="rounded bg-violet-100 px-1 font-semibold text-violet-800" title="{{ g.near.src }}">каталог</span>{% else %}<span class="rounded px-1 {% if g.near.score >= 0.8 %}bg-emerald-100 text-emerald-800{% elif g.near.score >= 0.65 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Номлар ўхшашлиги">{% widthratio g.near.score 1 100 %}%</span>{% endif %}
-                </div>
-                {% if g.near.catalog %}<div class="mt-0.5 text-violet-700">{{ g.near.src }}</div>{% endif %}
-                {% if g.near_sum is not None %}<div class="mt-0.5 text-slate-500">H жами: <span class="num font-semibold text-slate-800">{{ g.near_sum|som }}</span></div>{% endif %}
-              </div>
-              <button type="button" class="nf-grp-accept shrink-0 rounded-md bg-amber-300 px-2 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-400"
-                      title="Шу нархни ҳамма {{ g.count }} та қаторга ёзиш: {{ g.near.price|som }}">ҳаммасига қўйиш</button>
-            </div>
-            {% elif g.some_near %}<span class="text-xs text-slate-500">{{ g.some_near }} та қаторда ҳар хил таклиф — «Қаторлар бўйича» кўринг</span>
-            {% else %}<span class="text-xs text-slate-400">ўхшаши йўқ — нархни ўзингиз ёзинг</span>{% endif %}
-          </td>
-          <td class="px-2 py-1.5">
-            <form class="nf-grp-price inline-flex items-center gap-1.5">
-              <input type="text" inputmode="decimal" autocomplete="off" placeholder="нарх, масалан 26 800" aria-label="{{ g.name }} — нарх"
-                     class="w-36 rounded-lg border border-slate-300 px-2 py-1 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200">
-              <button type="submit" class="rounded-lg bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-40">{% if g.count > 1 %}{{ g.count }} та қаторга{% else %}қўйиш{% endif %}</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-      <p id="nf-g-empty" class="hidden px-4 py-6 text-center text-sm text-slate-500">Излаш бўйича ресурс топилмади.</p>
-    </div>
-  </div>
-  {% endif %}
-
-  <div id="nf-rows-view">
-  {# ---- белгиланганлар билан амаллар: биттаси, бир нечтаси ёки ҳаммаси ---- #}
-  <div id="nf-act" class="nf-act flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2">
-    <span class="text-sm text-slate-600"><b id="nf-count" class="num text-slate-900">0</b> та белгиланди</span>
-    <span class="mx-1 h-5 w-px bg-slate-200" aria-hidden="true"></span>
-    <form id="nf-price-form" class="nf-price inline-flex items-center gap-1.5" title="Белгиланган ҳамма ресурсларга бир хил нарх">
-      <input type="text" id="nf-price-in" inputmode="decimal" autocomplete="off" placeholder="нарх, масалан 26 800" aria-label="Белгиланганларга нарх"
-             class="w-44 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-200">
-      <button type="submit" id="nf-price-set" class="rounded-lg bg-sky-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-40" disabled>Нархни қўйиш <span id="nf-price-n" class="num"></span></button>
+  {# ---- Excel'даги каби: катак(лар) танланади — амаллар шу панелда ---- #}
+  <div id="nf-bar" class="nf2-bar">
+    <span class="nf2-cnt"><b id="nf-n" class="num">0</b> та танланди</span>
+    <button type="button" class="nf2-tb" id="nf-sel-all" title="Кўринган ҳамма қаторни танлаш (Ctrl+A)">Ҳаммасини танлаш</button>
+    <button type="button" class="nf2-tb" id="nf-sel-same" data-need="1" title="Танланганларнинг номи ва бирлиги бир хил қаторларини ҳам танлаш">Бир хилларини қўшиш <span id="nf-same-n" class="num"></span></button>
+    <i class="nf2-sep"></i>
+    <form id="nf-price-form" class="inline-flex items-center gap-1">
+      <input type="text" id="nf-price" inputmode="decimal" autocomplete="off" placeholder="нарх, масалан 26 800" aria-label="Танланганларга нарх" class="nf2-pin num" data-need="1">
+      <button type="submit" class="nf2-tb nf2-tb-main" id="nf-price-set" data-need="1">Нарх ёзиш</button>
     </form>
-    <button type="button" id="nf-near-bulk" class="rounded-lg bg-amber-300 px-3 py-1.5 text-sm font-semibold text-amber-950 hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-40" disabled
-            title="Белгиланганлар ичида таклифи борларига RES нархини қўйиш">Таклифни қабул қилиш <span id="nf-near-n" class="num"></span></button>
-    <details class="nf-more relative">
-      <summary class="cursor-pointer select-none rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50">Бошқа…</summary>
-      <div class="absolute left-0 z-20 mt-1 w-72 space-y-1 rounded-lg border border-slate-200 bg-white p-2 shadow-lg">
-        <button type="button" id="nf-mark" class="w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-yellow-50 disabled:opacity-40" disabled>
-          <b class="text-yellow-800">Сариқ бўяш</b><span class="block text-xs text-slate-500">кўриб чиқилди, нарх кейин — G сариқ</span></button>
-        <button type="button" id="nf-clear" class="w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-rose-50 disabled:opacity-40" disabled>
-          <b class="text-rose-700">Ёзувни олиб ташлаш</b><span class="block text-xs text-slate-500">«ТОПИЛМАДИ» олинади, G бўш (бирлиги борида қизил қолади)</span></button>
-      </div>
-    </details>
-    <span id="nf-status" class="text-xs text-slate-500"></span>
+    <button type="button" class="nf2-tb" id="nf-accept" data-need="1" title="Танланганлардан таклифи борларига таклиф нархини қўйиш">Таклифни қўйиш <span id="nf-near-n" class="num"></span></button>
+    <i class="nf2-sep"></i>
+    <button type="button" class="nf2-tb" id="nf-mark" data-need="1" title="Кўриб чиқилди, нарх кейин — G сариқ бўлади"><i class="nf2-sw" style="background:#facc15"></i>Сариққа бўяш</button>
+    <button type="button" class="nf2-tb" id="nf-clear" data-need="1" title="«ТОПИЛМАДИ» ёзуви олинади, G қизил қолади"><i class="nf2-sw" style="background:#fb7185"></i>Қизилга бўяш</button>
+    <button type="button" class="nf2-tb nf2-x" id="nf-unsel" data-need="1" title="Танловни олиш (Esc)">✕</button>
+    <span id="nf-hint" class="nf2-hint">қаторни босинг · <b>Shift</b> — оралиқ · <b>Ctrl</b> — қўшиш · сичқонча билан судраш</span>
   </div>
-  <p id="nf-hint" class="border-b border-slate-100 bg-slate-50 px-4 py-1.5 text-xs text-slate-500">
-    Нарх G га ёзилади, сумма H = <b>миқдор локал сметадан</b> (F, бўш бўлса E) × нарх. Таклиф нархи RES дан айнан кўчирилади. Қатор сметада қаерда — «Кўриш» устунида.</p>
-  <div class="max-h-[60vh] overflow-auto">
-    <table class="nf-table w-full text-sm">
-      <thead class="sticky top-0 z-10 bg-slate-100 text-xs text-slate-600"><tr>
-        <th class="w-9 px-3 py-2"><input type="checkbox" id="nf-all" class="h-4 w-4 accent-rose-600" title="Кўринганларнинг ҳаммаси"></th>
-        <th class="w-16 px-2 py-2 text-right" title="Excel'даги қатор рақами">Қатор</th>
-        <th class="w-16 px-2 py-2 text-left">№ п.п.</th>
-        <th class="w-40 px-2 py-2 text-left">Шифр / код</th>
-        <th class="px-2 py-2 text-left">Наименование работ и затрат <span class="font-normal text-slate-400">· сметадаги ўрни</span></th>
-        <th class="w-20 px-2 py-2 text-left">Ед. изм.</th>
-        <th class="w-24 px-2 py-2 text-right" title="Локал сметанинг E устуни">Кол-во<br><span class="font-normal">на ед.</span><br><span class="font-normal text-slate-400">локал · E</span></th>
-        <th class="w-28 px-2 py-2 text-right" title="Локал сметанинг F устуни — H формуласи шуни олади (бўш бўлса E)">Кол-во<br><span class="font-normal">по проекту</span><br><span class="font-normal text-slate-400">локал · F</span></th>
-        <th class="w-32 px-2 py-2 text-left">Тури</th>
-        <th class="min-w-[260px] px-2 py-2 text-left">Яқин ресурс (RES) <span class="font-normal text-slate-400">· нархи ресурсдан айнан олинади</span></th>
-        <th class="w-36 px-2 py-2 text-left" title="Шу қаторни жадвалда ёки файлнинг ўзида (Excel кўринишида) очиш">Кўриш</th>
+
+  {# ---- жадвал: Excel'даги ЛРВ тартибида ---- #}
+  <div class="max-h-[65vh] overflow-auto" id="nf-scroll">
+    <table class="nf2 w-full text-sm">
+      <thead><tr>
+        <th class="w-14 text-right" title="Excel'даги қатор рақами — боссангиз файлнинг ўзида очилади">Қатор</th>
+        <th class="w-28">Шифр</th>
+        <th>Наименование</th>
+        <th class="w-16">Ед. изм.</th>
+        <th class="w-24 text-right" title="Локал сметанинг F устуни (бўш бўлса E) — сумма шуни олади">Кол-во<br><span class="font-normal text-slate-400">локал · F</span></th>
+        <th class="w-32 text-right">Цена</th>
+        <th class="w-32 text-right">Сумма</th>
       </tr></thead>
-      <tbody>
+      <tbody id="nf-body">
       {% for r in nf.rows %}
-      <tr class="nf-row border-t border-slate-100 align-top hover:bg-slate-50" data-kind="{% if r.nf_kind == 'nounit' %}{% if r.near %}bnear{% else %}a{% endif %}{% elif r.near %}bnear{% else %}bnone{% endif %}" data-row="{{ r.row }}"{% if r.near %} data-near="1"{% endif %}{% if r.nf_kind == 'unit' %} data-unit="1"{% endif %}
-          data-f="{{ r.name|lower }}" data-c="{{ r.code|default_if_none:''|lower }}" data-u="{% if r.nf_kind == 'unit' %}{{ r.unit|default_if_none:''|lower }}{% endif %}">
-        <td class="px-3 py-1.5"><input type="checkbox" class="nf-check h-4 w-4 accent-rose-600" value="{{ r.row }}"></td>
-        <td class="num px-2 py-1.5 text-right text-slate-500">{{ r.row }}</td>
-        <td class="num px-2 py-1.5 text-slate-700">{{ r.num|default_if_none:"" }}</td>
-        <td class="px-2 py-1.5 text-xs text-slate-700">{{ r.code|default_if_none:"" }}</td>
-        <td class="px-2 py-1.5">
-          <div class="{% if r.is_heading %}font-semibold{% endif %}">{{ r.name }}</div>
-          {% if r.is_heading %}<div class="mt-0.5 text-xs text-slate-500">
-            {% if r.ctx_count %}остида <b class="num">{{ r.ctx_count }}</b> та қатор{% if r.ctx_first %}: {{ r.ctx_first|truncatechars:80 }}{% endif %}{% else %}остида қатор йўқ — кейингиси ҳам сарлавҳа{% endif %}
-          </div>
-          {% elif r.ctx_section or r.ctx_work %}<div class="mt-0.5 text-xs text-slate-500">
-            {% if r.ctx_section %}<span title="Бўлим">{% icon "folder" "inline h-3 w-3 text-slate-400" %} {{ r.ctx_section|truncatechars:70 }}</span>{% endif %}
-            {% if r.ctx_work %}<span class="ml-1" title="Иш (норматив) — бу ресурс шу иш таркибида">› {{ r.ctx_work|truncatechars:90 }}</span>{% endif %}
-          </div>{% endif %}
-        </td>
-        <td class="px-2 py-1.5">{% if r.nf_kind == 'nounit' %}<span class="text-slate-300" {% if r.unit %}title="Бирлик катагида номнинг ўзи (C:D бирлаштирилган)"{% endif %}>—</span>{% else %}{{ r.unit }}{% endif %}</td>
-        <td class="num px-2 py-1.5 text-right">{{ r.qty_unit|qty }}</td>
-        <td class="num px-2 py-1.5 text-right font-medium">{{ r.qty_total|qty }}</td>
-        <td class="px-2 py-1.5">{% if r.nf_kind == 'unit' %}<span class="rounded bg-rose-100 px-1.5 py-0.5 text-xs font-medium text-rose-800" title="Excel'да G: {{ r.g }}">{% if r.status == 'FUZZY' %}ўхшаш · текширинг{% elif r.status == 'AMBIGUOUS' %}2 та номзод{% elif r.status == 'UNIT_MISMATCH' %}бирлик бошқа{% elif r.status == 'NO_PRICE' %}ресурсда нарх йўқ{% else %}топилмади{% endif %}</span>{% help r.status "ml-1 text-rose-400" %}
-          {% elif r.is_heading %}<span class="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-700">бўлим номи</span>
-          {% else %}<span class="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800" title="№ ва шифр бор, лекин бирлик катагида номнинг ўзи — Excel'да текширинг">иш · бирлиги йўқ</span>{% endif %}</td>
-        <td class="px-2 py-1.5">
+      {% ifchanged r.ctx_section %}{% if r.ctx_section %}<tr class="nf2-ctx nf2-sec"><td></td><td colspan="6">{{ r.ctx_section }}</td></tr>{% endif %}{% endifchanged %}
+      {% ifchanged r.ctx_work %}{% if r.ctx_work %}<tr class="nf2-ctx nf2-work"><td></td><td colspan="6">{{ r.ctx_work }}</td></tr>{% endif %}{% endifchanged %}
+      <tr class="nf2-row nf-row" data-row="{{ r.row }}" data-same="{% if r.same_rows %}{{ r.same_rows|join:',' }}{% else %}{{ r.row }}{% endif %}"
+          data-f="{{ r.name|lower }} {{ r.code|default_if_none:''|lower }}"{% if r.nf_kind == 'unit' %} data-unit="1"{% endif %}
+          data-qty="{{ r.qty|default_if_none:''|stringformat:'s' }}"{% if r.near %} data-near-price="{{ r.near.price|stringformat:'s' }}"{% endif %}>
+        <td class="text-right"><button type="button" class="nf-file nf2-num num" data-view="xl_out" data-row="{{ r.row }}" title="Нархланган файлда {{ r.row }}-қаторни очиш">{{ r.row }}</button></td>
+        <td class="text-xs text-slate-600">{{ r.code|default_if_none:"" }}</td>
+        <td>
+          <div class="{% if r.is_heading %}font-semibold{% endif %}">{{ r.name }}{% if r.same_rows|length > 1 %} <span class="nf2-same" title="Шу ресурс сметада {{ r.same_rows|length }} та қаторда: {{ r.same_rows|join:', ' }}">×{{ r.same_rows|length }}</span>{% endif %}</div>
           {% if r.near %}
-          <div class="flex items-start gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="text-xs leading-snug text-slate-800" title="{{ r.near.name }}">{{ r.near.name|truncatechars:70 }}</div>
-              <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs">
-                <span class="{% if r.near.same_unit %}text-slate-500{% else %}font-semibold text-amber-700{% endif %}" {% if not r.near.same_unit %}title="Бирлик бошқа — нарх бошқа бирлик учун"{% endif %}>{{ r.near.unit }}{% if not r.near.same_unit %} ≠ {{ r.unit }}{% endif %}</span>
-                <span class="num font-semibold text-slate-900">{{ r.near.price|som }}</span>
-                {% if r.near.catalog %}<span class="rounded bg-violet-100 px-1 font-semibold text-violet-800" title="{{ r.near.src }}">каталог</span>{% else %}<span class="rounded px-1 {% if r.near.score >= 0.8 %}bg-emerald-100 text-emerald-800{% elif r.near.score >= 0.65 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Номлар ўхшашлиги">{% widthratio r.near.score 1 100 %}%</span>{% endif %}
-              </div>
-              {% if r.near.catalog %}<div class="mt-0.5 text-xs text-violet-700">{{ r.near.src }}</div>{% endif %}
-              {% if r.near_sum is not None %}<div class="mt-0.5 text-xs text-slate-500" title="H = миқдор (локал сметадан, {{ r.qty_col }} устуни) × нарх (RES дан). Ресурсдаги миқдор олинмайди.">
-                H: <span class="num">{{ r.qty|qty }}</span> <span class="text-slate-400">(локал {{ r.qty_col }})</span> × <span class="num">{{ r.near.price|som }}</span> <span class="text-slate-400">({% if r.near.catalog %}каталог{% else %}RES{% endif %})</span> = <span class="num font-semibold text-slate-800">{{ r.near_sum|som }}</span>
-                {% if not r.near.same_unit %}<span class="font-semibold text-amber-700" title="Локал миқдор «{{ r.unit }}» да, RES нархи «{{ r.near.unit }}» учун">· бирлик мос эмас</span>{% endif %}
-              </div>{% endif %}
-            </div>
-            <button type="button" class="nf-near-accept shrink-0 rounded-md bg-amber-300 px-2 py-1 text-xs font-semibold text-amber-950 hover:bg-amber-400" data-row="{{ r.row }}"
-                    title="G га шу нархни ёзиш: {{ r.near.price|som }} (ресурсдан айнан)">нархни қўйиш</button>
+          <div class="nf2-sugg">
+            <span class="text-slate-400">таклиф:</span> {{ r.near.name|truncatechars:90 }}
+            · <span class="{% if not r.near.same_unit %}font-semibold text-slate-800{% endif %}">{{ r.near.unit }}{% if not r.near.same_unit %} ≠ {{ r.unit }}{% endif %}</span>
+            · {% if r.near.catalog %}{{ r.near.src }}{% else %}{% widthratio r.near.score 1 100 %}% ўхшаш{% endif %}
+            <button type="button" class="nf-file nf2-link" data-view="xl_res" data-row="{% firstof r.near.res_row r.res_row %}" data-find="{{ r.near.name }}" title="Ресурс файлида кўриш">ресурсда ↗</button>
+            {% if r.near.alts|length > 1 %}
+            <details class="nf2-alts"><summary>Батафсил · яна {{ r.near.alts|length|add:"-1" }} та</summary>
+              {% for a in r.near.alts %}{% if not forloop.first %}
+              <div class="nf2-alt"><span class="min-w-0 flex-1">{{ a.name|truncatechars:80 }} · {{ a.unit }} · <b class="num">{{ a.price|som }}</b> · {% widthratio a.score 1 100 %}%</span>
+                <button type="button" class="nf2-tb nf2-alt-ok" data-price="{{ a.price|stringformat:'s' }}">шуни қўйиш</button></div>
+              {% endif %}{% endfor %}
+            </details>
+            {% endif %}
           </div>
-          {% if r.near.alts|length > 1 %}
-          <details class="nf-alts mt-1.5">
-            <summary class="cursor-pointer select-none text-xs font-medium text-sky-700 hover:underline">Батафсил — энг ўхшаш {{ r.near.alts|length }} та таклиф</summary>
-            <ol class="mt-1 space-y-1">
-              {% for a in r.near.alts %}
-              <li class="flex items-start gap-2 rounded border border-slate-100 bg-slate-50 px-2 py-1 text-xs">
-                <span class="num w-4 shrink-0 text-slate-400">{{ forloop.counter }}.</span>
-                <span class="min-w-0 flex-1">
-                  <span class="block leading-snug text-slate-800" title="{{ a.name }}">{{ a.name|truncatechars:90 }}</span>
-                  <span class="mt-0.5 flex flex-wrap items-center gap-x-2">
-                    <span class="{% if a.same_unit %}text-slate-500{% else %}font-semibold text-amber-700{% endif %}">{{ a.unit }}{% if not a.same_unit %} ≠ {{ r.unit }}{% endif %}</span>
-                    <b class="num text-slate-900">{{ a.price|som }}</b>
-                    <span class="rounded px-1 {% if a.score >= 0.8 %}bg-emerald-100 text-emerald-800{% elif a.score >= 0.65 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}" title="Номлар ўхшашлиги">{% widthratio a.score 1 100 %}%</span>
-                  </span>
-                </span>
-                <button type="button" class="nf-alt-accept shrink-0 rounded-md border border-amber-300 bg-white px-2 py-0.5 font-semibold text-amber-900 hover:bg-amber-50"
-                        data-row="{{ r.row }}" data-price="{{ a.price|stringformat:'s' }}" title="G га шу нархни ёзиш: {{ a.price|som }}">қўйиш</button>
-              </li>
-              {% endfor %}
-            </ol>
-          </details>
-          {% endif %}
-          {% elif r.nf_kind == 'unit' %}<span class="text-xs text-slate-400">ўхшаши йўқ — белгиланг ва тепада нархни ёзинг</span>
-          {% else %}<span class="text-xs text-slate-300">—</span>{% endif %}
+          {% elif r.is_heading %}<div class="nf2-sugg">бўлим номи — нарх керак эмас</div>
+          {% elif r.nf_kind != 'unit' %}<div class="nf2-sugg">бирлиги йўқ</div>{% endif %}
         </td>
-        <td class="px-2 py-1.5">
-          <div class="grid grid-cols-2 gap-1 text-xs">
-            <button type="button" class="nf-goto nf-look" data-row="{{ r.row }}" title="Жадвалда (2-босқич) шу қаторни кўрсатиш — нарх ва устун билан ишлаш">Жадвал</button>
-            <button type="button" class="nf-file nf-look" data-view="xl_local" data-row="{{ r.row }}" title="Юкланган локал файлда {{ r.row }}-қатор">Локал</button>
-            <button type="button" class="nf-file nf-look" data-view="xl_out" data-row="{{ r.row }}" title="Нархланган смета (натижа) файлида {{ r.row }}-қатор">Натижа</button>
-            {% if r.near %}<button type="button" class="nf-file nf-look nf-look-res" data-view="xl_res" data-row="{% firstof r.near.res_row r.res_row %}" data-find="{{ r.near.name }}"
-                    title="Ресурс файлида таклиф қилинган ресурс: {{ r.near.name }}">Ресурс</button>{% endif %}
-          </div>
-        </td>
+        <td>{% if r.nf_kind == 'unit' %}{{ r.unit }}{% else %}<span class="text-slate-300">—</span>{% endif %}</td>
+        <td class="num text-right">{{ r.qty|qty }}</td>
+        <td class="nf2-g num text-right">{% if r.nf_kind == 'unit' %}<span class="nf2-gv">{% if r.near %}<span class="nf2-near" title="таклиф нархи — ҳали қўйилмаган">{{ r.near.price|som }}?</span>{% else %}<span class="nf2-nf">ТОПИЛМАДИ</span>{% endif %}</span>{% endif %}</td>
+        <td class="nf2-h num text-right">{% if r.near_sum is not None %}<span class="text-slate-400">{{ r.near_sum|som }}</span>{% endif %}</td>
       </tr>
       {% endfor %}
       </tbody>
     </table>
     <p id="nf-r-empty" class="hidden px-4 py-6 text-center text-sm text-slate-500">Излаш бўйича қатор топилмади.</p>
-  </div>
   </div>
   {% endif %}
 
@@ -524,227 +384,234 @@
 </section>
 <script>
   (function () {
-    var URL = "{% url 'job_not_found' job.id %}";
-    var all = document.getElementById("nf-all"), cnt = document.getElementById("nf-count"), st = document.getElementById("nf-status");
-    var nfRows = Array.prototype.slice.call(document.querySelectorAll(".nf-row"));
-    function visible() { return nfRows.filter(function (tr) { return tr.style.display !== "none"; }); }
-    function checked() {
-      return visible().map(function (tr) { return tr.querySelector(".nf-check"); }).filter(function (c) { return c.checked; });
-    }
-    // нарх фақат бирлиги бор қаторга ёзилади (бўлим номига эмас)
-    function priceable() { return checked().filter(function (c) { return c.closest("tr").dataset.unit; }); }
-    function update() {
-      var vis = visible(), n = checked().length;
-      if (cnt) cnt.textContent = n;
-      if (all) { all.checked = vis.length > 0 && n === vis.length; all.indeterminate = n > 0 && n < vis.length; }
-      ["nf-clear", "nf-mark"].forEach(function (id) { var b = document.getElementById(id); if (b) b.disabled = n === 0; });
-      var unitN = priceable().length, ps = document.getElementById("nf-price-set");
-      if (ps) { ps.disabled = unitN === 0; document.getElementById("nf-price-n").textContent = unitN ? "(" + unitN + ")" : ""; }
-      var act = document.getElementById("nf-act");
-      if (act) act.classList.toggle("is-on", n > 0);
-      var nearN = checked().filter(function (c) { return c.closest("tr").dataset.near; }).length;
-      var nb = document.getElementById("nf-near-bulk");
-      if (nb) { nb.disabled = nearN === 0; document.getElementById("nf-near-n").textContent = nearN ? "(" + nearN + ")" : ""; }
-      nfRows.forEach(function (tr) { tr.classList.toggle("bg-rose-50", tr.querySelector(".nf-check").checked && tr.style.display !== "none"); });
-    }
-    // тур танланса — фақат ўша турдагилар кўринади ва ҳаммаси белгиланади; «Ҳаммаси» — белгилар тозаланади
-    // кўринадиганлар: тур (чип) + устун бўйича излаш (номи, шифр, бирлик) — иккала кўринишда ҳам
-    var curKind = "all", grpRows = Array.prototype.slice.call(document.querySelectorAll(".nf-grp"));
-    var fName = document.getElementById("nf-f-name"), fCode = document.getElementById("nf-f-code"), fUnit = document.getElementById("nf-f-unit");
-    function words(inp) { return inp ? inp.value.toLowerCase().split(/\s+/).filter(Boolean) : []; }
-    function has(text, ws) { return ws.every(function (w) { return text.indexOf(w) >= 0; }); }
-    function applyFilter() {
-      var wn = words(fName), wc = words(fCode), wu = words(fUnit), searching = wn.length + wc.length + wu.length > 0;
-      function ok(el) {
-        return (curKind === "all" || el.dataset.kind === curKind) && has(el.dataset.f || "", wn) && has(el.dataset.c || "", wc)
-          && has(el.dataset.u || "", wu);
-      }
-      var nr = 0, ng = 0;
-      nfRows.forEach(function (tr) { var on = ok(tr); tr.style.display = on ? "" : "none"; if (on) nr++; else tr.querySelector(".nf-check").checked = false; });
-      grpRows.forEach(function (tr) { var on = ok(tr); tr.style.display = on ? "" : "none"; if (on) ng++; });
-      var re = document.getElementById("nf-r-empty"), ge = document.getElementById("nf-g-empty"), found = document.getElementById("nf-found");
-      if (re) re.classList.toggle("hidden", nr > 0);
-      if (ge) ge.classList.toggle("hidden", ng > 0);
-      if (found) found.textContent = searching ? (view === "groups" ? ng + " та ресурс" : nr + " та қатор") + " топилди" : "";
-      update();
-    }
-    document.querySelectorAll(".nf-pick").forEach(function (b) {
-      b.addEventListener("click", function () {
-        curKind = b.dataset.kind;
-        document.querySelectorAll(".nf-pick").forEach(function (x) { x.classList.toggle("is-active", x === b); });
-        applyFilter();
-        // тур танланса — кўринганларнинг ҳаммаси белгиланади; «Ҳаммаси» — белгилар тозаланади
-        visible().forEach(function (tr) { tr.querySelector(".nf-check").checked = curKind !== "all"; });
-        if (st) st.textContent = "";
-        update();
-      });
-    });
-    [fName, fCode, fUnit].forEach(function (inp) { if (inp) inp.addEventListener("input", applyFilter); });
-
-    // кўриниш: ресурслар бўйича (бир хил номи + бирлиги — битта) ёки қаторлар бўйича
-    var view = "rows", gView = document.getElementById("nf-groups-view"), rView = document.getElementById("nf-rows-view");
-    function setView(v) {
-      view = gView ? v : "rows";
-      if (gView) gView.classList.toggle("hidden", view !== "groups");
-      if (rView) rView.classList.toggle("hidden", view !== "rows");
-      document.querySelectorAll(".nf-view").forEach(function (b) {
-        var on = b.dataset.view === view;
-        b.classList.toggle("bg-slate-900", on); b.classList.toggle("text-white", on); b.classList.toggle("hover:bg-slate-100", !on);
-      });
-      try { localStorage.setItem("nf_view", view); } catch (e) { /* йўқ */ }
-      applyFilter();
-    }
-    document.querySelectorAll(".nf-view").forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
-
-    // «нарх сиз учун эслаб қолинсин» — смета­чи танлови эсда қолади
+    // 1-босқич: ҳар бир тугма — битта босиш, дарҳол сақланади; охирги амални бекор қилиш мумкин
+    var NF_URL = "{% url 'job_not_found' job.id %}", PRICE_URL = "{% url 'job_prices' job.id %}";
+    var st = document.getElementById("nf-status"), scroller = document.getElementById("nf-scroll");
     var toBase = document.getElementById("nf-to-base");
-    if (toBase) {
-      try { var tb = localStorage.getItem("nf_to_base"); if (tb !== null) toBase.checked = tb === "1"; } catch (e) { /* йўқ */ }
-      toBase.addEventListener("change", function () { try { localStorage.setItem("nf_to_base", toBase.checked ? "1" : "0"); } catch (e) { /* йўқ */ } });
-    }
-    if (all) all.addEventListener("change", function () {
-      visible().forEach(function (tr) { tr.querySelector(".nf-check").checked = all.checked; });
-      update();
-    });
-    nfRows.forEach(function (tr) {
-      tr.querySelector(".nf-check").addEventListener("change", update);
-      // қаторнинг исталган жойини босиш — белгилаш (↗ ва белги катагидан ташқари)
-      tr.addEventListener("click", function (e) {
-        if (e.target.closest("input, button, a, summary, details")) return;
-        var c = tr.querySelector(".nf-check"); c.checked = !c.checked; update();
+    var nfRows = Array.prototype.slice.call(document.querySelectorAll(".nf2-row"));
+    var KEY = "nf2_" + location.pathname;
+
+    function csrf() { return document.querySelector("[name=csrfmiddlewaretoken]").value; }
+    function sameOf(tr) { return tr.dataset.same.split(",").map(Number); }
+    function num(v) { var n = parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); return isNaN(n) ? null : n; }
+    function fmt(n) { return n.toLocaleString("ru-RU", {maximumFractionDigits: 2}).replace(/,/g, ","); }
+    function say(html) { if (st) st.innerHTML = html; }
+
+    // ---- излаш: номи ёки шифри; бўш қолган бўлим/иш сарлавҳалари ҳам яширинади ----
+    var q = document.getElementById("nf-q");
+    function applyFilter() {
+      var ws = q ? q.value.toLowerCase().split(/\s+/).filter(Boolean) : [], n = 0;
+      nfRows.forEach(function (tr) {
+        var on = ws.every(function (w) { return (tr.dataset.f || "").indexOf(w) >= 0; });
+        tr.style.display = on ? "" : "none"; if (on) n++;
       });
+      document.querySelectorAll(".nf2-ctx").forEach(function (c) {
+        var x = c.nextElementSibling, any = false;
+        while (x && !x.classList.contains("nf2-sec") && !(c.classList.contains("nf2-work") && x.classList.contains("nf2-work"))) {
+          if (x.classList.contains("nf2-row") && x.style.display !== "none") { any = true; break; }
+          x = x.nextElementSibling;
+        }
+        c.style.display = any ? "" : "none";
+      });
+      var e = document.getElementById("nf-r-empty"), f = document.getElementById("nf-found");
+      if (e) e.classList.toggle("hidden", n > 0);
+      if (f) f.textContent = ws.length ? n + " та қатор" : "";
+      if (typeof syncSel === "function" && bar) syncSel();
+    }
+    if (q) q.addEventListener("input", applyFilter);
+
+    // ---- сақлаш: жавобдан кейин саҳифа янгиланади, жадвал шу жойида қолади, «Бекор қилиш» чиқади ----
+    function post(url, body, title, undo, btn) {
+      if (btn) btn.disabled = true;
+      say("сақланяпти…");
+      if (window.narxRecalc) narxRecalc.saving(title);
+      return fetch(url, {method: "POST", headers: {"Content-Type": "application/json", "X-CSRFToken": csrf()}, body: JSON.stringify(body)})
+        .then(function (r) { return r.json().catch(function () { return {ok: false, error: "сервер хатоси (" + r.status + ")"}; }); })
+        .then(function (d) {
+          if (!d.ok) throw new Error(d.error || "хато");
+          try {
+            sessionStorage.setItem(KEY, JSON.stringify({undo: undo, scroll: scroller ? scroller.scrollTop : 0, y: window.scrollY,
+                                                        q: q ? q.value : "", remembered: d.remembered || 0}));
+          } catch (e) { /* йўқ */ }
+          location.reload();
+        })
+        .catch(function (e) {
+          if (window.narxRecalc) narxRecalc.failed(e.message || e);
+          if (btn) btn.disabled = false;
+          say(""); narxDialog.alert(e.message, {title: "Сақланмади", danger: true});
+        });
+    }
+    function rowsWord(rows) { return rows.length > 1 ? rows.length + " та қаторга" : rows[0] + "-қаторга"; }
+    function setPrice(rows, price, btn) {
+      post(PRICE_URL, {action: "set", rows: rows, price: price, remember: !!(toBase && toBase.checked)}, "Нарх қўйилмоқда",
+           {kind: "price", rows: rows, text: "✓ " + rowsWord(rows) + " " + fmt(num(price)) + " қўйилди"}, btn);
+    }
+    function paint(action, rows, btn) {
+      post(NF_URL, {action: action, rows: rows}, action === "mark" ? "Сариқ бўялмоқда" : "«ТОПИЛМАДИ» олинмоқда",
+           {kind: "nf", rows: rows, text: (rows.length > 1 ? rows.length + " та қатор " : rows[0] + "-қатор ") + (action === "mark" ? "сариқ бўялди" : "қизил қолдирилди")}, btn);
+    }
+
+    // ---- танлаш (Excel каби): босиш — битта, Shift — оралиқ, Ctrl — қўшиш/олиш, сичқонча билан судраш ----
+    var sel = new Set(), anchor = null, dragging = false, dragAdd = false, base = null;
+    var bar = document.getElementById("nf-bar"), priceIn = document.getElementById("nf-price");
+    function vis() { return nfRows.filter(function (tr) { return tr.style.display !== "none"; }); }
+    function between(a, b) {
+      var v = vis(), i = v.indexOf(a), j = v.indexOf(b);
+      if (i < 0 || j < 0) return [b];
+      return v.slice(Math.min(i, j), Math.max(i, j) + 1);
+    }
+    function chosen() { return nfRows.filter(function (tr) { return sel.has(tr); }); }
+    function rowsOf(trs) { return trs.map(function (tr) { return Number(tr.dataset.row); }); }
+    function preview() {  // ёзилаётган нарх танланган катакларда шу заҳоти кўринади, сумма ҳам
+      var p = num(priceIn ? priceIn.value : "");
+      nfRows.forEach(function (tr) {
+        var g = tr.querySelector(".nf2-gv"), h = tr.querySelector(".nf2-h");
+        if (!g) return;
+        if (!g.dataset.orig) { g.dataset.orig = g.innerHTML; h.dataset.orig = h.innerHTML; }
+        var on = sel.has(tr) && p !== null && p >= 0;
+        tr.classList.toggle("is-typed", on);
+        g.innerHTML = on ? fmt(p) : g.dataset.orig;
+        var qty = num(tr.dataset.qty);
+        h.innerHTML = on ? (qty !== null ? fmt(Math.round(p * qty * 100) / 100) : "") : h.dataset.orig;
+      });
+    }
+    function syncSel() {
+      nfRows.forEach(function (tr) { if (tr.style.display === "none") sel.delete(tr); tr.classList.toggle("is-sel", sel.has(tr)); });
+      var c = chosen(), n = c.length;
+      document.getElementById("nf-n").textContent = n;
+      bar.classList.toggle("is-on", n > 0);
+      bar.querySelectorAll("[data-need]").forEach(function (b) { b.disabled = n === 0; });
+      var nearN = c.filter(function (tr) { return tr.dataset.nearPrice && tr.dataset.unit; }).length;
+      document.getElementById("nf-near-n").textContent = nearN ? "(" + nearN + ")" : "";
+      document.getElementById("nf-accept").disabled = nearN === 0;
+      var extra = new Set();
+      c.forEach(function (tr) { tr.dataset.same.split(",").forEach(function (r) { var t = byRow[r]; if (t && !sel.has(t) && t.style.display !== "none") extra.add(t); }); });
+      document.getElementById("nf-same-n").textContent = extra.size ? "(+" + extra.size + ")" : "";
+      document.getElementById("nf-sel-same").disabled = extra.size === 0;
+      document.getElementById("nf-hint").style.display = n ? "none" : "";
+      preview();
+    }
+    var byRow = {};
+    nfRows.forEach(function (tr) { byRow[tr.dataset.row] = tr; });
+
+    var body = document.getElementById("nf-body");
+    if (body) {
+      body.addEventListener("mousedown", function (e) {
+        var tr = e.target.closest(".nf2-row");
+        if (!tr || e.button !== 0 || e.target.closest("button, a, summary, details, input")) return;
+        e.preventDefault();  // судраганда матн белгиланмасин
+        if (e.shiftKey && anchor) {
+          if (!(e.ctrlKey || e.metaKey)) sel.clear();
+          between(anchor, tr).forEach(function (t) { sel.add(t); });
+        } else if (e.ctrlKey || e.metaKey) {
+          dragAdd = !sel.has(tr);
+          if (dragAdd) sel.add(tr); else sel.delete(tr);
+          anchor = tr; base = new Set(sel); dragging = true;
+        } else {
+          sel.clear(); sel.add(tr); anchor = tr; base = new Set(); dragAdd = true; dragging = true;
+        }
+        syncSel();
+      });
+      body.addEventListener("mouseover", function (e) {
+        if (!dragging) return;
+        var tr = e.target.closest(".nf2-row");
+        if (!tr) return;
+        sel = new Set(base);
+        between(anchor, tr).forEach(function (t) { if (dragAdd) sel.add(t); else sel.delete(t); });
+        syncSel();
+      });
+    }
+    document.addEventListener("mouseup", function () { dragging = false; });
+    function stageOpen() { var t = document.getElementById("t-1"); return t && !t.classList.contains("hidden"); }
+    document.addEventListener("keydown", function (e) {
+      if (!stageOpen() || !body) return;
+      var inField = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+      if (e.key === "Escape" && sel.size) { sel.clear(); syncSel(); if (inField) e.target.blur(); return; }
+      if (inField) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); vis().forEach(function (t) { sel.add(t); }); syncSel(); return; }
+      // рақам тергандан — нарх катагига (Excel'да катакка ёзгандек)
+      if (sel.size && /^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault(); priceIn.value = e.key; priceIn.focus(); preview();
+      }
     });
-    document.querySelectorAll(".nf-goto").forEach(function (b) {
-      b.addEventListener("click", function () { if (window.narxGoToRow) window.narxGoToRow(b.dataset.row); });
+
+    document.getElementById("nf-sel-all").addEventListener("click", function () { vis().forEach(function (t) { sel.add(t); }); syncSel(); });
+    document.getElementById("nf-unsel").addEventListener("click", function () { sel.clear(); syncSel(); });
+    document.getElementById("nf-sel-same").addEventListener("click", function () {
+      chosen().forEach(function (tr) { tr.dataset.same.split(",").forEach(function (r) { var t = byRow[r]; if (t && t.style.display !== "none") sel.add(t); }); });
+      syncSel();
     });
-    // файлнинг ўзида: локал / натижа — шу қатор; ресурс — таклиф қилинган ресурс қатори (бўлмаса номи бўйича излаш)
-    document.querySelectorAll(".nf-file").forEach(function (b) {
+    if (priceIn) priceIn.addEventListener("input", preview);
+    document.getElementById("nf-price-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = priceIn.value.trim(), p = num(v);
+      if (!v || p === null || p < 0) { say("нархни рақам билан ёзинг, масалан 26 800"); priceIn.focus(); return; }
+      var c = chosen(), rows = rowsOf(c.filter(function (tr) { return tr.dataset.unit; }));
+      if (!rows.length) { say("танланганларнинг бирлиги йўқ — уларга нарх ёзилмайди"); return; }
+      setPrice(rows, v, document.getElementById("nf-price-set"));
+    });
+    document.getElementById("nf-accept").addEventListener("click", function (e) {
+      var rows = rowsOf(chosen().filter(function (tr) { return tr.dataset.nearPrice && tr.dataset.unit; }));
+      post(PRICE_URL, {action: "accept", rows: rows, remember: !!(toBase && toBase.checked)}, "Таклиф қўйилмоқда",
+           {kind: "price", rows: rows, text: "✓ " + rowsWord(rows) + " таклиф нархи қўйилди"}, e.currentTarget);
+    });
+    document.getElementById("nf-mark").addEventListener("click", function (e) { paint("mark", rowsOf(chosen()), e.currentTarget); });
+    document.getElementById("nf-clear").addEventListener("click", function (e) { paint("clear", rowsOf(chosen()), e.currentTarget); });
+    // «Батафсил»даги бошқа таклиф — шу қаторга
+    document.querySelectorAll(".nf2-alt-ok").forEach(function (b) {
+      b.addEventListener("click", function () { setPrice([Number(b.closest(".nf2-row").dataset.row)], b.dataset.price, b); });
+    });
+
+    var all = document.getElementById("nf-accept-all");
+    if (all) all.addEventListener("click", function () {
+      var rows = nfRows.filter(function (tr) { return tr.dataset.nearPrice && tr.dataset.unit; }).map(function (tr) { return Number(tr.dataset.row); });
+      post(PRICE_URL, {action: "accept", rows: rows, remember: !!(toBase && toBase.checked)}, "Таклифлар қўйилмоқда",
+           {kind: "price", rows: rows, text: "✓ " + rows.length + " та қаторга таклиф нархи қўйилди"}, all);
+    });
+
+    // ---- аввалги амал: жой тикланади, «Бекор қилиш» ----
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(KEY) || "null"); sessionStorage.removeItem(KEY); } catch (e) { /* йўқ */ }
+    if (saved) {
+      if (q && saved.q) q.value = saved.q;
+      // жадвал босқич очилгач кўринади — жой бир неча марта тикланади (бошқа скриптлар саҳифани суриб юбормасин)
+      var back = function () { if (scroller) scroller.scrollTop = saved.scroll || 0; if (saved.y) window.scrollTo(0, saved.y); };
+      [0, 150, 500].forEach(function (ms) { setTimeout(back, ms); });
+      window.addEventListener("load", back);
+      if (saved.undo) {
+        say(saved.undo.text + (saved.remembered ? " · эслаб қолинди" : "") + ' <button type="button" id="nf-undo" class="nf2-link">Бекор қилиш</button>');
+        document.getElementById("nf-undo").addEventListener("click", function (e) {
+          var u = saved.undo;
+          if (u.kind === "price") post(PRICE_URL, {action: "clear", rows: u.rows}, "Бекор қилинмоқда", null, e.currentTarget);
+          else post(NF_URL, {action: "restore", rows: u.rows}, "Бекор қилинмоқда", null, e.currentTarget);
+        });
+      } else {
+        say("↶ бекор қилинди");
+      }
+    }
+    applyFilter();
+
+    // ---- олиб ташланганларни кўриш ва қайтариш ----
+    var showCleared = document.getElementById("nf-show-cleared");
+    if (showCleared) showCleared.addEventListener("click", function () {
+      var d = document.getElementById("nf-cleared");
+      if (d) { d.open = true; d.scrollIntoView({behavior: "smooth", block: "start"}); }
+    });
+    var restoreBtn = document.getElementById("nf-restore"), restoreChecks = document.querySelectorAll(".nf-restore-check");
+    restoreChecks.forEach(function (c) {
+      c.addEventListener("change", function () { restoreBtn.disabled = !Array.prototype.some.call(restoreChecks, function (x) { return x.checked; }); });
+    });
+    if (restoreBtn) restoreBtn.addEventListener("click", function () {
+      var rows = Array.prototype.filter.call(restoreChecks, function (c) { return c.checked; }).map(function (c) { return Number(c.value); });
+      post(NF_URL, {action: "restore", rows: rows}, "Ёзув қайтарилмоқда", null, restoreBtn);
+    });
+    document.querySelectorAll("#stage-nf .nf-file").forEach(function (b) {
       b.addEventListener("click", function () {
         if (!window.narxOpenFile) return;
         var opts = {row: b.dataset.row || null};
         if (b.dataset.find !== undefined) opts.find = b.dataset.find;
         window.narxOpenFile(b.dataset.view, opts);
       });
-    });
-    update();
-
-    function send(action, rows, btn) {
-      btn.disabled = true;
-      if (st) st.textContent = "сақланяпти, қайта ҳисобланяпти…";
-      if (window.narxRecalc) narxRecalc.saving(action === "mark" ? "Сариқ бўялмоқда" : action === "restore" ? "Ёзув қайтарилмоқда" : "«ТОПИЛМАДИ» олиб ташланмоқда");
-      fetch(URL, {
-        method: "POST",
-        headers: {"Content-Type": "application/json", "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value},
-        body: JSON.stringify({action: action, rows: rows}),
-      }).then(function (r) {
-        return r.json().catch(function () { return {ok: false, error: "сервер хатоси (" + r.status + ")"}; });
-      }).then(function (d) {
-        if (!d.ok) throw new Error(d.error || "хато");
-        location.reload();
-      }).catch(function (e) {
-        if (window.narxRecalc) narxRecalc.failed(e.message || e);
-        btn.disabled = false; narxDialog.alert(e.message, {title: "Сақланмади", danger: true});
-      });
-    }
-    // яқин ресурс нархини қабул қилиш: нарх RES дан айнан ёзилади (қўлда нарх сифатида сақланади)
-    var PRICE_URL = "{% url 'job_prices' job.id %}";
-    function acceptNear(rows, btn, price) {
-      if (!rows.length) return;
-      btn.disabled = true;
-      if (st) st.textContent = "нарх қўйиляпти, қайта ҳисобланяпти…";
-      if (window.narxRecalc) narxRecalc.saving("Нарх қўйилмоқда");
-      // price берилса — «Батафсил»даги бошқа таклиф (шу нарх айнан ёзилади), акс ҳолда энг яқини
-      fetch(PRICE_URL, {
-        method: "POST",
-        headers: {"Content-Type": "application/json", "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value},
-        body: JSON.stringify(Object.assign(price != null ? {action: "set", rows: rows, price: price} : {action: "accept", rows: rows},
-                                           {remember: !!(toBase && toBase.checked)})),
-      }).then(function (r) {
-        return r.json().catch(function () { return {ok: false, error: "сервер хатоси (" + r.status + ")"}; });
-      }).then(function (d) {
-        if (!d.ok) throw new Error(d.error || "хато");
-        if (d.remembered) try {
-          sessionStorage.setItem("nf_flash", "✓ " + d.remembered + " та нарх сиз учун эслаб қолинди — кейинги сметаларда таклиф бўлиб чиқади");
-        } catch (e) { /* йўқ */ }
-        location.reload();
-      }).catch(function (e) {
-        if (window.narxRecalc) narxRecalc.failed(e.message || e);
-        btn.disabled = false; narxDialog.alert(e.message, {title: "Сақланмади", danger: true});
-      });
-    }
-    document.querySelectorAll(".nf-near-accept").forEach(function (b) {
-      b.addEventListener("click", function () { acceptNear([Number(b.dataset.row)], b); });
-    });
-    document.querySelectorAll(".nf-alt-accept").forEach(function (b) {
-      b.addEventListener("click", function () { acceptNear([Number(b.dataset.row)], b, b.dataset.price); });
-    });
-    // ресурс (гуруҳ) бўйича: битта нарх — шу номи ва бирлигидаги ҳамма қаторга
-    function grpRowsOf(el) { return el.closest(".nf-grp").dataset.rows.split(",").map(Number); }
-    document.querySelectorAll(".nf-grp-accept").forEach(function (b) {
-      b.addEventListener("click", function () { acceptNear(grpRowsOf(b), b); });
-    });
-    document.querySelectorAll(".nf-grp-price").forEach(function (f) {
-      f.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var inp = f.querySelector("input"), v = inp.value.trim();
-        var num = parseFloat(v.replace(/\s/g, "").replace(",", "."));
-        if (!v || !(num >= 0)) { inp.focus(); inp.classList.add("border-rose-500"); return; }
-        acceptNear(grpRowsOf(f), f.querySelector("button"), v);
-      });
-    });
-    try {
-      var flash = sessionStorage.getItem("nf_flash");
-      if (flash && st) { st.textContent = flash; sessionStorage.removeItem("nf_flash"); }
-    } catch (e) { /* йўқ */ }
-    var savedView = null;
-    try { savedView = localStorage.getItem("nf_view"); } catch (e) { /* йўқ */ }
-    setView(savedView || "{% if nf.grouped %}groups{% else %}rows{% endif %}");
-
-    var nearBulk = document.getElementById("nf-near-bulk");
-    if (nearBulk) nearBulk.addEventListener("click", function () {
-      acceptNear(checked().filter(function (c) { return c.closest("tr").dataset.near; }).map(function (c) { return Number(c.value); }), nearBulk);
-    });
-
-    // белгиланганларга (битта, бир нечта ёки ҳаммаси) смета­чи ёзган битта нарх
-    var priceForm = document.getElementById("nf-price-form");
-    if (priceForm) priceForm.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var inp = document.getElementById("nf-price-in"), v = inp.value.trim();
-      var num = parseFloat(v.replace(/\s/g, "").replace(",", "."));
-      if (!v || !(num >= 0)) { if (st) st.textContent = "нархни рақам билан ёзинг, масалан 26 800"; inp.focus(); return; }
-      var rows = priceable().map(function (c) { return Number(c.value); });
-      var skipped = checked().length - rows.length;
-      if (skipped && st) st.textContent = skipped + " та бўлим номи ўтказиб юборилди — уларга нарх ёзилмайди";
-      acceptNear(rows, document.getElementById("nf-price-set"), v);
-    });
-    var showCleared = document.getElementById("nf-show-cleared");
-    if (showCleared) showCleared.addEventListener("click", function () {
-      var d = document.getElementById("nf-cleared");
-      if (!d) return;
-      d.open = true;
-      d.scrollIntoView({behavior: "smooth", block: "start"});
-    });
-    document.querySelectorAll(".nf-more button").forEach(function (b) {
-      b.addEventListener("click", function () { b.closest("details").open = false; });
-    });
-
-    var clearBtn = document.getElementById("nf-clear");
-    if (clearBtn) clearBtn.addEventListener("click", function () {
-      send("clear", checked().map(function (c) { return Number(c.value); }), clearBtn);
-    });
-    var markBtn = document.getElementById("nf-mark");
-    if (markBtn) markBtn.addEventListener("click", function () {
-      send("mark", checked().map(function (c) { return Number(c.value); }), markBtn);
-    });
-    var restoreBtn = document.getElementById("nf-restore");
-    var restoreChecks = document.querySelectorAll(".nf-restore-check");
-    restoreChecks.forEach(function (c) {
-      c.addEventListener("change", function () {
-        restoreBtn.disabled = !Array.prototype.some.call(restoreChecks, function (x) { return x.checked; });
-      });
-    });
-    if (restoreBtn) restoreBtn.addEventListener("click", function () {
-      send("restore", Array.prototype.filter.call(restoreChecks, function (c) { return c.checked; }).map(function (c) { return Number(c.value); }), restoreBtn);
     });
   })();
 </script>
@@ -1862,6 +1729,53 @@
   #rows-section .tb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
   #row-search { height: 34px; border-radius: 10px; }
   .js-grid[role="group"] { padding: 6px 10px; border-radius: 12px; background: rgb(var(--ink-50)); }
+  /* 1-босқич: ЛРВ тартибидаги жадвал, ҳар қаторда бир босишли тугмалар; ранг — фақат асосий тугма ва қизил катак */
+  .nf2-main { border-radius: 6px; background: rgb(var(--ok-600)); color: #fff; font-weight: 600; padding: 6px 12px; font-size: 13px; }
+  .nf2-main:hover { background: rgb(var(--ok-700)); }
+  .nf2-main:disabled { opacity: .5; }
+  .nf2 { border-collapse: collapse; }
+  .nf2 thead th { position: sticky; top: 0; z-index: 5; background: rgb(var(--ink-100)); color: rgb(var(--ink-600)); font-size: 12px;
+                  font-weight: 600; text-align: left; padding: 5px 8px; border: 1px solid rgb(var(--ink-200)); vertical-align: bottom; }
+  .nf2 thead th.text-right { text-align: right; }
+  .nf2 td { border: 1px solid rgb(var(--ink-200)); padding: 4px 8px; vertical-align: middle; }
+  .nf2-ctx td { background: rgb(var(--ink-50)); color: rgb(var(--ink-600)); font-size: 12px; padding: 3px 8px; }
+  .nf2-sec td { font-weight: 600; color: rgb(var(--ink-800)); }
+  .nf2-row:hover td { background: rgb(var(--ink-50)); }
+  .nf2-num { color: rgb(var(--ink-500)); font-size: 12px; }
+  .nf2-num:hover { color: rgb(var(--ink-900)); text-decoration: underline; }
+  .nf2-same { display: inline-block; margin-left: 4px; border: 1px solid rgb(var(--ink-300)); border-radius: 4px; padding: 0 4px;
+              font-size: 11px; font-weight: 600; color: rgb(var(--ink-700)); }
+  .nf2-sugg { margin-top: 2px; font-size: 12px; color: rgb(var(--ink-500)); }
+  .nf2-link { color: rgb(var(--ink-600)); text-decoration: underline; font-size: 12px; margin-left: 4px; }
+  .nf2-link:hover { color: rgb(var(--ink-900)); }
+  .nf2-alts summary { display: inline; cursor: pointer; text-decoration: underline; }
+  .nf2-alt { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .nf2 td.nf2-g { padding: 0; background: rgb(var(--bad-50)); }
+  .nf2-bar { position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 16px;
+             border-bottom: 1px solid rgb(var(--ink-200)); background: rgb(var(--ink-50)); }
+  .nf2-cnt { font-size: 13px; color: rgb(var(--ink-600)); min-width: 92px; }
+  .nf2-bar.is-on .nf2-cnt b { color: rgb(var(--ink-900)); }
+  .nf2-sep { width: 1px; height: 20px; background: rgb(var(--ink-300)); margin: 0 4px; }
+  .nf2-tb { border: 1px solid rgb(var(--ink-300)); border-radius: 6px; background: #fff; color: rgb(var(--ink-800)); font-size: 13px; padding: 4px 10px; white-space: nowrap; }
+  .nf2-tb:hover:not(:disabled) { background: rgb(var(--ink-100)); }
+  .nf2-tb:disabled { opacity: .45; cursor: default; }
+  .nf2-tb-main { background: rgb(var(--ink-900)); border-color: rgb(var(--ink-900)); color: #fff; font-weight: 600; }
+  .nf2-tb-main:hover:not(:disabled) { background: rgb(var(--ink-700)); }
+  .nf2-x { padding: 4px 8px; color: rgb(var(--ink-500)); }
+  .nf2-pin { width: 160px; border: 1px solid rgb(var(--ink-300)); border-radius: 6px; padding: 4px 8px; font-size: 13px; text-align: right; background: #fff; }
+  .nf2-pin:focus { outline: 2px solid rgb(var(--ink-700)); outline-offset: -1px; }
+  .nf2-pin:disabled { background: rgb(var(--ink-100)); }
+  .nf2-hint { margin-left: auto; font-size: 12px; color: rgb(var(--ink-500)); }
+  #nf-body { user-select: none; cursor: cell; }
+  #nf-body .nf2-sugg, #nf-body .nf2-alts { user-select: text; }
+  .nf2-row.is-sel td { background: rgb(var(--brand-50)) !important; }
+  .nf2-row.is-sel td:first-child { box-shadow: inset 3px 0 0 rgb(var(--brand-600)); }
+  .nf2-row.is-sel td.nf2-g { background: rgb(var(--brand-100)) !important; }
+  .nf2-near { color: rgb(var(--ink-400)); }
+  .nf2-nf { color: rgb(var(--bad-700)); font-size: 11px; font-weight: 600; }
+  .nf2 td.nf2-g { padding: 4px 8px; }
+  .nf2-row.is-typed .nf2-gv, .nf2-row.is-typed .nf2-h { color: rgb(var(--ink-900)); font-weight: 600; }
+  .nf2-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
   .nf-look { border: 1px solid rgb(var(--ink-300)); border-radius: 6px; padding: 2px 6px; color: rgb(var(--ink-700)); background: #fff; white-space: nowrap; }
   .nf-look:hover { background: rgb(var(--ink-100)); }
   /* 1-босқич: белгиланганлар билан амаллар — белги бўлса ёришади, бўлмаса сокин */
@@ -2579,8 +2493,9 @@
   {sel: "#stage-nf", before: function () { var b = document.querySelector('[data-tab-btn="1"]'); if (b) b.click(); },
    title: "1-босқич: топилмаганлар",
    text: "<p>Ҳар бир қаторда сабаби ёзилган: <b>топилмади</b>, <b>ўхшаш</b>, <b>2 та номзод</b>, <b>бирлик бошқа</b>, <b>нарх йўқ</b>.</p>" +
-         "<p>Нима қилиш керак:</p><ol><li>Турини танланг</li><li>Кераксизини белгидан чиқаринг</li>" +
-         "<li><b class='text-amber-700'>«Яқин нархни қўйиш»</b> ёки <b class='text-rose-700'>ёзувни олиб ташлаш</b> (бўлим номлари учун)</li></ol>" +
+         "<p>Excel'дагидек: қаторни босинг (Shift — оралиқ, Ctrl — қўшиш, сичқонча билан судраш), тепадаги панелда:</p>" +
+         "<ul><li><b>Нарх ёзиш</b> — танланганларга битта нарх</li><li><b>Таклифни қўйиш</b> — таклиф нархи</li><li><b>Сариққа / Қизилга бўяш</b></li>" +
+         "<li><b>Бир хилларини қўшиш</b> — номи ва бирлиги бир хил қаторлар ҳам танланади</li></ul><p>Хато бўлса — тепада «Бекор қилиш».</p>" +
          "<div class='tip'>Сабаб ёнидаги <span class='help-q'>?</span> — нимани билдиришини айтади.</div>"},
   {sel: "#stage-table", before: function () { var b = document.querySelector('[data-tab-btn="2"]'); if (b) b.click(); },
    title: "2-босқич: кабель ва ускунани ажратиш",

@@ -2201,6 +2201,11 @@ def _not_found_stage(rows):
         r["ctx_count"] = len(below)
         r["ctx_first"] = " ".join(str(x).strip() for x in (first.get("num"), first.get("name")) if x) if first else ""
     groups = _nf_groups([r for r in pending if _has_unit(r)])
+    by_row = {r["row"]: r for r in pending}
+    for g in groups:  # бир хил ресурс (ном + бирлик): битта босишда ҳамма қаторига
+        for x in g["rows"]:
+            if x in by_row:
+                by_row[x]["same_rows"] = g["rows"]
     return {
         "pending": len(pending),
         "rows": pending,
