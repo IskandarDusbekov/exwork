@@ -34,6 +34,7 @@ class Event(models.Model):
         ADMIN_SUPPORT = "admin_support", "Админ: ёрдам хизмати"
         ADMIN_BILLING = "admin_billing", "Админ: тўлов ва тарифлар"
         TG_LINK = "tg_link", "Telegram боғланди / узилди"
+        API_TOKEN = "api_token", "API токен яратилди / бекор қилинди"
 
     created = models.DateTimeField(auto_now_add=True, db_index=True)
     kind = models.CharField(max_length=24, choices=Kind.choices, db_index=True)

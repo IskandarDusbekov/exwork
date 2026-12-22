@@ -97,6 +97,15 @@
     <button type="submit" class="st-save">Сақлаш</button></div>
 </form>
 
+{% if api_on %}
+<div class="st" style="margin-top:0">
+  <section class="st-sec" id="api">
+    <h2>{% icon "shield" "h-5 w-5 text-slate-500" %} API токенлар</h2>
+    <p>Excel қўшимчаси ва бошқа дастурлар ҳисобингизга токен билан уланади.</p>
+    <a href="{% url 'api_tokens' %}" class="text-sm font-semibold" style="color:rgb(var(--brand-700))">Токенларни бошқариш →</a>
+  </section>
+</div>
+{% endif %}
 {% if TG_ON %}
 <div class="st" style="margin-top:0;padding-bottom:24px">
   <section class="st-sec" id="telegram">
