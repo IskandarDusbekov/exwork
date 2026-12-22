@@ -72,12 +72,15 @@ def verify_wait(email) -> int:
     return 0
 
 
-FLOOD_WINDOW = 600      # сония
-FLOOD_LIMIT = 30        # битта IP'дан шу вақтда битта формага (рўйхат, кириш, тиклаш) нечта POST — одам бунча юбормайди
+FLOOD_WINDOW = 3600     # сония
+# битта IP'дан бир соатда битта формага нечта POST — одам бунча юбормайди. Бот рўйхатни соатига ~60 марта
+# (дақиқасига бир) айлантирарди: 10 дақиқалик чегара уни ушламасди.
+FLOOD_LIMITS = {"register": 15, "password": 15, "login": 40,
+                "api_auth": 20}  # API: нотўғри токен билан урилиш (токен танлаш)
 
 
 def flood(request, scope) -> bool:
-    """Формага кетма-кет POST юбораётган бот: ``FLOOD_WINDOW`` ичида ``FLOOD_LIMIT`` дан ошса IP ўзи блокланади
+    """Формага кетма-кет POST юбораётган бот: бир соатда ``FLOOD_LIMITS[scope]`` дан ошса IP ўзи блокланади
     (панел «Блокланган IP'лар»да «Авто» сабаби билан; блокдан чиқариш — ўша ерда). True — шу сўровни рад этиш.
     Ички ва локал манзиллар ҳеч қачон блокланмайди: прокси нотўғри созланса ҳамма nginx IP'си билан келади."""
     from django.core.cache import cache
@@ -94,7 +97,7 @@ def flood(request, scope) -> bool:
     except ValueError:  # калит шу орада эскирди
         cache.set(key, 1, FLOOD_WINDOW)
         n = 1
-    if n < FLOOD_LIMIT:
+    if n < FLOOD_LIMITS[scope]:
         return False
     from panel import sessions
     from panel.audit import log as audit
@@ -105,6 +108,38 @@ def flood(request, scope) -> bool:
         sessions.blocked_changed()
         audit(request, Event.Kind.ADMIN_IP, actor=False, detail=f"{ip}: авто-блок, /{scope}/ га {n} та POST")
     return True
+
+
+# ===================== ро'йхат формасида бот текшируви (captcha ўрнига) =====================
+# Одам кўрмайдиган тузоқ майдони (бот ҳамма майдонни тўлдиради) ва вақт: саҳифа очилгандан бери камида
+# FORM_MIN_SECONDS ўтган бўлиши керак (бот GET'дан 1 сония кейин POST юборарди; одам 5 майдонни тўлдиради).
+HONEYPOT = "fax_extra"
+FORM_TOKEN = "form_t"
+FORM_MIN_SECONDS = 3
+FORM_MAX_AGE = 6 * 3600
+_FORM_SALT = "accounts.register.form_t"
+
+
+def form_token(at=None) -> str:
+    from django.core import signing
+    import time
+    return signing.dumps(int(at if at is not None else time.time()), salt=_FORM_SALT)
+
+
+def bot_post(request) -> bool:
+    """True — POST одамдан эмас: тузоқ тўлдирилган, вақт белгиси йўқ/сохта/эскирган ёки жуда тез юборилган."""
+    if not getattr(settings, "NARXLASH_FORM_BOTCHECK", True):
+        return False
+    if request.POST.get(HONEYPOT, "").strip():
+        return True
+    from django.core import signing
+    import time
+    try:
+        at = signing.loads(request.POST.get(FORM_TOKEN, ""), salt=_FORM_SALT, max_age=FORM_MAX_AGE)
+    except signing.BadSignature:  # SignatureExpired ҳам шу ерда
+        return True
+    age = time.time() - int(at)
+    return not FORM_MIN_SECONDS <= age <= FORM_MAX_AGE
 
 
 def record(request, kind, email=""):

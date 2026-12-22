@@ -1186,7 +1186,9 @@ def _picker_ctx(batch, embed=False) -> dict:
     pair_rows = [r for r in rows if r["pair"]]
     # белгиланмаганлар («Қўлда»), жуфтсиз локал ва ҳеч қайси локалга танланмаган ресурслар — алоҳида
     loose = [r for r in rows if not r["pair"] and not (r["show"] == "resource" and r["key"] in used)]
-    return {"batch": batch, "pk_files": files, "pk_pairs": pairs, "pk_ready": ready,
+    # юклаш саҳифаси учун: нима топилди (тизим тахмини — «Қўлда»да ҳам), RES йўқ бўлса «базадан олинг» маслаҳати
+    found = {"files": len(files), "local": sum(f["locals"] for f in files), "res": sum(f["resources"] for f in files)}
+    return {"batch": batch, "pk_files": files, "pk_pairs": pairs, "pk_ready": ready, "pk_found": found,
             "pk_rows": rows, "pk_skipped": skipped, "pk_unclear": unclear, "pk_dropped": dropped,
             "pk_pending": sum(1 for s in sheets if s.get("pending")),
             "pk_undo": (pick_undo_list(batch)[-1:] or [{}])[0].get("label", ""),
@@ -2199,6 +2201,11 @@ def _not_found_stage(rows):
         r["ctx_count"] = len(below)
         r["ctx_first"] = " ".join(str(x).strip() for x in (first.get("num"), first.get("name")) if x) if first else ""
     groups = _nf_groups([r for r in pending if _has_unit(r)])
+    by_row = {r["row"]: r for r in pending}
+    for g in groups:  # бир хил ресурс (ном + бирлик): битта босишда ҳамма қаторига
+        for x in g["rows"]:
+            if x in by_row:
+                by_row[x]["same_rows"] = g["rows"]
     return {
         "pending": len(pending),
         "rows": pending,
@@ -2657,7 +2664,15 @@ def user_settings(request):
         return redirect("user_settings")
     return render(request, "jobs/settings.html", {
         "nav": "settings", "nf_auto": nf_auto_of(user), "lm_auto": lm_auto_of(user), "price_source": price_source_of(user),
-        "ui_prefs": ui_prefs_of(user), "guide_auto": guide_auto, **_base_ctx(base_period_of(user)), **_tg_ctx(user)})
+        "ui_prefs": ui_prefs_of(user), "guide_auto": guide_auto, **_base_ctx(base_period_of(user)), **_tg_ctx(user),
+        "api_on": _api_on(user)})
+
+
+def _api_on(user) -> bool:
+    """Созламаларда «API токенлар» ҳаволаси: API ёқилган ва ҳисоб токенга лойиқ (ходим эмас)."""
+    from api.auth import enabled
+    from api.tokens import can_have
+    return enabled() and can_have(user)[0]
 
 
 def _tg_ctx(user) -> dict:

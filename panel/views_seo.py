@@ -16,7 +16,7 @@ from .views import _ctx, staff_required, superuser_required
 
 # Қидирувга керак бўлмаган (кирилгандан кейинги) бўлимлар. Панел манзили бу ерга ЁЗИЛМАЙДИ — у сир.
 # кириш ва рўйхат саҳифалари қидирувга керак эмас: ботлар (Semrush ва б.) уларни кунига минглаб марта сўрарди
-PRIVATE = ("/login/", "/register/", "/password/", "/account/", "/dashboard/", "/object/", "/job/", "/folder/", "/texnazor/",
+PRIVATE = ("/login/", "/register/", "/password/", "/api/", "/account/", "/dashboard/", "/object/", "/job/", "/folder/", "/texnazor/",
            "/calc/", "/help/", "/delete/", "/rename/")
 
 

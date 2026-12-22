@@ -1,0 +1,103 @@
+{% extends "jobs/base.html" %}
+{% load narx %}
+{% block title %}API токенлар — mhisobot{% endblock %}
+{% block content %}
+<style>
+  .at { max-width: 760px; margin: 0 auto; padding-bottom: 32px; }
+  .at h1 { font-size: 24px; font-weight: 700; color: rgb(var(--ink-900)); }
+  .at-sub { margin-top: 4px; font-size: 14px; color: rgb(var(--ink-500)); }
+  .at-sec { margin-top: 16px; padding: 16px; border: 1px solid rgb(var(--ink-200)); border-radius: 16px; background: #fff; }
+  .at-sec h2 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: rgb(var(--ink-900)); }
+  .at-new { border-color: rgb(var(--ok-300)); background: rgb(var(--ok-50)); }
+  .at-code { margin-top: 10px; display: flex; gap: 8px; }
+  .at-code input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid rgb(var(--ink-300)); border-radius: 10px; font: 13px ui-monospace, monospace; background: #fff; }
+  .at-btn { height: 40px; padding: 0 16px; border-radius: 10px; background: rgb(var(--ink-900)); color: #fff; font-weight: 600; white-space: nowrap; }
+  .at-btn:hover { background: rgb(var(--ink-800)); }
+  .at-warn { margin-top: 8px; font-size: 13px; font-weight: 600; color: rgb(var(--warn-700)); }
+  .at-err { margin-top: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgb(var(--bad-200)); background: rgb(var(--bad-50)); color: rgb(var(--bad-800)); font-size: 14px; }
+  .at-f { margin-top: 12px; display: grid; gap: 12px; }
+  .at-f label.at-l { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: rgb(var(--ink-700)); }
+  .at-f input[type=text] { padding: 9px 12px; border: 1px solid rgb(var(--ink-300)); border-radius: 10px; font-size: 14px; }
+  .at-sc { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: rgb(var(--ink-700)); }
+  .at-sc input { margin-top: 3px; }
+  .at-list { margin-top: 10px; display: grid; gap: 8px; }
+  .at-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; border-radius: 12px; background: rgb(var(--ink-50)); font-size: 13.5px; }
+  .at-row b { color: rgb(var(--ink-900)); }
+  .at-row code { font-size: 12.5px; color: rgb(var(--ink-600)); }
+  .at-row small { color: rgb(var(--ink-500)); }
+  .at-row form { margin-left: auto; }
+  .at-rv { font-size: 13px; color: rgb(var(--bad-700)); text-decoration: underline; }
+  .at-pill { padding: 1px 8px; border-radius: 999px; background: rgb(var(--brand-50)); color: rgb(var(--brand-700)); font-size: 12px; font-weight: 600; }
+  .at-pill.is-price { background: rgb(var(--warn-50)); color: rgb(var(--warn-800)); }
+  .at-rules { margin-top: 8px; display: grid; gap: 4px; padding-left: 18px; list-style: disc; font-size: 13px; color: rgb(var(--ink-600)); }
+</style>
+<div class="at">
+  <a href="{% url 'user_settings' %}" class="text-sm text-slate-500 hover:text-slate-900">← Созламалар</a>
+  <h1 class="mt-2">API токенлар</h1>
+  <p class="at-sub">Excel қўшимчаси ва бошқа дастурлар ҳисобингизга шу токен билан уланади. Токен — парол каби: ҳеч кимга берманг.</p>
+
+  {% for m in messages %}<div class="at-sec at-new" role="status">{{ m }}</div>{% endfor %}
+
+  {% if new_token %}
+  <section class="at-sec at-new" aria-live="polite">
+    <h2>{% icon "check-circle" "h-5 w-5 text-emerald-600" %} Янги токен тайёр</h2>
+    <div class="at-code"><input type="text" id="at-token" value="{{ new_token }}" readonly aria-label="Токен" autocomplete="off" spellcheck="false">
+      <button type="button" class="at-btn" id="at-copy">Нусха олиш</button></div>
+    <p class="at-warn">Токенни ҳозир нусхалаб олинг — у бошқа кўрсатилмайди. Йўқолса, бекор қилиб янгисини яратинг.</p>
+  </section>
+  {% endif %}
+
+  {% if not allowed %}
+  <section class="at-sec"><p>{{ why }}</p></section>
+  {% else %}
+  <section class="at-sec">
+    <h2>{% icon "plus" "h-5 w-5 text-slate-500" %} Янги токен</h2>
+    {% if error %}<div class="at-err" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="at-f" autocomplete="off">{% csrf_token %}
+      <label class="at-l">Номи — қаерда ишлатилади
+        <input type="text" name="name" maxlength="60" required placeholder="Excel — иш компьютери"></label>
+      {% for value, label in scopes %}
+      <label class="at-sc"><input type="checkbox" name="scopes" value="{{ value }}"{% if value == "read" %} checked{% endif %}><span>{{ label }}</span></label>
+      {% endfor %}
+      <div><button type="submit" class="at-btn">Токен яратиш</button></div>
+    </form>
+    <ul class="at-rules">
+      <li>Муддати — 1 йил. Паролингиз ўзгарса, ҳамма токенлар ўзи бекор бўлади.</li>
+      <li>Бир вақтда кўпи билан {{ max_active }} та фаол токен.</li>
+      <li>Фақат керакли ҳуқуқни беринг: Excel'да фақат қидириш бўлса — «Ўқиш» етади.</li>
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="at-sec">
+    <h2>{% icon "shield" "h-5 w-5 text-slate-500" %} Фаол токенлар <span class="text-slate-400 font-normal">{{ active|length }}</span></h2>
+    {% if active %}
+    <div class="at-list">
+      {% for t in active %}
+      <div class="at-row">
+        <b>{{ t.name }}</b><code>mh_{{ t.prefix }}_…</code>
+        {% for s in t.scope_list %}<span class="at-pill{% if s == 'price' %} is-price{% endif %}">{% if s == 'price' %}нархлаш{% else %}ўқиш{% endif %}</span>{% endfor %}
+        <small>яратилди {{ t.created|date:"d.m.Y" }} · {% if t.last_used %}охирги марта {{ t.last_used|date:"d.m.Y H:i" }}{% if t.last_ip %} ({{ t.last_ip }}){% endif %}{% else %}ҳали ишлатилмаган{% endif %} · {{ t.expires|date:"d.m.Y" }} гача</small>
+        <form method="post" action="{% url 'api_token_revoke' t.pk %}" onsubmit="return confirm('«{{ t.name|escapejs }}» токени бекор қилинсинми? У билан уланган дастур ишламай қолади.')">{% csrf_token %}
+          <button type="submit" class="at-rv">Бекор қилиш</button></form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="mt-2 text-sm text-slate-500">Ҳали токен йўқ.</p>{% endif %}
+    {% if old %}
+    <details class="mt-3 text-sm text-slate-500"><summary class="cursor-pointer">Бекор қилинган ва муддати ўтганлар ({{ old|length }})</summary>
+      <div class="at-list">{% for t in old %}<div class="at-row"><b>{{ t.name }}</b><code>mh_{{ t.prefix }}_…</code><small>{% if t.revoked %}бекор қилинган {{ t.revoked|date:"d.m.Y" }}{% else %}муддати ўтган {{ t.expires|date:"d.m.Y" }}{% endif %}</small></div>{% endfor %}</div>
+    </details>
+    {% endif %}
+  </section>
+</div>
+{% if new_token %}
+<script>
+  document.getElementById("at-copy").addEventListener("click", function () {
+    var i = document.getElementById("at-token"); i.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).catch(function () { document.execCommand("copy"); });
+    this.textContent = "✓ Нусха олинди";
+  });
+</script>
+{% endif %}
+{% endblock %}

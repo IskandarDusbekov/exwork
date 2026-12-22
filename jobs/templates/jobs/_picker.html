@@ -10,7 +10,8 @@
      data-sheet="{% url 'batch_sheet' batch.id %}" data-progress="{% url 'batch_progress' batch.id %}"
      data-nf="{% url 'nf_mode' %}" data-batch="{{ batch.id }}" data-pct="{% url 'upload_percents' %}" data-project="{% if batch.project_id %}1{% endif %}"
      data-running="{% if batch.pricing is not None and not batch.project_id %}1{% endif %}"
-     data-base="{{ base_res }}" data-mine="{% if batch.owner_id == user.pk %}1{% endif %}" data-manual="{% if not nf_auto %}1{% endif %}">
+     data-base="{{ base_res }}" data-mine="{% if batch.owner_id == user.pk %}1{% endif %}" data-manual="{% if not nf_auto %}1{% endif %}"
+     data-n-files="{{ pk_found.files }}" data-n-local="{{ pk_found.local }}" data-n-res="{{ pk_found.res }}">
 <form method="post" action="{% url 'batch_confirm' batch.id %}" class="pk-form">{% csrf_token %}
 
   <section class="pk-step" data-step="1">

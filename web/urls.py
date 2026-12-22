@@ -33,6 +33,8 @@ urlpatterns = [
     path("news/", include("news.urls")),
     path("balance/", include("billing.urls")),  # баланс ва тариф
     path("tg/", include("tgbot.urls")),  # Telegram орқали кириш ва бот webhook
+    path("api/v1/", include("api.urls")),  # ташқи дастурлар учун API (токен билан; docs/reja-api-v1.md)
+    path("settings/api/", include("api.urls_settings")),  # фойдаланувчининг API токенлари
     path("", include("accounts.urls")),
     path("", include("jobs.urls")),
 ]

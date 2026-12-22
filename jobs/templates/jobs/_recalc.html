@@ -10,7 +10,7 @@
 </div>
 <style>
   /* Қайта ҳисоб кетаётганда смета­ни ўзгартирадиган тугмалар хира ва босилмайди (кўриш, фильтр, жадвал — ишлайди) */
-  .recalc-busy :is(#nf-near-bulk, #nf-clear, #nf-mark, #nf-restore, .nf-near-accept, .nf-alt-accept, .move-btn, .price-btn,
+  .recalc-busy :is(#nf-bar button, .nf2-alt-ok, #nf-accept-all, #nf-near-bulk, #nf-clear, #nf-mark, #nf-restore, .nf-near-accept, .nf-alt-accept, .move-btn, .price-btn,
     .grp-move, .lm-move, #col-add, .col-rename, .col-remove, #price-accept, #price-clear, #price-set, #price-input,
     #xs-price-form button, #xs-price-form input, #xs-price-clear, .pct-input, #pct-reset, #pct-remembered,
     form[action*="/run/"] button, form[action*="/base/"] button, form[action*="table-checked"] button) {
@@ -29,7 +29,7 @@
     function fmt(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
     var np = null;
     // ---- ҳисоб тугагунча ўзгартирадиган тугмаларни қулфлаш (иккинчи марта босиб бўлмасин) ----
-    var LOCK = '#nf-near-bulk, #nf-clear, #nf-mark, #nf-restore, .nf-near-accept, .nf-alt-accept, .move-btn, .price-btn, ' +
+    var LOCK = '#nf-bar button, #nf-bar input, .nf2-alt-ok, #nf-accept-all, #nf-undo, #nf-near-bulk, #nf-clear, #nf-mark, #nf-restore, .nf-near-accept, .nf-alt-accept, .move-btn, .price-btn, ' +
       '.grp-move, .lm-move, #col-add, .col-rename, .col-remove, #price-accept, #price-clear, #price-set, #price-input, ' +
       '#xs-price-form button, #xs-price-form input, #xs-price-clear, .pct-input, #pct-reset, #pct-remembered, ' +
       'form[action*="/run/"] button, form[action*="/base/"] button, form[action*="table-checked"] button, td.xs-price-cell';

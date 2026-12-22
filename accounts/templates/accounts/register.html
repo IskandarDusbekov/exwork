@@ -25,6 +25,8 @@
 {% endif %}
 <form method="post" novalidate>
   {% csrf_token %}
+  <input type="hidden" name="{{ form_t_name }}" value="{{ form_t }}">
+  <div class="hpf" aria-hidden="true"><label>Факс <input type="text" name="{{ honeypot }}" value="" tabindex="-1" autocomplete="off"></label></div>
   <div class="row2">
     {% include "accounts/_field.html" with field=form.first_name %}
     {% include "accounts/_field.html" with field=form.last_name %}
@@ -62,6 +64,7 @@
   .tgreg-l b { color: var(--ink); }
   .tgreg-n { font-size: 12px; line-height: 1.5; color: var(--mute); }
   .tgreg-n a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .hpf { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }  /* бот учун тузоқ */
   .mailreg { margin-top: 18px; }
   .mailreg > summary { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; font-size: 14.5px; font-weight: 500; color: var(--ink-2); cursor: pointer; list-style: none; }
   .mailreg > summary::-webkit-details-marker { display: none; }
