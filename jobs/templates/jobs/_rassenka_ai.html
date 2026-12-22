@@ -64,8 +64,8 @@ jobs/views_rassenka.py → rassenka_ai, rassenka/aipick.py. {% endcomment %}
       <a class="kfb" href="{% url 'rassenka_rate' p.rate.shifr %}" target="_blank" rel="noopener" data-sig="{{ p.rate.shifr }}">Таркиби {% icon "arrow-right" %}</a>
       {% if user.is_authenticated %}
       <span class="aiv-q">Тўғрими?</span>
-      <button type="button" data-good="1" aria-label="Тўғри">👍</button>
-      <button type="button" data-good="0" aria-label="Нотўғри">👎</button>
+      <button type="button" data-good="1" aria-label="Тўғри">{% icon "thumbs-up" %}</button>
+      <button type="button" data-good="0" aria-label="Нотўғри">{% icon "thumbs-down" %}</button>
       <span class="aiv-ok" hidden>Раҳмат — баҳоингиз ёрдамчини яхшилайди.</span>
       {% endif %}
     </div>

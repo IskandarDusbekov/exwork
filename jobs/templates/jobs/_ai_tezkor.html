@@ -22,10 +22,16 @@ deep — матнли батафсил: бўлимлар ва битта мас�
   {% endif %}
   <div class="tzact">
     {% if not tz.deep %}<button type="button" class="tzdeep" data-deep="{{ q }}">{% icon "sparkles" %} Батафсил{% if pro %} · чизма билан{% endif %}</button>{% endif %}
-    <div class="aifb" data-fb="t1"><span>Фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат!</em></div>
+    <div class="aibar">
+      <button type="button" class="aibtn" data-copy="{{ tz.answer }}{% for p in tz.points %}&#10;• {{ p }}{% endfor %}" title="Жавобни нусхалаш" aria-label="Жавобни нусхалаш">{% icon "copy" %}<span>Нусхалаш</span></button>
+      <div class="aifb" data-fb="t1"><button type="button" data-g="good" title="Фойдали" aria-label="Фойдали">{% icon "thumbs-up" %}</button><button type="button" data-g="bad" title="Фойдасиз" aria-label="Фойдасиз">{% icon "thumbs-down" %}</button><em hidden>Раҳмат!</em></div>
+    </div>
   </div>
   {% if tz.sources %}
-  <div class="tusrc">{% icon "book" %}<div><small>Манба — {% if tz.sources.0.id %}билим китоби{% else %}ШНК техник қисми (TN){% endif %}</small>{% for x in tz.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}</p>{% endfor %}</div></div>
+  <details class="tusrc"{% if tz.sources|length == 1 %} open{% endif %}>
+    <summary>{% icon "book" %}<span>Манба — {% if tz.sources.0.id %}билим китоби{% else %}ШНК техник қисми (TN){% endif %}</span><em>{{ tz.sources|length }}</em>{% icon "chevron-down" %}</summary>
+    <ol>{% for x in tz.sources %}<li><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} <span>· {{ x.source }}</span>{% endif %}</li>{% endfor %}</ol>
+  </details>
   {% for x in kb_more %}
   <details class="kbmore"><summary>{% icon "book" %} Китобдаги матн: {{ x.b.title }}</summary>
     <div class="kbbody">{{ x.html }}</div>

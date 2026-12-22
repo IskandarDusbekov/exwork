@@ -10,7 +10,7 @@ inputs — нимани тушунди (одам текширади), results �
   {% if calc.notes %}<ul class="hcn">{% for n in calc.notes %}<li>{{ n }}</li>{% endfor %}</ul>{% endif %}
   <div class="tzact">
     <button type="button" class="tzdeep" data-copy="{{ calc.copy }}" data-sigv="h1">{% icon "copy" %} Нусхалаш</button>
-    <div class="aifb" data-fb="h1"><span>Тўғри ҳисобладими?</span><button type="button" data-g="good" aria-label="Тўғри">👍</button><button type="button" data-g="bad" aria-label="Нотўғри">👎</button><em hidden>Раҳмат!</em></div>
+    <div class="aifb" data-fb="h1"><span>Тўғри ҳисобладими?</span><button type="button" data-g="good" aria-label="Тўғри">{% icon "thumbs-up" %}</button><button type="button" data-g="bad" aria-label="Нотўғри">{% icon "thumbs-down" %}</button><em hidden>Раҳмат!</em></div>
   </div>
   {% endif %}
   {% if calc.ask %}

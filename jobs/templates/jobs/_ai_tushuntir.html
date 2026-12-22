@@ -62,9 +62,12 @@
     <p class="aiask-n">Вариантни босинг ёки ўзингиз аниқроқ ёзинг — шунга қараб батафсил тушунтираман.</p>{% endif %}
   </div>
   {% endif %}
-  <div class="aifb" data-fb="t1"><span>Жавоб фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">👍</button><button type="button" data-g="bad" aria-label="Фойдасиз">👎</button><em hidden>Раҳмат — баҳоингиз жавобларни яхшилайди.</em></div>
+  <div class="aifb" data-fb="t1"><span>Жавоб фойдали бўлдими?</span><button type="button" data-g="good" aria-label="Фойдали">{% icon "thumbs-up" %}</button><button type="button" data-g="bad" aria-label="Фойдасиз">{% icon "thumbs-down" %}</button><em hidden>Раҳмат — баҳоингиз жавобларни яхшилайди.</em></div>
   {% if tu.sources %}
-  <div class="tusrc">{% icon "book" %}<div><small>Манба — {% if tu.sources.0.id %}билим китоби{% else %}ШНК техник қисми (TN){% endif %}</small>{% for x in tu.sources %}<p><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} · {{ x.source }}{% endif %}{% if x.author %} · {{ x.author }}{% endif %}</p>{% endfor %}</div></div>
+  <details class="tusrc"{% if tu.sources|length == 1 %} open{% endif %}>
+    <summary>{% icon "book" %}<span>Манба — {% if tu.sources.0.id %}билим китоби{% else %}ШНК техник қисми (TN){% endif %}</span><em>{{ tu.sources|length }}</em>{% icon "chevron-down" %}</summary>
+    <ol>{% for x in tu.sources %}<li><b>{{ x.kitob }}</b> → {{ x.title }}{% if x.source %} <span>· {{ x.source }}</span>{% endif %}{% if x.author %} <span>· {{ x.author }}</span>{% endif %}</li>{% endfor %}</ol>
+  </details>
   {% for x in kb_more %}
   <details class="kbmore"{% if forloop.first %} open{% endif %}><summary>{% icon "book" %} Китобдаги текширилган матн: {{ x.b.title }}</summary>
     <div class="kbbody">{{ x.html }}</div>
