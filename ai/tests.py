@@ -714,6 +714,24 @@ class TezkorTests(Base):
         self.assertEqual(Call.objects.filter(task="tezkor", status=Call.Status.OK).count(), 2)
         self.assertEqual(self.client.get(reverse("rassenka_ai_page")).context["ai_left"], 3)
 
+    def test_followup_gets_dialog_history(self):
+        """«бу коэффициент…» — олдинги савол-жавобга ишора: AI'га суҳбат тарихи берилади; мустақил саволга — йўқ."""
+        from ai import kontekst
+        self.client.force_login(self.user)
+        url = reverse("rassenka_ai")
+        with mock.patch.object(provider, "complete", return_value=reply(QUICK)) as m:
+            self.client.post(url, {"q": "ғишт ва газоблок девор: қайси яхши", "chat": "h1"})
+            self.assertNotIn("СУҲБАТ ТАРИХИ", m.call_args.args[1])
+            self.client.post(url, {"q": "бу деворнинг иссиқлик ўтказиши қандай?", "chat": "h1"})
+            prompt = m.call_args.args[1]
+        self.assertIn("СУҲБАТ ТАРИХИ", prompt)
+        self.assertIn("ғишт ва газоблок девор: қайси яхши", prompt)
+        self.assertIn("Юк кўтарувчи деворга ғишт", prompt)  # олдинги жавобнинг қисқаси
+        ctx = kontekst.load(self.user, "", "h1")
+        self.assertEqual(kontekst.dialog("армокамар нима учун керак ва қандай қуйилади", ctx), [])
+        self.assertEqual(len(kontekst.dialog("унинг нархи-чи", ctx)), 2)
+        self.assertEqual(kontekst.dialog("бу нима", kontekst.Ctx()), [])
+
     def test_pro_deep_is_visual(self):
         admin = User.objects.create_superuser("a@test.uz", "Kuchli-parol-2026", first_name="A", last_name="D")
         self.client.force_login(admin)

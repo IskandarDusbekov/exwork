@@ -15,12 +15,13 @@
     <div class="aiside-h">
       <a class="aiback" href="{% url 'rassenka_public' %}">{% icon "arrow-right" %} Расценкалар рўйхати</a>
       <button type="button" class="ainew" data-ainew>{% icon "plus" %} Янги суҳбат</button>
+      <label class="aifind">{% icon "search" %}<input type="search" id="aifind" placeholder="Суҳбатлардан қидириш" aria-label="Суҳбатлардан қидириш"></label>
     </div>
     <nav class="aihist" id="aihist" aria-label="Суҳбатлар тарихи"></nav>
     <div class="aiside-f">
       {% if ai_on %}<span class="aileft" id="aileft">{% include "jobs/_rassenka_ai_left.html" %}</span>{% endif %}
       {% if ai_guest and ai_on %}<p style="margin:8px 0 0">Рўйхатдан ўтсангиз — кунига {{ ai_member_limit|default:"бир неча" }} та савол, бепул. <a href="{% url 'register' %}">Рўйхатдан ўтиш</a></p>{% endif %}
-      <p style="margin:8px 0 0">Тарих шу браузерда сақланади. Саволлар сифатни яхшилаш учун сақланади ва админ кўриши мумкин. Танловни сметада расмий норматив билан текширинг.</p>
+      <p style="margin:8px 0 0">Тарих шу браузерда сақланади: суҳбатни 📌 билан маҳкамлаш, ✏️ билан номлаш мумкин. Саволлар сифатни яхшилаш учун сақланади ва админ кўриши мумкин. Танловни сметада расмий норматив билан текширинг.</p>
     </div>
   </aside>
   <div class="aiveil" data-aiside></div>
@@ -36,6 +37,13 @@
         <h2>Қандай иш қиламиз?</h2>
         <p>Мен — Муҳандис AI. Саволингизни оддий тилда ёзинг{% if user.is_authenticated %} ёки смета файлини бириктиринг{% endif %}. Ҳисоб-китобни тизим алгоритмлари бажаради, мен эса тушунтириб, керакли жойга олиб бораман.</p>
         {% if ai_on and not ai_closed %}
+        <div class="aitry" aria-label="Сўраб кўринг">
+          {% for ic, k, t in ai_try %}<button type="button" data-ex="{{ t }}"><span class="aitry-k">{% icon ic %}{{ k }}</span>{{ t }}</button>{% endfor %}
+        </div>
+        <div class="airecent" id="airecent" hidden>
+          <h3>Охирги суҳбатлар</h3>
+          <div data-recent></div>
+        </div>
         <div class="aicards">
           {% for t, h, x, ic, _m in ai_cards %}<button type="button" {% if x == "pick" %}data-pick{% else %}data-ex="{{ x }}"{% endif %}><span class="aicard-ic">{% icon ic %}</span><b>{{ t }}</b><span>{{ h }}</span></button>{% endfor %}
         </div>

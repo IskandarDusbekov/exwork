@@ -607,6 +607,13 @@ class AiTnTests(TmpMixin, TestCase):
         self.assertEqual([(h.point.doc.book, h.point.num) for h in hits][:1], [("Е11", "1.4")])
         self.assertEqual(aiseek.find_points("бетон"), [])  # битта сўз — мавзу аниқ эмас
         self.assertIn("зимн", aiseek._translate("qishda qanday koeffitsient qo'llanadi"))
+        # фақат умумий сўзлар («коэффициент», «условия») — мавзу йўқ: банд олинмайди
+        self.assertEqual(aiseek.find_points("qanday koeffitsiyent qo'llanadi"), [])
+        # мавзу сўзи («агрессия») бўлмаган банд — умумий сўзлар мос келса ҳам олинмайди
+        self.assertEqual(aiseek.find_points("tor sharoitda koeffitsiyent"), [])
+        from ai import router
+        self.assertEqual(router.route("tor sharoitda ishlash koeffitsiyenti").intent, "savol")
+        self.assertEqual(router.route("расценка коэффициент").intent, "rassenka")
         self.client.force_login(self.admin)
         r, m = self.ask("тушунтир: стяжка агрессия грунта")
         self.assertIn("ШНК техник қисми: Е11 Полы", m.call_args.args[1])

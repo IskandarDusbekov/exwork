@@ -28,6 +28,44 @@
   .aihist .aidel svg { width: 14px; height: 14px; }
   .aihist li:hover .aidel, .aihist li.on .aidel { display: grid; }
   .aihist .aidel:hover { background: #dfe3e1; color: var(--warn); }
+  /* суҳбатлар: қидирув, тур белгиси, маҳкамлаш/номлаш */
+  .aifind { display: flex; align-items: center; gap: 7px; margin-top: 2px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 0 10px; color: var(--mute); }
+  .aifind:focus-within { border-color: var(--acc); }
+  .aifind svg { width: 14px; height: 14px; flex: none; }
+  .aifind input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 8px 0; font: inherit; font-size: 13px; color: var(--ink); }
+  .aihist li > button:first-child { display: flex !important; align-items: center; gap: 8px; padding-right: 10px !important; }
+  .aihist li:hover > button:first-child, .aihist li.on > button:first-child, .aihist li:focus-within > button:first-child { padding-right: 80px !important; }
+  .aiempty.has-recent .aicaps { display: none; }  /* қайтиб келган одамга — тушунтириш эмас, суҳбатлари */
+  .aiht { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aihk { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 7px; background: #eef2ff; color: #4f46e5; }
+  .aihk svg { width: 12px; height: 12px; }
+  .aihk-narx { background: #ecfdf5; color: #047857; } .aihk-shablon { background: #fff7ed; color: #c2410c; }
+  .aihk-hisob { background: #f0f9ff; color: #0369a1; } .aihk-savol { background: #f5f3ff; color: #6d28d9; }
+  .aihk-ilova, .aihk-fayl { background: #f1f5f9; color: #334155; }
+  .aitools { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: none; gap: 1px; }
+  .aihist li:hover .aitools, .aihist li.on .aitools, .aihist li:focus-within .aitools { display: flex; }
+  .aitools button { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--mute); cursor: pointer; }
+  .aitools button svg { width: 13px; height: 13px; }
+  .aitools button:hover { background: #dfe3e1; color: var(--ink); }
+  .aitools button.on { color: #4f46e5; }
+  .aihist .aitools .aidel { position: static; transform: none; display: grid; }
+  .aihist .aitools .aidel:hover { color: var(--warn); }
+  .airen { width: 100%; border: 1px solid var(--acc); border-radius: 8px; padding: 6px 9px; font: inherit; font-size: 13.5px; outline: 0; }
+  /* бўш экран: «Сўраб кўринг» ва охирги суҳбатлар */
+  .aitry { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; margin-top: 10px; }
+  .aitry button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 6px 13px 6px 6px;
+    font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer; transition: border-color .15s, color .15s; }
+  .aitry button:hover { border-color: #a5b4fc; color: var(--ink); }
+  .aitry-k { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: #eef2ff; color: #4338ca; padding: 3px 8px; font-size: 11.5px; font-weight: 600; }
+  .aitry-k svg { width: 12px; height: 12px; }
+  .airecent { width: 100%; margin-top: 16px; text-align: left; }
+  .airecent[hidden] { display: none; }
+  .airecent h3 { margin: 0 0 6px; font: 500 11px var(--fm); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+  .airecent [data-recent] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .airecent button { display: flex; align-items: center; gap: 8px; min-width: 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 8px 10px;
+    font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; text-align: left; }
+  .airecent button:hover { border-color: #a5b4fc; }
+  @media (max-width: 560px) { .airecent [data-recent] { grid-template-columns: minmax(0, 1fr); } }
   .aihist-0 { margin: 10px; font-size: 13px; color: var(--mute); line-height: 1.5; }
   .aiside-f { border-top: 1px solid var(--line); padding: 10px 14px 12px; font-size: 12px; color: var(--mute); line-height: 1.45; }
   .aileft { display: inline-block; border-radius: 999px; background: #fff; border: 1px solid var(--line); padding: 3px 10px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }

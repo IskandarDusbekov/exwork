@@ -305,20 +305,24 @@ def _calc_resp(request, q, chat, calc):
                                                       **_ai_left(request)})
 
 
-def _general(request, q, route, chat, books, rassenka=None, deep=False):
+def _general(request, q, route, chat, books, rassenka=None, deep=False, history=()):
     """Умумий савол. Аввал **тезкор жавоб** (``ai.tezkor``, арзон модель, ҳамма кирганларга) — 1–3 гап ва «Батафсил»
     тугмаси. «Батафсил» (``deep``): Pro — кўргазмали ``ai.tushuntir`` (чизма), бошқаларга — матнли батафсил.
     Китоб бўлими топилса — AI жавоби шунга асосланади; AI ёпиқ ёки чеклов тугаган бўлса — бўлимнинг ўзи (AI'сиз).
     Ҳеч бири бўлмаса — None (чақирган жой ўз жавобини беради).
-    ``rassenka`` — аввал расценка қидирилиб топилмаган бўлса (журналда шу савол битта ёзув бўлиб қолади)."""
+    ``rassenka`` — аввал расценка қидирилиб топилмаган бўлса (журналда шу савол битта ёзув бўлиб қолади).
+    ``history`` — суҳбат тарихи (``ai.kontekst.dialog``): «бу коэффициент…» олдинги жавобга ишора қилса."""
     from ai import kitob, tezkor, tushuntir
     from tnbaza import aiseek
     pro = tushuntir.allowed(request.user)
-    tn = aiseek.find_points(q) if aiseek.allowed(request.user) else []  # ШНК техник қисми (TN, панел ``ai_tn``)
+    tn = []
+    if aiseek.allowed(request.user):  # ШНК техник қисми (TN, панел ``ai_tn``); давомли саволда — олдинги савол билан
+        tn = aiseek.find_points(q) or (aiseek.find_points(f"{history[-1][0]} {q}") if history else [])
     deep = deep or tezkor.wants_deep(q)
     if not (deep and pro and route.intent == "savol") and tezkor.allowed(request.user):
         tz = tezkor.answer(request.user, q, deep=deep, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"),
-                           guest=_guest(request), chat=chat, books=books, tn=tn)
+                           guest=_guest(request), chat=chat, books=books, tn=tn,
+                           history=history)
         if not tz.error or (not books and rassenka is None):
             from ai.models import Call
             call = tz.call_id
@@ -334,7 +338,7 @@ def _general(request, q, route, chat, books, rassenka=None, deep=False):
             return None
     if route.intent == "savol" and pro and (deep or not tezkor.allowed(request.user)):
         tu = tushuntir.answer(request.user, q, lang=getattr(request, "LANGUAGE_CODE", "uz-cyrl"), chat=chat, books=books,
-                              tn=tn)
+                              tn=tn, history=history)
         if tu.error and rassenka is not None:
             return None
         from ai.models import Call
@@ -396,10 +400,29 @@ def rassenka_ai_page(request):
     (панелда ``ai_anon_daily``), кейин «рўйхатдан ўтинг». ``?q=`` — «Расценкалар»даги матн майдонга тушади."""
     q = " ".join(request.GET.get("q", "").split())[:300]
     member = request.user.is_authenticated
-    cards = [c for c in AI_CARDS if member or not c[4]]
+    cards = [list(c) for c in AI_CARDS if member or not c[4]]
+    if member:  # «Охирги сметам» — шу одамнинг охирги тайёр сметаси номи билан
+        from .models import Job
+        j = Job.objects.filter(owner=request.user, status=Job.Status.DONE).order_by("-created").only(
+            "local_name", "batch_label").first()
+        for c in cards:
+            if c[2].startswith("охирги сметам") and j:
+                c[1] = f"«{(j.batch_label or j.local_name)[:40]}» — ҚҚС, топилмаганлар, харажатлар"
     return render(request, "jobs/rassenka_ai.html", {"q": q, "ai_on": _ai_on(), "ai_examples": AI_EXAMPLES,
-                                                     "ai_cards": cards, "ai_caps": AI_CAPS,
+                                                     "ai_cards": cards, "ai_caps": AI_CAPS, "ai_try": _ai_try(request.user),
                                                      **_ai_left(request)})
+
+
+def _ai_try(user) -> list:
+    """Бўш экрандаги «Сўраб кўринг» саволлари: ҳар тур бўйича биттадан, шу одамга очиқ манбалар билан."""
+    from tnbaza import aiseek
+    out = [("search", "Расценка", "ғишт терим 380 мм ташқи девор"),
+           ("tag", "Нарх", "бетон М300 нархи Тошкентда"),
+           ("calculator", "Ҳисоб", "10 м² деворга 380 мм нечта ғишт"),
+           ("book", "Тушунтириш", "гидроизоляция қандай кетма-кетликда қилинади")]
+    if aiseek.allowed(user):
+        out.insert(3, ("layers", "ШНК", "тор шароитда ишлаш коэффициенти"))
+    return out
 
 
 @login_not_required
@@ -489,7 +512,7 @@ def rassenka_ai(request):
                                                           **_ai_left(request)})
     if route.intent in ("savol", "hisob", "resurs"):  # умумий савол: китоб бўлими ва/ёки Pro кўргазмали жавоби
         from ai import kitob
-        resp = _general(request, q, route, chat, kitob.find(q), deep=deep)
+        resp = _general(request, q, route, chat, kitob.find(q), deep=deep, history=kontekst.dialog(q, ctx))
         if resp:
             return resp
     if not route.ready:  # шаблон… — ҳали кўникма йўқ: ҳавола ва «расценка сифатида қидириш», пулсиз
@@ -503,7 +526,8 @@ def rassenka_ai(request):
     lost = not res.picks and not res.ask and not res.error and res.source != "intro"
     if lost and not route.sure:  # иш номи эмас экан: китобдан ёки Pro'га тушунтириш («mhisobot'ни ким яратган?»)
         from ai import kitob
-        resp = _general(request, q, router.Route("savol", False), chat, kitob.find(q), rassenka=res)
+        resp = _general(request, q, router.Route("savol", False), chat, kitob.find(q), rassenka=res,
+                        history=kontekst.dialog(q, ctx))
         if resp:
             return resp
     return render(request, "jobs/_rassenka_ai.html", {"res": res, "q": res.query.raw, "call_id": call, "tn_card": tn_card,

@@ -118,3 +118,40 @@ def followup(q: str, ctx: Ctx):
     if src in ("tezkor", "tushuntir", "kitob") and _FOLLOW.search(t):
         return f"{last['q']} — {q}"[:300], "savol", last["q"]
     return None
+
+
+# «бу», «шу», «у», «унинг», «юқоридаги», «это», «его» — олдинги жавобга ишора: суҳбат тарихи AI'га берилади
+_REFER = re.compile(r"(^|\s)(бу|шу|ушбу|у|уни|унинг|униси|ундан|унга|улар|уларни|юкоридаги|айтганинг|айтган|кейин|"
+                    r"хам|это|этот|эта|эти|его|её|ее|их|тот|та|там|выше|тогда|еще|ещё)(\s|$|[?,.!])")
+HISTORY_TURNS = 3
+
+
+def _said(answer: dict) -> str:
+    """Олдинги жавобнинг қисқаси (журналдаги ``Call.answer``дан): матн, танланган расценка ёки нарх мавзуси."""
+    a = answer or {}
+    if a.get("answer"):
+        return str(a["answer"])[:300]
+    if a.get("picks"):
+        return "; ".join(f"{x.get('shifr')} {x.get('name', '')[:80]}" for x in a["picks"][:2])
+    if a.get("source") == "narx" and a.get("words"):
+        return f"нарх: {a['words']}"
+    return ""
+
+
+def dialog(q: str, ctx: Ctx) -> list:
+    """[(савол, жавоб қисқаси), …] — эскидан янгига; фақат янги савол олдингисига ишора қилса ёки жуда қисқа бўлса
+    (мустақил савол — тарихсиз: кеш ишлайди, AI бошқа мавзуни аралаштирмайди)."""
+    if not ctx.calls:
+        return []
+    t = router.norm(q).replace("ё", "е")
+    if not (_REFER.search(t) or _FOLLOW.search(t) or len(_words(t)) <= 3):
+        return []
+    out, seen = [], {q}
+    for c in ctx.calls:  # бир савол журналда икки марта бўлиши мумкин (расценка топилмай, кейин тушунтириш) — биринчиси
+        if c["q"] in seen:
+            continue
+        seen.add(c["q"])
+        out.append((c["q"][:200], _said(c["answer"])))
+        if len(out) >= HISTORY_TURNS:
+            break
+    return out[::-1]
