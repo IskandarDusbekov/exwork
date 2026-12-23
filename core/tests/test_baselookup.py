@@ -1,6 +1,6 @@
 """Нарх базасидан қидириш: тиниш белгиларисиз мослик (нарх ёзилади) ва ўхшаш ном (фақат таклиф)."""
-from core.baselookup import BaseLookup, loose_name
-from core.normalize import name_unit_key, unit_key
+from core.baselookup import BaseLookup
+from core.normalize import loose_key, name_unit_key, unit_key
 
 from .test_smart import _coded_local, _run
 
@@ -15,9 +15,13 @@ def _base(*items):
     return dict(_entry(*it) for it in items)
 
 
-def test_loose_name_ignores_only_punctuation():
-    assert loose_name("КОЛЕНО/ОТВОД 90°/ PP-R ДН-25 ММ") == loose_name("КОЛЕНО(ОТВОД 90°) PP-R ДН-25 ММ")
-    assert loose_name("ТРУБА 57Х3,5") == loose_name("ТРУБА 57 Х 3.5") != loose_name("ТРУБА 57Х3")
+def test_loose_key_ignores_only_punctuation_and_size_sign():
+    assert loose_key("КОЛЕНО/ОТВОД 90°/ PP-R ДН-25 ММ") == loose_key("КОЛЕНО(ОТВОД 90°) PP-R ДН-25 ММ")
+    assert loose_key("ТРУБА 57Х3,5") == loose_key("ТРУБА 57 Х 3.5") != loose_key("ТРУБА 57Х3")
+    same = {loose_key(f"КАБЕЛЬ-КАНАЛ {s}") for s in ("60*20", "60/20", "60х20", "60X20", "60 × 20", "60 * 20", "60-20")}
+    assert len(same) == 1
+    other = [loose_key(f"КАБЕЛЬ-КАНАЛ {s}") for s in ("60*25", "20*60", "6020", "60*2,0", "60+20")]
+    assert len(set(other)) == 5 and not same & set(other)
 
 
 def test_lookup_rules():
@@ -26,7 +30,9 @@ def test_lookup_rules():
     e, note = look.loose("КОЛЕНО/ОТВОД 90°/ PP-R ДН-25 ММ", "шт")
     assert e["price"] == 946.0 and "тиниш" in note
     assert look.loose("КОЛЕНО/ОТВОД 90°/ PP-R ДН-25 ММ", "м")[0] is None  # бирлиги бошқа
-    e, note = look.loose("ТРУБА 32/40", "шт")  # тинишсиз иккита бир хил — танланмайди
+    assert look.loose("ТРУБА 32/40", "шт")[0]["price"] == 1.0  # «32-40», «3240» эмас
+    twins = BaseLookup(_base(("КОРОБ 60Х20", "М", 1.0), ("КОРОБ 60/20", "М", 2.0)))
+    e, note = twins.loose("КОРОБ 60*20", "м")  # иккита бир хил — танланмайди
     assert e is None and "2 та" in note
     assert look.near("МУФТЫ PP-R ДН-25 ММ", "шт", 0.9)["price"] == 500.0
     assert look.near("МУФТЫ PP-R ДН-32 ММ", "шт", 0.9) is None  # рақам бошқа — ўхшаш бўлса ҳам йўқ

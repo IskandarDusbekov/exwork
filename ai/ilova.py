@@ -179,6 +179,8 @@ def start(user, batch, source: str, data=None) -> str:
         if not period_complete(period):
             return "Нарх базаси учун вилоят ва йилни танланг."
         remember_base_period(user, {**(base_period_of(user) or {}), **period})
+    if source == "base" and not period_complete(base_period_of(user)):
+        return "Нарх базаси учун вилоят ва йилни танланг."
     if source in ("res", "base"):
         remember_price_source(user, source)
         if sync_source(batch):

@@ -208,7 +208,10 @@ class FastPatchTests(TestCase):
         shutil.copy(d / "input_res.xlsx", job.abs(job.res_path))
         phases = []
         job.progress_cb = lambda ph, done, total: phases.append(ph)
-        with mock.patch.object(services, "run", wraps=services.run) as run:
+        # «ГОРЯЧЕКАТАНАЯ» ↔ «ГОРЯЧЕКАТАННАЯ» (рақамлари бир хил): таклиф олинсин деб биринчи сўз қоидаси ўчирилади
+        from panel import conf
+        rule = lambda key, get=conf.get: False if key == "auto_same_word" else get(key)  # noqa: E731
+        with mock.patch.object(services, "run", wraps=services.run) as run, mock.patch.object(conf, "get", side_effect=rule):
             services.recompute(job)
         job.save()
         self.assertEqual(job.status, Job.Status.DONE, job.error)

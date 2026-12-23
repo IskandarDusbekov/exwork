@@ -113,6 +113,20 @@ def name_core(name) -> str:
     return _GAP.sub("", s)
 
 
+_DIM = re.compile(r"(?<=\d) ?x ?(?=\d)")  # ўлчам белгиси: 60x20 (``fold_name``дан кейин: х, Х, × ҳам «x»)
+
+
+def loose_key(name) -> str:
+    """Ёзилиши бошқа, маъноси бир ном: ``name_core`` + ўлчам белгиси фарқ қилмайди — «60*20» = «60/20» = «60х20» =
+    «60 × 20». Рақамларнинг ўзи ва тартиби сақланади («60*20» ≠ «60*25», «6 020»). «+» ҳам сақланади: «3+1» ≠ «3х1»."""
+    return name_core(_DIM.sub(" ", fold_name(norm_name(name))).replace("+", "plus"))
+
+
+def numbers_of(name) -> list:
+    """Номдаги рақамлар тартибда («57Х3,5» → ["57", "3.5"]) — ўлчами бошқа ресурсни ажратиш учун."""
+    return [n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", fold_name(norm_name(name)))]
+
+
 def name_unit_key(name, unit) -> str:
     """Нарх базаси (narxbaza) калити: номи (``name_core``) + бирлиги («ЧЕЛ.-Ч» = «ЧЕЛ-ЧАС»).
     Ҳар доим «|» бор — миллий код билан адашмайди."""

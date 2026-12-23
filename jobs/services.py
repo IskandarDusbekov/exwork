@@ -16,7 +16,7 @@ from core.columns import LayoutError
 from core.xlfast import lean_load
 from core.batch import apply_roles, inspect_workbook, mark_duplicates, mark_work_lists, memo_payload, plan_pairs, promote_catalogs
 from core.detect import pair_sheets
-from core.normalize import norm_name
+from core.normalize import norm_name, numbers_of
 from core.pipeline import MODES, Options, run
 from core.svodka import DEFAULT_PERCENTS, parse_text_number
 
@@ -95,7 +95,8 @@ def remember_percents(owner, percents: Optional[dict]):
 
 
 def base_period_of(owner) -> dict:
-    """Смета­чининг ресурс базаси танлови (вилоят ва давр); танламаган бўлса — админ белгилагани.
+    """Смета­чининг ресурс базаси танлови (вилоят ва давр); танламаган бўлса — админ белгилаган йил, вилоят эса бўш:
+    бошқа вилоят нархи билимсиз қўйилиб қолмасин, юклашда сўралади.
     Базадан нархлаш ўчирилган бўлса — {} (смета базасиз нархланади)."""
     from resbase.models import BaseConfig
     from resbase.services import base_on
@@ -103,7 +104,7 @@ def base_period_of(owner) -> dict:
         return {}
     cfg = BaseConfig.get()
     s = Setting.objects.filter(owner_id=getattr(owner, "pk", owner), key="base_period").first()
-    return dict(s.value) if s and isinstance(s.value, dict) and s.value else cfg.period
+    return dict(s.value) if s and isinstance(s.value, dict) and s.value else {**cfg.period, "region": ""}
 
 
 def remember_base_period(owner, period: dict):
@@ -527,6 +528,8 @@ def open_suggestions(job: Job) -> dict:
     for r in _not_found_stage(job.result.get("rows", []))["group_b_near"]:
         near = r.get("near") or {}
         price = _as_number(near.get("price"))
+        if r.get("status") == "AMBIGUOUS":
+            continue  # RES'да нархи ҳар хил бир нечта вариант — қайсиниси эканини смета­чи айтади
         if price is not None and str(r["row"]) not in (job.prices or {}) and auto_safe(r.get("name"), near):
             out[str(r["row"])] = price
     return out
@@ -550,6 +553,8 @@ def auto_safe(local_name, near: dict) -> bool:
         return False
     if conf.get("auto_same_unit") and not near.get("same_unit", True):
         return False
+    if numbers_of(local_name) != numbers_of(near.get("name")):
+        return False  # ўлчами ёки маркаси бошқа (20ММ ↔ 30ММ, 32А ↔ 25А) — ўхшашлиги юқори бўлса ҳам бошқа ресурс
     word = _first_word(local_name)
     return not conf.get("auto_same_word") or (bool(word) and word == _first_word(near.get("name")))
 

@@ -13,7 +13,7 @@ from openpyxl.utils import column_index_from_string
 from rapidfuzz.distance.LCSseq import similarity as _lcs
 
 from .classify import section_kind
-from .normalize import fold_name, norm_cipher, norm_name, norm_unit
+from .normalize import fold_name, loose_key, norm_cipher, norm_name, norm_unit
 
 EXACT = "EXACT"
 FUZZY = "FUZZY"
@@ -141,6 +141,7 @@ class ResourceIndex:
         self.fold = False
         self._cache_fold = False
         self._folded = {}  # birlik -> {fold_name(nom): nom}, birinchi kerak bo'lganda
+        self._loose = {}  # birlik -> {loose_key(nom): nom}; bitta kalitga har xil resurs tushsa — None
         # RES'da bir xil nom va birlik bir necha marta, HAR XIL narxda: (birlik, nom) -> [(narx, miqdor, qator), …]
         # (by_unit'da birinchisi turadi; qaysi biri — lokal miqdor bo'yicha pipeline tanlaydi)
         self.alts: Dict[tuple, List[tuple]] = {}
@@ -158,6 +159,21 @@ class ResourceIndex:
             f = self._folded[unit] = {}
             for n in names:
                 f.setdefault(fold_name(n), n)
+        return f
+
+    def _loose_of(self, unit: str) -> Dict[str, Optional[str]]:
+        """Тиниш ва ўлчам белгилари фарқ қилмайдиган калит («60*20» = «60/20» = «60х20», «/КЛИПСЫ/» = «(КЛИПСЫ)»).
+        Битта калитга нархи ҳар хил ресурслар тушса — ҳеч бири олинмайди (None): смета­чи танлайди."""
+        f = self._loose.get(unit)
+        if f is None:
+            f = self._loose[unit] = {}
+            d = self.by_unit.get(unit, {})
+            for n, price in d.items():
+                k = loose_key(n)
+                if k in f and (f[k] is None or _price_key(d[f[k]]) != _price_key(price)):
+                    f[k] = None
+                else:
+                    f.setdefault(k, n)
         return f
 
     def _prepared(self, unit: str):
@@ -335,6 +351,8 @@ class ResourceIndex:
                 return Match(EXACT, u, local_name, udict[local_name], 1.0)
             if self.fold:
                 name = self._folded_of(u).get(fold_name(local_name))
+                if name is None and local_unit and u == local_unit:
+                    name = self._loose_of(u).get(loose_key(local_name))
                 if name is not None:
                     return Match(EXACT, u, name, udict[name], 1.0)
 

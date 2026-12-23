@@ -178,7 +178,7 @@ def test_rules_on_sample(sample_files, tmp_path):
     assert ws[f"G{first}"].value == 0 and ws[f"G{first + 2}"].value == 0
     assert ws[f"G{first + 7}"].value == "ТОПИЛМАДИ"
     assert ws[f"H{first + 7}"].value.startswith("=IF(ISNUMBER(G")
-    # «БЕТОН … 5-20 ММ» resursda «5-20ММ» — ўхшаш, lekin aniq emas: narxlanmaydi, taklif bor
+    # «БЕТОН … ФРАКЦИЯ 5-20 ММ» resursda «ФРАКЦИИ 5-20ММ» — ўхшаш, lekin aniq emas: narxlanmaydi, taklif bor
     assert st[first + 4] == "FUZZY" and ws[f"G{first + 4}"].value == CHECK_TEXT
     # topilmagan qator svodkani buzmaydi (T6), lekin muammolar ro'yxatida turadi
     assert isinstance(r.totals["s_nds"], float)

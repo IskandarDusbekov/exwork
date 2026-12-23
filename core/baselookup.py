@@ -2,31 +2,18 @@
 
 * **Аниқ** — номи + бирлиги калити (``name_unit_key``) ёки миллий код (эски база).
 * **Тиниш белгиларисиз** — «КОЛЕНО/ОТВОД 90°/ PP-R ДН-25 ММ» = «КОЛЕНО(ОТВОД 90°) PP-R ДН-25 ММ»: ҳарф ва рақамлар
-  айнан бир хил, фақат ``( ) / , . - °`` ва бўшлиқлар бошқача. Нарх ёзилади — лекин базада шундай калитга
+  айнан бир хил, фақат ``( ) / , . - °``, бўшлиқлар ва ўлчам белгиси (60*20 = 60/20 = 60х20) бошқача. Нарх ёзилади — лекин базада шундай калитга
   **битта** ресурс тушса (иккита ҳар хил ресурс тушса — ҳеч бири олинмайди, смета­чи танлайди).
 * **Ўхшаш ном** — панелдаги фоиздан ўхшаш, бирлиги бир хил ва номидаги **барча рақамлар бир хил** (ДН-25 ≠ ДН-32:
   бир рақам фарқи ҳам 95% ўхшаш чиқади, шунинг учун фоиз ёлғиз ишончли эмас). Нарх ёзилмайди — «яқин ресурс»
   таклифи; «Автоматик» усулда панелдаги «Таклифни ўзи олиш» қоидалари билан олинади.
 """
-import re
 from typing import Dict, List, Optional, Tuple
 
 from rapidfuzz import fuzz, process
 
-from .normalize import fold_name, name_unit_key, norm_code, norm_name, unit_key
+from .normalize import fold_name, loose_key, name_unit_key, norm_code, norm_name, numbers_of, unit_key
 from django.utils.translation import gettext_noop as _noop
-
-_PUNCT = re.compile(r"[\W_]+")
-_NUMBERS = re.compile(r"\d+(?:[.,]\d+)?")
-
-
-def loose_name(name) -> str:
-    """Тиниш белгилари ва бўшлиқларсиз (ҳарф ва рақамлар қолади)."""
-    return _PUNCT.sub("", fold_name(norm_name(name)))
-
-
-def numbers_of(name) -> List[str]:
-    return [n.replace(",", ".") for n in _NUMBERS.findall(fold_name(norm_name(name)))]
 
 
 class BaseLookup:
@@ -40,7 +27,7 @@ class BaseLookup:
                 continue  # эски база — миллий код
             name, unit = key.rsplit("|", 1)
             item = e.get("item") or key
-            self._loose.setdefault(f"{_PUNCT.sub('', name)}|{unit}", {})[item] = e
+            self._loose.setdefault(f"{loose_key((e.get('name') if key == item else '') or name)}|{unit}", {})[item] = e
             if key == item:  # эски номлар (alias) ўхшаш қидирувда такрорланмасин
                 # калитда бўшлиқ ва белгилар йўқ (name_core) — ўхшашликни асл номи бўйича ҳисоблаймиз
                 self._by_unit.setdefault(unit, []).append((fold_name(norm_name(e.get("name") or name)), key))
@@ -50,7 +37,7 @@ class BaseLookup:
 
     def loose(self, name, unit) -> Tuple[Optional[dict], str]:
         """``(ёзув, изоҳ)``: битта ресурс — ёзув; бир нечта — None ва изоҳ (смета­чи танлайди)."""
-        hits = self._loose.get(f"{loose_name(name)}|{unit_key(unit)}") or {}
+        hits = self._loose.get(f"{loose_key(name)}|{unit_key(unit)}") or {}
         if len(hits) == 1:
             e = next(iter(hits.values()))
             return e, _noop("тиниш белгилари бошқача: базада «{0}»").format(e.get('name') or '')

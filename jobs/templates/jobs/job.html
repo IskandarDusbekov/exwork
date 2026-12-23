@@ -39,7 +39,7 @@
         {% if job.status == "done" and result_mode != "smart" %}· <span class="rounded bg-slate-100 px-1 font-medium text-slate-600">{{ result_mode }}</span>{% endif %}</div>
     </div>
     {% if base_on %}
-    <details class="relative shrink-0">
+    <details id="base-box" class="relative shrink-0">
       <summary class="flex cursor-pointer select-none items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm {% if base_label %}border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100{% else %}border-slate-300 text-slate-600 hover:bg-slate-50{% endif %}"
                title="RES топа олмаган қаторлар ресурс базасидан шу вилоят ва давр нархи билан нархланади">
         {% icon "database" "h-4 w-4" %} {% if base_label %}База: {{ base_label }}{% else %}База ишлатилмаяпти{% endif %} {% icon "chevron-down" "h-3.5 w-3.5 opacity-60" %}</summary>
@@ -1641,11 +1641,11 @@
         Excel'да ҳам <b>#ЗНАЧ!</b> чиқади: G устунида рақам бўлмаган қийматлар бор. <b>Smart</b> режимда қайта нархланг. {% help "value_error" %}
       </div>
       {% elif not_priced %}
-      <div class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900">
+      <div data-rv-hide class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900">
         <b>{{ not_priced }} та қатор нархланмади</b> — сумма тўлиқ эмас. Excel'да G қизил: нарх ёзилса, сводка ўзи ҳисобланади.
       </div>
       {% endif %}
-      {% if lock %}<a href="{{ lock.url }}" class="flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2.5 font-semibold text-white shadow-sm hover:bg-amber-700">
+      {% if lock %}<a href="{{ lock.url }}" data-rv-hide class="flex items-center justify-center gap-2 rounded-lg bg-amber-600 px-3 py-2.5 font-semibold text-white shadow-sm hover:bg-amber-700">
         {% icon "unlock" "h-5 w-5" %} Сметани очиш · жами ва НДС</a>{% endif %}
       <a href="{% url 'job_download' job.id %}" data-needs-save class="flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2.5 font-semibold text-white shadow-sm hover:bg-emerald-700">
         {% icon "download" "h-5 w-5" %} Юклаб олиш · Excel{% include "billing/_tag.html" with work=job %}</a>
@@ -1701,8 +1701,8 @@
             inp.classList.toggle("text-amber-900", row.changed); inp.classList.toggle("border-slate-300", !row.changed);
           }
         });
-        ["sv-snds", "side-snds"].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = d.s_nds; });
-        var bez = document.getElementById("side-bez"); if (bez) bez.textContent = d.bez_nds;
+        ["sv-snds", "side-snds", "rv-snds"].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = d.s_nds; });
+        ["side-bez", "rv-bez"].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = d.bez_nds; });
         var reset = document.getElementById("pct-reset"); if (reset) reset.classList.toggle("hidden", !d.changed);
         var rem = document.getElementById("pct-remembered"); if (rem) rem.classList.add("hidden");
         lastSent = payload.pct || snapshot();  // ҳисоб пайтида яна ўзгартирилган бўлса — тугма ёниқ қолади
@@ -1729,6 +1729,7 @@
   })();
 </script>
 {% endif %}
+{% if natija %}<script>document.getElementById("rv-svodka").appendChild(document.getElementById("svodka"));</script>{% endif %}
 </div>
 
 {# ---------------- қўшимча ---------------- #}

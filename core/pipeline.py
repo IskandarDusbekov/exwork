@@ -38,7 +38,7 @@ from .detect import _is_numbering_row, cell_value, detect_layout, override_layou
 from .xlfast import lean_load
 from .log_sheet import LOG_TITLE, log_row, write_log
 from .matcher import AMBIGUOUS, EXACT, FUZZY, NOT_FOUND, Match, ResourceIndex
-from .normalize import name_unit_key, norm_cipher, norm_code, norm_name, norm_unit, unit_key
+from .normalize import fold_name, name_unit_key, norm_cipher, norm_code, norm_name, norm_unit, unit_key
 from .tender import tender_prices
 from .baselookup import BaseLookup
 from .blocks import find_blocks, pick_by_block
@@ -620,6 +620,8 @@ def final_report(warnings: List[str], stats: Dict[str, int], problems: List[dict
         checks.append({"row": None, "kind": "zero_prices", "problem": _noop("{0} / {1} та аниқ топилган ресурснинг нархи 0 — ресурс файли нархланмаган ёки нарх устуни нотўғри").format(len(zero), len(exact))})
     elif stats.get(EXACT) and (as_number(totals.get("s_nds")) or 0) == 0 and any(as_number(r["g"]) for r in rows):
         checks.append({"row": None, "kind": "zero_total", "problem": _noop("аниқ топилган нархлар бор, лекин жами сумма 0 — миқдор ёки сумма устуни нотўғри")})
+    elif smart and (free := {(norm_name(r["name"]), norm_unit(r["unit"])) for r in zero if r.get("kind") != "workers"}):
+        warnings.append(_noop("RES'да {0} та ресурснинг нархи 0 сўм — жамига қўшилмаган. Нархи бўлиши керак бўлса, қўлда ёзинг.").format(len(free)))
     if checks:
         warnings.insert(0, _noop("Текширувдан ўтмади: {0} та муаммо — натижага ишониб бўлмайди, «Текширув» рўйхатини кўринг").format(len(checks)))
 
@@ -1161,7 +1163,9 @@ def _price_smart(ws, index: ResourceIndex, threshold: float, delta: float, warni
         elif m.status == EXACT:
             st, value = EXACT, price
             if m.name != local_name:
-                note = _noop("ҳарфлари бошқача ёзилган (лотин/кирилл): ресурсда «{0}»").format(index.raw_of(m.unit, m.name)[0])
+                same_letters = fold_name(m.name) == fold_name(local_name)
+                note = (_noop("ҳарфлари бошқача ёзилган (лотин/кирилл): ресурсда «{0}»") if same_letters else
+                        _noop("белгилари бошқача ёзилган: ресурсда «{0}»")).format(index.raw_of(m.unit, m.name)[0])
             if variant_note:
                 note = f"{note}; {variant_note}" if note else variant_note
             section = index.section_of(m.unit, m.name)

@@ -260,7 +260,7 @@
         <span class="up-opt-dot"></span>
         <span><b>Нарх базасидан</b><small>RES файл йўқми? Нарх танланган вилоят ва йил бўйича тизимнинг ресурс базасидан олинади.</small></span></label>
     </form>
-    <form id="base-period" class="up-period"{% if price_source != "base" %} hidden{% endif %}>{% csrf_token %}
+    <form id="base-period" data-have="{{ base_have }}" class="up-period"{% if price_source != "base" %} hidden{% endif %}>{% csrf_token %}
       <span class="up-period-l">Қайси вилоят ва йил нархи:</span>
       {% include "panel/_base_period.html" with r=base_period.region y=base_period.year q=base_period.quarter %}
       <span id="base-saved" class="up-ok hidden">✓ сақланди</span>
@@ -466,6 +466,12 @@
     var got = document.getElementById("up-got"), tip = document.getElementById("up-tip");
     function srcBase() { return !!src && src.querySelector("input[name=source]:checked").value === "base"; }
     function periodFull() { return !!period && Array.prototype.every.call(period.querySelectorAll("select[name=region], select[name=year]"), function (s) { return s.value; }); }
+    // танланган вилоят ва йил учун базада нарх борми
+    function periodHas() {
+      if (!periodFull()) return false;
+      var v = function (n) { return period.querySelector("select[name=" + n + "]").value; };
+      return (" " + period.dataset.have + " ").indexOf(" " + v("region") + ":" + v("year") + " ") >= 0;
+    }
     function saveTo(f, url, saved, done) {
       fetch(url, {method: "POST", body: new FormData(f), credentials: "same-origin", headers: {"X-CSRFToken": f.csrfmiddlewaretoken.value}})
         .then(function (r) { if (r.ok) { saved.classList.remove("hidden"); setTimeout(function () { saved.classList.add("hidden"); }, 1500); if (done) done(); } });
@@ -485,7 +491,7 @@
           (f.res ? plural(f.res, "ресурс (RES)") : "<span class='is-miss'>ресурс (RES) топилмади</span>");
       }
       if (!src) return;
-      var ask = !!f && f.loc > 0 && (srcBase() ? !periodFull() : !f.res);
+      var ask = !!f && f.loc > 0 && (srcBase() ? !periodHas() : !f.res);
       if (ask) srcOpen = true;
       srcBox.hidden = !(f ? srcOpen : mode === "folder" && tree.length);
       document.getElementById("up-got-src").hidden = !f || !f.loc || srcOpen;
@@ -495,7 +501,7 @@
             (f.res ? ". " + "Юкланган RES ишлатилмайди." : ".");
       }
       period.hidden = !srcBase();
-      document.getElementById("base-warn").hidden = !srcBase() || periodFull();
+      document.getElementById("base-warn").hidden = !!f || !srcBase() || periodFull();  // файл юкланган бўлса — пастдаги маслаҳат айтади
       var t = "", warn = false, btn = "", opts = src.querySelectorAll(".up-opt");
       opts.forEach(function (o) { o.classList.remove("is-tip"); });
       if (f && !srcBase() && !f.res && f.loc) {
@@ -504,7 +510,10 @@
         opts[1].classList.add("is-tip");
       } else if (f && srcBase() && !periodFull()) {
         warn = true;
-        t = "Нарх базадан олинади — қайси <b>вилоят ва йил</b> нархи эканини танланг.";
+        t = "Нарх базадан олинади — қайси <b>вилоят ва йил</b> нархи эканини танланг." + (autoBase() ? " " + "Вилоят танлангач, нархлаш ўзи бошланади." : "");
+      } else if (f && srcBase() && !periodHas()) {
+        warn = true;
+        t = "Базада бу вилоят ва йил учун <b>нарх ҳали йўқ</b>. Бошқа вилоят ёки йилни танланг, ёки RES файлни юкланг.";
       } else if (f && srcBase() && f.res) {
         btn = "res";
         t = "Файлларда RES ҳам бор, лекин нарх <b>базадан</b> олинади. Нархни RES файлдан олмоқчи бўлсангиз — «RES файлдан»ни танланг.";
@@ -517,6 +526,8 @@
       go2.dataset.to = btn;
       go2.textContent = btn === "base" ? "Нархни базадан олиш" : "RES файлдан олиш";
     }
+    // RES йўқ ва «дарҳол нархлансин» белгиланган: вилоят ва йил танланиши билан нархлаш бошланади
+    function autoBase() { var f = found(); return !!(quickIn && quickIn.checked && mode === "files" && f && f.loc && !f.res && srcBase()); }
     function setSource(v) {
       src.querySelectorAll("input[name=source]").forEach(function (i) { i.checked = i.value === v; });
       src.dispatchEvent(new Event("change"));
@@ -529,9 +540,15 @@
         // юкланган файл бўлса — листлар ва жуфтликлар янги манбага мос қайта чизилади
         saveTo(src, "{% url 'price_source' %}", document.getElementById("src-saved"), function () { document.dispatchEvent(new Event("narx:source")); });
       });
+      var wasFull = periodHas();
       period.addEventListener("change", function () {
         advise();
-        saveTo(period, "{% url 'base_period' %}", document.getElementById("base-saved"), function () { document.dispatchEvent(new Event("narx:source")); });
+        var first = !wasFull && periodHas();  // кейинги ўзгартиришлар ўзи бошламайди
+        wasFull = wasFull || periodHas();
+        saveTo(period, "{% url 'base_period' %}", document.getElementById("base-saved"), function () {
+          if (first && autoBase()) { srcOpen = false; runStart(); }
+          document.dispatchEvent(new Event("narx:source"));
+        });
       });
       document.getElementById("up-src-open").addEventListener("click", function () {
         srcOpen = true; advise();

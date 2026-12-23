@@ -23,6 +23,7 @@ from core.batch import KIND_LABELS
 from web import brand as brandfile
 from billing import gate, lock
 from core.pipeline import UNPRICED_STATUSES, extra_columns_of
+from core.normalize import norm_name, norm_unit
 from core.svodka import DEFAULT_PERCENTS, PERCENT_LABELS, parse_text_number, percent_text, svodka_layout
 
 from panel import conf
@@ -281,6 +282,10 @@ def _base_ctx(period) -> dict:
         from narxbaza.models import LEVELS
         from narxbaza.services import level_of
         out.update(levels=LEVELS, level=level_of(period))
+        # қайси вилоят ва йилда нарх бор: бўш вилоят танланса, юклаш саҳифаси нархлашдан олдин айтади
+        from narxbaza.models import Stat
+        out["base_have"] = " ".join(f"{r}:{y}" for r, y in Stat.objects.filter(item__deleted_at=None)
+                                    .order_by().values_list("region", "year").distinct())
     return out
 
 
@@ -1852,8 +1857,7 @@ def job_detail(request, job_id):
         # саҳифа қайси босқичда очилади: биринчи тугамагани (compat — жадвал)
         # юклашдан кейин — содда натижа (``_job_natija.html``); батафсил саҳифа шунинг ўзида, бир босишда
         ctx["natija"] = mode == "smart" and request.GET.get("natija") == "1" and request.GET.get("embed") != "1"
-        ctx["natija_pct"] = [{"text": ui(PERCENT_LABELS.get(k, k)), "pct": percent_text(v)}
-                             for k, v in {**DEFAULT_PERCENTS, **(res.get("percents") or {})}.items()] if ctx["natija"] else []
+        ctx["natija_zero"] = _zero_rows(job.result["rows"]) if ctx["natija"] else []
         ctx["natija_sugg"] = _accepted_rows(res["rows"]) if ctx["natija"] else []
         ctx["default_tab"] = next((st["n"] for st in ctx["stages"] if st["state"] == "current"), 3 if ctx["stages"] else 2)
         ctx["tender_tables_url"] = _tender_tables_url(job) if conf.get("tender_tables") else ""
@@ -1874,6 +1878,17 @@ def _accepted_rows(rows) -> list:
             m = _SUGG_FROM.search(note)
             out.append({"row": r["row"], "name": r.get("name") or "", "unit": r.get("unit") or "", "src": m.group(1) if m else ""})
     return out
+
+
+def _zero_rows(rows) -> list:
+    """RES'да топилган, лекин нархи 0 сўм ресурслар (машинист меҳнатидан ташқари): ресурс бўйича, қатори ва сони."""
+    out = {}
+    for r in rows:
+        if r.get("status") == "EXACT" and r.get("kind") != "workers" and _as_price(r.get("g")) == 0:
+            item = out.setdefault((norm_name(r.get("name")), norm_unit(r.get("unit"))),
+                                  {"row": r["row"], "name": r.get("name") or "", "unit": r.get("unit") or "", "count": 0})
+            item["count"] += 1
+    return list(out.values())
 
 
 def _tender_tables_url(job) -> str:

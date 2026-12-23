@@ -65,7 +65,35 @@ class UploadPathTests(LoggedInTestCase):
         self.assertEqual(r["url"], result_url(self.batch) + "?natija=1")
         html = self.client.get(r["url"]).content.decode()
         self.assertIn('id="rv-h"', html)
+        self.assertIn('getElementById("rv-svodka").appendChild', html)  # сводка ва фоизлар ҳам натижанинг ўзида
+        self.assertEqual(html.count('id="svodka"'), 1)
         self.assertIn('class="job-page"', html)  # батафсил саҳифа ҳам шу ерда — йўқолмайди
         self.assertNotIn('id="rv-h"', self.client.get(result_url(self.batch)).content.decode())
         self.batch.auto = False  # «Қўлда» — аввалгидек батафсил саҳифа
         self.assertEqual(fresh_url(self.batch), result_url(self.batch))
+
+    def test_region_is_asked_until_user_picks_it(self):
+        """Админ белгилаган вилоят билимсиз ишлатилмайди: йил тайёр, вилоят бўш."""
+        from narxbaza.models import Config
+        from resbase.models import BaseConfig
+        from resbase.services import period_complete
+
+        from .services import base_period_of
+        Config.objects.update_or_create(pk=1, defaults={"enabled": True})
+        cfg = BaseConfig.get()
+        cfg.region, cfg.year = "toshkent_v", 2026
+        cfg.save()
+        period = base_period_of(self.user)
+        self.assertFalse(period_complete(period))
+        self.assertEqual(period["year"], 2026)
+        self.client.post(reverse("base_period"), {"region": "samarqand", "year": "2026"})
+        self.assertEqual(base_period_of(self.user)["region"], "samarqand")
+
+    def test_zero_priced_resources_are_listed_once(self):
+        from .views import _zero_rows
+
+        def row(n, name, g, kind="other", status="EXACT"):
+            return {"row": n, "name": name, "unit": "Т", "g": g, "kind": kind, "status": status}
+        out = _zero_rows([row(1, "КРАН", 0, "machines"), row(2, "КРАН", 0, "machines"), row(3, "ПЕСОК", 5),
+                          row(4, "ТРУД МАШИНИСТОВ", 0, "workers"), row(5, "ИШ", 0, status="WORK_HEADER")])
+        self.assertEqual([(r["row"], r["count"]) for r in out], [(1, 2)])

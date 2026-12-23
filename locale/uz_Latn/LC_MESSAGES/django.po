@@ -21254,5 +21254,27 @@ msgstr "Listlar va juftlik"
 msgid "Яна смета юклаш"
 msgstr "Yana smeta yuklash"
 
-msgid "Жамига қўшилган фоизлар:"
-msgstr "Jamiga qoʻshilgan foizlar:"
+msgid "Базада бу вилоят ва йил учун <b>нарх ҳали йўқ</b>. Бошқа вилоят ёки йилни танланг, ёки RES файлни юкланг."
+msgstr "Bazada bu viloyat va yil uchun <b>narx hali yoʻq</b>. Boshqa viloyat yoki yilni tanlang, yoki RES faylni yuklang."
+
+#, python-brace-format
+msgid "{0} та қаторда"
+msgstr "{0} ta qatorda"
+
+msgid "Нархлар базадан:"
+msgstr "Narxlar bazadan:"
+
+msgid "Вилоят танлангач, нархлаш ўзи бошланади."
+msgstr "Viloyat tanlangach, narxlash oʻzi boshlanadi."
+
+#, python-brace-format
+msgid "белгилари бошқача ёзилган: ресурсда «{0}»"
+msgstr "belgilari boshqacha yozilgan: resursda «{0}»"
+
+#, python-brace-format
+msgid "RES'да {0} та ресурснинг нархи 0 сўм — жамига қўшилмаган. Нархи бўлиши керак бўлса, қўлда ёзинг."
+msgstr "RESʼda {0} ta resursning narxi 0 soʻm — jamiga qoʻshilmagan. Narxi boʻlishi kerak boʻlsa, qoʻlda yozing."
+
+#, python-brace-format
+msgid "RES'да {0} та ресурснинг нархи 0 сўм: жамига қўшилмаган"
+msgstr "RESʼda {0} ta resursning narxi 0 soʻm: jamiga qoʻshilmagan"

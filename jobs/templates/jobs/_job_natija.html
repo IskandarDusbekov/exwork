@@ -1,11 +1,12 @@
 {% load narx %}{% comment %}
   Юклашдан кейинги «тайёр натижа» (?natija=1, «Автоматик»): жами, нимага эътибор бериш керак ва юклаб олиш.
+  «Сводка ва фоизлар» бўлими ҳам шу ерда кўринади (job.html'даги #svodka кўчирилади, нусха эмас).
   Батафсил саҳифа (босқичлар, жадвал, сводка) шу саҳифанинг ўзида — «Жадвал ва созламалар» билан очилади.
 {% endcomment %}
 <style>
   html.is-natija .job-page { display: none; }
   html:not(.is-natija) .rv { display: none; }
-  .rv { max-width: 720px; margin: 8px auto 0; }
+  .rv { max-width: 1080px; margin: 8px auto 0; }
   .rv-card { padding: 26px; border: 1px solid rgb(var(--ink-200)); border-radius: 18px; background: #fff; }
   .rv-h { font-size: 22px; font-weight: 700; line-height: 1.25; color: rgb(var(--ink-900)); }
   .rv-f { margin-top: 4px; font-size: 14px; color: rgb(var(--ink-500)); overflow-wrap: anywhere; }
@@ -35,6 +36,8 @@
   .rv .dl-main { margin-top: 20px; display: flex; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 12px; font-size: 16px; }
   .rv-more { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; font-size: 14px; }
   .rv-more a { color: rgb(var(--ink-600)); text-decoration: underline; text-underline-offset: 3px; }
+  .rv #svodka { margin: 16px 0 0; border-radius: 18px; box-shadow: none; }
+  .rv #svodka aside [data-needs-save], .rv #svodka [data-rv-hide] { display: none; }  /* юклаб олиш — юқоридаги битта тугма */
   @media (max-width: 640px) { .rv-card { padding: 18px; } }
 </style>
 <script>document.documentElement.classList.add("is-natija");</script>
@@ -44,8 +47,8 @@
     <p class="rv-f">{{ job.local_name }}</p>
     <div class="rv-sum">
       <small>Жами, НДС билан</small>
-      <b class="num{% if lock %} lk-blur{% endif %}">{{ s_nds|som }}</b>
-      <small>НДС'сиз: <span class="num{% if lock %} lk-blur{% endif %}">{{ bez_nds|som }}</span></small>
+      <b id="rv-snds" class="num{% if lock %} lk-blur{% endif %}">{{ s_nds|som }}</b>
+      <small>НДС'сиз: <span id="rv-bez" class="num{% if lock %} lk-blur{% endif %}">{{ bez_nds|som }}</span></small>
     </div>
     <ul class="rv-l">
       {% if job.rows_done %}<li class="is-ok">{% icon "check-circle" "h-5 w-5" %}<span><span class="num">{{ job.rows_done|som }}</span> та қатор ишланди</span></li>{% endif %}
@@ -53,7 +56,9 @@
       {% elif checks %}<li class="is-bad">{% icon "alert-circle" "h-5 w-5" %}<span>{{ checks|length }} та қаторда сумма нотўғри бўлиши мумкин</span><button type="button" data-rv="checks">Кўриш</button></li>{% endif %}
       {% if natija_sugg %}<li class="is-note">{% icon "alert-circle" "h-5 w-5" %}<details class="rv-d"><summary><span>{{ natija_sugg|length }} та қаторга ўхшаш ресурс нархи қўйилди: номи ёки бирлиги тўлиқ мос эмас</span><u>Кўриш</u></summary>
         <ol>{% for r in natija_sugg %}<li><button type="button" data-rv="row" data-row="{{ r.row }}" title="Жадвалда кўриш">{{ r.row }}-қатор</button><span>{{ r.name }}{% if r.unit %}, {{ r.unit }}{% endif %}{% if r.src %}<small>нархи олинган ресурс: {{ r.src }}</small>{% endif %}</span></li>{% endfor %}</ol></details></li>{% endif %}
-      <li class="is-ok">{% icon "sliders" "h-5 w-5" %}<span>Жамига қўшилган фоизлар: {% for p in natija_pct %}{{ p.text }} <b class="num">{{ p.pct }}%</b>{% if not forloop.last %}, {% endif %}{% endfor %}</span><button type="button" data-rv="pct">Ўзгартириш</button></li>
+      {% if natija_zero %}<li class="is-note">{% icon "alert-circle" "h-5 w-5" %}<details class="rv-d"><summary><span>RES'да {{ natija_zero|length }} та ресурснинг нархи 0 сўм: жамига қўшилмаган</span><u>Кўриш</u></summary>
+        <ol>{% for r in natija_zero %}<li><button type="button" data-rv="row" data-row="{{ r.row }}" title="Жадвалда кўриш">{{ r.row }}-қатор</button><span>{{ r.name }}{% if r.unit %}, {{ r.unit }}{% endif %}{% if r.count > 1 %}<small>{{ r.count }} та қаторда</small>{% endif %}</span></li>{% endfor %}</ol></details></li>{% endif %}
+      {% if not job.res_path and base_label %}<li class="is-ok">{% icon "database" "h-5 w-5" %}<span>Нархлар базадан: <b>{{ base_label }}</b></span><button type="button" data-rv="base">Ўзгартириш</button></li>{% endif %}
     </ul>
     {% if lock %}<div class="rv-lock">{% include "billing/_lock_banner.html" with work=job %}</div>{% endif %}
     <a href="{% url 'job_download' job.id %}" title="{{ job.download_name }}" class="dl-main{% if lock %} is-quiet{% endif %} items-center gap-2 font-semibold">{% icon "download" "h-5 w-5" %} Юклаб олиш · Excel{% include "billing/_tag.html" with work=job %}</a>
@@ -63,19 +68,22 @@
       <a href="{% url 'index' %}">Яна смета юклаш</a>
     </div>
   </div>
+  <div id="rv-svodka"></div>
 </section>
 <script>
   document.querySelector(".rv").addEventListener("click", function (e) {
     var b = e.target.closest("[data-rv]");
     if (!b) return;
     document.documentElement.classList.remove("is-natija");
+    var sv = document.getElementById("svodka");
+    if (sv) document.getElementById("t-3").prepend(sv);  // сводка ўз жойига қайтади
     var q = new URLSearchParams(location.search); q.delete("natija");
     history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
     window.dispatchEvent(new Event("resize"));
     window.scrollTo(0, 0);
     var what = b.dataset.rv, el;
     if (what === "nf") window.narxShowTab("1");
-    else if (what === "pct") window.narxShowTab("3");
+    else if (what === "base" && (el = document.getElementById("base-box"))) el.open = true;
     else if (what === "checks" && (el = document.getElementById("checks"))) { el.open = true; el.scrollIntoView(); }
     else if (what === "row") window.narxOpenFile ? window.narxOpenFile("xl_out", {row: b.dataset.row}) : window.narxGoToRow(b.dataset.row);
   });
