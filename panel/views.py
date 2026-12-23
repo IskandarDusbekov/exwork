@@ -57,7 +57,13 @@ def _ctx(request, tab, **kw):
     return {"nav": "panel", "tab": tab, "can_act": request.user.is_superuser,
             "running_count": Project.objects.filter(status=Project.Status.PROCESSING).count(),
             "error_count": ServerLog.objects.filter(level__gte=logging.ERROR, created__gte=day).count(),
-            "support_new": _support_new(), **kw}
+            "support_new": _support_new(), "pay_new": _pay_new(), **kw}
+
+
+def _pay_new() -> int:
+    """Чеки текширилиши керак бўлган карта тўловлари."""
+    from billing.card import waiting
+    return waiting()
 
 
 def _support_new() -> int:
@@ -141,6 +147,7 @@ FEATURES = (
     ("prochie_open", "Прочие затраты", "Сайтдаги /prochie/ саҳифаси, менюдаги ҳавола ва бош саҳифа картаси", "calculator"),
     ("bozor_open", "Хизматлар бозори", "Сайтдаги /xizmatlar/ — «Қилиб бераман» ва «Керак» эълонлари", "users"),
     ("brand", "mhisobot.uz белгиси", "Юклаб олинадиган файл номи ва LOG листида", "tag"),
+    ("tg_smeta", "Ботда смета нархлаш", "Telegram ботга Excel ташлаб, нархланганини ўша ерда олиш", "upload"),
     ("signup", "Рўйхатдан ўтиш", "Ёпиқ бўлса — ҳисобни фақат админ очади", "users"),
     ("ai_on", "AI ёрдамчи", "Расценка танлашда AI (кирганларга); калит — серверда .env да", "sparkles"),
 )

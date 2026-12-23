@@ -1,0 +1,2 @@
+{# Амал натижаси (django messages): тўлов саҳифалари ва панелдаги «Тўлов ва тарифлар» #}
+{% for m in messages %}<div class="mb-3 rounded-lg border px-4 py-3 text-sm {% if m.level_tag == 'success' %}border-emerald-200 bg-emerald-50 text-emerald-800{% elif m.level_tag == 'error' %}border-rose-200 bg-rose-50 text-rose-700{% else %}border-amber-200 bg-amber-50 text-amber-800{% endif %}" role="{% if m.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ m }}</div>{% endfor %}

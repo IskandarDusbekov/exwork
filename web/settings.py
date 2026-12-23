@@ -177,6 +177,14 @@ BILLING_PREVIEW_PCT = int(os.environ.get("BILLING_PREVIEW_PCT", "25"))
 BILLING_UNOPENED_MAX = int(os.environ.get("BILLING_UNOPENED_MAX", "5"))
 # Click (SHOP API) — Click берган маълумотлар. Учаласи ёзилса — «Балансни тўлдириш» ишлайди (billing/click.py).
 # Click кабинетида: Prepare URL — https://<сайт>/balance/click/prepare/, Complete URL — .../balance/click/complete/
+# Дона пакет ва картага ўтказма — панелда ёқилади (карта рақами ҳам ўша ерда)
+BILLING_PACKS_ON = os.environ.get("BILLING_PACKS_ON", "0") == "1"
+BILLING_DOC_ROWS = int(os.environ.get("BILLING_DOC_ROWS", "2000"))  # 1 дона — шунча қаторгача смета
+BILLING_CARD_ON = os.environ.get("BILLING_CARD_ON", "0") == "1"
+BILLING_CARD_NUMBER = os.environ.get("BILLING_CARD_NUMBER", "")
+BILLING_CARD_HOLDER = os.environ.get("BILLING_CARD_HOLDER", "")
+BILLING_CARD_NOTE = os.environ.get("BILLING_CARD_NOTE", "")
+TELEGRAM_SMETA = os.environ.get("TELEGRAM_SMETA", "0") == "1"  # ботга ташланган сметани нархлаш (панелда)
 CLICK_SERVICE_ID = os.environ.get("CLICK_SERVICE_ID", "")
 CLICK_MERCHANT_ID = os.environ.get("CLICK_MERCHANT_ID", "")
 CLICK_SECRET_KEY = os.environ.get("CLICK_SECRET_KEY", "")

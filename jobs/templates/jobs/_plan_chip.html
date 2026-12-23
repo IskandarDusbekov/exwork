@@ -5,7 +5,7 @@
           title="Тариф: {{ p.name }} · {{ p.rows_left|som|default:'0' }} қатор қолди">
     <svg class="pc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="bg"/>
       <circle cx="18" cy="18" r="15" class="fg" stroke-dasharray="{{ p.left_pct }} 100" pathLength="100"/></svg>
-    <span class="pc-t"><b>{{ p.name }}</b><span class="num">{{ p.rows_left|som|default:"0" }} қатор</span></span>
+    <span class="pc-t"><b>{{ p.name }}</b><span class="num">{% if p.docs %}{{ p.docs }} дона · {% endif %}{{ p.rows_left|som|default:"0" }} қатор</span></span>
   </button>
   <div class="pc-pop" hidden data-pc-pop role="dialog" aria-label="Тариф ва баланс">
     <div class="pc-hd">
@@ -14,10 +14,11 @@
         <div class="pc-l">{% if p.paid %}{{ p.end|date:"d.m.Y" }} гача · {{ p.days }} кун{% else %}бепул · ҳар ой янгиланади{% endif %}</div></div>
     </div>
     <div class="pc-sec">
-      <div class="pc-row"><span>Шу ой қатор</span><b class="num">{{ p.rows_left|som|default:"0" }} <small>/ {{ p.rows|som }} қолди</small></b></div>
+      <div class="pc-row"><span>Тарифдаги қаторлар</span><b class="num">{{ p.rows_left|som|default:"0" }} <small>/ {{ p.rows|som }} қолди</small></b></div>
       <div class="pc-bar"><i style="width: {{ p.left_pct }}%"></i></div>
       <div class="pc-sub">ишлатилди {{ p.rows_used|som|default:"0" }} · {{ p.month_end|date:"d.m" }} да янгиланади</div>
-      {% if p.empty %}<p class="pc-warn">Қатор тугади — юклаб олишда ҳар қатор {{ p.row_price }} сўмдан балансдан ечилади.</p>
+      {% if p.docs %}<div class="pc-row" style="margin-top:8px"><span>Дона пакетда</span><b class="num">{{ p.docs }} <small>дона</small></b></div>
+      {% elif p.empty %}<p class="pc-warn">Қатор тугади — юклаб олишда ҳар қатор {{ p.row_price }} сўмдан балансдан ечилади.</p>
       {% elif p.low %}<p class="pc-warn">Қатор оз қолди.</p>{% endif %}
     </div>
     <div class="pc-sec pc-two">

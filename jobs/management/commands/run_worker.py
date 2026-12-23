@@ -27,6 +27,7 @@ from narxbaza import intake as narx_intake
 from katalog import services as katalog
 from rassenka import uploads as rassenka_up
 from texnazor import tasks as tn_tasks
+from tgbot import smeta as tg_smeta
 
 log = logging.getLogger("jobs.worker")
 
@@ -103,6 +104,15 @@ class Command(BaseCommand):
                         self._count(busy=F("busy") + 1)
                         try:
                             pricing.run(bid, me)
+                        finally:
+                            self._count(busy=F("busy") - 1, done=F("done") + 1)
+                        continue
+                    sid = tg_smeta.claim_next(me)  # ботга ташланган смета: ўқиш ёки Excel юбориш
+                    if sid is not None:
+                        self.idle[i] = False
+                        self._count(busy=F("busy") + 1)
+                        try:
+                            tg_smeta.run(sid, me)
                         finally:
                             self._count(busy=F("busy") - 1, done=F("done") + 1)
                         continue

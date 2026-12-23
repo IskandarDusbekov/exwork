@@ -72,3 +72,32 @@ class TgLogin(models.Model):
     class Meta:
         verbose_name = "Telegram кириш сўрови"
         verbose_name_plural = "Telegram кириш сўровлари"
+
+
+class TgSmeta(models.Model):
+    """Ботга ташланган смета (tgbot/smeta.py): файллар йиғилади → нархланади → Excel шу чатга қайтади.
+    ``QUEUED`` ва ``SENDING`` — фон ишчиси олади (``worker`` + ``heartbeat``)."""
+
+    class Status(models.TextChoices):
+        COLLECT = "collect", "Файл йиғилмоқда"
+        QUEUED = "queued", "Файл ўқилиши керак"
+        PRICING = "pricing", "Нархланмоқда"
+        DONE = "done", "Тайёр"
+        SENDING = "sending", "Excel юборилиши керак"
+        FAILED = "failed", "Тўхтади"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    chat_id = models.BigIntegerField()
+    msg_id = models.BigIntegerField(null=True, blank=True)  # «Нархлаш» тугмали хабар — файл қўшилса таҳрирланади
+    files = models.JSONField(default=list)  # [{"id", "uid", "name", "size"}]
+    batch = models.ForeignKey("jobs.Batch", null=True, blank=True, on_delete=models.CASCADE, related_name="+")
+    status = models.CharField(max_length=8, choices=Status.choices, default=Status.COLLECT, db_index=True)
+    worker = models.CharField(max_length=120, blank=True)
+    heartbeat = models.DateTimeField(null=True, blank=True)
+    tries = models.PositiveSmallIntegerField(default=0)
+    error = models.CharField(max_length=300, blank=True)
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "Ботдаги смета"
+        verbose_name_plural = "Ботдаги сметалар"

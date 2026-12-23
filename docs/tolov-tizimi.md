@@ -96,8 +96,31 @@ Tugmalar yonida kichik yorliq: «тўланган», «1 718 қатор · та�
 
 - Eng kam va eng ko'p summa — panelda (hozir 10 000 / 5 000 000). **Server tekshiradi**:
   «9 999», «12.5», «-100», «1e6» — qabul qilinmaydi.
-- Pul balansga **faqat Click «to'landi» deganda** tushadi (Complete). Foydalanuvchi sahifaga qaytishi muhim emas.
+- Click'da pul balansga **faqat Click «to'landi» deganda** tushadi (Complete); kartada — admin tasdiqlaganda (2.4b). Foydalanuvchi sahifaga qaytishi muhim emas.
 - Bir to'lov **ikki marta tushmaydi** (Click so'rovni qayta yuborsa ham).
+
+### 2.4b. Kartaga o'tkazma (Click ulanmaguncha yoki uning yonida) — `billing/card.py`
+
+1. Foydalanuvchi summani (yoki dona paketni) tanlaydi → karta raqami chiqadi.
+2. Pulni o'z bank ilovasidan o'tkazadi va chekni (rasm yoki PDF) yuboradi. Superadminlarga botdan xabar boradi.
+3. Admin **bank ilovasida pul kelganini ko'rib**, panel → «Тўлов ва тарифлар» → «Тўловлар» da tasdiqlaydi
+   (kelgan summani o'zgartirsa bo'ladi) yoki sababini yozib rad etadi. Faqat superuser.
+4. Pul balansga tushadi (daftarda `card:<id>`, bir marta). Paket uchun bo'lsa — paket o'zi yoqiladi,
+   chek yuborilgan paytdagi narxda. Pul kam kelgan bo'lsa — balansda qoladi, paket yoqilmaydi.
+
+Chek — dalil emas: soxta chek bo'lishi mumkin, shuning uchun har doim bank ilovasiga qaraladi. Bir xil chek qayta
+kelsa, panel ogohlantiradi. Bir odamda bir vaqtda 3 tagacha chek tekshiruvda turadi. Karta raqami 16 ta raqam
+bo'lmasa, usul foydalanuvchiga ko'rinmaydi.
+
+### 2.4c. Dona paketlar (`Pack`, `PackBuy`)
+
+- 1 dona = bitta smeta (`billing_doc_rows` qatorgacha, standart 2 000; kattasi — yana dona) yoki bitta texnazor
+  obyekti bir oyga. Narxlash va ko'rish bepul, dona faqat **ochganda** ketadi, qayta yuklab olish bepul.
+- Tartib: smeta butunlay tarif qatoriga sig'sa — tarifdan; sig'masa — paketdan; paket ham yetmasa — tarif qoldig'i
+  va balansdan. Demak bepul tarifning oylik qatorlari donadan oldin ishlaydi.
+- Bir necha paket bo'lsa — muddati yaqini avval. Dona bilan ochilgan smeta 20% (kamida 100 qator) kattalashsa — bepul.
+- Paketlar panelda («Пакетлар»): nomi, dona, narx, muddat. O'zgartirish oldin sotilganlarga ta'sir qilmaydi.
+- Admin paketni sovg'a ham qila oladi: foydalanuvchi sahifasi → «Баланс ва тариф».
 
 ### 2.4a. Email tasdiqlanmagan bo'lsa
 
@@ -440,9 +463,10 @@ hammasi bitta sahifada, bo'limlarga (`?tab=`) ajratilgan:
 |---|---|
 | Умумий | 3 blok: **haqiqiy pul** (Click tushumi, sarflangan, balanslarda), **bonus** (berilgan, sarflangan, sovg'a tariflar), boshqa; Click holati; oxirgi to'lovlar |
 | Тарифлар | har tarif — karta-forma: narx, qator, obyekt, aksiya % va muddati, «Батафсил» matni; 1/3/6/12 oy narxlari oldindan ko'rinadi |
-| Созламалар | pulli rejim, ortiqcha narxlar, to'ldirish min/max, muddat chegirmalari (faqat superuser saqlaydi) |
+| Пакетлар | dona paketlar: nomi, dona, narx, muddat, sotuvda yoki yo'q |
+| Созламалар | pulli rejim, dona paketlar, kartaga o'tkazma (kalit, raqam, egasi, izoh), ortiqcha narxlar, to'ldirish min/max, muddat chegirmalari (faqat superuser saqlaydi) |
 | Дафтар | barcha yozuvlar: tur, hamyon (haqiqiy / bonus), email yoki izoh bo'yicha filtr; sahifalab |
-| Тўловлар | Click to'lovlari, holat bo'yicha filtr |
+| Тўловлар | tasdiq kutayotgan cheklar (tasdiqlash / rad etish), Click va karta to'lovlari, holat bo'yicha filtr |
 | Юклаб олинганлар | pul to'langan fayllar |
 | Журнал | admin harakatlari (tarif, sozlama, balans tuzatish, sovg'a) — `Event` dan |
 
@@ -453,7 +477,8 @@ hammasi bitta sahifada, bo'limlarga (`?tab=`) ajratilgan:
 - Hammasi audit logga (`Event.Kind.ADMIN_BILLING`) yoziladi.
 
 Sozlamalar (`panel/conf.py`, guruh `BILLING_GROUP`): `billing_on`, `billing_row_price`, `billing_object_price`,
-`billing_topup_min`, `billing_topup_max`, `billing_disc_3`, `billing_disc_6`, `billing_disc_12`. Ular umumiy
+`billing_topup_min`, `billing_topup_max`, `billing_disc_3`, `billing_disc_6`, `billing_disc_12`,
+`billing_packs_on`, `billing_doc_rows`, `billing_card_on`, `billing_card_number`, `billing_card_holder`, `billing_card_note`. Ular umumiy
 «Созламалар» sahifasida emas — faqat shu yerda.
 
 **Сайт саҳифалари** (`panel/views_pages.py`): «Фойдаланиш шартлари» (`/shartlar/`, to'lov va qaytarish bo'limi

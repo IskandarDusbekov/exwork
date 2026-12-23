@@ -61,21 +61,21 @@ def items_for(work) -> List[Item]:
 
 
 # ---------------- дарвоза ----------------
-def _token(user, items, amount: int) -> str:
+def _token(user, items, amount: int, docs: int = 0) -> str:
     """Тасдиқлаш формасидаги имзоланган ёзув: ким, нима (файллар) ва қанча — ``billing:confirm`` шуни ечади."""
     its = [[i[0], i[1], (i[2] or "")[:80], int(i[3])] for i in items]
-    return signing.dumps({"u": user.pk, "i": its, "a": amount}, salt=SALT, compress=True)
+    return signing.dumps({"u": user.pk, "i": its, "a": amount, "d": docs}, salt=SALT, compress=True)
 
 
 def read_token(token: str, user):
-    """``(items, amount)`` ёки ``None`` (бузилган, бошқа одамники ёки 15 дақиқадан эски)."""
+    """``(items, amount, docs)`` ёки ``None`` (бузилган, бошқа одамники ёки 15 дақиқадан эски)."""
     try:
         d = signing.loads(token or "", salt=SALT, max_age=MAX_AGE)
     except signing.BadSignature:
         return None
     if d.get("u") != user.pk or not isinstance(d.get("i"), list):
         return None
-    return [tuple(i) for i in d["i"]], d.get("a")
+    return [tuple(i) for i in d["i"]], d.get("a"), d.get("d", 0)
 
 
 # нима учун тўланяпти: (сарлавҳа, тасдиқлаш тугмаси, белги)
@@ -95,16 +95,17 @@ def _page(request, tpl: str, q, items, back: str, action: str = "download", **kw
     files = [{"title": i[2] or "—", "rows": i[3], "object": i[1] == Unlock.Kind.OBJECT, "done": i[0] in done}
              for i in items]
     objs = sum(1 for f in files if f["object"] and not f["done"])
-    q_objs = min(objs, p.objects_left)
+    paid_objs = objs - q.quota_objs - q.doc_objs
+    paid_rows = max(0, q.rows - q.quota_rows - q.doc_rows)
     title, button, ic = ACTIONS.get(action, ACTIONS["download"])
     return render(request, tpl, {
         "q": q, "n": len(items), "back": back, "row_price": bs.row_price(), "object_price": bs.object_price(),
         "plan": p, "files": files, "new_files": sum(1 for f in files if not f["done"]),
         "done_files": sum(1 for f in files if f["done"]),
-        "need": max(0, q.amount - q.balance), "paid_rows": max(0, q.rows - q.quota_rows),
-        "rows_cost": max(0, q.rows - q.quota_rows) * bs.row_price(),
+        "need": max(0, q.amount - q.balance), "paid_rows": paid_rows, "rows_cost": paid_rows * bs.row_price(),
+        "docs_after": q.docs_left - q.docs, "packs_on": bs.packs_on(),
         "rows_after": p.rows_left - q.quota_rows,  # тарифда кейин қоладиган қатор
-        "objs": objs, "quota_objs": q_objs, "paid_objs": objs - q_objs, "objs_after": p.objects_left - q_objs,
+        "objs": objs, "quota_objs": q.quota_objs, "paid_objs": paid_objs, "objs_after": p.objects_left - q.quota_objs,
         "left": q.balance - q.amount, "action": action, "title": title, "button": button, "ic": ic,
         "is_download": action == "download", **kw}, status=402)
 
@@ -133,11 +134,11 @@ def check(request, items: List[Item], back: str, action: str = "download") -> Op
     params.pop("pay", None)
     nxt = request.path + (f"?{params.urlencode()}" if params else "")
     return _page(request, "billing/confirm.html", q, items, back, action, pay_url=reverse("billing:confirm"),
-                 pay_token=_token(user, items, q.amount), next=nxt)
+                 pay_token=_token(user, items, q.amount, q.docs), next=nxt)
 
 
 def hint(user, work) -> dict:
-    """Юклаб олиш тугмаси ёнидаги ёзув учун: {"kind": free|paid|quota|cost|short, "amount": …}."""
+    """Юклаб олиш тугмаси ёнидаги ёзув учун: {"kind": free|paid|quota|docs|cost|short, "amount": …}."""
     items = items_for(work)
     if not items:
         return {"kind": "free"}
@@ -149,10 +150,11 @@ def hint(user, work) -> dict:
     # папка карточкаси учун: аввал тўланган қатор, ҳозир тарифдан, балансдан ва тарифда қоладигани
     items = bs.expand(user, items)
     done = set(Unlock.objects.filter(user=user, key__in=[i[0] for i in items]).values_list("key", flat=True))
-    info = {"rows": q.rows, "quota_rows": q.quota_rows, "paid_rows": q.rows - q.quota_rows,
+    info = {"rows": q.rows, "quota_rows": q.quota_rows, "paid_rows": q.rows - q.quota_rows - q.doc_rows,
+            "docs": q.docs, "docs_after": q.docs_left - q.docs,
             "done_rows": sum(i[3] for i in items if i[0] in done), "left_after": bs.plan(user).rows_left - q.quota_rows}
     if q.amount == 0:
-        return {"kind": "quota", **info}
+        return {"kind": "docs" if q.docs else "quota", **info}
     return {"kind": "cost" if q.ok else "short", "amount": q.amount, "need": max(0, q.amount - q.balance), **info}
 
 
@@ -163,6 +165,8 @@ def label(h: dict) -> str:
     from jobs.templatetags.narx import som
     if k == "quota":
         return _("{0} қатор · тарифдан").format(som(h["rows"])) if h.get("rows") else _("тарифдан")
+    if k == "docs":
+        return _("{0} дона · пакетдан").format(h["docs"])
     if k == "cost":
         return _("{0} сўм").format(som(h["amount"]))
     if k == "short":

@@ -1,0 +1,80 @@
+{% extends "jobs/base.html" %}
+{% load narx %}
+{% block title %}Картага ўтказма — mhisobot{% endblock %}
+{% block content %}
+{% comment %} Картага ўтказма (billing/card.py): 1) суммани картага ўтказиш, 2) чекини юбориш, 3) админ тасдиғи. {% endcomment %}
+{% include "billing/_gate_css.html" %}
+<style>
+  .cp-sum { font-size: 28px; font-weight: 800; line-height: 1.15; color: rgb(var(--ink-900)); font-variant-numeric: tabular-nums; }
+  .cp-card { margin-top: 14px; border-radius: 16px; background: rgb(var(--ink-900)); padding: 16px; color: #fff; }
+  .cp-card .n { font-size: clamp(17px, 5.6vw, 23px); font-weight: 700; letter-spacing: .02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cp-card .h { margin-top: 4px; font-size: 14px; opacity: .8; }
+  .cp-copy { display: inline-flex; align-items: center; gap: 6px; height: 44px; margin-top: 12px; border: 0; border-radius: 11px; background: #fff; padding: 0 16px; font-size: 14px; font-weight: 700; color: rgb(var(--ink-900)); cursor: pointer; }
+  .cp-step { margin-top: 18px; font-size: 15px; font-weight: 700; color: rgb(var(--ink-900)); }
+  .cp-file { display: flex; align-items: center; gap: 10px; min-height: 56px; margin-top: 8px; border: 1.5px dashed rgb(var(--ink-300)); border-radius: 14px; padding: 10px 14px; font-size: 14px; color: rgb(var(--ink-700)); cursor: pointer; }
+  .cp-file span { min-width: 0; overflow-wrap: anywhere; }
+  .cp-file:focus-within { border-color: rgb(var(--ok-600)); }
+  .cp-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .cp-in { width: 100%; height: 44px; margin-top: 8px; border: 1px solid rgb(var(--ink-300)); border-radius: 12px; padding: 0 12px; font-size: 16px; }
+  .cp-go { width: 100%; height: 50px; margin-top: 12px; font-size: 15px; }
+</style>
+<div class="bg-wrap">
+  <div class="bg-card" style="position:relative">
+  {% include "billing/_msgs.html" %}
+  {% if waiting and card %}
+    <h1 style="margin-top:0">Картага ўтказма</h1>
+    <div class="cp-step">1. Шу суммани ўтказинг{% if p.pack %} — «{{ p.pack.name }}» пакети учун{% endif %}</div>
+    <div class="cp-sum">{{ p.amount|som }} сўм</div>
+    <div class="cp-card"><div class="n">{{ card.number }}</div>{% if card.holder %}<div class="h">{{ card.holder }}</div>{% endif %}
+      <button type="button" class="cp-copy" data-copy="{{ card.digits }}">{% icon "copy" "h-4 w-4" %} <span data-done="Нусха олинди">Рақамдан нусха олиш</span></button></div>
+    <p class="bg-small">Click, Payme ёки банкингиз иловасидан ўтказинг ва чекини сақлаб қўйинг.</p>
+    <form method="post" enctype="multipart/form-data" id="cp-f">{% csrf_token %}
+      <div class="cp-step">2. Чекини юборинг</div>
+      <label class="cp-file">{% icon "upload" "h-5 w-5 shrink-0" %}<span id="cp-name">Чек расми ёки PDF'ини танланг</span>
+        <input type="file" name="receipt" accept="image/png,image/jpeg,image/webp,application/pdf" required></label>
+      <input name="note" class="cp-in" maxlength="200" placeholder="Изоҳ (ихтиёрий): ким номидан ўтказилди" aria-label="Изоҳ">
+      <button class="bg-btn is-main cp-go">Чекни юбориш</button>
+    </form>
+    <p class="bg-foot">{% if card.note %}{{ card.note }}{% else %}Админ пул келганини текширгач, у балансингизга тушади.{% endif %}</p>
+    <form method="post" class="mt-3 text-center">{% csrf_token %}<input type="hidden" name="action" value="cancel">
+      <button class="text-sm font-semibold text-slate-500 underline" style="min-height:40px">Бекор қилиш</button></form>
+  {% elif waiting %}
+    <h1 style="margin-top:0">Картага ўтказма ҳозир ёпиқ</h1>
+    <p class="bg-small">Пул ўтказган бўлсангиз — чекини «Ёрдам хизмати»га юборинг.</p>
+  {% elif p.status == "review" %}
+    <span class="bg-ic is-pay">{% icon "clock" "h-6 w-6" %}</span>
+    <h1>Чекингиз текширилмоқда</h1>
+    <div class="bg-big"><b>{{ p.amount|som }} сўм</b>{% if p.pack %} · «{{ p.pack.name }}»{% endif %}</div>
+    <p class="bg-small">Тасдиқлангач {% if p.pack %}пакет ўзи ёқилади{% else %}пул балансингизга тушади{% endif %}. Қайта тўлаш шарт эмас.</p>
+  {% elif p.status == "paid" %}
+    <span class="bg-ic is-pay">{% icon "check-circle" "h-6 w-6" %}</span>
+    <h1>Тўлов тасдиқланди</h1>
+    <div class="bg-big"><b>{{ p.amount|som }} сўм</b> ҳисобингизга тушди</div>
+  {% else %}
+    <span class="bg-ic is-short">{% icon "alert" "h-6 w-6" %}</span>
+    <h1>Тўлов тасдиқланмади</h1>
+    <p class="bg-small">{{ p.amount|som }} сўм. {% if p.error %}Сабаби: <b>{{ p.error }}</b>{% endif %}</p>
+    <p class="bg-small">Хато деб ўйласангиз — «Ёрдам хизмати»га ёзинг.</p>
+  {% endif %}
+  {% if not waiting or not card %}<div class="bg-acts"><a href="{% url 'billing:profile' %}" class="bg-btn is-line">Баланс ва тариф</a>
+    <a href="{% url 'index' %}?new=1" class="bg-btn is-main">Смета нархлаш</a></div>{% endif %}
+  </div>
+</div>
+<script>
+  (function () {
+    var b = document.querySelector("[data-copy]"), f = document.getElementById("cp-f");
+    if (!f) return;
+    b.addEventListener("click", function () {
+      var t = b.dataset.copy, s = b.querySelector("span"), old = s.textContent;
+      function ok() { s.textContent = s.dataset.done; setTimeout(function () { s.textContent = old; }, 1800); }
+      function slow() {
+        var i = document.createElement("textarea"); i.value = t; document.body.appendChild(i); i.select();
+        var done = document.execCommand("copy"); i.remove(); if (done) ok();
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, slow); else slow();
+    });
+    f.receipt.addEventListener("change", function () { if (f.receipt.files[0]) document.getElementById("cp-name").textContent = f.receipt.files[0].name; });
+    f.addEventListener("submit", function () { var g = f.querySelector(".cp-go"); setTimeout(function () { g.disabled = true; }, 0); });
+  })();
+</script>
+{% endblock %}

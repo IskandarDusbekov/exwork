@@ -130,12 +130,17 @@
     <h1 class="text-xl font-semibold text-slate-900">Баланс ва тариф</h1>
     <p class="text-sm text-slate-500">Нархлаш, натижани кўриш ва тузатиш бепул — пул фақат тайёр файлни юклаб олганда ечилади, ҳар файл учун бир марта.</p>
   </div>
+  {% include "billing/_msgs.html" %}
 
   {% if not on %}
   <div class="bp-off mb-4">{% icon "check-circle" "h-5 w-5 shrink-0" %}<span><b>Ҳозир ҳамма нарса бепул.</b> Тўлов ёқилганда баланс, тариф ва ечимлар шу саҳифада кўринади.</span></div>
   {% elif exempt %}
   <div class="bp-off mb-4">{% icon "shield" "h-5 w-5 shrink-0" %}<span><b>Сиз тизим ходимисиз — тўламайсиз.</b> Саҳифа фойдаланувчилар қандай кўришини кўрсатади.</span></div>
   {% endif %}
+
+  {% for p in reviews %}
+  <a href="{% url 'billing:card_pay' p.pk %}" class="bp-off mb-4">{% icon "clock" "h-5 w-5 shrink-0" %}<span><b>{{ p.amount|som }} сўм текширилмоқда.</b> Тасдиқлангач балансингизга тушади.</span></a>
+  {% endfor %}
 
   {# ================= 1. ҲИСОБИМ: баланс, тариф, шу ойда ишлатилгани ================= #}
   <div class="bp-sec-h"><span class="num">1</span><h2>Ҳисобим</h2></div>
@@ -171,9 +176,13 @@
         <div class="h"><span>Техназор объектлари</span><span><b>{{ plan.objects_used }}</b> / {{ plan.objects }}</span></div>
         <div class="bp-bar{% if plan.objects and plan.objects_left == 0 %} is-full{% endif %}"><i style="width:{{ plan.objects_pct|stringformat:'.1f' }}%"></i></div>
       </div>
+      {% if my_packs %}<div class="bp-use"><div class="h"><span>Пакетда қолган</span><span><b>{{ docs_left }}</b> дона</span></div>
+        {% for b in my_packs %}<div class="bp-s">«{{ b.name }}»: {{ b.left }} / {{ b.docs }}{% if b.end %} · {{ b.end|date:"d.m.Y" }} гача{% endif %}</div>{% endfor %}</div>{% endif %}
       <div class="bp-s mt-2">Тугаса: ҳар қатор {{ row_price }} сўм, ҳар объект ойига {{ object_price|som }} сўм — балансдан</div>
     </div>
   </div>
+
+  {% if packs %}{% include "billing/_packs.html" %}{% endif %}
 
   {# ================= 2. ТАРИФЛАР ================= #}
   <section id="tariffs" class="bp-band">
@@ -259,7 +268,7 @@
     </div>
 
     <div class="bp-how">
-      <div><span class="i">1</span><b>Балансни тўлдиринг</b><p>Click орқали, {{ topup_min|som }} сўмдан.</p></div>
+      <div><span class="i">1</span><b>Балансни тўлдиринг</b><p>{% if click %}Click орқали{% if card %} ёки картага ўтказиб{% endif %}{% elif card %}Картага ўтказиб{% else %}Онлайн тўлов ёки «Ёрдам хизмати» орқали{% endif %}, {{ topup_min|som }} сўмдан.</p></div>
       <div><span class="i">2</span><b>Тариф танланг</b><p>ёки тарифсиз — бепул тариф ва ортганига балансдан.</p></div>
       <div><span class="i">3</span><b>Нархланг ва юклаб олинг</b><p>Аввал тарифдаги қатордан, тугаса — балансдан.</p></div>
       <div><span class="i">4</span><b>Қайта юклаш — бепул</b><p>Бир файл учун бир марта тўланади.</p></div>
@@ -294,7 +303,7 @@
       <table class="bp-t"><tbody>
         {% for p in payments %}
         <tr><td class="whitespace-nowrap text-xs text-slate-500">{{ p.created|date:"d.m.Y H:i" }}</td>
-          <td class="w-full">{{ p.provider|upper }} <span class="ml-1 bp-pill text-xs {% if p.status == 'paid' %}bg-emerald-50 text-emerald-700{% elif p.status == 'cancelled' or p.status == 'failed' %}bg-rose-50 text-rose-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ p.label }}</span></td>
+          <td class="w-full">{% if p.provider == "card" %}<a href="{% url 'billing:card_pay' p.pk %}" class="underline">Картага ўтказма</a>{% else %}{{ p.provider|upper }}{% endif %} <span class="ml-1 bp-pill text-xs {% if p.status == 'paid' %}bg-emerald-50 text-emerald-700{% elif p.status == 'cancelled' or p.status == 'failed' %}bg-rose-50 text-rose-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ p.label }}</span></td>
           <td class="num whitespace-nowrap text-right font-semibold">{{ p.amount|som }} сўм</td></tr>
         {% empty %}<tr><td class="py-8 text-center text-slate-400">Ҳали тўлов йўқ</td></tr>{% endfor %}
       </tbody></table>
@@ -303,7 +312,7 @@
         {% for x in unlocks %}
         <tr><td class="whitespace-nowrap text-xs text-slate-500">{{ x.created|date:"d.m.Y H:i" }}</td>
           <td class="w-full"><span class="block font-medium text-slate-800">{{ x.title|default:"—" }}</span>
-            <span class="block text-xs text-slate-500">{% if x.kind == 'object' %}{% if x.quota_object %}техназор объекти · тарифдан{% else %}техназор объекти · шу ой учун{% endif %}{% else %}{{ x.rows|som }} қатор · тарифдан {{ x.quota_rows|som|default:"0" }}{% endif %}</span></td>
+            <span class="block text-xs text-slate-500">{% if x.kind == 'object' %}{% if x.quota_object %}техназор объекти · тарифдан{% elif x.docs %}техназор объекти · пакетдан 1 дона{% else %}техназор объекти · шу ой учун{% endif %}{% else %}{{ x.rows|som }} қатор · {% if x.docs %}пакетдан {{ x.docs }} дона{% else %}тарифдан {{ x.quota_rows|som|default:"0" }}{% endif %}{% endif %}</span></td>
           <td class="num whitespace-nowrap text-right {% if x.amount %}font-semibold bp-minus{% else %}text-slate-400{% endif %}">{% if x.amount %}−{{ x.amount|som }}{% else %}0{% endif %}</td></tr>
         {% empty %}<tr><td class="py-8 text-center text-slate-400">Ҳали юклаб олинган файл йўқ</td></tr>{% endfor %}
       </tbody></table>
@@ -357,8 +366,10 @@
     <div class="fld"><input name="amount" id="bp-amount" class="bp-in" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Сумма, сўм" required><span>сўм</span></div>
     <p class="lim" id="bp-lim">Энг кам {{ topup_min|som }} · энг кўп {{ topup_max|som }} сўм</p>
     <div class="after"><span>Тўловдан кейин балансда</span><b><span id="bp-after">{{ acc.total|som|default:"0" }}</span> сўм</b></div>
-    <button class="bp-btn is-dark go" id="bp-go" disabled>Click орқали тўлаш</button>
-    {% if click %}<p class="ft">Click саҳифаси очилади: карта ёки Click ҳисобидан тўлайсиз, кейин шу ерга қайтасиз ва пул балансда бўлади.</p>
+    <button class="bp-btn is-dark go" id="bp-go" disabled>{% if card and not click %}Картага ўтказиш{% else %}Click орқали тўлаш{% endif %}</button>
+    {% if card and click %}<button class="bp-btn is-line go" id="bp-go2" name="method" value="card" style="margin-top:8px" disabled>Картага ўтказиш</button>{% endif %}
+    {% if card and not click %}<p class="ft">Кейинги саҳифада карта рақами чиқади: пулни ўтказиб, чекини юборасиз. Тасдиқлангач балансга тушади.</p>
+    {% elif click %}<p class="ft">Click саҳифаси очилади: карта ёки Click ҳисобидан тўлайсиз, кейин шу ерга қайтасиз ва пул балансда бўлади.</p>
     {% else %}<p class="ft" style="color:rgb(var(--warn-700))">Онлайн тўлов ҳали уланмаган — ҳозирча балансни «Ёрдам хизмати» орқали тўлдириш мумкин.</p>{% endif %}
   </form>
   {% endif %}
@@ -368,6 +379,7 @@
     var md = document.getElementById("bp-topup"), inp = document.getElementById("bp-amount"),
         BUY = "{% url 'billing:buy' 0 %}".replace(/0\/$/, "");
         go = document.getElementById("bp-go"), lim = document.getElementById("bp-lim"),
+        go2 = document.getElementById("bp-go2"),
         after = document.getElementById("bp-after"), why = document.getElementById("bp-why");
     if (!inp) {  // email тасдиқланмаган: тўлдириш ва тариф тугмалари — «аввал тасдиқланг» ойнаси
       document.addEventListener("click", function (e) {
@@ -385,6 +397,7 @@
     function sync() {
       var n = num(), ok = n >= MIN && n <= MAX;
       go.disabled = !ok;
+      if (go2) go2.disabled = !ok;
       go.textContent = ok ? GO + " · " + fmt(n) + " " + UNIT : GO;
       lim.classList.toggle("is-bad", inp.value.trim() !== "" && !ok);
       after.textContent = fmt(BAL + (ok ? n : 0));
@@ -409,7 +422,7 @@
     inp.addEventListener("input", function () { var n = num(); if (n) inp.value = fmt(n); sync(); });
     document.getElementById("bp-topup-f").addEventListener("submit", function (e) {
       if (go.disabled) { e.preventDefault(); return; }
-      setTimeout(function () { go.disabled = true; }, 0);  // икки марта босилмасин
+      setTimeout(function () { go.disabled = true; if (go2) go2.disabled = true; }, 0);  // икки марта босилмасин
     });
     if (location.hash === "#topup") open(0);
   })();

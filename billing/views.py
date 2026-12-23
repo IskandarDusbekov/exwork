@@ -1,18 +1,22 @@
 """Фойдаланувчининг «Баланс ва тариф» саҳифаси: баланс, тариф, шу ойда ишлатилгани, тарифлар ва сотиб олиш,
 балансни тўлдириш (Click — 4-босқич), дафтар, тўловлар ва очилган файллар тарихи."""
+from pathlib import Path
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
-from django.http import JsonResponse
+from django.http import FileResponse, Http404, JsonResponse
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
+from . import card
 from . import services as bs
-from .models import Account, Entry, Payment, Tariff
+from .models import Account, Entry, Pack, Payment, Tariff
 
 TOPUP_AMOUNTS = (10000, 50000, 100000, 500000, 1000000)
 AVG_ROWS = 600  # ўртача локал смета қатори (базадан: ўртача ~611, медиана ~236) — «тахминан нечта смета» учун
@@ -25,12 +29,13 @@ def _fmt(n: int) -> str:
 def kind_labels() -> dict:
     """Дафтар турлари — фойдаланувчи тилида (моделдаги номлар фақат панел учун)."""
     return {Entry.Kind.TOPUP: _("Баланс тўлдирилди"), Entry.Kind.BONUS: _("Бонус"), Entry.Kind.ADMIN: _("Тузатиш"),
-            Entry.Kind.SUBSCRIPTION: _("Тариф"), Entry.Kind.ROWS: _("Смета юклаб олинди"),
+            Entry.Kind.SUBSCRIPTION: _("Тариф"), Entry.Kind.PACK: _("Дона пакет"), Entry.Kind.ROWS: _("Смета юклаб олинди"),
             Entry.Kind.OBJECT: _("Техназор объекти"), Entry.Kind.REFUND: _("Қайтарилди")}
 
 
 def status_labels() -> dict:
     return {Payment.Status.CREATED: _("Кутилмоқда"), Payment.Status.PREPARED: _("Кутилмоқда"),
+            Payment.Status.REVIEW: _("Текширилмоқда"),
             Payment.Status.PAID: _("Тўланди"), Payment.Status.CANCELLED: _("Бекор қилинди"),
             Payment.Status.FAILED: _("Ўтмади")}
 
@@ -73,6 +78,11 @@ def profile(request):
     payments = list(user.payments.exclude(status=Payment.Status.CREATED)[:50])
     for p in payments:
         p.label = st.get(p.status, p.status)
+    packs = list(Pack.objects.filter(active=True)) if bs.packs_on() else []
+    for k in packs:
+        k.afford = acc.total >= k.price
+        k.need = max(0, k.price - acc.total)
+    my_packs = [b for b in user.packs.all()[:20] if b.live]
     tariffs = list(Tariff.objects.filter(active=True))
     for t in tariffs:
         t.current = plan.tariff is not None and t.pk == plan.tariff.pk
@@ -89,6 +99,8 @@ def profile(request):
         "tab": tab, "page": page, "payments": payments, "unlocks": user.unlocks.filter(free=False)[:50],
         "amounts": [a for a in TOPUP_AMOUNTS if lo <= a <= hi], "topup_min": lo, "topup_max": hi,
         "click": click_ready(), "next_tariff": acc.next_tariff, "periods": periods, "avg_rows": AVG_ROWS,
+        "card": card.ready(), "packs": packs, "my_packs": my_packs, "docs_left": sum(b.left for b in my_packs),
+        "doc_rows": bs.doc_rows_cap(), "reviews": [p for p in payments if p.status == Payment.Status.REVIEW],
         "sub_end": plan.sub.end if plan.sub else plan.end, "need_verify": need_verify(user),
         "days_left": max(0, ((plan.sub.end if plan.sub else plan.end) - timezone.now()).days)})
 
@@ -108,7 +120,7 @@ def buy(request, pk):
     except bs.NotEnough as e:
         messages.error(request, _("Балансда пул етмайди: керак {0} сўм, балансда {1} сўм. Аввал балансни тўлдиринг.")
                        .format(_fmt(e.need), _fmt(e.balance)))
-        return redirect(reverse("billing:profile") + "#tariffs")
+        return redirect("billing:profile")
     except bs.BillingError as e:
         messages.error(request, str(e))
     else:
@@ -168,16 +180,82 @@ def topup(request):
     """Балансни тўлдириш: суммани текшириб, тўлов тизимига юборади. Email тасдиқланмаган бўлса — йўқ."""
     if need_verify(request.user):
         return _verify_first(request)
-    amount = _amount(request.POST.get("amount"))
     lo, hi = bs.topup_limits()
+    pack = None
+    if request.POST.get("pack"):  # дона пакет учун: сумма серверда — балансда етмагани (энг ками — созламадаги)
+        pack = Pack.objects.filter(pk=_amount(request.POST["pack"]), active=True).first() if bs.packs_on() else None
+        if pack is None:
+            messages.error(request, _("Бу пакет ҳозир сотувда йўқ"))
+            return redirect("billing:profile")
+        amount = max(lo, pack.price - bs.account(request.user).total)
+        hi = max(hi, amount)
+    else:
+        amount = _amount(request.POST.get("amount"))
     if not lo <= amount <= hi:
         messages.error(request, _("Сумма {0} дан {1} сўмгача бўлсин.").format(_fmt(lo), _fmt(hi)))
         return redirect("billing:profile")
+    if card.ready() and (request.POST.get("method") == "card" or not click_ready()):
+        return redirect("billing:card_pay", pk=card.start(request.user, amount, pack).pk)
     if not click_ready():
         messages.error(request, _("Онлайн тўлов ҳали уланмаган. Балансни тўлдириш учун «Ёрдам хизмати»га ёзинг."))
         return redirect("billing:profile")
     from . import click
     return redirect(click.pay_url(request, amount))
+
+
+@require_POST
+def buy_pack(request, pk):
+    """Дона пакетни балансдан олиш (пул етмаса — саҳифада карта ёки Click орқали тўлаш тугмаси)."""
+    pack = get_object_or_404(Pack, pk=pk, active=True)
+    if need_verify(request.user):
+        return _verify_first(request)
+    try:
+        b = bs.buy_pack(request.user, pack)
+    except bs.BillingError as e:
+        messages.error(request, str(e))
+    else:
+        messages.success(request, _("«{0}» пакети ёқилди: {1} дона.").format(b.name, b.docs))
+    return redirect("billing:profile")
+
+
+@never_cache
+def card_pay(request, pk):
+    """Картага ўтказма: қанча, қайси картага, чек юбориш; юборилгач — ҳолати."""
+    p = get_object_or_404(Payment.objects.select_related("pack"), pk=pk, user=request.user, provider="card")
+    waiting = p.status == Payment.Status.CREATED
+    if request.method == "POST" and waiting:
+        if request.POST.get("action") == "cancel":
+            Payment.objects.filter(pk=p.pk, status=Payment.Status.CREATED).delete()
+            return redirect("billing:profile")
+        if not card.ready():
+            messages.error(request, _("Картага ўтказма ҳозир ёпиқ. Пул ўтказган бўлсангиз — «Ёрдам хизмати»га ёзинг."))
+            return redirect("billing:profile")
+        try:
+            card.send(p, request.FILES.get("receipt"), request.POST.get("note", ""))
+        except bs.BillingError as e:
+            messages.error(request, str(e))
+        return redirect("billing:card_pay", pk=p.pk)
+    return render(request, "billing/card_pay.html", {
+        "nav": "balance", "p": p, "waiting": waiting, "card": card.info() if waiting and card.ready() else None})
+
+
+@never_cache
+@require_GET
+def receipt(request, pk):
+    """Чек файли: фақат эгасига ёки ходимга."""
+    p = get_object_or_404(Payment, pk=pk)
+    u = request.user
+    if not p.receipt or (p.user_id != u.pk and not (u.is_active and u.is_staff)):
+        raise Http404
+    try:
+        fh = p.receipt.open("rb")
+    except OSError:
+        raise Http404
+    resp = FileResponse(fh, filename=f"chek-{p.pk}{Path(p.receipt.name).suffix}",
+                        as_attachment=p.receipt.name.endswith(".pdf"))
+    resp["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    resp["X-Content-Type-Options"] = "nosniff"
+    return resp
 
 
 @require_POST
@@ -195,11 +273,11 @@ def confirm(request):
     if got is None:
         messages.error(request, _("Тасдиқлаш муддати ўтди — қайта уриниб кўринг."))
         return redirect(nxt)
-    items, amount = got
+    items, amount, docs = got
     q = bs.quote_items(request.user, items)
     if q.paid or q.free or not bs.verified(request.user):
         return redirect(nxt)
-    if q.amount != amount:
+    if (q.amount, q.docs) != (amount, docs):
         messages.info(request, _("Нарх ўзгарди — қайта текшириб, тасдиқланг."))
         return redirect(nxt)
     try:

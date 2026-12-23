@@ -168,7 +168,8 @@ class PanelTests(BaseCase):
         r = self.client.post(url, {"billing_on": "1", "billing_row_price": "4", "billing_object_price": "5000",
                                    "billing_topup_min": "20000", "billing_topup_max": "1000000",
                                    "billing_disc_3": "5", "billing_disc_6": "15", "billing_disc_12": "30",
-                                   "billing_preview_pct": "30", "billing_unopened_max": "3"})
+                                   "billing_preview_pct": "30", "billing_unopened_max": "3",
+                                   "billing_doc_rows": "2000"})
         self.assertRedirects(r, reverse("panel:billing") + "?tab=settings", fetch_redirect_response=False)
         cache.clear()
         self.assertEqual(bs.topup_limits(), (20000, 1000000))

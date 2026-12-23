@@ -82,8 +82,9 @@
       {% if can_download %}{% load billing_tags %}{% bill_hint project as bh %}{% if bh.kind and bh.kind != "free" %}
       <p class="rs-bill is-{{ bh.kind }}">{% icon "wallet" "h-4 w-4" %}
         {% if bh.kind == "paid" %}<span><b>Тўланган.</b> Ҳаммасини юклаб олиш ва офёрта — бепул.</span>
+        {% elif bh.kind == "docs" %}<span>Юклаб олишда <b>пакетдан {{ bh.docs }} дона</b>{% if bh.quota_rows %} ва тарифдан {{ bh.quota_rows|som }} қатор{% endif %} ечилади · пакетда {{ bh.docs_after }} дона қолади.</span>
         {% elif bh.kind == "quota" %}<span>Юклаб олишда <b>тарифдан {{ bh.quota_rows|som }} қатор</b> ечилади{% if bh.done_rows %} (аввал тўланган {{ bh.done_rows|som }} қатор саналмайди){% endif %} · тарифда {{ bh.left_after|som }} қатор қолади.</span>
-        {% else %}<span>Юклаб олишда: {% if bh.quota_rows %}тарифдан {{ bh.quota_rows|som }} қатор, {% endif %}<b>{{ bh.paid_rows|som }} қатор — балансдан {{ bh.amount|som }} сўм</b>{% if bh.done_rows %} · аввал тўланган {{ bh.done_rows|som }} қатор саналмайди{% endif %}.{% if bh.kind == "short" %} <a href="{% url 'billing:profile' %}#topup">Балансда {{ bh.need|som }} сўм етмайди</a>{% endif %}</span>{% endif %}
+        {% else %}<span>Юклаб олишда: {% if bh.docs %}пакетдан {{ bh.docs }} дона, {% endif %}{% if bh.quota_rows %}тарифдан {{ bh.quota_rows|som }} қатор, {% endif %}<b>{{ bh.paid_rows|som }} қатор — балансдан {{ bh.amount|som }} сўм</b>{% if bh.done_rows %} · аввал тўланган {{ bh.done_rows|som }} қатор саналмайди{% endif %}.{% if bh.kind == "short" %} <a href="{% url 'billing:profile' %}#topup">Балансда {{ bh.need|som }} сўм етмайди</a>{% endif %}</span>{% endif %}
       </p>{% endif %}{% endif %}
     </div>
     <div class="rs-acts">

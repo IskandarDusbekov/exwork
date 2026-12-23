@@ -3,6 +3,9 @@
 
 Пул — бутун сўмда (тийинсиз). Баланс фақат ``services.post`` орқали ўзгаради: ҳар ўзгариш дафтарда
 (``Entry``) қолдиғи билан ёзилади — баланс ва дафтар доим мос."""
+import uuid
+from pathlib import Path
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -97,6 +100,61 @@ class Subscription(models.Model):
         return self.start <= timezone.now() < self.end
 
 
+class Pack(models.Model):
+    """Дона пакет: «N та ҳужжат» бир марта сотиб олинади (ойлик эмас). 1 дона — битта смета (жуда каттаси — бир неча
+    дона, ``billing_doc_rows``) ёки битта техназор объекти бир ойга."""
+    name = models.CharField("Номи", max_length=60)
+    docs = models.PositiveIntegerField("Дона", default=1)
+    price = models.PositiveIntegerField("Нархи (сўм)", default=0)
+    days = models.PositiveIntegerField("Муддат, кун (0 — муддатсиз)", default=0)
+    note = models.CharField("Изоҳ (фойдаланувчига)", max_length=200, blank=True)
+    active = models.BooleanField("Сотувда", default=True)
+    order = models.PositiveSmallIntegerField("Тартиб", default=0)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "price", "id"]
+        verbose_name = "Дона пакет"
+        verbose_name_plural = "Дона пакетлар"
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def per_doc(self) -> int:
+        return self.price // self.docs if self.docs else 0
+
+
+class PackBuy(models.Model):
+    """Сотиб олинган (ёки совға) дона пакет. Шартлари сотиб олинган пайтдагидек сақланади."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="packs")
+    pack = models.ForeignKey(Pack, null=True, on_delete=models.SET_NULL, related_name="buys")
+    name = models.CharField(max_length=60)
+    docs = models.PositiveIntegerField("Дона")
+    used = models.PositiveIntegerField("Ишлатилди", default=0)
+    price = models.PositiveIntegerField("Тўланган", default=0)
+    end = models.DateTimeField("Тугайди (бўш — муддатсиз)", null=True, blank=True)
+    gift = models.BooleanField("Админ совғаси", default=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created", "-id"]
+        constraints = [models.CheckConstraint(condition=models.Q(used__lte=models.F("docs")), name="billing_pack_used")]
+        verbose_name = "Олинган пакет"
+        verbose_name_plural = "Олинган пакетлар"
+
+    def __str__(self):
+        return f"{self.user} · {self.name} · {self.used}/{self.docs}"
+
+    @property
+    def left(self) -> int:
+        return self.docs - self.used
+
+    @property
+    def live(self) -> bool:
+        return self.left > 0 and (self.end is None or self.end > timezone.now())
+
+
 class Entry(models.Model):
     """Дафтар: ҳар бир кирим (+) ва чиқим (−). ``ref`` — бир амал икки марта ёзилмасин (тўлов, файл)."""
 
@@ -105,6 +163,7 @@ class Entry(models.Model):
         BONUS = "bonus", "Бонус"
         ADMIN = "admin", "Админ тузатиши"
         SUBSCRIPTION = "subscription", "Тариф"
+        PACK = "pack", "Дона пакет"
         ROWS = "rows", "Смета қаторлари"
         OBJECT = "object", "Техназор объекти"
         REFUND = "refund", "Қайтарилди"
@@ -155,6 +214,9 @@ class Unlock(models.Model):
     rows = models.PositiveIntegerField(default=0)
     quota_rows = models.PositiveIntegerField(default=0)
     quota_object = models.BooleanField(default=False)
+    docs = models.PositiveIntegerField(default=0)  # дона пакетдан
+    # дона билан очилган смета шунча қаторгача ўсса — қўшимча ечилмайди (озгина тузатиш яна бир дона емасин)
+    doc_rows = models.PositiveIntegerField(default=0)
     amount = models.PositiveIntegerField(default=0)
     free = models.BooleanField(default=False)  # пулли режим ўчиқ пайтида очилган (ҳисобга кирмайди)
     created = models.DateTimeField(auto_now_add=True, db_index=True)
@@ -170,12 +232,18 @@ class Unlock(models.Model):
         return f"{self.user} · {self.key}"
 
 
+def _receipt_path(instance, filename):
+    return f"receipts/{instance.user_id}/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
+
+
 class Payment(models.Model):
-    """Тўлов тизими орқали тўлов (Click, кейин Payme). Пул балансга фақат ``PAID`` бўлганда тушади."""
+    """Тўлов: Click ёки картага ўтказма (``provider="card"`` — чекни админ кўриб тасдиқлайди, billing/card.py).
+    Пул балансга фақат ``PAID`` бўлганда тушади."""
 
     class Status(models.TextChoices):
         CREATED = "created", "Яратилди"
         PREPARED = "prepared", "Текширилди"
+        REVIEW = "review", "Тасдиқ кутмоқда"
         PAID = "paid", "Тўланди"
         CANCELLED = "cancelled", "Бекор қилинди"
         FAILED = "failed", "Хато"
@@ -189,6 +257,15 @@ class Payment(models.Model):
     paid_at = models.DateTimeField(null=True, blank=True)
     error = models.CharField(max_length=255, blank=True)
     raw = models.JSONField(default=dict, blank=True)
+    # картага ўтказма
+    pack = models.ForeignKey(Pack, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")  # тасдиқлангач ёқилади
+    receipt = models.FileField(upload_to=_receipt_path, blank=True)  # фақат эгаси ва ходим кўради
+    receipt_hash = models.CharField(max_length=64, blank=True, db_index=True)  # бир чек икки марта юборилганини билиш
+    note = models.CharField("Фойдаланувчи изоҳи", max_length=200, blank=True)
+    sent_at = models.DateTimeField("Чек юборилди", null=True, blank=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                    related_name="+")
+    reviewed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created"]

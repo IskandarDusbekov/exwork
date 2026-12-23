@@ -6,12 +6,14 @@
 {% include "billing/_gate_css.html" %}
 <div class="bg-wrap">
   <div class="bg-card">
+    {% include "billing/_msgs.html" %}
     <span class="bg-ic is-short">{% icon "lock" "h-6 w-6" %}</span>
     <h1>{{ title }}</h1>
     {% include "billing/_breakdown.html" %}
     <div class="bg-acts">
       <a href="{{ back }}" class="bg-btn is-line">Орқага</a>
-      <a href="{% url 'billing:profile' %}#topup" class="bg-btn is-main">{% icon "plus" "h-4 w-4" "2.5" %} Балансни тўлдириш</a>
+      <a href="{% url 'billing:profile' %}#topup" class="bg-btn {% if packs_on %}is-line{% else %}is-main{% endif %}">{% icon "plus" "h-4 w-4" "2.5" %} Балансни тўлдириш</a>
+      {% if packs_on %}<a href="{% url 'billing:profile' %}#packs" class="bg-btn is-main">Дона пакет олиш</a>{% endif %}
     </div>
     <p class="bg-foot">Натижа сақланган — тўлдириб қайтсангиз, дарров {% if is_download %}юклаб оласиз{% else %}очилади{% endif %}.</p>
   </div>

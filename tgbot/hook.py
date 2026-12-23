@@ -5,7 +5,7 @@ import logging
 
 from django.conf import settings
 
-from . import api, profile as P, services as S
+from . import api, profile as P, services as S, smeta
 from .models import TgAccount, TgLogin
 
 log = logging.getLogger(__name__)
@@ -73,6 +73,12 @@ def _message(m: dict) -> None:
     if m.get("contact"):
         _contact(chat["id"], frm, m["contact"])
         return
+    if m.get("document") and smeta.enabled():
+        err = smeta.take(frm["id"], chat["id"], m["document"])
+        if err:
+            _reply(chat["id"], NOT_LINKED if err == "nolink" else err,
+                   api.buttons([("Сайтга кириш", {"url": S.site_url() + "/"})]) if err == "nolink" else None)  # i18n: ok
+        return
     if cmd == "/start" and arg.startswith("l") and len(arg) > 8:
         tl = TgLogin.objects.filter(token=arg[1:]).first()
         state = S.ask(tl, frm, chat["id"]) if tl else "expired"
@@ -105,7 +111,8 @@ def _message(m: dict) -> None:
         _search(chat["id"], frm["id"], text)
     else:
         tail = f"\n\nҲисобингиз: {acc.user.get_full_name() or acc.label}" if acc else ""  # i18n: ok
-        _reply(chat["id"], HELLO.format(bot=settings.TELEGRAM_BOT_NAME) + tail, api.buttons([("mhisobot.uz", {"url": S.site_url() + "/"})]))
+        head = "📄 Сметани нархлаш: Excel файлни шу ерга ташланг — нархланганини қайтараман.\n\n" if smeta.enabled() else ""  # i18n: ok
+        _reply(chat["id"], head + HELLO.format(bot=settings.TELEGRAM_BOT_NAME) + tail, api.buttons([("mhisobot.uz", {"url": S.site_url() + "/"})]))
 
 
 def _contact(chat_id, frm, contact):
@@ -171,6 +178,13 @@ def _callback(q: dict) -> None:
     data, frm = q.get("data") or "", q.get("from") or {}
     if data.startswith("r:"):
         _rate(q)
+        return
+    if data[:2] in ("s:", "c:", "x:", "y:"):
+        note = smeta.press(data, frm.get("id"))
+        try:
+            api.call("answerCallbackQuery", callback_query_id=q.get("id"), text=note)
+        except api.ApiError as e:
+            log.warning("tgbot: тугма жавоби: %s", e)  # i18n: ok — лог
         return
     act, _sp, pk = data.partition(":")
     result = S.answer(int(pk), act == "ok", frm) if act in ("ok", "no") and pk.isdigit() else "bad"

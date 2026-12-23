@@ -18,7 +18,7 @@
   .st-o a:hover { text-decoration: underline; }
 </style>
 <div class="st-w">
-  {% for m in messages %}<div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{{ m }}</div>{% endfor %}
+  {% include "billing/_msgs.html" %}
   <h1>Сметангизни нархлаймизми?</h1>
   <p>Сиз Excel файл берасиз — тизим нархларни қўйиб, тайёр Excel қайтаради.</p>
   <div class="st-g" data-guide="starter">

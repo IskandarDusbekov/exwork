@@ -1,6 +1,7 @@
 """``manage.py billing_check [--site https://mhisobot.uz] [--ping]`` — пулли режимни ёқишдан олдинги текширув.
 
 * тарифлар: бепул тариф борми, фаол тарифлар;
+* дона пакетлар ва картага ўтказма: ёқиқми, карта рақами бутунми, нечта чек тасдиқ кутяпти;
 * Click: .env да калитлар, Click кабинетига бериладиган манзиллар;
 * ``--ping`` — сайтнинг ўз Prepare манзилига мавжуд бўлмаган буюртма билан ИМЗОЛАНГАН сўров юборади. Жавоб
   «-5 (буюртма йўқ)» бўлса — манзил ташқаридан очилади, калит тўғри ва имзо ўтди. Пул ҳаракатланмайди;
@@ -22,9 +23,10 @@ from django.db.models import Sum
 from django.urls import reverse
 from django.utils import timezone
 
-from billing import click
+from billing import card, click
 from billing import services as bs
-from billing.models import Account, Entry, Payment, Tariff
+from billing.models import Account, Entry, Pack, Payment, Tariff
+from panel import conf
 
 
 class Command(BaseCommand):
@@ -73,6 +75,21 @@ class Command(BaseCommand):
             if not t.free:
                 self.ok(f"«{t.name}»: {t.price} сўм / ой · {t.rows} қатор · {t.objects_limit} объект")
 
+        self.stdout.write("Дона пакетлар ва карта")
+        if bs.packs_on():
+            n = Pack.objects.filter(active=True).count()
+            self.ok(f"дона пакетлар ёқиқ: {n} та сотувда") if n else self.warn("дона пакетлар ёқиқ, лекин сотувда пакет йўқ")
+        else:
+            self.stdout.write("  дона пакетлар ўчиқ")
+        if card.ready():
+            self.ok("картага ўтказма ёқиқ")
+        elif conf.get("billing_card_on"):
+            self.bad("картага ўтказма ёқиқ, лекин карта рақами 16 та рақам эмас — фойдаланувчига кўринмайди")
+        else:
+            self.stdout.write("  картага ўтказма ўчиқ")
+        if card.waiting():
+            self.warn(f"{card.waiting()} та чек тасдиқ кутмоқда — панел → Тўлов ва тарифлар → Тўловлар")
+
         self.stdout.write("Click")
         prep = base + reverse("billing:click_prepare")
         comp = base + reverse("billing:click_complete")
@@ -80,8 +97,8 @@ class Command(BaseCommand):
             self.ok(f"калитлар .env да бор · service_id {click.conf('SERVICE_ID')} · merchant_id {click.conf('MERCHANT_ID')}")
         else:
             miss = [k for k in ("SERVICE_ID", "MERCHANT_ID", "SECRET_KEY") if not click.conf(k)]
-            (self.bad if bs.enabled() else self.warn)(
-                "калит йўқ: " + ", ".join("CLICK_" + k for k in miss) + " — «Балансни тўлдириш» ишламайди")
+            (self.bad if bs.enabled() and not card.ready() else self.warn)(
+                "калит йўқ: " + ", ".join("CLICK_" + k for k in miss) + (" — балансни тўлдириш ҳозир фақат карта орқали" if card.ready() else " — «Балансни тўлдириш» ишламайди"))
         self.stdout.write(f"  Click кабинетига:  Prepare URL  {prep}")
         self.stdout.write(f"                     Complete URL {comp}")
         if not base.startswith("https://"):
@@ -111,7 +128,7 @@ class Command(BaseCommand):
             self.warn(f"{stuck.count()} та тўлов Prepare'да қолган (Complete келмаган) — Click кабинетида текширинг: "
                       + ", ".join(f"#{p.pk}" for p in stuck[:10]))
         paid = Payment.objects.filter(status=Payment.Status.PAID)
-        no_entry = [p.pk for p in paid if not Entry.objects.filter(ref=f"click:{p.pk}").exists()]
+        no_entry = [p.pk for p in paid if not Entry.objects.filter(ref__in=(f"click:{p.pk}", f"card:{p.pk}")).exists()]
         if no_entry:
             self.bad("тўланган, лекин балансга ёзилмаган тўловлар: " + ", ".join(f"#{x}" for x in no_entry[:20]))
         else:

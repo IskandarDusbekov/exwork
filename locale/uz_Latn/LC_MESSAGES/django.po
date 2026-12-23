@@ -21290,3 +21290,249 @@ msgstr "Bu smeta hali narxlanmagan."
 
 msgid "статистика · муаммолар"
 msgstr "statistika · muammolar"
+
+msgid ""
+"<h2>1. Умумий қоидалар</h2><p>Ушбу шартлар mhisobot.uz сайти ва унинг хизматларидан (смета нархлаш, техник назорат ҳужжатлари, калькулятор ва бошқалар) фойдаланиш тартибини белгилайди. Рўйхатдан ўтиш ёки сайтдан фойдаланиш шу шартларга рози бўлганингизни билдиради.</p><h2>2. Ҳисоб</h2><ul><li>Рўйхатдан ўтишда тўғри маълумот (исм, email) киритилади.</li><li>Парол ва кириш маълумотларини бошқаларга бермаслик фойдаланувчи зиммасида.</li><li>Қоидабузарлик аниқланса, ҳисоб вақтинча ёки бутунлай ёпилиши мумкин.</li></ul><h2>3. Юкланган файллар ва махфийлик</h2><p>Юкланган сметалар ва ҳужжатлар фақат эгасига кўринади. Улар учинчи шахсларга берилмайди. Хизмат сифатини ошириш учун номсиз (шахсга боғланмаган) статистика ишлатилиши мумкин. Батафсил — <a href=\"/maxfiylik/\">Махфийлик сиёсати</a>да.</p><h2>4. Тўлов, тарифлар ва қайтариш</h2><ul><li>Пулли хизматлар нархи «Тариф ва баланс» саҳифасида кўрсатилади. Баланс Click орқали ёки Сайтда кўрсатилган картага ўтказиш билан сўмда тўлдирилади.</li><li>Тариф танланган муддатга (1, 3, 6 ёки 12 ой) олдиндан тўланади; қатор ва объект чегаралари ҳар ой янгиланади. Узоқ муддатга ва акция бўйича чегирма берилиши мумкин.</li><li>Тарифдан ошган қисм ва тарифсиз юклаб олинган файл нархи балансдан ечилади. Бир файл учун бир марта тўланади — қайта юклаб олиш бепул.</li><li>Балансдаги ҳақиқий пул (сиз тўлаган) сўров бўйича қайтарилиши мумкин; сарфланган пул ва бонус (совға) пул қайтарилмайди.</li><li>Тўлов билан боғлиқ хато бўлса — «Ёрдам хизмати»га ёзинг, текшириб тузатилади.</li></ul><h2>5. Натижалар учун жавобгарлик</h2><p>Тизим берган нархлар ва ҳисоблар маълумот учун: якуний ҳужжатни смета­чи ўзи текширади ва унга ўзи жавоб беради. Нарх манбаларидаги хато ёки эскирган маълумот учун сайт жавобгар эмас.</p><h2>6. Шартлар ўзгариши</h2><p>Шартлар янгиланиши мумкин; янги таҳрири шу саҳифада эълон қилинади.</p><h2>7. Алоқа</h2><p>Саволлар бўлса — сайтдаги «Ёрдам хизмати» орқали ёзинг.</p>"
+msgstr ""
+"<h2>1. Umumiy qoidalar</h2><p>Ushbu shartlar mhisobot.uz sayti va uning xizmatlaridan (smeta narxlash, texnik nazorat hujjatlari, kalkulyator va boshqalar) foydalanish tartibini belgilaydi. Roʻyxatdan oʻtish yoki saytdan foydalanish shu shartlarga rozi boʻlganingizni bildiradi.</p><h2>2. Hisob</h2><ul><li>Roʻyxatdan oʻtishda toʻgʻri maʼlumot (ism, email) kiritiladi.</li><li>Parol va kirish maʼlumotlarini boshqalarga bermaslik foydalanuvchi zimmasida.</li><li>Qoidabuzarlik aniqlansa, hisob vaqtincha yoki butunlay yopilishi mumkin.</li></ul><h2>3. Yuklangan fayllar va maxfiylik</h2><p>Yuklangan smetalar va hujjatlar faqat egasiga koʻrinadi. Ular uchinchi shaxslarga berilmaydi. Xizmat sifatini oshirish uchun nomsiz (shaxsga bogʻlanmagan) statistika ishlatilishi mumkin. Batafsil — <a href=\"/maxfiylik/\">Maxfiylik siyosati</a>da.</p><h2>4. Toʻlov, tariflar va qaytarish</h2><ul><li>Pulli xizmatlar narxi «Tarif va balans» sahifasida koʻrsatiladi. Balans Click orqali yoki Saytda koʻrsatilgan kartaga oʻtkazish bilan soʻmda toʻldiriladi.</li><li>Tarif tanlangan muddatga (1, 3, 6 yoki 12 oy) oldindan toʻlanadi; qator va obʼyekt chegaralari har oy yangilanadi. Uzoq muddatga va aktsiya boʻyicha chegirma berilishi mumkin.</li><li>Tarifdan oshgan qism va tarifsiz yuklab olingan fayl narxi balansdan yechiladi. Bir fayl uchun bir marta toʻlanadi — qayta yuklab olish bepul.</li><li>Balansdagi haqiqiy pul (siz toʻlagan) soʻrov boʻyicha qaytarilishi mumkin; sarflangan pul va bonus (sovgʻa) pul qaytarilmaydi.</li><li>Toʻlov bilan bogʻliq xato boʻlsa — «Yordam xizmati»ga yozing, tekshirib tuzatiladi.</li></ul><h2>5. Natijalar uchun javobgarlik</h2><p>Tizim bergan narxlar va hisoblar maʼlumot uchun: yakuniy hujjatni smeta­chi oʻzi tekshiradi va unga oʻzi javob beradi. Narx manbalaridagi xato yoki eskirgan maʼlumot uchun sayt javobgar emas.</p><h2>6. Shartlar oʻzgarishi</h2><p>Shartlar yangilanishi mumkin; yangi tahriri shu sahifada eʼlon qilinadi.</p><h2>7. Aloqa</h2><p>Savollar boʻlsa — saytdagi «Yordam xizmati» orqali yozing.</p>"
+
+msgid ""
+"<h2>1. Умумий қоидалар</h2><p>Ушбу сиёсат mhisobot.uz сайти (кейинги ўринларда — «Сайт») фойдаланувчиларининг шахсга доир маълумотлари қандай йиғилиши, ишлатилиши, сақланиши ва ҳимоя қилинишини белгилайди. Маълумотлар Ўзбекистон Республикасининг «Шахсга доир маълумотлар тўғрисида»ги Қонунига мувофиқ ишланади. Сайтдан фойдаланиш шу сиёсатга рози бўлганингизни билдиради.</p><h2>2. Қандай маълумотлар йиғилади</h2><ul><li><b>Ҳисоб маълумотлари:</b> исм, фамилия, электрон почта манзили, кўрсатган бўлсангиз — телефон рақами ва ташкилот номи.</li><li><b>Сиз юклаган файллар:</b> сметалар, далолатномалар ва бошқа ҳужжатлар, улардан тайёрланган натижалар.</li><li><b>Тўлов маълумотлари:</b> тўлов суммаси, вақти, ҳолати ва тўлов тизимидаги рақами. Банк картаси маълумотлари Сайтда сўралмайди. Картага ўтказиб тўласангиз — юборган чекингиз тўловни тасдиқлаш учун сақланади, уни фақат сиз ва Сайт ходими кўради.</li><li><b>Техник маълумотлар:</b> IP манзил, браузер ва қурилма тури, кириш вақти, хатолар ҳақидаги ёзувлар.</li></ul><h2>3. Маълумотлар нима учун ишлатилади</h2><ul><li>ҳисобингизни очиш, кириш ва уни ҳимоя қилиш учун;</li><li>хизматни кўрсатиш учун: сметани нархлаш, ҳужжатларни тайёрлаш, натижаларни сизга бериш;</li><li>балансни юритиш, тўловлар ва тарифларни ҳисоблаш учун;</li><li>ҳисобингиз, тўловлар ва хизмат ўзгаришлари ҳақида хабар юбориш учун;</li><li>хатоларни топиш, Сайт хавфсизлиги ва ишлаш сифатини ошириш учун.</li></ul><p>Сиз юклаган файллар фақат сизга кўринади. Хизматни яхшилаш учун фақат номсиз (шахсга боғланмаган) умумий статистика ишлатилиши мумкин, масалан, ресурс нархлари бўйича ўртача кўрсаткичлар.</p><h2>4. Маълумотлар кимга берилади</h2><p>Шахсга доир маълумотлар сотилмайди ва реклама учун берилмайди. Улар фақат қуйидаги ҳолларда учинчи шахсга берилиши мумкин:</p><ul><li>тўловни амалга ошириш учун — тўлов тизимига (фақат тўлов учун зарур маълумот);</li><li>қонунда белгиланган ҳолларда — ваколатли давлат органларининг ёзма талаби бўйича;</li><li>сизнинг розилигингиз билан.</li></ul><h2>5. Сақлаш муддати</h2><p>Маълумотлар ҳисобингиз очиқ турган вақт давомида сақланади. Ҳисоб ўчирилгач, шахсга доир маълумотлар ва юкланган файллар ўчирилади. Тўловлар ҳақидаги ёзувлар ҳисоб-китоб ва қонун талаблари учун белгиланган муддатгача сақланиши мумкин. Заҳира нусхалардан маълумотлар уларнинг навбатдаги янгиланишида ўчади.</p><h2>6. Ҳимоя</h2><ul><li>Сайт билан алоқа шифрланган (HTTPS) уланиш орқали бўлади.</li><li>Пароллар очиқ ҳолда сақланмайди — фақат қайтариб бўлмайдиган кўринишда (хэш).</li><li>Маълумотларга фақат ваколатли ходимлар, иш учун зарур бўлганда кира олади.</li><li>Маълумотлар йўқолмаслиги учун мунтазам заҳира нусха олинади.</li></ul><h2>7. Cookie файллари</h2><p>Сайт ҳисобингизга кириб туришингиз, танлаган тилни эслаб қолиш ва хавфсизлик учун зарур cookie файлларидан фойдаланади. Реклама ва бошқа сайтларда кузатиш учун cookie ишлатилмайди. Браузерда cookie'ни ўчирсангиз, ҳисобга кириш ишламайди.</p><h2>8. Сизнинг ҳуқуқларингиз</h2><ul><li>ўзингиз ҳақингиздаги маълумотларни кўриш ва нусхасини олиш;</li><li>нотўғри маълумотни тузатиш — бунинг кўп қисми «Созламалар»да ўзингиз қила оласиз;</li><li>ҳисобингизни ва маълумотларингизни ўчиришни сўраш;</li><li>маълумотларни ишлашга берган розилигингизни қайтариб олиш (бу ҳолда хизматдан фойдаланиш тўхтайди).</li></ul><p>Бунинг учун «Ёрдам хизмати» орқали ёзинг — сўровингиз 30 кун ичида кўриб чиқилади.</p><h2>9. Сиёсат ўзгариши</h2><p>Сиёсат янгиланиши мумкин. Янги таҳрири шу саҳифада эълон қилинади; муҳим ўзгаришлар ҳақида фойдаланувчиларга алоҳида хабар берилади.</p><h2>10. Алоқа</h2><p>Шахсга доир маълумотлар бўйича саволлар бўлса — Сайтдаги «Ёрдам хизмати» орқали ёки «Биз ҳақимизда» саҳифасидаги манзиллар бўйича мурожаат қилинг.</p>"
+msgstr ""
+"<h2>1. Umumiy qoidalar</h2><p>Ushbu siyosat mhisobot.uz sayti (keyingi oʻrinlarda — «Sayt») foydalanuvchilarining shaxsga doir maʼlumotlari qanday yigʻilishi, ishlatilishi, saqlanishi va himoya qilinishini belgilaydi. Maʼlumotlar Oʻzbekiston Respublikasining «Shaxsga doir maʼlumotlar toʻgʻrisida»gi Qonuniga muvofiq ishlanadi. Saytdan foydalanish shu siyosatga rozi boʻlganingizni bildiradi.</p><h2>2. Qanday maʼlumotlar yigʻiladi</h2><ul><li><b>Hisob maʼlumotlari:</b> ism, familiya, elektron pochta manzili, koʻrsatgan boʻlsangiz — telefon raqami va tashkilot nomi.</li><li><b>Siz yuklagan fayllar:</b> smetalar, dalolatnomalar va boshqa hujjatlar, ulardan tayyorlangan natijalar.</li><li><b>Toʻlov maʼlumotlari:</b> toʻlov summasi, vaqti, holati va toʻlov tizimidagi raqami. Bank kartasi maʼlumotlari Saytda soʻralmaydi. Kartaga oʻtkazib toʻlasangiz — yuborgan chekingiz toʻlovni tasdiqlash uchun saqlanadi, uni faqat siz va Sayt xodimi koʻradi.</li><li><b>Texnik maʼlumotlar:</b> IP manzil, brauzer va qurilma turi, kirish vaqti, xatolar haqidagi yozuvlar.</li></ul><h2>3. Maʼlumotlar nima uchun ishlatiladi</h2><ul><li>hisobingizni ochish, kirish va uni himoya qilish uchun;</li><li>xizmatni koʻrsatish uchun: smetani narxlash, hujjatlarni tayyorlash, natijalarni sizga berish;</li><li>balansni yuritish, toʻlovlar va tariflarni hisoblash uchun;</li><li>hisobingiz, toʻlovlar va xizmat oʻzgarishlari haqida xabar yuborish uchun;</li><li>xatolarni topish, Sayt xavfsizligi va ishlash sifatini oshirish uchun.</li></ul><p>Siz yuklagan fayllar faqat sizga koʻrinadi. Xizmatni yaxshilash uchun faqat nomsiz (shaxsga bogʻlanmagan) umumiy statistika ishlatilishi mumkin, masalan, resurs narxlari boʻyicha oʻrtacha koʻrsatkichlar.</p><h2>4. Maʼlumotlar kimga beriladi</h2><p>Shaxsga doir maʼlumotlar sotilmaydi va reklama uchun berilmaydi. Ular faqat quyidagi hollarda uchinchi shaxsga berilishi mumkin:</p><ul><li>toʻlovni amalga oshirish uchun — toʻlov tizimiga (faqat toʻlov uchun zarur maʼlumot);</li><li>qonunda belgilangan hollarda — vakolatli davlat organlarining yozma talabi boʻyicha;</li><li>sizning roziligingiz bilan.</li></ul><h2>5. Saqlash muddati</h2><p>Maʼlumotlar hisobingiz ochiq turgan vaqt davomida saqlanadi. Hisob oʻchirilgach, shaxsga doir maʼlumotlar va yuklangan fayllar oʻchiriladi. Toʻlovlar haqidagi yozuvlar hisob-kitob va qonun talablari uchun belgilangan muddatgacha saqlanishi mumkin. Zahira nusxalardan maʼlumotlar ularning navbatdagi yangilanishida oʻchadi.</p><h2>6. Himoya</h2><ul><li>Sayt bilan aloqa shifrlangan (HTTPS) ulanish orqali boʻladi.</li><li>Parollar ochiq holda saqlanmaydi — faqat qaytarib boʻlmaydigan koʻrinishda (xesh).</li><li>Maʼlumotlarga faqat vakolatli xodimlar, ish uchun zarur boʻlganda kira oladi.</li><li>Maʼlumotlar yoʻqolmasligi uchun muntazam zahira nusxa olinadi.</li></ul><h2>7. Cookie fayllari</h2><p>Sayt hisobingizga kirib turishingiz, tanlagan tilni eslab qolish va xavfsizlik uchun zarur cookie fayllaridan foydalanadi. Reklama va boshqa saytlarda kuzatish uchun cookie ishlatilmaydi. Brauzerda cookie'ni oʻchirsangiz, hisobga kirish ishlamaydi.</p><h2>8. Sizning huquqlaringiz</h2><ul><li>oʻzingiz haqingizdagi maʼlumotlarni koʻrish va nusxasini olish;</li><li>notoʻgʻri maʼlumotni tuzatish — buning koʻp qismi «Sozlamalar»da oʻzingiz qila olasiz;</li><li>hisobingizni va maʼlumotlaringizni oʻchirishni soʻrash;</li><li>maʼlumotlarni ishlashga bergan roziligingizni qaytarib olish (bu holda xizmatdan foydalanish toʻxtaydi).</li></ul><p>Buning uchun «Yordam xizmati» orqali yozing — soʻrovingiz 30 kun ichida koʻrib chiqiladi.</p><h2>9. Siyosat oʻzgarishi</h2><p>Siyosat yangilanishi mumkin. Yangi tahriri shu sahifada eʼlon qilinadi; muhim oʻzgarishlar haqida foydalanuvchilarga alohida xabar beriladi.</p><h2>10. Aloqa</h2><p>Shaxsga doir maʼlumotlar boʻyicha savollar boʻlsa — Saytdagi «Yordam xizmati» orqali yoki «Biz haqimizda» sahifasidagi manzillar boʻyicha murojaat qiling.</p>"
+
+msgid "Чек расмини танланг."
+msgstr "Chek rasmini tanlang."
+
+msgid "Чек — расм (PNG, JPG, WEBP) ёки PDF бўлсин."
+msgstr "Chek — rasm (PNG, JPG, WEBP) yoki PDF boʻlsin."
+
+msgid "Бу тўлов аввал юборилган."
+msgstr "Bu toʻlov avval yuborilgan."
+
+msgid "Текширилаётган тўловларингиз кўп — аввалгилари тасдиқланишини кутинг."
+msgstr "Tekshirilayotgan toʻlovlaringiz koʻp — avvalgilari tasdiqlanishini kuting."
+
+msgid "Картага ўтказма"
+msgstr "Kartaga oʻtkazma"
+
+msgid "{0} дона · пакетдан"
+msgstr "{0} dona · paketdan"
+
+msgid "Пакетда дона қолмади"
+msgstr "Paketda dona qolmadi"
+
+msgid "Бу пакет ҳозир сотувда йўқ"
+msgstr "Bu paket hozir sotuvda yoʻq"
+
+msgid "«{0}» пакети: {1} дона"
+msgstr "«{0}» paketi: {1} dona"
+
+msgid "Дона пакет"
+msgstr "Dona paket"
+
+msgid "Текширилмоқда"
+msgstr "Tekshirilmoqda"
+
+msgid "«{0}» пакети ёқилди: {1} дона."
+msgstr "«{0}» paketi yoqildi: {1} dona."
+
+msgid ""
+"Картага ўтказма ҳозир ёпиқ. Пул ўтказган бўлсангиз — «Ёрдам хизмати»га ёзинг."
+msgstr ""
+"Kartaga oʻtkazma hozir yopiq. Pul oʻtkazgan boʻlsangiz — «Yordam xizmati»ga yozing."
+
+msgid "{0} дона ·"
+msgstr "{0} dona ·"
+
+msgid "Дона пакетда"
+msgstr "Dona paketda"
+
+msgid "пакетдан {0} дона"
+msgstr "paketdan {0} dona"
+
+msgid "ва тарифдан {0} қатор"
+msgstr "va tarifdan {0} qator"
+
+msgid "ечилади · пакетда {0} дона қолади."
+msgstr "yechiladi · paketda {0} dona qoladi."
+
+msgid "пакетдан {0} дона,"
+msgstr "paketdan {0} dona,"
+
+msgid "Excel файлни"
+msgstr "Excel faylni"
+
+msgid "телефондан танланг"
+msgstr "telefondan tanlang"
+
+msgid "Пакетдан"
+msgstr "Paketdan"
+
+msgid "{0} дона"
+msgstr "{0} dona"
+
+msgid "Пул ечилмайди. Пакетда"
+msgstr "Pul yechilmaydi. Paketda"
+
+msgid "дона қолади."
+msgstr "dona qoladi."
+
+msgid "Дона пакетларда бор"
+msgstr "Dona paketlarda bor"
+
+msgid "Дона пакетлар"
+msgstr "Dona paketlar"
+
+msgid ""
+"Ой сайин тўламайсиз: нечта ҳужжат керак бўлса, шунча олинг. 1 дона — битта тайёр смета"
+msgstr ""
+"Oy sayin toʻlamaysiz: nechta hujjat kerak boʻlsa, shuncha oling. 1 dona — bitta tayyor smeta"
+
+msgid "({0} қаторгача)"
+msgstr "({0} qatorgacha)"
+
+msgid ""
+"ёки битта техназор объекти бир ойга. Нархлаб кўриш бепул, қайта юклаб олиш ҳам."
+msgstr ""
+"yoki bitta texnazor obʼyekti bir oyga. Narxlab koʻrish bepul, qayta yuklab olish ham."
+
+msgid "донаси {0} сўм ·"
+msgstr "donasi {0} soʻm ·"
+
+msgid "{0} кун амал қилади"
+msgstr "{0} kun amal qiladi"
+
+msgid "муддатсиз"
+msgstr "muddatsiz"
+
+msgid "Балансдан {0} сўм ечилади, {1} дона қўшилади."
+msgstr "Balansdan {0} soʻm yechiladi, {1} dona qoʻshiladi."
+
+msgid "«{0}» пакети"
+msgstr "«{0}» paketi"
+
+msgid "«{0}» учун балансда {1} сўм етмайди"
+msgstr "«{0}» uchun balansda {1} soʻm yetmaydi"
+
+msgid "Дона пакетдан"
+msgstr "Dona paketdan"
+
+msgid "Дона пакет олиш"
+msgstr "Dona paket olish"
+
+msgid "Картага ўтказма — mhisobot"
+msgstr "Kartaga oʻtkazma — mhisobot"
+
+msgid "1. Шу суммани ўтказинг"
+msgstr "1. Shu summani oʻtkazing"
+
+msgid "— «{0}» пакети учун"
+msgstr "— «{0}» paketi uchun"
+
+msgid "Нусха олинди"
+msgstr "Nusxa olindi"
+
+msgid "Рақамдан нусха олиш"
+msgstr "Raqamdan nusxa olish"
+
+msgid "Click, Payme ёки банкингиз иловасидан ўтказинг ва чекини сақлаб қўйинг."
+msgstr "Click, Payme yoki bankingiz ilovasidan oʻtkazing va chekini saqlab qoʻying."
+
+msgid "2. Чекини юборинг"
+msgstr "2. Chekini yuboring"
+
+msgid "Чек расми ёки PDF'ини танланг"
+msgstr "Chek rasmi yoki PDF'ini tanlang"
+
+msgid "Изоҳ (ихтиёрий): ким номидан ўтказилди"
+msgstr "Izoh (ixtiyoriy): kim nomidan oʻtkazildi"
+
+msgid "Чекни юбориш"
+msgstr "Chekni yuborish"
+
+msgid "Админ пул келганини текширгач, у балансингизга тушади."
+msgstr "Admin pul kelganini tekshirgach, u balansingizga tushadi."
+
+msgid "Картага ўтказма ҳозир ёпиқ"
+msgstr "Kartaga oʻtkazma hozir yopiq"
+
+msgid "Пул ўтказган бўлсангиз — чекини «Ёрдам хизмати»га юборинг."
+msgstr "Pul oʻtkazgan boʻlsangiz — chekini «Yordam xizmati»ga yuboring."
+
+msgid "Чекингиз текширилмоқда"
+msgstr "Chekingiz tekshirilmoqda"
+
+msgid "Тасдиқлангач"
+msgstr "Tasdiqlangach"
+
+msgid "пакет ўзи ёқилади"
+msgstr "paket oʻzi yoqiladi"
+
+msgid "пул балансингизга тушади"
+msgstr "pul balansingizga tushadi"
+
+msgid ". Қайта тўлаш шарт эмас."
+msgstr ". Qayta toʻlash shart emas."
+
+msgid "Тўлов тасдиқланди"
+msgstr "Toʻlov tasdiqlandi"
+
+msgid "ҳисобингизга тушди"
+msgstr "hisobingizga tushdi"
+
+msgid "Тўлов тасдиқланмади"
+msgstr "Toʻlov tasdiqlanmadi"
+
+msgid "{0} сўм."
+msgstr "{0} soʻm."
+
+msgid "Хато деб ўйласангиз — «Ёрдам хизмати»га ёзинг."
+msgstr "Xato deb oʻylasangiz — «Yordam xizmati»ga yozing."
+
+msgid "{0} сўм текширилмоқда."
+msgstr "{0} soʻm tekshirilmoqda."
+
+msgid "Тасдиқлангач балансингизга тушади."
+msgstr "Tasdiqlangach balansingizga tushadi."
+
+msgid "Пакетда қолган"
+msgstr "Paketda qolgan"
+
+msgid "· {0} гача"
+msgstr "· {0} gacha"
+
+msgid "Click орқали"
+msgstr "Click orqali"
+
+msgid "ёки картага ўтказиб"
+msgstr "yoki kartaga oʻtkazib"
+
+msgid "Картага ўтказиб"
+msgstr "Kartaga oʻtkazib"
+
+msgid "Онлайн тўлов ёки «Ёрдам хизмати» орқали"
+msgstr "Onlayn toʻlov yoki «Yordam xizmati» orqali"
+
+msgid ", {0} сўмдан."
+msgstr ", {0} soʻmdan."
+
+msgid "техназор объекти · пакетдан 1 дона"
+msgstr "texnazor obʼyekti · paketdan 1 dona"
+
+msgid "{0} қатор ·"
+msgstr "{0} qator ·"
+
+msgid "тарифдан {0}"
+msgstr "tarifdan {0}"
+
+msgid "Картага ўтказиш"
+msgstr "Kartaga oʻtkazish"
+
+msgid ""
+"Кейинги саҳифада карта рақами чиқади: пулни ўтказиб, чекини юборасиз. Тасдиқлангач балансга тушади."
+msgstr ""
+"Keyingi sahifada karta raqami chiqadi: pulni oʻtkazib, chekini yuborasiz. Tasdiqlangach balansga tushadi."
+
+msgid "Тарифдаги қаторлар"
+msgstr "Tarifdagi qatorlar"

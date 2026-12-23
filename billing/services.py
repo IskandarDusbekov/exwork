@@ -2,7 +2,7 @@
 
 * Пулли режим ўчиқ (панел «Созламалар» → «Тўлов») — ҳамма нарса бепул, ҳеч нарса ечилмайди.
 * Ёқиқ: файл юклаб олинганда (``charge``) — аввал тариф ҳисобидан (қатор / объект), етмаса — балансдан
-  (қатор нархи, объект-ой нархи). Балансда ҳам етмаса — ``NotEnough`` (юклаб олиш ёпилади).
+  (қатор нархи, объект-ой нархи). Дона пакети борда: сметага тариф қатори тўлиқ етмаса — пакетдан 1 дона. Балансда ҳам етмаса — ``NotEnough`` (юклаб олиш ёпилади).
 * Бир файл бир марта: ``Unlock(user, key)`` бор бўлса — қайта юклаб олиш бепул.
 * Обуна — 1, 3, 6 ёки 12 ой (узоқ муддатга чегирма, панелда; тарифнинг ўз чегирмаси ҳам). Қатор ва объектлар
   ҳар ойга алоҳида, ортиб қолгани кейинги ойга ўтмайди. Тугаганда (``plan`` чақирилганда) ўзи янгиланади
@@ -13,14 +13,14 @@
 import calendar
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 from django.db import IntegrityError, transaction
-from django.db.models import Sum
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from .models import Account, Entry, Subscription, Tariff, Unlock
+from .models import Account, Entry, Pack, PackBuy, Subscription, Tariff, Unlock
 
 
 class BillingError(Exception):
@@ -273,9 +273,10 @@ def credit(user, now=None) -> int:
         return 0
     per_month = sub.price / max(1, sub.months)
     ws, we = _window(sub, now)
-    months_after = 0
-    while add_month(we, months_after) < sub.end and months_after < sub.months:
-        months_after += 1
+    k = 0  # нечанчи ойда: қолган бутун ойлар ой сонидан (санадан эмас — 31-санада бошланган обунада ортиқча ой чиқарди)
+    while k < sub.months - 1 and add_month(sub.start, k + 1) <= now:
+        k += 1
+    months_after = sub.months - 1 - k
     total = (we - ws).total_seconds()
     f_time = max(0.0, (we - now).total_seconds() / total) if total > 0 else 0.0
     if sub.rows:
@@ -396,6 +397,11 @@ class Quote:
     quota_object: bool = False
     amount: int = 0
     balance: int = 0
+    docs: int = 0       # дона пакетдан нечта (жами: смета ва объект)
+    doc_rows: int = 0   # шу доналар ёпган смета қаторлари
+    quota_objs: int = 0
+    doc_objs: int = 0
+    docs_left: int = 0  # ечилишидан олдин пакетларда қолгани
 
     @property
     def ok(self) -> bool:
@@ -406,19 +412,118 @@ class Quote:
         return not (self.paid or self.free) and self.amount > 0
 
 
+# ---------------- дона пакет ----------------
+def packs_on() -> bool:
+    """Дона пакетлар сотувдами (панел). Ўчирилса — янгиси сотилмайди, олинганлари ишлайверади."""
+    from panel import conf
+    return bool(conf.get("billing_packs_on"))
+
+
+def live_packs(user, now=None):
+    """Ишлатса бўладиган пакетлар: аввал муддати яқини, муддатсизлари охирида."""
+    now = now or timezone.now()
+    return PackBuy.objects.filter(Q(end__isnull=True) | Q(end__gt=now), user=user, used__lt=F("docs")) \
+        .order_by(F("end").asc(nulls_last=True), "id")
+
+
+def docs_left(user, now=None) -> int:
+    return sum(p.left for p in live_packs(user, now))
+
+
+def doc_rows_cap() -> int:
+    from panel import conf
+    return int(conf.get("billing_doc_rows"))
+
+
+def docs_for(rows: int) -> int:
+    """Шунча қаторли сметага нечта дона: ``billing_doc_rows`` гача — 1, ундан каттаси — ҳар шунчасига яна 1."""
+    cap = doc_rows_cap()
+    return max(1, -(-rows // cap)) if cap else 1
+
+
+def _spend_docs(user, n: int, now=None):
+    """Пакетлардан ``n`` дона (ҳисоб қатори аввал қулфланган бўлсин)."""
+    for p in live_packs(user, now).select_for_update():
+        k = min(n, p.left)
+        PackBuy.objects.filter(pk=p.pk).update(used=F("used") + k)
+        n -= k
+        if not n:
+            return
+    raise BillingError(_("Пакетда дона қолмади"))
+
+
+def buy_pack(user, pack: Pack, price: Optional[int] = None, gift: bool = False, actor=None, now=None) -> PackBuy:
+    """Дона пакет сотиб олиш: балансдан бир марта. ``price`` — карта тўлови юборилган пайтдаги нарх (кейин
+    ўзгарган бўлса ҳам ўшаниси); ``gift`` — админ бепул беради."""
+    now = now or timezone.now()
+    if price is None and not gift and not (pack.active and packs_on()):
+        raise BillingError(_("Бу пакет ҳозир сотувда йўқ"))
+    value = 0 if gift else pack.price if price is None else price
+    from datetime import timedelta
+    with transaction.atomic():
+        b = PackBuy.objects.create(user=user, pack=pack, name=pack.name, docs=pack.docs, price=value, gift=gift,
+                                   end=now + timedelta(days=pack.days) if pack.days else None)
+        if value:
+            post(user, -value, Entry.Kind.PACK, _("«{0}» пакети: {1} дона").format(pack.name, pack.docs),
+                 ref=f"pack:{b.pk}", actor=actor)
+    return b
+
+
+@dataclass
+class Share:
+    """Битта файл нимадан очилади."""
+    quota_rows: int = 0
+    quota_object: bool = False
+    docs: int = 0
+    amount: int = 0
+
+
+def _shares(user, todo, now=None) -> Tuple[List[Share], int]:
+    """Файлларни кетма-кет тақсимлаш: тариф ҳисоби → дона пакет → баланс. Смета бўлинмайди: тариф қатори тўлиқ
+    етса — тарифдан; етмаса ва пакетда дона бўлса — бутун смета донадан (тариф қатори кейингисига қолади);
+    дона ҳам бўлмаса — тарифда бори, қолгани балансдан. Қайтаради: (улушлар, пакетларда бор дона)."""
+    p = plan(user, now)
+    rows_left, objs_left, have = p.rows_left, p.objects_left, docs_left(user, now)
+    left, out = have, []
+    for _key, kind, _title, rows in todo:
+        s = Share()
+        if kind == Unlock.Kind.OBJECT:
+            if objs_left > 0:
+                s.quota_object = True
+                objs_left -= 1
+            elif left > 0:
+                s.docs = 1
+            else:
+                s.amount = object_price()
+        elif rows <= rows_left:
+            s.quota_rows = rows
+        elif left >= docs_for(rows):
+            s.docs = docs_for(rows)
+        else:
+            s.quota_rows = rows_left
+            s.amount = (rows - rows_left) * row_price()
+        rows_left -= s.quota_rows
+        left -= s.docs
+        out.append(s)
+    return out, have
+
+
+def _sum_quote(user, todo, now=None) -> Quote:
+    shares, have = _shares(user, todo, now)
+    objs = [s for i, s in zip(todo, shares) if i[1] == Unlock.Kind.OBJECT]
+    return Quote(paid=False, free=False, rows=sum(i[3] for i in todo if i[1] == Unlock.Kind.ROWS),
+                 quota_rows=sum(s.quota_rows for s in shares), quota_object=bool(objs) and all(s.quota_object for s in objs),
+                 amount=sum(s.amount for s in shares), balance=account(user).total, docs=sum(s.docs for s in shares),
+                 doc_rows=sum(i[3] for i, s in zip(todo, shares) if s.docs and i[1] == Unlock.Kind.ROWS),
+                 quota_objs=sum(1 for s in objs if s.quota_object), doc_objs=sum(1 for s in objs if s.docs), docs_left=have)
+
+
 def quote(user, key: str, kind: str, rows: int = 0, now=None) -> Quote:
     if not enabled() or exempt(user):
         return Quote(paid=False, free=True, rows=rows)
     if Unlock.objects.filter(user=user, key=key).exists():
         return Quote(paid=True, free=False, rows=rows)
-    p = plan(user, now)
-    bal = account(user).total
-    if kind == Unlock.Kind.OBJECT:
-        q = p.objects_left > 0
-        return Quote(paid=False, free=False, quota_object=q, amount=0 if q else object_price(), balance=bal)
-    from_quota = min(rows, p.rows_left)
-    return Quote(paid=False, free=False, rows=rows, quota_rows=from_quota,
-                 amount=(rows - from_quota) * row_price(), balance=bal)
+    return _sum_quote(user, [(key, kind, "", rows)], now)
 
 
 def quote_many(user, items, now=None) -> Quote:
@@ -426,13 +531,9 @@ def quote_many(user, items, now=None) -> Quote:
     if not enabled() or exempt(user):
         return Quote(paid=False, free=True, rows=sum(r for _k, r in items))
     done = set(Unlock.objects.filter(user=user, key__in=[k for k, _r in items]).values_list("key", flat=True))
-    rows = sum(r for k, r in items if k not in done)
-    if not rows and len(done) == len(items):
+    if len(done) == len(items):
         return Quote(paid=True, free=False)
-    p = plan(user, now)
-    from_quota = min(rows, p.rows_left)
-    return Quote(paid=False, free=False, rows=rows, quota_rows=from_quota,
-                 amount=(rows - from_quota) * row_price(), balance=account(user).total)
+    return _sum_quote(user, [(k, Unlock.Kind.ROWS, "", r) for k, r in items if k not in done], now)
 
 
 def charge(user, key: str, kind: str, title: str = "", rows: int = 0, now=None) -> Unlock:
@@ -453,7 +554,10 @@ def charge(user, key: str, kind: str, title: str = "", rows: int = 0, now=None) 
             return old
         q = quote(user, key, kind, rows, now)
         u = Unlock.objects.create(user=user, key=key, kind=kind, title=title[:255], rows=rows,
-                                  quota_rows=q.quota_rows, quota_object=q.quota_object, amount=q.amount)
+                                  quota_rows=q.quota_rows, quota_object=q.quota_object, amount=q.amount, docs=q.docs,
+                                  doc_rows=rows + max(100, rows // 5) if q.docs and kind == Unlock.Kind.ROWS else 0)
+        if q.docs:
+            _spend_docs(user, q.docs, now)
         if q.amount:
             if kind == Unlock.Kind.OBJECT:
                 note = _("{0}: шу ой учун").format(title)
@@ -471,9 +575,9 @@ GROW = "#"  # смета катталашгани учун қўшимча очи
 def paid_rows(user) -> dict:
     """Сметалар учун тўланган қатор: ``{"job:<id>": қатор}`` — асл очиш ва катталашгандаги қўшимчалари бирга."""
     out = {}
-    for key, rows in Unlock.objects.filter(user=user, kind=Unlock.Kind.ROWS).values_list("key", "rows"):
+    for key, rows, cap in Unlock.objects.filter(user=user, kind=Unlock.Kind.ROWS).values_list("key", "rows", "doc_rows"):
         base = key.split(GROW, 1)[0]
-        out[base] = out.get(base, 0) + (rows or 0)
+        out[base] = out.get(base, 0) + max(rows or 0, cap)
     return out
 
 
@@ -501,12 +605,7 @@ def quote_items(user, items, now=None) -> Quote:
     todo = [i for i in items if i[0] not in done]
     if not todo:
         return Quote(paid=True, free=False)
-    p = plan(user, now)
-    rows = sum(i[3] for i in todo if i[1] == Unlock.Kind.ROWS)
-    objs = sum(1 for i in todo if i[1] == Unlock.Kind.OBJECT)
-    q_rows, q_objs = min(rows, p.rows_left), min(objs, p.objects_left)
-    return Quote(paid=False, free=False, rows=rows, quota_rows=q_rows, quota_object=objs > 0 and q_objs == objs,
-                 amount=(rows - q_rows) * row_price() + (objs - q_objs) * object_price(), balance=account(user).total)
+    return _sum_quote(user, todo, now)
 
 
 def charge_items(user, items, now=None) -> int:

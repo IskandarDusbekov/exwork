@@ -88,7 +88,13 @@ def run(batch_id, worker: str):
         if error:
             done["step"] = ""
         Batch.objects.filter(pk=batch_id, worker=worker).update(**done)
-    if not error and batch.project_id is None:  # папка қисми — папка тугаганда битта хабар (folders.settle)
+    from tgbot import smeta as tg_smeta
+    try:
+        told = tg_smeta.finished(batch, error)  # ботга ташланган файл — натижа ўша ерда, Excel тугмаси билан
+    except Exception:  # noqa: BLE001 — хабар учун иш бузилмасин
+        log.exception("tgbot: натижа хабари")  # i18n: ok
+        told = False
+    if not error and not told and batch.project_id is None:  # папка қисми — папка тугаганда битта хабар (folders.settle)
         from django.urls import reverse
 
         from tgbot.services import notify_safe

@@ -2,7 +2,7 @@
 {% load narx %}
 {% block title %}Тўлов ва тарифлар — Панел{% endblock %}
 {% block page_title %}Тўлов ва тарифлар{% endblock %}
-{% block page_desc %}Тўловга оид ҳаммаси бир жойда: умумий ҳолат, тарифлар, созламалар, дафтар, тўловлар ва журнал. Ҳақиқий пул (Click) ва бонус алоҳида ҳисобланади.{% endblock %}
+{% block page_desc %}Тўловга оид ҳаммаси бир жойда: умумий ҳолат, тарифлар, созламалар, дафтар, тўловлар ва журнал. Ҳақиқий пул (Click ва карта) ва бонус алоҳида ҳисобланади.{% endblock %}
 {% block page_actions %}
   <a href="?tab=settings" class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold ring-1 ring-inset {% if on %}bg-emerald-50 text-emerald-800 ring-emerald-200{% else %}bg-white text-slate-600 ring-slate-200{% endif %}">
     <span class="h-2 w-2 rounded-full {% if on %}bg-emerald-500{% else %}bg-slate-300{% endif %}"></span>
@@ -59,13 +59,14 @@
   {% for k, label in btabs %}<a href="?tab={{ k }}" class="{% if btab == k %}is-on{% endif %}">{{ label }}</a>{% endfor %}
 </nav>
 
+{% include "billing/_msgs.html" %}
 {% if btab == "overview" %}
 {# ===================== УМУМИЙ ===================== #}
-<div class="bl-grp">Ҳақиқий пул — Click орқали тушган</div>
+<div class="bl-grp">Ҳақиқий пул — Click ва карта орқали тушган</div>
 <div class="bl-kpis">
   <div class="bl-kpi is-real"><div class="l">Шу ой тушди ({{ month_name }})</div><div class="v">{{ m.in_month|som|default:"0" }} <small>сўм</small></div><div class="s">{{ m.in_month_n }} та тўлов</div></div>
   <div class="bl-kpi is-real"><div class="l">Жами тушган</div><div class="v">{{ m.in_all|som|default:"0" }} <small>сўм</small></div><div class="s">{{ m.in_all_n }} та тўлов</div></div>
-  <div class="bl-kpi is-real"><div class="l">Шу ой сарфланди (ҳақиқий)</div><div class="v">{{ m.spent_real_month|som|default:"0" }} <small>сўм</small></div><div class="s">тариф, қатор, объект · жами {{ m.spent_real_all|som|default:"0" }}</div></div>
+  <div class="bl-kpi is-real"><div class="l">Шу ой сарфланди (ҳақиқий)</div><div class="v">{{ m.spent_real_month|som|default:"0" }} <small>сўм</small></div><div class="s">тариф, пакет, қатор, объект · жами {{ m.spent_real_all|som|default:"0" }}</div></div>
   <div class="bl-kpi is-real"><div class="l">Фойдаланувчилар ҳисобида</div><div class="v">{{ m.bal_real|som|default:"0" }} <small>сўм</small></div><div class="s">ҳали сарфланмаган — қайтариш мумкин бўлган пул</div></div>
 </div>
 <div class="bl-grp">Бонус ва совғалар — ҳақиқий пул эмас</div>
@@ -86,7 +87,7 @@
 <div class="mt-4 grid gap-3 lg:grid-cols-2">
   {% include "panel/_billing_click.html" %}
   <section class="bl-box">
-    <div class="hd"><h2>Охирги тўловлар</h2><p>Click · <a href="?tab=payments" class="underline">ҳаммаси</a></p></div>
+    <div class="hd"><h2>Охирги тўловлар</h2><p>Click ва карта · <a href="?tab=payments" class="underline">ҳаммаси</a></p></div>
     <table class="w-full text-sm"><tbody class="divide-y divide-slate-100">
       {% for p in recent %}
       <tr><td class="whitespace-nowrap px-4 py-2 text-xs text-slate-500">{{ p.created|date:"d.m H:i" }}</td>
@@ -153,6 +154,9 @@
 </div>
 {% if can_act %}{% for t in tariffs %}<form id="tdel{{ t.pk }}" method="post" action="{% url 'panel:tariff_delete' t.pk %}" data-confirm="«{{ t.name }}» ўчирилсинми? Обунаси бор бўлса — фақат сотувдан олинади." data-confirm-title="Тарифни ўчириш" data-confirm-ok="Ўчириш" data-danger hidden>{% csrf_token %}</form>{% endfor %}{% endif %}
 
+{% elif btab == "packs" %}
+{% include "panel/_billing_packs.html" %}
+
 {% elif btab == "settings" %}
 {# ===================== СОЗЛАМАЛАР ===================== #}
 <div class="bl-two">
@@ -171,7 +175,7 @@
           <label class="inline-flex items-center gap-2 text-sm"><input id="f-{{ f.key }}" type="checkbox" name="{{ f.key }}" value="1" {% if r.value %}checked{% endif %} {% if not can_act %}disabled{% endif %} class="h-4 w-4 rounded border-slate-300"> ёқилган</label>
           {% else %}
           <div class="flex items-center gap-2">
-            <input id="f-{{ f.key }}" name="{{ f.key }}" value="{{ r.value }}" inputmode="numeric" {% if not can_act %}disabled{% endif %} class="bl-in num">
+            <input id="f-{{ f.key }}" name="{{ f.key }}" value="{{ r.value }}" {% if f.kind == "text" %}maxlength="{{ f.hi }}" autocomplete="off" class="bl-in"{% else %}inputmode="numeric" class="bl-in num"{% endif %} {% if not can_act %}disabled{% endif %}>
             <span class="w-10 shrink-0 text-xs text-slate-500">{{ f.unit }}</span>
           </div>
           {% endif %}
@@ -230,6 +234,7 @@
 
 {% elif btab == "payments" %}
 {# ===================== ТЎЛОВЛАР ===================== #}
+{% include "panel/_billing_review.html" %}
 <section class="bl-box">
   <form method="get" class="bl-flt"><input type="hidden" name="tab" value="payments">
     <select name="status" class="bl-in" aria-label="Ҳолати" onchange="this.form.submit()"><option value="">Ҳаммаси (очилиб тўланмаганларсиз)</option>{% for k, label in statuses %}<option value="{{ k }}" {% if f_status == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
@@ -237,13 +242,13 @@
   </form>
   <table class="w-full text-sm"><thead class="border-b border-slate-100 bg-slate-50 text-left text-xs text-slate-500"><tr>
     <th class="px-4 py-2 font-medium">Яратилди</th><th class="px-2 py-2 font-medium">Фойдаланувчи</th><th class="px-2 py-2 font-medium">Ҳолати</th>
-    <th class="px-2 py-2 font-medium">Click ID</th><th class="px-2 py-2 font-medium">Тўланди</th><th class="px-4 py-2 text-right font-medium">Сумма</th></tr></thead>
+    <th class="px-2 py-2 font-medium">Click ID / усул</th><th class="px-2 py-2 font-medium">Тўланди</th><th class="px-4 py-2 text-right font-medium">Сумма</th></tr></thead>
     <tbody class="divide-y divide-slate-100">
     {% for p in page %}
     <tr><td class="whitespace-nowrap px-4 py-2 text-xs text-slate-500">{{ p.created|date:"d.m.Y H:i" }} · #{{ p.pk }}</td>
       <td class="px-2 py-2"><a href="{% url 'panel:user' p.user_id %}?tab=billing" class="hover:underline">{{ p.user.get_full_name|default:p.user.email }}</a></td>
       <td class="px-2 py-2 text-xs">{% include "panel/_billing_status.html" %}{% if p.error %} <span class="text-rose-600" title="{{ p.error }}">· {{ p.error|truncatechars:40 }}</span>{% endif %}</td>
-      <td class="px-2 py-2 font-mono text-xs text-slate-500">{{ p.provider_id|default:"—" }}</td>
+      <td class="px-2 py-2 font-mono text-xs text-slate-500">{% if p.provider == "card" %}{% if p.receipt %}<a href="{% url 'billing:receipt' p.pk %}" target="_blank" rel="noopener" class="underline">карта, чек</a>{% else %}карта{% endif %}{% else %}{{ p.provider_id|default:"—" }}{% endif %}</td>
       <td class="whitespace-nowrap px-2 py-2 text-xs text-slate-500">{{ p.paid_at|date:"d.m.Y H:i"|default:"—" }}</td>
       <td class="num px-4 py-2 text-right font-semibold">{{ p.amount|som }}</td></tr>
     {% empty %}<tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">Тўлов йўқ</td></tr>{% endfor %}
@@ -259,7 +264,7 @@
     {% for x in page %}
     <tr><td class="whitespace-nowrap px-4 py-2 text-xs text-slate-500">{{ x.created|date:"d.m.Y H:i" }}</td>
       <td class="px-2 py-2"><span class="block truncate font-medium" style="max-width:28rem" title="{{ x.title }}">{{ x.title|default:x.key }}</span>
-        <span class="block text-xs text-slate-500"><a href="{% url 'panel:user' x.user_id %}?tab=billing" class="hover:underline">{{ x.user.get_full_name|default:x.user.email }}</a> · {% if x.kind == 'object' %}{% if x.quota_object %}объект, тарифдан{% else %}объект-ой, балансдан{% endif %}{% else %}{{ x.rows|som }} қатор, тарифдан {{ x.quota_rows|som|default:"0" }}{% endif %}</span></td>
+        <span class="block text-xs text-slate-500"><a href="{% url 'panel:user' x.user_id %}?tab=billing" class="hover:underline">{{ x.user.get_full_name|default:x.user.email }}</a> · {% if x.kind == 'object' %}{% if x.quota_object %}объект, тарифдан{% elif x.docs %}объект, пакетдан 1 дона{% else %}объект-ой, балансдан{% endif %}{% else %}{{ x.rows|som }} қатор, {% if x.docs %}пакетдан {{ x.docs }} дона{% else %}тарифдан {{ x.quota_rows|som|default:"0" }}{% endif %}{% endif %}</span></td>
       <td class="num px-4 py-2 text-right {% if x.amount %}font-semibold bl-minus{% else %}text-slate-400{% endif %}">{% if x.amount %}−{{ x.amount|som }}{% else %}0{% endif %}</td></tr>
     {% empty %}<tr><td class="px-4 py-10 text-center text-slate-400">Ҳали йўқ</td></tr>{% endfor %}
   </tbody></table>

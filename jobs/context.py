@@ -29,4 +29,4 @@ def _my_plan(user) -> dict:
             "days": max(0, (end - timezone.now()).days), "rows": p.rows, "rows_used": p.rows_used,
             "rows_left": p.rows_left, "left_pct": left_pct, "low": 0 < left_pct < 15, "empty": p.rows_left == 0,
             "objects": p.objects, "objects_used": p.objects_used, "balance": bs.account(user).total,
-            "row_price": bs.row_price()}
+            "row_price": bs.row_price(), "docs": bs.docs_left(user)}

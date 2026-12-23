@@ -3,6 +3,7 @@
 Токен манзил ичида бўлади — шунинг учун манзил ҳеч қачон логга ёзилмайди (фақат метод номи ва хато)."""
 import json
 import logging
+import secrets
 import urllib.error
 import urllib.request
 
@@ -26,11 +27,14 @@ def enabled() -> bool:
 
 def call(method: str, **params) -> dict:
     """Бот методини чақиради; ``ok: false`` ёки тармоқ хатоси — ``ApiError``."""
+    return _post(method, json.dumps({k: v for k, v in params.items() if v is not None}).encode(), "application/json")
+
+
+def _post(method: str, body: bytes, content_type: str, timeout: int = TIMEOUT) -> dict:
     url = f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/{method}"
-    body = json.dumps({k: v for k, v in params.items() if v is not None}).encode()
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(url, data=body, headers={"Content-Type": content_type})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:  # noqa: S310 — манзил доим api.telegram.org
+        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 — манзил доим api.telegram.org
             data = json.loads(r.read().decode() or "{}")
     except urllib.error.HTTPError as e:
         try:
@@ -59,17 +63,29 @@ REMOVE_KEYBOARD = {"remove_keyboard": True}
 MAX_FILE = 2 * 1024 * 1024  # профил расми учун етарли; каттаси юкланмайди
 
 
-def download(file_path: str) -> bytes:
+def download(file_path: str, limit: int = MAX_FILE, timeout: int = TIMEOUT) -> bytes:
     """``getFile`` берган файлни юклаб олади (манзилда токен бор — логга ёзилмайди)."""
     url = f"https://api.telegram.org/file/bot{settings.TELEGRAM_BOT_TOKEN}/{file_path}"
     try:
-        with urllib.request.urlopen(url, timeout=TIMEOUT) as r:  # noqa: S310 — манзил доим api.telegram.org
-            data = r.read(MAX_FILE + 1)
+        with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310 — манзил доим api.telegram.org
+            data = r.read(limit + 1)
     except (urllib.error.URLError, TimeoutError, ValueError) as e:
         raise ApiError(0, type(e).__name__) from None
-    if len(data) > MAX_FILE:
+    if len(data) > limit:
         raise ApiError(0, "file too large")
     return data
+
+
+def send_file(chat_id: int, path, name: str) -> dict:
+    """Файл юбориш (``sendDocument``, multipart)."""
+    mark = secrets.token_hex(16)
+    name = name.replace('"', "'").replace("\r", " ").replace("\n", " ")
+    head = (f'--{mark}\r\nContent-Disposition: form-data; name="chat_id"\r\n\r\n{int(chat_id)}\r\n'
+            f'--{mark}\r\nContent-Disposition: form-data; name="document"; filename="{name}"\r\n'
+            "Content-Type: application/octet-stream\r\n\r\n").encode()
+    with open(path, "rb") as fh:
+        body = head + fh.read() + f"\r\n--{mark}--\r\n".encode()
+    return _post("sendDocument", body, f"multipart/form-data; boundary={mark}", timeout=120)
 
 
 def send(chat_id: int, text: str, markup: dict = None, *, html: bool = False) -> dict:

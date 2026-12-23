@@ -3,7 +3,10 @@
 <div class="bg-big{% if need %} is-short{% endif %}">
   {% if need %}
     Балансда <b>{{ need|som }} сўм</b> етмайди
+  {% elif q.docs and not q.quota_rows and not quota_objs and not q.amount %}
+    Пакетдан <b>{{ q.docs }} дона</b>
   {% elif q.rows or objs %}
+    {% if q.docs %}Пакетдан <b>{{ q.docs }} дона</b>{% if q.quota_rows or quota_objs or q.amount %} + {% endif %}{% endif %}
     {% if q.quota_rows or quota_objs %}Тарифдан <b>{% if q.rows %}{{ q.quota_rows|som }} қатор{% else %}{{ quota_objs }} объект{% endif %}</b>{% endif %}
     {% if q.amount %}{% if q.quota_rows or quota_objs %} + {% endif %}балансдан <b>{{ q.amount|som }} сўм</b>{% endif %}
   {% endif %}
@@ -11,6 +14,7 @@
 <p class="bg-small">
   {% if need %}Керак {{ q.amount|som }} сўм, балансингизда {{ q.balance|som|default:"0" }} сўм.
   {% elif q.amount %}Баланс: {{ q.balance|som|default:"0" }} → <b>{{ left|som|default:"0" }}</b> сўм.
+  {% elif q.docs %}Пул ечилмайди. Пакетда <b>{{ docs_after }}</b> дона қолади.
   {% elif q.rows %}Пул ечилмайди. Тарифда <b>{{ rows_after|som|default:"0" }}</b> қатор қолади.
   {% else %}Пул ечилмайди. Тарифда <b>{{ objs_after }}</b> объект қолади.{% endif %}
 </p>
@@ -21,6 +25,7 @@
     {% if q.rows %}
     <div><dt>{% if new_files > 1 %}{{ new_files }} та сметада қатор{% else %}Сметада қатор{% endif %}</dt><dd>{{ q.rows|som }}</dd></div>
     <div><dt>Тарифда бор{% if plan.tariff %} («{{ plan.tariff.name }}»){% endif %}</dt><dd>{{ plan.rows_left|som|default:"0" }}</dd></div>
+    {% if q.docs %}<div><dt>Дона пакетларда бор</dt><dd>{{ q.docs_left }}</dd></div>{% endif %}
     {% if paid_rows %}<div><dt>Тарифга сиғмади</dt><dd>{{ paid_rows|som }} × {{ row_price|som }} сўм = {{ rows_cost|som }} сўм</dd></div>{% endif %}
     {% endif %}
     {% if objs %}

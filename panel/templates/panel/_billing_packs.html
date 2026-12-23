@@ -1,0 +1,25 @@
+{% load narx %}{# дона пакетлар: рўйхат, қўшиш, кимлар олгани #}
+<p class="mb-3 text-sm text-slate-600">1 дона — битта смета{% if doc_rows %} ({{ doc_rows|som }} қаторгача, ундан каттаси — яна дона){% endif %} ёки битта техназор объекти бир ойга. Тариф қатори етса — аввал тарифдан олинади, етмаса — пакетдан.
+  {% if packs_on %}<b class="text-emerald-700">Сотувда.</b>{% else %}<b class="text-amber-700">Ҳозир сотувда эмас</b> — «Дона пакетлар сотувда» калити <a href="?tab=settings" class="underline">созламаларда</a>.{% endif %}</p>
+<div class="bl-tf">
+  {% for k in packs %}
+  <form method="post" action="{% url 'panel:pack_save' k.pk %}" class="bl-tc{% if not k.active %} is-off{% endif %}">{% csrf_token %}
+    {% include "panel/_billing_pack_fields.html" %}
+    <div class="flex items-center justify-between gap-2"><span class="text-xs text-slate-500">донаси {{ k.per_doc|som|default:"0" }} сўм · сотилди {{ k.sold }}</span>
+      {% if can_act %}<span class="flex gap-1"><button class="bl-btn is-dark">Сақлаш</button><button type="submit" form="pdel{{ k.pk }}" class="bl-btn is-bad">Ўчириш</button></span>{% endif %}</div>
+  </form>
+  {% endfor %}
+  {% if can_act %}
+  <form method="post" action="{% url 'panel:pack_add' %}" class="bl-tc" style="border-style:dashed">{% csrf_token %}
+    {% include "panel/_billing_pack_fields.html" with k=None fresh=1 %}
+    <div class="mt-auto text-right"><button class="bl-btn is-line">+ Пакет қўшиш</button></div>
+  </form>{% endif %}
+</div>
+{% if can_act %}{% for k in packs %}<form id="pdel{{ k.pk }}" method="post" action="{% url 'panel:pack_delete' k.pk %}" data-confirm="«{{ k.name }}» ўчирилсинми? Аввал олганлар ишлатаверади." data-confirm-title="Пакетни ўчириш" data-confirm-ok="Ўчириш" data-danger hidden>{% csrf_token %}</form>{% endfor %}{% endif %}
+<section class="bl-box mt-4"><div class="hd"><h2>Охирги олинганлар</h2></div>
+  <table class="w-full text-sm"><tbody class="divide-y divide-slate-100">
+    {% for b in buys %}<tr><td class="whitespace-nowrap px-4 py-2 text-xs text-slate-500">{{ b.created|date:"d.m.Y H:i" }}</td>
+      <td class="px-2 py-2"><a href="{% url 'panel:user' b.user_id %}?tab=billing" class="hover:underline">{{ b.user.get_full_name|default:b.user.email }}</a> · {{ b.name }}{% if b.gift %} · совға{% endif %}</td>
+      <td class="num px-2 py-2 text-xs">қолди {{ b.left }} / {{ b.docs }}</td><td class="num px-4 py-2 text-right font-semibold">{{ b.price|som|default:"0" }}</td></tr>
+    {% empty %}<tr><td class="px-4 py-8 text-center text-slate-400">Ҳали йўқ</td></tr>{% endfor %}
+  </tbody></table></section>

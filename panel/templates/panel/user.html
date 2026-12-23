@@ -4,6 +4,7 @@
 {% block page_head %}{% endblock %}
 {% block panel %}
 <a href="{% url 'panel:users' %}" class="mb-3 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900">{% icon "arrow-left" %} Барча фойдаланувчилар</a>
+{% include "billing/_msgs.html" %}
 
 {# ================= ким ================= #}
 <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -298,6 +299,14 @@
           <select name="tariff" class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm">{% for t in bill.tariffs %}<option value="{{ t.pk }}">{{ t.name }} · {{ t.rows|som }} қатор</option>{% endfor %}</select>
           <button class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Бериш</button>
         </form>
+      </section>
+      <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <h2 class="font-semibold">Дона пакетлари</h2>
+        {% for b in bill.my_packs %}<p class="mt-1 text-xs {% if b.live %}text-slate-700{% else %}text-slate-400{% endif %}">{{ b.created|date:"d.m.Y" }} · «{{ b.name }}» · қолди <b>{{ b.left }}</b> / {{ b.docs }}{% if b.end %} · {{ b.end|date:"d.m.Y" }} гача{% endif %}{% if b.gift %} · совға{% endif %}</p>{% empty %}<p class="text-xs text-slate-500">Ҳали йўқ</p>{% endfor %}
+        {% if bill.packs %}<form method="post" action="{% url 'panel:user_pack' u.pk %}" class="mt-3 flex gap-2" data-confirm="Пакет бепул берилсинми?" data-confirm-title="Пакет совға қилиш" data-confirm-ok="Бериш">{% csrf_token %}
+          <select name="pack" aria-label="Пакет" class="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm">{% for k in bill.packs %}<option value="{{ k.pk }}">{{ k.name }} · {{ k.docs }} дона</option>{% endfor %}</select>
+          <button class="rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Бериш</button>
+        </form>{% endif %}
       </section>
       {% endif %}
       <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">

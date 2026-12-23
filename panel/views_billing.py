@@ -12,8 +12,9 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from billing import card
 from billing import services as bs
-from billing.models import Account, Entry, Payment, Subscription, Tariff, Unlock
+from billing.models import Account, Entry, Pack, PackBuy, Payment, Subscription, Tariff, Unlock
 
 from . import conf
 from .audit import log as audit
@@ -33,9 +34,9 @@ def _int(raw, lo=0, hi=10 ** 12):
     return v
 
 
-TABS = (("overview", "Умумий"), ("tariffs", "Тарифлар"), ("settings", "Созламалар"), ("ledger", "Дафтар"),
+TABS = (("overview", "Умумий"), ("tariffs", "Тарифлар"), ("packs", "Пакетлар"), ("settings", "Созламалар"), ("ledger", "Дафтар"),
         ("payments", "Тўловлар"), ("unlocks", "Юклаб олинганлар"), ("log", "Журнал"))
-SPEND = (Entry.Kind.SUBSCRIPTION, Entry.Kind.ROWS, Entry.Kind.OBJECT)
+SPEND = (Entry.Kind.SUBSCRIPTION, Entry.Kind.PACK, Entry.Kind.ROWS, Entry.Kind.OBJECT)
 
 
 def _sum(qs, field="amount") -> int:
@@ -93,6 +94,9 @@ def billing_page(request):
         for t in tariffs:
             t.prices = [bs.price_for(t, m) for m in bs.PERIODS] if not t.free else []
         ctx.update(tariffs=tariffs, periods=[(m, bs.period_discount(m)) for m in bs.PERIODS])
+    elif tab == "packs":
+        ctx.update(packs=Pack.objects.annotate(sold=Count("buys", filter=Q(buys__gift=False))), packs_on=bs.packs_on(),
+                   doc_rows=bs.doc_rows_cap(), buys=PackBuy.objects.select_related("user")[:30])
     elif tab == "settings":
         rows = [{"f": f, "value": conf.shown(f.key), "default": conf.default(f.key),
                  "changed": conf.shown(f.key) != conf.default(f.key)} for f in conf.FIELDS if f.group == conf.BILLING_GROUP]
@@ -114,7 +118,11 @@ def billing_page(request):
         qs = Payment.objects.select_related("user")
         st = request.GET.get("status", "")
         qs = qs.filter(status=st) if st in dict(Payment.Status.choices) else qs.exclude(status=Payment.Status.CREATED)
-        ctx.update(page=_page(request, qs), statuses=Payment.Status.choices, f_status=st,
+        reviews = list(Payment.objects.filter(provider="card", status=Payment.Status.REVIEW)
+                       .select_related("user", "pack").order_by("sent_at"))
+        for p in reviews:  # бир хил чек аввал ҳам юборилганми — алдаш ёки адашиш
+            p.same = list(Payment.objects.filter(receipt_hash=p.receipt_hash).exclude(pk=p.pk).select_related("user")[:3])
+        ctx.update(reviews=reviews, card_on=card.ready(), page=_page(request, qs), statuses=Payment.Status.choices, f_status=st,
                    total=_sum(qs.filter(status=Payment.Status.PAID)))
     elif tab == "unlocks":
         ctx.update(page=_page(request, Unlock.objects.filter(free=False).select_related("user")))
@@ -138,6 +146,10 @@ def billing_settings_save(request):
         return redirect(back)
     if changes.get("billing_topup_max", 0) < changes.get("billing_topup_min", 0):
         messages.error(request, "Энг кўп сумма энг камидан кичик бўлмасин")
+        return redirect(back)
+    num = changes.get("billing_card_number", "")
+    if (num or changes.get("billing_card_on")) and not (len(num.replace(" ", "")) == 16 and num.replace(" ", "").isdigit()):
+        messages.error(request, "Карта рақами — 16 та рақам. Ҳеч нарса сақланмади")
         return redirect(back)
     done = conf.save(changes, request.user)
     for label, old, new in done:
@@ -187,6 +199,84 @@ def tariff_save(request, pk=None):
 
 @require_POST
 @superuser_required
+def pack_save(request, pk=None):
+    k = get_object_or_404(Pack, pk=pk) if pk else Pack()
+    back = reverse("panel:billing") + "?tab=packs"
+    k.name = (request.POST.get("name") or "").strip()[:60]
+    try:
+        if not k.name:
+            raise ValueError
+        k.docs = _int(request.POST.get("docs"), 1, 10 ** 5)
+        k.price = _int(request.POST.get("price"), 1, 10 ** 9)
+        k.days = _int(request.POST.get("days") or 0, 0, 3650)
+        k.order = _int(request.POST.get("order") or 0, 0, 999)
+    except ValueError:
+        messages.error(request, "Номи бўлсин; дона ва нарх — 1 дан катта бутун сон, муддат — кун (0 — муддатсиз)")
+        return redirect(back)
+    k.note = (request.POST.get("note") or "").strip()[:200]
+    k.active = request.POST.get("active") == "1"
+    k.save()
+    audit(request, Event.Kind.ADMIN_BILLING, detail=(
+        f"{'пакет' if pk else 'янги пакет'} «{k.name}»: {k.docs} дона, {k.price} сўм, {k.days} кун, "
+        f"{'сотувда' if k.active else 'сотувда эмас'}"))
+    messages.success(request, "Пакет сақланди. Аввал олинганлари эски шартида қолади.")
+    return redirect(back)
+
+
+@require_POST
+@superuser_required
+def pack_delete(request, pk):
+    k = get_object_or_404(Pack, pk=pk)
+    audit(request, Event.Kind.ADMIN_BILLING, detail=f"пакет «{k.name}» ўчирилди")
+    k.delete()  # олинганлари (PackBuy) ўз номи ва донаси билан қолади
+    messages.success(request, "Пакет ўчирилди. Аввал олинганлари ишлайверади.")
+    return redirect(reverse("panel:billing") + "?tab=packs")
+
+
+@require_POST
+@superuser_required
+def pay_review(request, pk):
+    """Карта тўловини тасдиқлаш (сумма — ҳақиқатда келгани) ёки сабаби билан рад этиш."""
+    p = get_object_or_404(Payment, pk=pk, provider="card")
+    back = reverse("panel:billing") + "?tab=payments"
+    try:
+        if request.POST.get("action") == "approve":
+            try:
+                amount = _int(request.POST.get("amount"), 1, 10 ** 9)
+            except ValueError:
+                messages.error(request, "Келган суммани бутун сонда ёзинг")
+                return redirect(back)
+            p, got = card.approve(p.pk, request.user, amount)
+            text = f"карта тўлови #{p.pk} тасдиқланди: +{p.amount} сўм" + (f", «{got.name}» пакети ёқилди" if got else "")
+        else:
+            reason = (request.POST.get("reason") or "").strip()
+            if not reason:
+                messages.error(request, "Рад этиш сабабини ёзинг — фойдаланувчи кўради")
+                return redirect(back)
+            p = card.reject(p.pk, request.user, reason)
+            text = f"карта тўлови #{p.pk} рад этилди ({p.amount} сўм): {reason}"
+    except bs.BillingError as e:
+        messages.error(request, str(e))
+        return redirect(back)
+    audit(request, Event.Kind.ADMIN_BILLING, target=p.user, detail=f"{p.user.email}: {text}")
+    messages.success(request, text[:1].upper() + text[1:])
+    return redirect(back)
+
+
+@require_POST
+@superuser_required
+def user_pack(request, pk):
+    """Фойдаланувчига дона пакетни совға қилиш."""
+    u = get_object_or_404(User, pk=pk)
+    k = get_object_or_404(Pack, pk=_int(request.POST.get("pack") or 0))
+    b = bs.buy_pack(u, k, gift=True, actor=request.user)
+    audit(request, Event.Kind.ADMIN_BILLING, target=u, detail=f"{u.email}: «{b.name}» пакети совға, {b.docs} дона")
+    messages.success(request, f"«{b.name}» пакети берилди: {b.docs} дона")
+    return redirect(f"{redirect('panel:user', pk=u.pk).url}?tab=billing")
+
+
+@require_POST
+@superuser_required
 def tariff_delete(request, pk):
     t = get_object_or_404(Tariff, pk=pk)
     if t.subscriptions.exists():
@@ -205,7 +295,7 @@ def user_billing(u) -> dict:
     """Фойдаланувчи саҳифасидаги «Баланс ва тариф» бўлими учун."""
     return {"acc": bs.account(u), "plan": bs.plan(u), "entries": u.ledger.select_related("actor")[:30],
             "subs": u.subscriptions.select_related("tariff")[:10], "payments": u.payments.all()[:10],
-            "tariffs": Tariff.objects.exclude(price=0), "unlocks": u.unlocks.filter(free=False)[:20]}
+            "tariffs": Tariff.objects.exclude(price=0), "packs": Pack.objects.all(), "my_packs": u.packs.all()[:20], "unlocks": u.unlocks.filter(free=False)[:20]}
 
 
 @require_POST

@@ -184,6 +184,11 @@
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .up-run li.is-now i { animation: none; } }
   .up.is-run > :not(.up-run):not(.up-h1) { display: none !important; }
+  /* телефон: судраб ташлаш ҳам, папка танлаш ҳам йўқ */
+  .up-phone, .up-zone.is-over .up-phone { display: none !important; }
+  @media (max-width: 640px) and (pointer: coarse) {
+    .up-zone:not(.is-over) .up-phone { display: inline !important; } .up-desk, #pick-folder { display: none !important; }
+  }
 </style>
 
 <div class="up{% if not base_on %} no-price{% endif %}">
@@ -207,8 +212,8 @@
   {# bitta maydon: fayllar, papka yoki arxiv — tizim o'zi qaysi yo'l bilan yuklashni tanlaydi #}
   <div id="drop" class="up-zone" data-guide="drop">
     <span class="up-ic"><i class="up-ring"></i><i class="up-ring is-2"></i>{% icon "upload" "h-7 w-7" "1.75" %}</span>
-    <div class="up-t"><span class="up-idle">Файл ёки папкани <b>шу ерга судраб ташланг</b></span><span class="up-drop">Қўйиб юборинг — юкланади</span></div>
-    <div class="up-or"><span class="up-idle">ёки компьютердан танланг</span></div>
+    <div class="up-t"><span class="up-idle up-desk">Файл ёки папкани <b>шу ерга судраб ташланг</b></span><span class="up-phone">Excel файлни <b>телефондан танланг</b></span><span class="up-drop">Қўйиб юборинг — юкланади</span></div>
+    <div class="up-or up-desk"><span class="up-idle">ёки компьютердан танланг</span></div>
     <div class="up-sel" id="sel" hidden></div>
     <div class="up-btns">
       <button type="button" class="up-pick is-main" id="pick-files" title="Битта смета: Excel файллар (.xls, .xlsx)">{% icon "sheet" "h-5 w-5" %}<span>Файл танлаш</span></button>

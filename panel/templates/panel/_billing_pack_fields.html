@@ -1,0 +1,11 @@
+<fieldset {% if not can_act %}disabled{% endif %} class="space-y-2">
+  <div class="flex items-center gap-2"><input name="name" value="{{ k.name }}" placeholder="Пакет номи" aria-label="Номи" class="bl-in font-semibold" required maxlength="60">
+    <label class="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-slate-600"><input type="checkbox" name="active" value="1" {% if fresh or k.active %}checked{% endif %} class="h-4 w-4"> сотувда</label></div>
+  <div class="row">
+    <div><label class="f">Дона</label><input name="docs" value="{{ k.docs }}" aria-label="Дона" class="bl-in num" inputmode="numeric" required></div>
+    <div><label class="f">Нархи, сўм</label><input name="price" value="{{ k.price }}" aria-label="Нархи, сўм" class="bl-in num" inputmode="numeric" required></div>
+    <div><label class="f">Кун (0 — муддатсиз)</label><input name="days" value="{{ k.days|default:0 }}" aria-label="Муддат, кун" class="bl-in num" inputmode="numeric"></div>
+  </div>
+  <div class="row" style="grid-template-columns:1fr 5rem"><div><label class="f">Қисқа изоҳ</label><input name="note" value="{{ k.note }}" aria-label="Изоҳ" class="bl-in" maxlength="200"></div>
+    <div><label class="f">Тартиб</label><input name="order" value="{{ k.order|default:0 }}" aria-label="Тартиб" class="bl-in num" inputmode="numeric"></div></div>
+</fieldset>

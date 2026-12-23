@@ -1,0 +1,27 @@
+{% load narx %}{# дона пакетлар (billing_packs_on): балансдан ёки етмаса карта / Click орқали #}
+<section id="packs" class="bp-band">
+  <div class="bp-band-hd"><div>
+    <div class="bp-sec-h" style="margin:0"><h2>Дона пакетлар</h2></div>
+    <p class="bp-band-p">Ой сайин тўламайсиз: нечта ҳужжат керак бўлса, шунча олинг. 1 дона — битта тайёр смета{% if doc_rows %} ({{ doc_rows|som }} қаторгача){% endif %} ёки битта техназор объекти бир ойга. Нархлаб кўриш бепул, қайта юклаб олиш ҳам.</p>
+  </div></div>
+  <div class="bp-tars">
+    {% for k in packs %}
+    <article class="bp-tar">
+      <header><div class="n">{{ k.name }}</div><span class="tag" style="background:rgb(var(--ink-700))">{{ k.docs }} дона</span></header>
+      {% if k.note %}<p class="note">{{ k.note }}</p>{% endif %}
+      <div class="p" style="margin-top:8px;font-size:24px;font-weight:800">{{ k.price|som|default:"0" }} <small style="font-size:14px;font-weight:600">сўм</small></div>
+      <div class="bp-s">{% if k.docs > 1 %}донаси {{ k.per_doc|som|default:"0" }} сўм · {% endif %}{% if k.days %}{{ k.days }} кун амал қилади{% else %}муддатсиз{% endif %}</div>
+      <div style="margin-top:12px">
+      {% if k.afford %}
+        <form method="post" action="{% url 'billing:buy_pack' k.pk %}" data-confirm="Балансдан {{ k.price|som|default:'0' }} сўм ечилади, {{ k.docs }} дона қўшилади." data-confirm-title="«{{ k.name }}» пакети" data-confirm-ok="Сотиб олиш">{% csrf_token %}<button class="bp-btn is-main w-full">Сотиб олиш</button></form>
+      {% elif need_verify or not card %}
+        <button type="button" class="bp-btn is-main w-full" data-topup="{{ k.need }}" data-why="«{{ k.name }}» учун балансда {{ k.need|som }} сўм етмайди">Сотиб олиш</button>
+      {% else %}
+        <form method="post" action="{% url 'billing:topup' %}">{% csrf_token %}<input type="hidden" name="pack" value="{{ k.pk }}"><input type="hidden" name="method" value="card">
+          <button class="bp-btn is-main w-full">Сотиб олиш</button></form>
+      {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
