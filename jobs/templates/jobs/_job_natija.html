@@ -1,0 +1,82 @@
+{% load narx %}{% comment %}
+  Юклашдан кейинги «тайёр натижа» (?natija=1, «Автоматик»): жами, нимага эътибор бериш керак ва юклаб олиш.
+  Батафсил саҳифа (босқичлар, жадвал, сводка) шу саҳифанинг ўзида — «Жадвал ва созламалар» билан очилади.
+{% endcomment %}
+<style>
+  html.is-natija .job-page { display: none; }
+  html:not(.is-natija) .rv { display: none; }
+  .rv { max-width: 720px; margin: 8px auto 0; }
+  .rv-card { padding: 26px; border: 1px solid rgb(var(--ink-200)); border-radius: 18px; background: #fff; }
+  .rv-h { font-size: 22px; font-weight: 700; line-height: 1.25; color: rgb(var(--ink-900)); }
+  .rv-f { margin-top: 4px; font-size: 14px; color: rgb(var(--ink-500)); overflow-wrap: anywhere; }
+  .rv-sum { margin: 22px 0; padding: 18px 0; border-block: 1px solid rgb(var(--ink-200)); }
+  .rv-sum small { display: block; font-size: 14px; color: rgb(var(--ink-500)); }
+  .rv-sum b { display: inline-block; margin: 2px 0 4px; font-size: clamp(26px, 6vw, 36px); font-weight: 700; line-height: 1.2; color: rgb(var(--ink-900)); }
+  .rv-l { display: grid; gap: 12px; font-size: 15px; line-height: 1.45; color: rgb(var(--ink-700)); }
+  .rv-l li { display: flex; align-items: flex-start; gap: 10px; }
+  .rv-l li > span { flex: 1; min-width: 0; }
+  .rv-l svg { flex: none; margin-top: 1px; }
+  .rv-l .is-ok svg { color: rgb(var(--ok-600)); }
+  .rv-l .is-bad svg { color: rgb(var(--bad-600)); }
+  .rv-l .is-note svg { color: rgb(var(--warn-600)); }
+  .rv-l button, .rv-more button { font-weight: 600; color: rgb(var(--brand-700)); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .rv-lock { margin-top: 20px; }
+  .rv-lock .lk-banner { margin: 0; }
+  .rv-lock .lk-banner > span:nth-child(2) { flex: 1 1 200px; }
+  .rv-d { flex: 1; min-width: 0; }
+  .rv-d summary { display: flex; gap: 10px; cursor: pointer; list-style: none; }
+  .rv-d summary::-webkit-details-marker { display: none; }
+  .rv-d summary span { flex: 1; min-width: 0; }
+  .rv-d summary u { font-weight: 600; color: rgb(var(--brand-700)); text-underline-offset: 3px; }
+  .rv-d ol { margin-top: 12px; max-height: 320px; overflow: auto; border-top: 1px solid rgb(var(--ink-200)); }
+  .rv-d ol li { padding: 9px 0; border-bottom: 1px solid rgb(var(--ink-100)); font-size: 14px; }
+  .rv-d ol button { flex: none; width: 88px; text-align: left; }
+  .rv-d ol small { display: block; font-size: 13px; color: rgb(var(--ink-500)); }
+  .rv .dl-main { margin-top: 20px; display: flex; justify-content: center; width: 100%; padding: 13px 16px; border-radius: 12px; font-size: 16px; }
+  .rv-more { margin-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; font-size: 14px; }
+  .rv-more a { color: rgb(var(--ink-600)); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 640px) { .rv-card { padding: 18px; } }
+</style>
+<script>document.documentElement.classList.add("is-natija");</script>
+<section class="rv" aria-labelledby="rv-h">
+  <div class="rv-card">
+    <h1 class="rv-h" id="rv-h">{% if not_priced %}Смета нархланди, {{ not_priced }} та қаторда нарх йўқ{% elif checks %}Смета нархланди, {{ checks|length }} та қаторни текширинг{% else %}Смета тайёр{% endif %}</h1>
+    <p class="rv-f">{{ job.local_name }}</p>
+    <div class="rv-sum">
+      <small>Жами, НДС билан</small>
+      <b class="num{% if lock %} lk-blur{% endif %}">{{ s_nds|som }}</b>
+      <small>НДС'сиз: <span class="num{% if lock %} lk-blur{% endif %}">{{ bez_nds|som }}</span></small>
+    </div>
+    <ul class="rv-l">
+      {% if job.rows_done %}<li class="is-ok">{% icon "check-circle" "h-5 w-5" %}<span><span class="num">{{ job.rows_done|som }}</span> та қатор ишланди</span></li>{% endif %}
+      {% if not_priced %}<li class="is-bad">{% icon "alert-circle" "h-5 w-5" %}<span>{{ not_priced }} та қаторнинг нархи жами суммага кирмаган</span><button type="button" data-rv="nf">Нарх ёзиш</button></li>
+      {% elif checks %}<li class="is-bad">{% icon "alert-circle" "h-5 w-5" %}<span>{{ checks|length }} та қаторда сумма нотўғри бўлиши мумкин</span><button type="button" data-rv="checks">Кўриш</button></li>{% endif %}
+      {% if natija_sugg %}<li class="is-note">{% icon "alert-circle" "h-5 w-5" %}<details class="rv-d"><summary><span>{{ natija_sugg|length }} та қаторга ўхшаш ресурс нархи қўйилди: номи ёки бирлиги тўлиқ мос эмас</span><u>Кўриш</u></summary>
+        <ol>{% for r in natija_sugg %}<li><button type="button" data-rv="row" data-row="{{ r.row }}" title="Жадвалда кўриш">{{ r.row }}-қатор</button><span>{{ r.name }}{% if r.unit %}, {{ r.unit }}{% endif %}{% if r.src %}<small>нархи олинган ресурс: {{ r.src }}</small>{% endif %}</span></li>{% endfor %}</ol></details></li>{% endif %}
+      <li class="is-ok">{% icon "sliders" "h-5 w-5" %}<span>Жамига қўшилган фоизлар: {% for p in natija_pct %}{{ p.text }} <b class="num">{{ p.pct }}%</b>{% if not forloop.last %}, {% endif %}{% endfor %}</span><button type="button" data-rv="pct">Ўзгартириш</button></li>
+    </ul>
+    {% if lock %}<div class="rv-lock">{% include "billing/_lock_banner.html" with work=job %}</div>{% endif %}
+    <a href="{% url 'job_download' job.id %}" title="{{ job.download_name }}" class="dl-main{% if lock %} is-quiet{% endif %} items-center gap-2 font-semibold">{% icon "download" "h-5 w-5" %} Юклаб олиш · Excel{% include "billing/_tag.html" with work=job %}</a>
+    <div class="rv-more">
+      <button type="button" data-rv="all">Жадвал ва созламалар</button>
+      {% if job.batch_id %}<a href="{% url 'batch' job.batch_id %}">Листлар ва жуфтлик</a>{% endif %}
+      <a href="{% url 'index' %}">Яна смета юклаш</a>
+    </div>
+  </div>
+</section>
+<script>
+  document.querySelector(".rv").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rv]");
+    if (!b) return;
+    document.documentElement.classList.remove("is-natija");
+    var q = new URLSearchParams(location.search); q.delete("natija");
+    history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+    window.dispatchEvent(new Event("resize"));
+    window.scrollTo(0, 0);
+    var what = b.dataset.rv, el;
+    if (what === "nf") window.narxShowTab("1");
+    else if (what === "pct") window.narxShowTab("3");
+    else if (what === "checks" && (el = document.getElementById("checks"))) { el.open = true; el.scrollIntoView(); }
+    else if (what === "row") window.narxOpenFile ? window.narxOpenFile("xl_out", {row: b.dataset.row}) : window.narxGoToRow(b.dataset.row);
+  });
+</script>

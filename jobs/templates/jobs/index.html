@@ -166,6 +166,24 @@
   .up-tip-go:hover { background: rgb(var(--ink-800)); }
   .up-tip-go[hidden] { display: none; }
   .up-set-all:hover { text-decoration: underline; }
+  /* ҳаммаси аниқ бўлса — юклашдан натижагача битта жараён; шубҳа бўлса — листлар жадвали очилади */
+  .up-quick { margin-top: 12px; display: flex; align-items: flex-start; gap: 9px; font-size: 14px; line-height: 1.45; color: rgb(var(--ink-600)); cursor: pointer; }
+  .up-quick input { flex: none; margin-top: 2px; width: 17px; height: 17px; accent-color: rgb(var(--ink-900)); }
+  .up-run { margin-top: 18px; padding: 24px; border: 1px solid rgb(var(--ink-200)); border-radius: 18px; background: #fff; }
+  .up-run[hidden] { display: none; }
+  .up-run h2 { font-size: 18px; font-weight: 700; color: rgb(var(--ink-900)); overflow-wrap: anywhere; }
+  .up-run ol { margin-top: 16px; display: grid; gap: 12px; }
+  .up-run li { display: flex; gap: 11px; font-size: 15px; line-height: 1.45; color: rgb(var(--ink-500)); }
+  .up-run li i { flex: none; margin-top: 1px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgb(var(--ink-300)); font-style: normal; font-size: 12px; font-weight: 800; color: #fff; }
+  .up-run li.is-now { color: rgb(var(--ink-900)); font-weight: 600; }
+  .up-run li.is-now i { border-color: rgb(var(--ink-200)); border-top-color: rgb(var(--ink-900)); animation: spin 1s linear infinite; }
+  .up-run li.is-done { color: rgb(var(--ink-700)); }
+  .up-run li.is-done i { border-color: rgb(var(--ok-600)); background: rgb(var(--ok-600)); }
+  .up-run li small { display: block; font-size: 13px; font-weight: 400; color: rgb(var(--ink-500)); overflow-wrap: anywhere; }
+  .up-run .up-bar { margin-top: 18px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .up-run li.is-now i { animation: none; } }
+  .up.is-run > :not(.up-run):not(.up-h1) { display: none !important; }
 </style>
 
 <div class="up{% if not base_on %} no-price{% endif %}">
@@ -212,6 +230,18 @@
 
   {% if error %}<div class="up-err" id="ferror">{% icon "alert-circle" "mt-0.5 h-4 w-4 shrink-0" %}<span>{{ error }}</span></div>
   {% else %}<div class="up-err" id="ferror" hidden></div>{% endif %}
+  {% if nf_auto %}<label class="up-quick" id="up-quick"><input type="checkbox" id="up-quick-in" checked>
+    <span>Ҳаммаси аниқ бўлса, дарҳол нархлансин. Белгини олсангиз, аввал листларни ўзингиз кўрасиз.</span></label>{% endif %}
+  {# юклашдан натижагача битта жараён (Excel файллар, «Автоматик») #}
+  <section class="up-run" id="up-run" role="status" aria-live="polite" hidden>
+    <h2 id="run-name"></h2>
+    <ol>
+      <li><i></i><span>Файл юборилмоқда<small></small></span></li>
+      <li><i></i><span>Листлар ажратилмоқда<small></small></span></li>
+      <li><i></i><span>Нархланмоқда<small></small></span></li>
+    </ol>
+    <div class="up-bar"><div><i id="run-bar"></i></div><p><span>Тугагач натижа ўзи очилади</span><span id="run-pct" class="num">0%</span></p></div>
+  </section>
   <div class="up-bar" id="fprogress" hidden><div><i id="fprogress-bar"></i></div><p><span id="fprogress-text">Юкланяпти…</span><span id="fprogress-pct" class="num">0%</span></p></div>
   {# файллар очилгач — нима топилгани: смета­чи юклаганини аниқ кўрсин #}
   <div class="up-got" id="up-got" hidden>{% icon "check-circle" "h-5 w-5 shrink-0" "2" %}<div><span id="up-got-t"></span><span class="up-got-src" id="up-got-src" hidden><span id="up-got-s"></span><button type="button" id="up-src-open">Ўзгартириш</button></span></div></div>
@@ -514,6 +544,58 @@
 
     document.addEventListener("narx:source", function () { if (current && slot.firstElementChild) opened(current); });
 
+    // ---------- тўғри йўл: юклаш → нархлаш → натижа, битта жараёнда ----------
+    var page = document.querySelector(".up"), runBox = document.getElementById("up-run"), quickIn = document.getElementById("up-quick-in");
+    if (quickIn) {
+      try { quickIn.checked = localStorage.getItem("up-quick") !== "0"; } catch (e) {}
+      quickIn.addEventListener("change", function () { try { localStorage.setItem("up-quick", quickIn.checked ? "1" : "0"); } catch (e) {} });
+    }
+    var run = null;  // {pct, timer}
+    function runStart() {
+      runStop();
+      run = {pct: 0, timer: null};
+      document.getElementById("run-name").textContent = files.map(function (f) { return f.name; }).join(", ");
+      runBox.hidden = false; page.classList.add("is-run");
+      runStep(0); runPct(0);
+    }
+    function runStep(n, note) {
+      if (!run) return;
+      Array.prototype.forEach.call(runBox.querySelectorAll("li"), function (li, i) {
+        li.className = i < n ? "is-done" : i === n ? "is-now" : "";
+        li.querySelector("i").textContent = i < n ? "✓" : "";
+        if (i === n) li.querySelector("small").textContent = note || "";
+      });
+    }
+    function runPct(p) {
+      if (!run) return;
+      run.pct = Math.max(run.pct, p);  // орқага қайтмайди
+      document.getElementById("run-bar").style.width = run.pct + "%";
+      document.getElementById("run-pct").textContent = Math.round(run.pct) + "%";
+    }
+    function runRead() {  // сервер файлни ўқияпти: сони номаълум — секинлашиб силжийди
+      if (!run || run.timer) return;
+      var t0 = Date.now();
+      runStep(1);
+      run.timer = setInterval(function () { runPct(15 + 18 * (1 - Math.exp(-(Date.now() - t0) / 12000))); }, 400);
+    }
+    function runStop() {
+      if (run && run.timer) clearInterval(run.timer);
+      run = null; runBox.hidden = true; page.classList.remove("is-run");
+    }
+    // нархлашга саволсиз ўтиш мумкинми: picker «ҳаммаси аниқ» деган ва нарх манбаи маълум
+    function sure() {
+      var pk = slot.firstElementChild, ok = pk && pk.querySelector('[data-sum="ok"]'), f = found();
+      return !!ok && !ok.hidden && !srcOpen && !(srcBase() && f && f.res);  // база танланган, лекин RES ҳам юкланган — ўзи ҳал қилсин
+    }
+    document.addEventListener("narx:price", function (e) {
+      if (!run) return;
+      var d = e.detail;
+      if (d.error) { runStop(); return; }  // хато picker'нинг ўзида, «Қайта уриниш» билан кўринади
+      runPct(35 + 0.65 * d.p);
+      if (d.text) runStep(2, d.text);
+    });
+    window.addEventListener("pageshow", function (e) { if (e.persisted && run) location.reload(); });
+
     // файллар ҳам, папка ҳам XHR билан юборилади (DataTransfer орқали формага файл қўйиш Chrome'да саҳифани йиқитиши мумкин)
     function send() {
       srcOpen = false;
@@ -526,7 +608,8 @@
         loToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
         fd.append("lo_token", loToken);
         url = "{% url 'index' %}";
-        np = window.narxProgress && narxProgress.start({title: "Файллар юкланмоқда", steps: [
+        if (quickIn && quickIn.checked) runStart();
+        np = !run && window.narxProgress && narxProgress.start({title: "Файллар юкланмоқда", steps: [
           "Файллар юборилмоқда", "Excel файллар очилмоқда", "Листлар таниб олинмоқда", "Локал ва RES жуфтланмоқда"]});
       } else if (mode === "folder") {
         var take = tree.filter(function (x) { return !why(x.path); });
@@ -554,9 +637,11 @@
         document.getElementById("fprogress-bar").style.width = p + "%";
         document.getElementById("fprogress-pct").textContent = p + "%";
         if (np) np.note(p + "%").percent(Math.round(p * 0.5));
+        runStep(0, p + "%"); runPct(p * 0.15);
         if (p >= 100) {
           document.getElementById("fprogress-text").textContent = "Сақланяпти, файллар очиляпти…";
           if (np) np.step(1).percent(null).auto(2);
+          runRead();
           watchQueue();
         }
       };
@@ -571,10 +656,12 @@
                 waitShown = true;
                 document.getElementById("fprogress-text").textContent = "⏳ " + d.text;
                 if (np) np.note(d.text);
+                runStep(1, d.text);
               } else if (waitShown) {
                 waitShown = false;
                 document.getElementById("fprogress-text").textContent = "Навбат келди — файллар очиляпти…";
                 if (np) np.note("Навбат келди — файллар очиляпти");
+                runStep(1);
               }
             }).catch(function () {});
         }, 2000);
@@ -582,6 +669,7 @@
       function stopWatch() { if (waitTimer) { clearInterval(waitTimer); waitTimer = null; } }
       function failed(msg) {
         if (np) np.fail(msg);
+        runStop();
         uploading = false;
         prog.hidden = true; render();
         err.textContent = msg; err.hidden = false;
@@ -619,10 +707,22 @@
         slot.innerHTML = html;
         window.narxPicker.mount(slot.firstElementChild);
         render();
+        if (run) {
+          if (sure()) {
+            var f = found();
+            runStep(1, plural(f.loc, "локал смета") + " · " + (f.res ? plural(f.res, "ресурс (RES)") : "Нарх базадан олинади"));
+            clearInterval(run.timer); runPct(35); runStep(2);
+            slot.querySelector(".pk-form").requestSubmit();
+            return;
+          }
+          runStop();
+          setTimeout(function () { got.scrollIntoView({behavior: "smooth", block: "start"}); }, 150);
+        }
         if (np) { np.done("Файллар очилди"); setTimeout(function () { got.scrollIntoView({behavior: "smooth", block: "start"}); }, 150); }
       }).catch(function (e) {
         uploading = false;
         if (np) np.fail(e.message);
+        runStop();
         prog.hidden = true; err.textContent = e.message; err.hidden = false;
       });
     }

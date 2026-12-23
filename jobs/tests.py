@@ -1289,7 +1289,7 @@ class PickerTests(LoggedInTestCase):
         batch.refresh_from_db()
         self.assertEqual((batch.pricing, batch.worker, batch.price_error, batch.status), (None, "", "", "done"))
         prog = self.client.get(reverse("batch_progress", args=[batch.id])).json()
-        self.assertEqual((prog["queued"], prog["finished"], prog["url"]), (False, True, pricing.result_url(batch)))
+        self.assertEqual((prog["queued"], prog["finished"], prog["url"]), (False, True, pricing.fresh_url(batch)))
         self.assertTrue(batch.jobs.exists())
 
     def test_background_error_is_shown(self):

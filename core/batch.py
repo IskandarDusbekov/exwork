@@ -43,12 +43,14 @@ KIND_PRICED = "priced"
 KIND_ACT = "act"
 KIND_SUMMARY = "summary"
 KIND_EMPTY = "empty"
+KIND_WORKS = "works"
 KIND_LABELS = {
     KIND_CATALOG: _noop("нарх каталоги"),
     KIND_PRICED: _noop("нархланган смета"),
     KIND_ACT: _noop("дефект акти"),
     KIND_SUMMARY: _noop("сводка / умумий ҳисоб"),
     KIND_EMPTY: _noop("бўш лист"),
+    KIND_WORKS: _noop("иш ҳажмлари рўйхати"),
 }
 _SUMMARY_WORDS = ("свод", "объектн", "рекомендуем", "стартов", "общий расчет", "общий расчёт", "якуний", "ҳаражат",  # i18n: ok
                   "харажат", "обложк", "титул", "пояснительн", "расчет стоимости", "итоговый")  # i18n: ok
@@ -413,6 +415,32 @@ def mark_duplicates(infos: Iterable[SheetInfo]) -> List[SheetInfo]:
             else:
                 seen[k] = info.key
     return list(infos)
+
+
+WORKS_OVERLAP = 0.95  # ҳажмлар рўйхати: номларининг шунчаси тўлиқ локалда бор
+
+
+def mark_work_lists(infos: List[SheetInfo], roles: Optional[Dict[str, str]] = None) -> List[SheetInfo]:
+    """«Объем» листи — ишлар ва умумий ҳажмлари (ресурсларсиз). Ўша ишлар шу файлнинг тўлиқ локалида ресурслари
+    билан турган бўлса, у иккинчи локал эмас: нархланса, битта иш икки марта ҳисобга киради.
+
+    Белгилари (ҳаммаси бирга): «бир бирликка меъёр» устуни йўқ, тўлиқ локалда бор; қаторлари камроқ; номларининг
+    деярли ҳаммаси ўша локалда; смета рақамлари зид эмас. Смета­чи ўзи белгилаганига (ҳозир ёки аввал) тегилмайди."""
+    roles = roles or {}
+    locals_ = [i for i in infos if i.role == LOCAL and i.names and not i.duplicate_of]
+    full = [i for i in locals_ if (i.columns or {}).get("qty_unit")]
+    for info in locals_:
+        cols = info.columns or {}
+        if cols.get("qty_unit") or not cols.get("qty_total") or info.key in roles or info.memo or info.manual:
+            continue
+        for loc in full:
+            if (loc.file == info.file and info.rows < loc.rows
+                    and not (info.number and loc.number and info.number != loc.number)
+                    and len(info.names & loc.names) / len(info.names) >= WORKS_OVERLAP):
+                info.role, info.kind = UNKNOWN, KIND_WORKS
+                info.reason = _noop("иш ҳажмлари рўйхати (ресурсларсиз) — шу ишлар «{0}» листида ресурслари билан бор").format(loc.sheet)
+                break
+    return infos
 
 
 def _prefix(sheet: str) -> str:

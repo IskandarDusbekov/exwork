@@ -42,3 +42,30 @@ class UploadPathTests(LoggedInTestCase):
         html = self.client.get(reverse("index"), HTTP_REFERER="http://testserver/dashboard/").content.decode()
         self.assertNotIn("pk-num\"", html)  # қадам рақами фақат умумий йўлда
         self.assertIn('id="flow-2" hidden', html)
+
+    def test_direct_path_only_in_auto_mode(self):
+        url = reverse("index")
+        html = self.client.get(url, HTTP_REFERER="http://testserver/dashboard/").content.decode()
+        self.assertIn('id="up-quick-in" checked', html)
+        self.assertIn('id="up-run"', html)
+        self.client.post(reverse("nf_mode"), {"nf_mode": "manual"})
+        html = self.client.get(url, HTTP_REFERER="http://testserver/dashboard/").content.decode()
+        self.assertNotIn('id="up-quick-in"', html)  # «Қўлда»: листларни смета­чи ўзи белгилайди — аввалгидек
+
+    def test_simple_result_after_pricing_and_full_page_stays(self):
+        from .pricing import fresh_url, result_url
+        self._picker()
+        n = next(i for i, p in enumerate(self.batch.pairs) if p["res"])
+        pair = self.batch.pairs[n]
+        r = self.client.post(reverse("batch_confirm", args=[self.batch.id]),
+                             {f"include_{n}": "1", f"res_{n}": pair["res"], f"label_{n}": pair["label"]},
+                             HTTP_X_REQUESTED_WITH="XMLHttpRequest").json()
+        self.batch.refresh_from_db()
+        self.assertEqual(self.batch.jobs.count(), 1)
+        self.assertEqual(r["url"], result_url(self.batch) + "?natija=1")
+        html = self.client.get(r["url"]).content.decode()
+        self.assertIn('id="rv-h"', html)
+        self.assertIn('class="job-page"', html)  # батафсил саҳифа ҳам шу ерда — йўқолмайди
+        self.assertNotIn('id="rv-h"', self.client.get(result_url(self.batch)).content.decode())
+        self.batch.auto = False  # «Қўлда» — аввалгидек батафсил саҳифа
+        self.assertEqual(fresh_url(self.batch), result_url(self.batch))

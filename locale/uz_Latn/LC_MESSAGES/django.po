@@ -20717,8 +20717,8 @@ msgid "жами {0} та смета"
 msgstr "jami {0} ta smeta"
 
 #: jobs/templates/jobs/index.html
-msgid "Нархланмайдиган листлар: {0} та (свод, акт, бўш лист)."
-msgstr "Narxlanmaydigan listlar: {0} ta (svod, akt, boʻsh list)."
+msgid "Нархланмайдиган листлар: {0} та (свод, акт, ҳажмлар рўйхати, бўш лист)."
+msgstr "Narxlanmaydigan listlar: {0} ta (svod, akt, hajmlar roʻyxati, boʻsh list)."
 
 #: jobs/templates/jobs/index.html
 msgid "Олинмаган файллар: {0} та."
@@ -21180,3 +21180,79 @@ msgstr "3. Svodka va foizlar"
 #: jobs/templates/jobs/job.html
 msgid "<p>Фоизларни керак бўлса ўзгартиринг ва «Қайта ҳисоблаш»ни босинг. Кейин Excel'ни юклаб олинг.</p>"
 msgstr "<p>Foizlarni kerak boʻlsa oʻzgartiring va «Qayta hisoblash»ni bosing. Keyin Excel'ni yuklab oling.</p>"
+
+msgid "иш ҳажмлари рўйхати"
+msgstr "ish hajmlari roʻyxati"
+
+#, python-brace-format
+msgid "иш ҳажмлари рўйхати (ресурсларсиз) — шу ишлар «{0}» листида ресурслари билан бор"
+msgstr "ish hajmlari roʻyxati (resurslarsiz) — shu ishlar «{0}» listida resurslari bilan bor"
+
+msgid "Ҳаммаси аниқ бўлса, дарҳол нархлансин. Белгини олсангиз, аввал листларни ўзингиз кўрасиз."
+msgstr "Hammasi aniq boʻlsa, darhol narxlansin. Belgini olsangiz, avval listlarni oʻzingiz koʻrasiz."
+
+msgid "Файл юборилмоқда"
+msgstr "Fayl yuborilmoqda"
+
+msgid "Листлар ажратилмоқда"
+msgstr "Listlar ajratilmoqda"
+
+msgid "Нархланмоқда"
+msgstr "Narxlanmoqda"
+
+msgid "Тугагач натижа ўзи очилади"
+msgstr "Tugagach natija oʻzi ochiladi"
+
+msgid "Нарх базадан олинади"
+msgstr "Narx bazadan olinadi"
+
+#, python-brace-format
+msgid "Смета нархланди, {0} та қаторда нарх йўқ"
+msgstr "Smeta narxlandi, {0} ta qatorda narx yoʻq"
+
+#, python-brace-format
+msgid "Смета нархланди, {0} та қаторни текширинг"
+msgstr "Smeta narxlandi, {0} ta qatorni tekshiring"
+
+msgid "Смета тайёр"
+msgstr "Smeta tayyor"
+
+msgid "Жами, НДС билан"
+msgstr "Jami, NDS bilan"
+
+msgid "НДС'сиз:"
+msgstr "NDS'siz:"
+
+msgid "та қатор ишланди"
+msgstr "ta qator ishlandi"
+
+#, python-brace-format
+msgid "{0} та қаторнинг нархи жами суммага кирмаган"
+msgstr "{0} ta qatorning narxi jami summaga kirmagan"
+
+#, python-brace-format
+msgid "{0} та қаторда сумма нотўғри бўлиши мумкин"
+msgstr "{0} ta qatorda summa notoʻgʻri boʻlishi mumkin"
+
+#, python-brace-format
+msgid "{0} та қаторга ўхшаш ресурс нархи қўйилди: номи ёки бирлиги тўлиқ мос эмас"
+msgstr "{0} ta qatorga oʻxshash resurs narxi qoʻyildi: nomi yoki birligi toʻliq mos emas"
+
+msgid "Жадвалда кўриш"
+msgstr "Jadvalda koʻrish"
+
+#, python-brace-format
+msgid "нархи олинган ресурс: {0}"
+msgstr "narxi olingan resurs: {0}"
+
+msgid "Жадвал ва созламалар"
+msgstr "Jadval va sozlamalar"
+
+msgid "Листлар ва жуфтлик"
+msgstr "Listlar va juftlik"
+
+msgid "Яна смета юклаш"
+msgstr "Yana smeta yuklash"
+
+msgid "Жамига қўшилган фоизлар:"
+msgstr "Jamiga qoʻshilgan foizlar:"

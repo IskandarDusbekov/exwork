@@ -524,7 +524,9 @@
       go.querySelector(".pk-go-t").textContent = gettext("Нархланяпти…");
       prog.hidden = false;
       var bar = prog.querySelector(".pk-bar i"), txt = prog.querySelector(".pk-prog-t"), pc = prog.querySelector(".pk-prog-p");
-      function show(p, t) { bar.style.width = p + "%"; pc.textContent = Math.round(p) + "%"; if (t) txt.textContent = t; }
+      function show(p, t) { bar.style.width = p + "%"; pc.textContent = Math.round(p) + "%"; if (t) txt.textContent = t;
+        tell({p: p, text: t || ""}); }
+      function tell(d) { document.dispatchEvent(new CustomEvent("narx:price", {detail: d})); }  // юклаш саҳифасидаги умумий жараён
       show(3, D.project ? gettext("Навбатга қўйилмоқда…") : gettext("Танловингиз сақланмоқда…"));
       prog.scrollIntoView({behavior: "smooth", block: "center"});
       var finished = false, queued = false;
@@ -585,6 +587,7 @@
         .catch(fail);
       function fail(err) {
           finished = true;
+          tell({error: err.message || String(err)});
           go.disabled = false;
           go.querySelector(".pk-go-t").textContent = gettext("Қайта уриниш");
           prog.hidden = true;

@@ -26,7 +26,7 @@
           {% for r in pk_pair_rows|slice:":5" %}<li><span class="pk-sum-n" title="{{ r.file_name }} · лист «{{ r.sheet }}»">{{ r.file_name }} · {{ r.sheet }}</span><small>нарх: {% if r.res %}{{ r.res.file_name }} · {{ r.res.sheet }}{% else %}ресурс базасидан{% endif %}</small></li>{% endfor %}
           {% if pk_pair_rows|length > 5 %}<li><small>жами {{ pk_pair_rows|length }} та смета</small></li>{% endif %}
         </ul>
-        {% if pk_skipped or pk_dropped or pk_skipped_files %}<p>{% if pk_dropped or pk_skipped %}Нархланмайдиган листлар: {{ pk_dropped|add:pk_skipped|length }} та (свод, акт, бўш лист). {% endif %}{% if pk_skipped_files %}Олинмаган файллар: {{ pk_skipped_files|length }} та.{% endif %}</p>{% endif %}
+        {% if pk_skipped or pk_dropped or pk_skipped_files %}<p>{% if pk_dropped or pk_skipped %}Нархланмайдиган листлар: {{ pk_dropped|add:pk_skipped|length }} та (свод, акт, ҳажмлар рўйхати, бўш лист). {% endif %}{% if pk_skipped_files %}Олинмаган файллар: {{ pk_skipped_files|length }} та.{% endif %}</p>{% endif %}
       </div>
       <div data-sum="nores" hidden>
         <b>Нархлар шу файлнинг бошқа листидами?</b>

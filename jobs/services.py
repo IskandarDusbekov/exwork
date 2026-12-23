@@ -14,7 +14,7 @@ from openpyxl import load_workbook
 from core import convert
 from core.columns import LayoutError
 from core.xlfast import lean_load
-from core.batch import apply_roles, inspect_workbook, mark_duplicates, memo_payload, plan_pairs, promote_catalogs
+from core.batch import apply_roles, inspect_workbook, mark_duplicates, mark_work_lists, memo_payload, plan_pairs, promote_catalogs
 from core.detect import pair_sheets
 from core.normalize import norm_name
 from core.pipeline import MODES, Options, run
@@ -846,6 +846,7 @@ def analyze_batch(batch: "Batch", roles: Optional[dict] = None, columns: Optiona
     apply_roles(infos, batch.roles or {})
     promote_catalogs(infos, batch.roles or {})
     mark_duplicates(infos)
+    mark_work_lists(infos, batch.roles or {})
     if adopt:  # тизим аниқлаганини смета­чи белгилагандек қабул қиламиз — кейин бир босишда ўзгартиради
         new = dict(batch.roles or {})
         for info in infos:

@@ -53,6 +53,13 @@ def result_url(batch: Batch) -> str:
     return reverse("job", args=[ids[0]]) if len(ids) == 1 else reverse("batch", args=[batch.id])
 
 
+def fresh_url(batch: Batch) -> str:
+    """Narxlash hozirgina tugadi: «Автоматик»da bitta smeta avval sodda «natija» ko'rinishida ochiladi."""
+    from .services import batch_auto
+    url = result_url(batch)
+    return url + "?natija=1" if batch_auto(batch) and batch.jobs.count() == 1 else url
+
+
 def _claim(batch_id, worker: str) -> bool:
     return bool(_queue().filter(pk=batch_id).filter(_free()).update(worker=worker, heartbeat=timezone.now()))
 

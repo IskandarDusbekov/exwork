@@ -1418,7 +1418,7 @@ def _pricing_state(batch) -> dict:
     if batch.price_error:
         return {"queued": False, "finished": True, "error": batch.price_error}
     return {"queued": False, "finished": batch.status == Batch.Status.DONE,
-            "url": pricing.result_url(batch) if batch.status == Batch.Status.DONE else ""}
+            "url": pricing.fresh_url(batch) if batch.status == Batch.Status.DONE else ""}
 
 
 @require_POST
@@ -1731,7 +1731,7 @@ def batch_confirm(request, batch_id):
             pricing.start(batch.id)
         batch.refresh_from_db()
         if batch.pricing is None and not batch.price_error:  # синовда/тез тугади — тўғри натижага
-            url = pricing.result_url(batch)
+            url = pricing.fresh_url(batch)
             if xhr:
                 return JsonResponse({"ok": True, "url": url})
             return redirect(url)
@@ -1850,10 +1850,30 @@ def job_detail(request, job_id):
         ctx["price_marks"] = _price_marks(res["rows"]) if mode == "smart" else []
         ctx["stages"] = _stages(job, ctx["nf"], ctx["lm"]) if mode == "smart" else []
         # саҳифа қайси босқичда очилади: биринчи тугамагани (compat — жадвал)
+        # юклашдан кейин — содда натижа (``_job_natija.html``); батафсил саҳифа шунинг ўзида, бир босишда
+        ctx["natija"] = mode == "smart" and request.GET.get("natija") == "1" and request.GET.get("embed") != "1"
+        ctx["natija_pct"] = [{"text": ui(PERCENT_LABELS.get(k, k)), "pct": percent_text(v)}
+                             for k, v in {**DEFAULT_PERCENTS, **(res.get("percents") or {})}.items()] if ctx["natija"] else []
+        ctx["natija_sugg"] = _accepted_rows(res["rows"]) if ctx["natija"] else []
         ctx["default_tab"] = next((st["n"] for st in ctx["stages"] if st["state"] == "current"), 3 if ctx["stages"] else 2)
         ctx["tender_tables_url"] = _tender_tables_url(job) if conf.get("tender_tables") else ""
         ctx["tender_tables_all"] = ctx["tender_tables_url"] != reverse("job_tender_tables", args=[job.id])
     return render(request, "jobs/job.html", ctx)
+
+
+_SUGG_FROM = re.compile(r"«(.+?)»(?= *[(\d])")
+
+
+def _accepted_rows(rows) -> list:
+    """«Автоматик»да ўзи қабул қилинган нарх таклифлари: сметадаги ном ва нархи олинган ресурс номи (нархсиз —
+    очилмаган сметада ҳам кўринади)."""
+    out = []
+    for r in rows:
+        note = str(r.get("note") or "")
+        if r.get("manual") and note.startswith("таклиф тасдиқланди"):  # i18n: ok
+            m = _SUGG_FROM.search(note)
+            out.append({"row": r["row"], "name": r.get("name") or "", "unit": r.get("unit") or "", "src": m.group(1) if m else ""})
+    return out
 
 
 def _tender_tables_url(job) -> str:

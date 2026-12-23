@@ -275,3 +275,30 @@ def test_abc_price_header_and_uzbek_headers():
         uz[f"{c}3"] = t
     lay = detect_layout(uz, need_price=True, stop_at_total=False)
     assert (lay.name_col, lay.unit_col, lay.price_col) == (2, 3, 4)
+
+
+def _works(all_names, **kw):
+    from core.batch import SheetInfo
+    d = dict(file=0, file_name="a.xlsx", sheet="объем", role=LOCAL, reason="", rows=len(all_names),
+             columns={"qty_unit": None, "qty_total": 4}, names=frozenset(all_names), signature=str(kw))
+    return SheetInfo(**{**d, **kw})
+
+
+def test_work_volume_list_is_not_a_second_local():
+    """«Объем» листи: ўша ишлар тўлиқ локалда ресурслари билан бор — икки марта нархланмайди."""
+    from core.batch import KIND_WORKS, mark_work_lists
+    works = [f"иш {i}" for i in range(20)]
+    full = dict(sheet="еден", rows=90, columns={"qty_unit": 5, "qty_total": 6}, names=frozenset(works + ["цемент"]))
+
+    def run(roles=None, a=None, b=None):
+        infos = [_works(works, **(a or {})), _works([], **{**full, **(b or {})})]
+        mark_work_lists(infos, roles)
+        assert infos[1].role == LOCAL
+        return infos[0].role, infos[0].kind
+    assert run() == (UNKNOWN, KIND_WORKS)
+    assert run(roles={"0:объем": LOCAL})[0] == LOCAL             # смета­чи ўзи «Локал» деган
+    assert run(a={"memo": "fp"})[0] == LOCAL                     # аввал шундай белгилаган
+    assert run(a={"columns": {"qty_unit": 5, "qty_total": 6}})[0] == LOCAL  # меъёри бор — ҳақиқий локал
+    assert run(a={"number": "1"}, b={"number": "2"})[0] == LOCAL  # бошқа смета
+    assert run(b={"file": 1})[0] == LOCAL                        # бошқа файл
+    assert run(a={"names": frozenset(works[:17] + ["а", "б", "в"])})[0] == LOCAL  # бошқа ишлари ҳам бор
