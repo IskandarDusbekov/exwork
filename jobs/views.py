@@ -75,7 +75,6 @@ STAT_CARDS = {
         ("MACHINIST", _l("Машинист → 0"), "slate"),
     ],
 }
-MODE_LABELS = {"smart": _l("Smart (тавсия)"), "compat": _l("Эски дастур каби (compat)")}
 CATEGORY_LABELS = {"I": _l("Иш ҳақи"), "J": _l("Машина"), "K": _l("Материал"), "L": _l("Кабель"), "M": _l("Ускуна")}
 LAST_EXTRA_COLUMN = "Z"
 
@@ -1766,12 +1765,19 @@ def batch_download(request, batch_id):
     return FileResponse(open(path, "rb"), as_attachment=True, filename=brandfile.name(path.name))
 
 
+def _job_running(job) -> bool:
+    """Биринчи нархлаш (объект / папка навбатида) шу дақиқаларда кетяптими; ишчи ўчиб қолган бўлса — йўқ."""
+    from .pricing import STALE_AFTER
+    beat = job.batch.heartbeat if job.batch_id else None
+    return job.status == Job.Status.UPLOADED and bool(beat) and timezone.now() - beat < STALE_AFTER
+
+
 @self_frame  # Муҳандис AI'дан модалда очилади
 def job_detail(request, job_id):
     job = _get_work(request, Job, id=job_id)
     if job.recalc_pending:
         recalc.resume(Job.objects.filter(pk=job.pk))
-    ctx = {"job": job, "modes": MODE_LABELS.items(), "crumbs": crumbs_for(job=job),
+    ctx = {"job": job, "job_running": _job_running(job), "crumbs": crumbs_for(job=job),
            "is_sample": bool(job.batch_id) and str(job.batch_id) == sample.batch_id(job.owner_id),
            "siblings": list(job.batch.jobs.order_by("batch_order")) if job.batch_id else [],
            # база танлови фақат RES'сиз (базадан нархланган) сметада — RES'лисида база ишлатилмайди

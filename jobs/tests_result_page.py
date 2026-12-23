@@ -52,6 +52,26 @@ class ResultPageTests(TestCase):
         self.assertEqual(html.count('id="reprice-form"'), 1)
         self.assertIn('!== "full"', html)  # янги фойдаланувчи — «Оддий»
 
+    def test_no_sheet_and_mode_settings_block(self):
+        """Лист / режим / ўхшашлик блоки йўқ; нархланмаган сметада — ҳолати ёки битта тугма."""
+        from django.utils import timezone
+
+        from .models import Batch
+        self.assertNotIn('type="range" name="fuzzy"', self.page())
+        Job.objects.filter(pk=self.job.pk).update(status=Job.Status.UPLOADED)
+        Batch.objects.filter(pk=self.job.batch_id).update(heartbeat=timezone.now())
+        self.assertIn('id="job-running"', self.page())
+        for status in (Job.Status.UPLOADED, Job.Status.FAILED):
+            Job.objects.filter(pk=self.job.pk).update(status=status)
+            Batch.objects.filter(pk=self.job.batch_id).update(heartbeat=None)
+            html = self.page()
+            self.assertNotIn('id="job-running"', html)
+            self.assertNotIn('type="range" name="fuzzy"', html)
+            self.assertIn(reverse("job_run", args=[self.job.id]), html)
+        self.client.post(reverse("job_run", args=[self.job.id]))  # танловсиз ҳам ишлайди
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.status, Job.Status.DONE, self.job.error)
+
     def test_live_answer_has_new_totals(self):
         before = self.job.result["totals"]["s_nds"]
         r = self.post(action="set", rows=[self.row], prices={str(self.row): "26 800,5"}, live=True).json()

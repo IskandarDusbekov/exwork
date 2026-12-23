@@ -21278,3 +21278,15 @@ msgstr "RESʼda {0} ta resursning narxi 0 soʻm — jamiga qoʻshilmagan. Narxi 
 #, python-brace-format
 msgid "RES'да {0} та ресурснинг нархи 0 сўм: жамига қўшилмаган"
 msgstr "RESʼda {0} ta resursning narxi 0 soʻm: jamiga qoʻshilmagan"
+
+msgid "Смета нархланяпти."
+msgstr "Smeta narxlanyapti."
+
+msgid "Тугагач саҳифа ўзи янгиланади."
+msgstr "Tugagach sahifa oʻzi yangilanadi."
+
+msgid "Бу смета ҳали нархланмаган."
+msgstr "Bu smeta hali narxlanmagan."
+
+msgid "статистика · муаммолар"
+msgstr "statistika · muammolar"
