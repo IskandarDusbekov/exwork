@@ -1,0 +1,64 @@
+{% extends "panel/base.html" %}
+{% load narx %}
+{% block title %}Қидирувлар — Нарх базаси{% endblock %}
+{% block page_head %}{% endblock %}
+{% block panel %}
+{% include "panel/_narx_tabs.html" %}
+{# Сайтдаги /narx-baza/ да ким нимани қидирди: panel/views_narx.narx_queries, panel/narxquery.py #}
+{% include "panel/_ks_css.html" %}
+
+<div class="ks-bar">
+  <div role="group" aria-label="Давр" style="display:flex;flex-wrap:wrap;gap:6px">{% for d, t in day_opts %}<a href="?d={{ d }}{% if sel %}&amp;u={{ sel.pk }}{% endif %}" class="ks-chip {% if d == r.days %}on{% endif %}">{{ t }}</a>{% endfor %}</div>
+  {% if sel %}<span>Фақат: <b class="text-slate-900">{{ sel.get_full_name|default:sel.email }}</b> · <a href="?d={{ r.days }}" class="text-brand-700 underline">ҳаммаси</a></span>{% endif %}
+  <span><a href="{% url 'narxbaza_page' %}" target="_blank" rel="noopener" class="text-brand-700 underline">сайтдаги саҳифа ↗</a></span>
+</div>
+
+<div class="ks-kpis">
+  <div class="ks-card"><div class="ks-k">Қидирувлар</div><div class="ks-v">{{ r.total|som|default:"0" }}</div></div>
+  <div class="ks-card"><div class="ks-k">Одамлар</div><div class="ks-v">{{ r.n_people }}</div></div>
+  <div class="ks-card"><div class="ks-k">Топилмади</div><div class="ks-v">{{ r.bad|som|default:"0" }}</div><div class="ks-s">{% if r.bad_pct is not None %}{{ r.bad_pct }}% қидирув{% else %}—{% endif %}</div></div>
+</div>
+
+<div class="ks-grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+  <section class="ks-card">
+    <h2>Ким қидиряпти <small>босинг — фақат ўшаники</small></h2>
+    {% if r.people %}<div style="max-height:340px;overflow-y:auto"><table class="ks-t">{% for p in r.people %}<tr><td>{% if p.user_id %}<a href="?d={{ r.days }}&amp;u={{ p.user_id }}" class="hover:underline{% if sel.pk == p.user_id %} font-semibold{% endif %}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}{% if p.user__is_staff %} <span class="ks-s">ходим</span>{% endif %}<div class="ks-s">охиргиси {{ p.last|date:"d.m.Y H:i" }}</div></td><td class="c">{{ p.n|som }}</td></tr>{% endfor %}</table></div>
+    {% else %}<p class="ks-empty">Ҳали қидирув йўқ</p>{% endif %}
+  </section>
+  <section class="ks-card">
+    <h2>Энг кўп қидирилган 10 та</h2>
+    {% if r.top %}<table class="ks-t">{% for t in r.top %}<tr><td class="n">{{ forloop.counter }}</td><td>{{ t.norm }}</td><td class="c" title="{{ t.users }} та одам">{{ t.n|som }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="ks-empty">Ҳали қидирув йўқ</p>{% endif %}
+  </section>
+  <section class="ks-card">
+    <h2>Қидирди, лекин топмади <small>базага нима етишмайди</small></h2>
+    {% if r.missed %}<table class="ks-t">{% for t in r.missed %}<tr><td class="n">{{ forloop.counter }}</td><td>{{ t.norm }}</td><td class="c">{{ t.bad|som }}</td></tr>{% endfor %}</table>
+    {% else %}<p class="ks-empty">Топилмаган қидирув йўқ</p>{% endif %}
+  </section>
+</div>
+
+<section class="ks-card" style="margin-bottom:16px">
+  <form method="get" class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+    <h2 style="margin:0 auto 0 0">Ҳамма қидирувлар <small>{{ page.paginator.count|som|default:"0" }} та</small></h2>
+    <input type="hidden" name="d" value="{{ r.days }}">{% if sel %}<input type="hidden" name="u" value="{{ sel.pk }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Матн бўйича" aria-label="Матн бўйича" class="rounded-lg border border-slate-300 px-3 py-1.5">
+    <label class="inline-flex items-center gap-1.5"><input type="checkbox" name="empty" value="1"{% if empty %} checked{% endif %}> фақат топилмаганлар</label>
+    <button class="rounded-lg bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-700">Кўрсатиш</button>
+  </form>
+  {% if page.object_list %}
+  <div class="overflow-x-auto"><table class="w-full text-sm">
+    <thead><tr class="text-left text-xs text-slate-500"><th class="py-2 pr-4 font-medium">Қачон</th><th class="py-2 pr-4 font-medium">Ким</th><th class="py-2 pr-4 font-medium">Нимани</th><th class="py-2 pr-4 font-medium">Қаердан</th><th class="py-2 pr-4 text-right font-medium">Нарх базаси</th><th class="py-2 text-right font-medium">Завод</th></tr></thead>
+    <tbody>{% for x in page %}<tr class="border-t border-slate-100">
+      <td class="num whitespace-nowrap py-2 pr-4 text-slate-500">{{ x.created|date:"d.m.Y H:i" }}</td>
+      <td class="py-2 pr-4">{% if x.user %}<a href="{% url 'panel:user' x.user_id %}" class="hover:underline">{{ x.user.get_full_name|default:x.user.email }}</a>{% else %}<span class="text-slate-400">ўчирилган</span>{% endif %}</td>
+      <td class="py-2 pr-4 font-medium text-slate-900">{{ x.text }}{% if not x.found %} <span class="whitespace-nowrap rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-medium text-rose-700">топилмади</span>{% endif %}</td>
+      <td class="py-2 pr-4 text-slate-500">{% if x.src == "narx" %}Нарх базаси{% elif x.src == "zavod" %}Завод нархлари{% else %}Иккаласи{% endif %}{% if x.region %} · {{ region_labels|get_item:x.region }}{% endif %}{% if x.year %} · {{ x.year }} йил{% endif %}{% if x.edition %} · каталог: {{ x.edition }}{% endif %}</td>
+      <td class="num py-2 pr-4 text-right">{{ x.n_narx|default_if_none:"—" }}</td>
+      <td class="num py-2 text-right">{{ x.n_zavod|default_if_none:"—" }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% include "panel/_pager.html" %}
+  {% else %}<p class="ks-empty">Бу шарт бўйича қидирув йўқ</p>{% endif %}
+</section>
+<p class="ks-note">Ёзиб тугатиб, натижага 1,5 сония қараб қолгандагина (ёки нархни нусхалаганда) битта қидирув саналади — ҳар ҳарф эмас. Шу қидирув 10 дақиқа ичида қайтарилса, янгидан ёзилмайди. Ёзувлар 1 йил сақланади.</p>
+{% endblock %}

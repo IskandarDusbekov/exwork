@@ -153,6 +153,7 @@ urlpatterns = [
     path("narx/clean/files/", views_narx.narx_clean_files, name="narx_clean_files"),
     path("narx/clean/prices/", views_narx.narx_clean_prices, name="narx_clean_prices"),
     path("narx/stats/", views_narx.narx_stats, name="narx_stats"),
+    path("narx/qidiruv/", views_narx.narx_queries, name="narx_queries"),
     path("narx/check/", views_narx.narx_check, name="narx_check"),
     path("narx/check/ignore/", views_narx.narx_check_ignore, name="narx_check_ignore"),
     path("narx/check/bulk/", views_narx.narx_check_bulk, name="narx_check_bulk"),

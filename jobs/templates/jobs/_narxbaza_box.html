@@ -42,6 +42,6 @@
     {% endfor %}
   </ul>
   {% else %}
-  <div class="nb-none">Бу ерда топилмади{% if region %} ({{ region_label }}){% endif %}.</div>
+  <div class="nb-none">Бу ерда топилмади{% if region %} ({{ region_label }}){% endif %}{% if kind == "narx" and year %} — {{ year }} йил{% endif %}.</div>
   {% endif %}
 </section>

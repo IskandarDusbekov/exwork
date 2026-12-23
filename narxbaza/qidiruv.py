@@ -138,7 +138,7 @@ _INDEX = {}  # жараён ичида: нарх базаси рўйхати (и
 
 
 def _narx_index():
-    """Нарх базасидаги ҳамма ном (нархи борлари): [{pk, name, unit, cat, text, n}] ва {вилоят: {item_id}}."""
+    """Нарх базасидаги ҳамма ном (нархи борлари): [{pk, name, unit, cat, text, n}] ва {(вилоят, йил): {item_id}}."""
     from django.db.models import Count, Max
 
     from .models import CATEGORY_LABELS, Item, Stat
@@ -155,24 +155,31 @@ def _narx_index():
              "n": prices.get(pk, 0)}
             for pk, name, unit, cat in Item.objects.filter(deleted_at=None, pk__in=list(n_of))
             .values_list("pk", "name", "unit", "category")]
-    by_region = {}
-    for iid, reg in Stat.objects.values_list("item_id", "region"):
-        by_region.setdefault(reg, set()).add(iid)
-    _INDEX["narx"] = (sig, rows, by_region)
-    return rows, by_region
+    where = {}
+    for iid, reg, year in Stat.objects.values_list("item_id", "region", "year"):
+        where.setdefault((reg, year), set()).add(iid)
+    _INDEX["narx"] = (sig, rows, where)
+    return rows, where
 
 
-def narx(q: Query, *, region="", limit=30) -> dict:
-    """Нарх базасидан: {"items", "total", "partial"}; ҳар қаторда — паст / ўрта / юқори (вилоят ва йил)."""
+def narx_years() -> list:
+    """Нарх базасида нархи бор йиллар — янгиси олдин."""
+    return sorted({y for _reg, y in _narx_index()[1]}, reverse=True)
+
+
+def narx(q: Query, *, region="", year=None, limit=30) -> dict:
+    """Нарх базасидан: {"items", "total", "partial"}; ҳар қаторда — паст / ўрта / юқори (вилоят ва йил).
+    Йил танланмаса — ҳар ресурснинг энг охирги йили."""
     from resbase.regions import REGION_LABELS
 
     from . import services
-    rows, by_region = _narx_index()
-    if region:
-        keep = by_region.get(region, set())
+    rows, where = _narx_index()
+    if region or year:
+        keep = set().union(*(ids for (reg, y), ids in where.items()
+                             if (not region or reg == region) and (not year or y == year)))
         rows = [r for r in rows if r["pk"] in keep]
     hits, total, partial = run(q, rows, lambda r: r["text"], lambda r: r["n"], limit)
-    best = services.best_stat([r["pk"] for r, _s in hits], region)
+    best = services.best_stat([r["pk"] for r, _s in hits], region, year)
     items = []
     for r, _s in hits:
         st = best.get(r["pk"])
@@ -181,13 +188,13 @@ def narx(q: Query, *, region="", limit=30) -> dict:
     return {"items": items, "total": total, "partial": partial}
 
 
-def zavod(q: Query, *, region="", limit=30) -> dict:
-    """Завод каталогидан (энг янги ўқилган нашр): {"items", "total", "partial", "ed"}."""
+def zavod(q: Query, *, region="", ed=None, limit=30) -> dict:
+    """Завод каталогидан (``ed`` — танланган нашр, сукут — энг янгиси): {"items", "total", "partial", "ed"}."""
     from katalog import browse as B
     eds = B.editions()
     if not eds:
         return {"items": [], "total": 0, "partial": False, "ed": None}
-    ed = eds[0]
+    ed = ed or eds[0]
     res = B.browse(ed, region=region, eds=eds, match=lambda t: score(q, t))
     items, partial = res["items"], False
     if not items and len(q.groups) >= 3:

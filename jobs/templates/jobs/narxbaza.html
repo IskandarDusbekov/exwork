@@ -26,6 +26,15 @@
           <option value="">Ҳамма вилоятлар</option>
           {% for k, label in regions %}<option value="{{ k }}"{% if region == k %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select></label>
+      {% if years %}<label class="nb-reg nb-y" title="Нарх базаси: қайси йил нархлари">{% icon "clock" "h-4 w-4 text-slate-400" %}<small>Нарх базаси:</small>
+        <select name="year" aria-label="Нарх базаси йили">
+          <option value="">охирги нарх</option>
+          {% for y in years %}<option value="{{ y }}"{% if year == y %} selected{% endif %}>{{ y }} йил</option>{% endfor %}
+        </select></label>{% endif %}
+      {% if eds %}<label class="nb-reg nb-e" title="Завод каталоги: қайси чорак нархлари">{% icon "clock" "h-4 w-4 text-slate-400" %}<small>Завод:</small>
+        <select name="ed" aria-label="Завод каталоги чораги">
+          {% for pk, label in eds %}<option value="{% if not forloop.first %}{{ pk }}{% endif %}"{% if ed.pk == pk %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>{% endif %}
     </div>
     <div class="nb-ex">Масалан:{% for x in examples %}<button type="button" class="nb-chip" data-ex="{{ x }}">{{ x }}</button>{% endfor %}</div>
   </div>
@@ -39,10 +48,21 @@
   var timer = null, ctrl = null, last = null, clear = form.querySelector("[data-clear]");
   function params(part) {
     var p = new URLSearchParams(new FormData(form));
-    p.forEach(function (v, k) { if (!v) p.delete(k); });
+    Array.from(p).forEach(function (kv) { if (!kv[1]) p.delete(kv[0]); });
     if (part) p.set("part", "1");
     return p.toString();
   }
+  // Панел учун: одам натижага қараб қолди ёки нусхалади — шу қидирув ёзилади (panel/narxquery.py); ҳар ҳарф эмас.
+  var seenT = null, sent = "", csrf = document.querySelector('meta[name=csrf-token]');
+  function seen() {
+    clearTimeout(seenT);
+    var el = box.querySelector("[data-seen]"), t = el && el.getAttribute("data-seen");
+    if (!t || t === sent) return;
+    sent = t;
+    var fd = new FormData(); fd.append("t", t);
+    fetch("{% url 'narxbaza_seen' %}", { method: "POST", body: fd, keepalive: true, credentials: "same-origin", headers: { "X-CSRFToken": csrf ? csrf.content : "" } }).catch(function () {});
+  }
+  function wait() { clearTimeout(seenT); seenT = setTimeout(seen, 1500); }
   function run(force) {
     var v = input.value.trim(), key = params(false);
     if (clear) clear.hidden = !v;
@@ -57,11 +77,13 @@
       .then(function (html) {
         box.innerHTML = html; box.removeAttribute("aria-busy"); form.classList.remove("busy");
         if (history.replaceState) history.replaceState(null, "", form.getAttribute("action") + (key ? "?" + key : ""));
+        wait();
       })
       .catch(function () { box.removeAttribute("aria-busy"); });
   }
   last = params(false);
-  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(run, 250); });
+  wait();
+  input.addEventListener("input", function () { clearTimeout(timer); clearTimeout(seenT); timer = setTimeout(run, 250); });
   form.addEventListener("change", function () { clearTimeout(timer); run(); });
   form.addEventListener("submit", function (e) { e.preventDefault(); clearTimeout(timer); run(true); });
   document.addEventListener("click", function (e) {
@@ -72,6 +94,7 @@
     if (sw) { var r = form.querySelector('input[name=src][value="' + sw.getAttribute("data-src") + '"]'); if (r) { r.checked = true; run(); window.scrollTo({ top: 0, behavior: "smooth" }); } return; }
     var b = e.target.closest("[data-copy]");
     if (b) {
+      seen();
       var t = b.getAttribute("data-copy");
       (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () {
         var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();

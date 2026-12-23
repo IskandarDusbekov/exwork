@@ -13,6 +13,7 @@ urlpatterns = [
     path("qollanma/", views_site.guide_page, name="guide"),
     path("katalog/", views_katalog.katalog_public, name="katalog_public"),
     path("narx-baza/", views_narxbaza.narxbaza_page, name="narxbaza_page"),
+    path("narx-baza/seen/", views_narxbaza.narxbaza_seen, name="narxbaza_seen"),
     path("katalog/ping/", views_katalog.katalog_ping, name="katalog_ping"),
     path("rastsenka/", views_rassenka.rassenka_public, name="rassenka_public"),
     path("rastsenka/ai/", views_rassenka.rassenka_ai_page, name="rassenka_ai_page"),

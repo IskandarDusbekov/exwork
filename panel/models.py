@@ -84,6 +84,33 @@ class Track(models.Model):
         return f"{self.created:%d.%m %H:%M} {self.step}"
 
 
+class NarxQuery(models.Model):
+    """«Нарх базаси» (/narx-baza/) саҳифасидаги битта қидирув: ким, қачон, нимани, қайси манбадан, нечта топилди.
+    Ёзиш ва ҳисобот — ``panel.narxquery``."""
+    created = models.DateTimeField(db_index=True)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name="+")
+    text = models.CharField(max_length=120)
+    norm = models.CharField(max_length=120, db_index=True)  # кичик ҳарф, бўшлиқлар йиғилган — санаш ва қидириш учун
+    src = models.CharField(max_length=5, blank=True)  # "" — иккаласи, narx, zavod
+    region = models.CharField(max_length=20, blank=True)
+    year = models.PositiveSmallIntegerField(null=True, blank=True)  # нарх базаси йили (танланган бўлса)
+    edition = models.CharField(max_length=60, blank=True)  # каталог чораги (танланган бўлса)
+    n_narx = models.PositiveIntegerField(null=True, blank=True)  # нечта топилди; бўш — бу манбадан қидирилмаган
+    n_zavod = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created"]
+        indexes = [models.Index(fields=["user", "-created"], name="panel_narxq_user_cr_idx")]
+
+    def __str__(self):
+        return f"{self.created:%d.%m %H:%M} {self.text}"
+
+    @property
+    def found(self) -> bool:
+        return bool(self.n_narx or self.n_zavod)
+
+
 class LoginSession(models.Model):
     """Ҳар бир кириш (сессия): қайси IP ва қурилмадан, қачон охирги марта фаол бўлган.
     Админ уни тугатса — фойдаланувчи дарҳол тизимдан чиқади."""

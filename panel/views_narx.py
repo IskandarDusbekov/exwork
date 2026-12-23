@@ -1543,3 +1543,20 @@ def narx_clean_prices(request):
     audit(request, Event.Kind.ADMIN_BASE, detail=f"нарх базаси: {n} та ишлатилмайдиган нарх ўчирилди")
     messages.success(request, f"{n} та нарх ўчирилди. Паст / ўрта / юқори қайта ҳисобланди.")
     return redirect(back)
+
+
+# ===================== сайтдаги «Нарх базаси»: ким нимани қидирди =====================
+@staff_required
+def narx_queries(request):
+    """/narx-baza/ қидирувлари (``panel.narxquery``): ким, қачон, нимани, қаердан ва нечта топилди."""
+    from accounts.models import User
+
+    from . import narxquery as NQ
+    g = request.GET
+    days = int(g["d"]) if g.get("d", "") in ("1", "7", "30", "90", "365") else 30
+    user = User.objects.filter(pk=int(g["u"])).first() if g.get("u", "").isdigit() and len(g["u"]) < 12 else None
+    q, empty = g.get("q", "").strip()[:100], g.get("empty") == "1"
+    r = NQ.report(days, user=user, q=q, empty=empty)
+    return render(request, "panel/narx_queries.html", _nctx(
+        request, "queries", r=r, page=Paginator(r["rows"], 50).get_page(g.get("page")), sel=user, q=q, empty=empty,
+        day_opts=[(1, "24 соат"), (7, "7 кун"), (30, "30 кун"), (90, "90 кун"), (365, "1 йил")]))

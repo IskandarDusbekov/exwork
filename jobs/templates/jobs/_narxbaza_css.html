@@ -8,11 +8,12 @@
 .nb-q input::-webkit-search-cancel-button { display: none; }
 .nb-q:focus-within { box-shadow: 0 0 0 4px rgba(56,189,248,.45); }
 .nb-clear { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: #64748b; }
+.nb-clear[hidden] { display: none; }
 .nb-clear:hover { background: #f1f5f9; color: #0f172a; }
 .nb-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #cbd5e1; border-top-color: #0e7490; animation: nbspin .7s linear infinite; opacity: 0; transition: opacity .15s; }
 .nb.busy .nb-spin { opacity: 1; }
 @keyframes nbspin { to { transform: rotate(360deg); } }
-.nb-bar { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nb-bar { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .nb-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 12px; background: rgba(255,255,255,.12); }
 .nb-seg-i input { position: absolute; opacity: 0; pointer-events: none; }
 .nb-seg-i span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; font-size: 13.5px; font-weight: 600; color: #e2e8f0; cursor: pointer; transition: background .15s, color .15s; }
@@ -21,6 +22,10 @@
 .nb-seg-i input:focus-visible + span { outline: 2px solid #38bdf8; }
 .nb-reg { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; height: 38px; border-radius: 10px; background: #fff; }
 .nb-reg select { border: 0; outline: 0; background: transparent; font-size: 13.5px; color: #0f172a; padding-right: 4px; }
+/* йил — фақат нарх базасига, чорак — фақат завод каталогига тегишли */
+.nb:has(input[name=src][value=zavod]:checked) .nb-y, .nb:has(input[name=src][value=narx]:checked) .nb-e { display: none; }
+.nb-reg select[name=region] { width: 136px; }
+.nb-reg small { font-size: 12px; color: #64748b; }
 .nb-ex { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: #94a3b8; }
 .nb-chip { border-radius: 999px; padding: 3px 10px; background: rgba(255,255,255,.1); color: #e2e8f0; font-size: 12.5px; }
 .nb-chip:hover { background: rgba(255,255,255,.22); color: #fff; }
@@ -81,7 +86,7 @@
   .nb-hero { padding: 16px; border-radius: 16px; }
   .nb-hero-t h1 { font-size: 22px; }
   .nb-seg { width: 100%; } .nb-seg-i { flex: 1; } .nb-seg-i span { justify-content: center; padding: 7px 6px; font-size: 12.5px; }
-  .nb-reg { width: 100%; } .nb-reg select { flex: 1; }
+  .nb-reg { width: 100%; } .nb-reg select, .nb-reg select[name=region] { flex: 1; }
   .nb-cpn { display: none; }
 }
 </style>

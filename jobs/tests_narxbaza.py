@@ -10,9 +10,11 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import User
+from katalog.models import Edition
 from katalog.tests import PASSWORD, sheet_rows, workbook_bytes
 from narxbaza import qidiruv as Q
 from narxbaza import services as NS
+from panel.models import NarxQuery
 
 URL = reverse("narxbaza_page")
 
@@ -107,6 +109,50 @@ class PageTests(TestCase):
         r = self.client.get(URL, {"q": "плиты 63.12 бетон", "src": "zavod"})  # «бетон» номда йўқ — қисман
         self.assertTrue(r.context["zavod"]["partial"])
         self.assertEqual(self.client.get(URL).context["searched"], False)
+
+    def test_year_and_quarter(self):
+        self.grant()
+        NS.add_manual(name="Кабель ВВГнг 3х2,5", unit="м", category="L", price=D(9_000), region="toshkent_sh",
+                      day=date(2025, 3, 1))
+        new = Edition.objects.get()
+        old = Edition.objects.create(title="Каталог 2025 1 квартал", year=2025, quarter=1, status="ready")
+        r = self.client.get(URL, {"q": "кабель ввг"})
+        self.assertContains(r, 'name="year"')
+        self.assertContains(r, "2025 йил, 1-чорак")
+        self.assertEqual(r.context["zavod"]["ed"], new)  # сукут — энг янгиси
+        self.assertEqual(r.context["narx"]["items"][0]["st"].year, 2026)
+        r = self.client.get(URL, {"q": "кабель ввг", "year": "2025", "ed": old.pk})
+        self.assertEqual(r.context["narx"]["items"][0]["st"].low, D(9_000))
+        self.assertEqual((r.context["zavod"]["ed"], r.context["zavod"]["total"]), (old, 0))
+        r = self.client.get(URL, {"q": "цемент", "src": "narx", "year": "2025"})  # цемент фақат 2026 да
+        self.assertEqual(r.context["narx"]["total"], 0)
+        self.assertEqual(self.client.get(URL, {"q": "цемент", "year": "x", "ed": "99999"}).status_code, 200)
+
+    def test_searches_are_logged_for_panel(self):
+        self.grant()
+        seen, panel = reverse("narxbaza_seen"), reverse("panel:narx_queries")
+        r = self.client.get(URL, {"q": "Цемент М400", "src": "narx", "region": "buxoro", "part": "1"})
+        self.assertEqual(NarxQuery.objects.count(), 0)  # ёзиш пайтида сақланмайди
+        for _i in range(2):  # қайтарилса — битта ёзув
+            self.assertEqual(self.client.post(seen, {"t": r.context["seen"]}).status_code, 204)
+        x = NarxQuery.objects.get()
+        self.assertEqual((x.user, x.text, x.src, x.region, x.n_narx, x.n_zavod),
+                         (self.user, "Цемент М400", "narx", "buxoro", 1, None))
+        self.client.post(seen, {"t": self.client.get(URL, {"q": "йўқнарса"}).context["seen"]})
+        self.client.post(seen, {"t": r.context["seen"] + "x"})  # бузилган белги
+        self.assertEqual(NarxQuery.objects.count(), 2)
+        self.assertEqual(self.client.get(URL, {"q": "ц"}).context["seen"], "")
+        self.assertNotEqual(self.client.get(panel).status_code, 200)  # оддий фойдаланувчига ёпиқ
+        self.client.force_login(self.admin)
+        self.client.post(seen, {"t": r.context["seen"]})  # бировнинг белгиси
+        self.assertEqual(NarxQuery.objects.count(), 2)
+        page = self.client.get(panel)
+        self.assertContains(page, "Цемент М400")
+        self.assertContains(page, "топилмади")
+        self.assertEqual([t["norm"] for t in page.context["r"]["missed"]], ["йўқнарса"])
+        page = self.client.get(panel, {"empty": "1", "u": self.user.pk, "q": "ЙЎҚ"})
+        self.assertEqual([i.text for i in page.context["page"]], ["йўқнарса"])
+        self.assertEqual(self.client.get(panel, {"u": self.admin.pk}).context["r"]["total"], 0)
 
     def test_switch_off_and_members(self):
         self.grant()

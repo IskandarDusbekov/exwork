@@ -4,7 +4,7 @@
 {% elif not searched %}
   <div class="nb-empty">{% icon "search" "h-6 w-6 text-slate-400" %}<b>Нимани қидирамиз?</b><p>Номини ёзинг — лотинча ҳам бўлади («kabel», «g'isht»). Натижа ёзишингиз билан алмашади.</p></div>
 {% else %}
-<div class="nb-cols{% if not src %} two{% endif %}">
+<div class="nb-cols{% if not src %} two{% endif %}" data-seen="{{ seen }}">
   {% if narx %}{% include "jobs/_narxbaza_box.html" with box=narx kind="narx" title="Нарх базаси" sub="сметалардан йиғилган нархлар · паст / ўрта / юқори" ic="database" %}{% endif %}
   {% if zavod %}{% include "jobs/_narxbaza_box.html" with box=zavod kind="zavod" title="Завод нархлари" sub=zavod_sub ic="building" %}{% endif %}
 </div>
