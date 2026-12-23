@@ -22,6 +22,7 @@
   [data-pane][hidden] { display: none; }
 </style>
 
+{% if starter %}{% include "jobs/_starter.html" %}{% else %}
 <div class="mb-5 flex flex-wrap items-end gap-x-4 gap-y-3">
   <div class="min-w-0">
     <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Иш столи</h1>
@@ -188,18 +189,19 @@
       <div class="mt-2.5 rounded-md bg-rose-50 px-2.5 py-1.5 text-xs text-rose-800">жами <b class="num">{{ not_priced_rows }}</b> та қаторнинг нархи топилмади</div>
       <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500"><span>сметани очиб, нархини қўйинг</span>
         <span class="shrink-0 whitespace-nowrap rounded-md bg-rose-50 px-2 py-0.5 text-sm font-semibold text-rose-700 group-hover:underline">{{ by_state.warn }} та иш →</span></div>
-      {% else %}<div class="mt-2.5 text-xs text-emerald-700">Ҳамма қатор нархланган</div>{% endif %}
+      {% elif count_done %}<div class="mt-2.5 text-xs text-emerald-700">Ҳамма қатор нархланган</div>
+      {% else %}<div class="mt-2.5 text-xs text-slate-500">Ҳали нархланган смета йўқ</div>{% endif %}
     </button>
 
     {# 4 — сизни кутяпти #}
-    <button type="button" data-kpi-state="{% if by_state.awaiting %}awaiting{% else %}review{% endif %}" class="group p-4 text-left transition hover:bg-violet-50/50">
+    <button type="button" data-kpi-state="{% if by_state.awaiting %}awaiting{% elif by_state.review or not count_empty %}review{% else %}empty{% endif %}" class="group p-4 text-left transition hover:bg-violet-50/50">
       <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
         <span class="grid h-6 w-6 place-items-center rounded-md bg-violet-100 text-violet-700">{% icon "clock" "h-3.5 w-3.5" %}</span>Сизни кутяпти</div>
       <div class="mt-2 flex items-baseline gap-1.5"><span class="num text-3xl font-semibold text-slate-900">{{ count_pending }}</span><span class="text-sm text-slate-400">та смета</span>
         {% if count_active %}<span class="ml-auto inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700">{% icon "loader" "h-3 w-3 animate-spin" %} {{ count_active }} ишланяпти</span>{% endif %}</div>
       <div class="mt-2.5 grid grid-cols-2 gap-1.5 text-xs">
         <div class="rounded-md bg-violet-50 px-2.5 py-1.5"><b class="num block text-sm text-violet-800">{{ count_notstarted }}</b><span class="text-violet-700">ҳисоблаш бошланмаган</span></div>
-        <div class="rounded-md bg-amber-50 px-2.5 py-1.5"><b class="num block text-sm text-amber-800">{{ count_check }}</b><span class="text-amber-700">ресурсни текширинг</span></div>
+        <div class="rounded-md bg-amber-50 px-2.5 py-1.5"><b class="num block text-sm text-amber-800">{{ count_check }}</b><span class="text-amber-700">лист ёки ресурсни текширинг</span></div>
       </div>
     </button>
   </div>
@@ -351,8 +353,11 @@
   }, 5000);
   {% endif %}
 </script>
+{% endif %}
 {% endblock %}
-{% block guide %}{page: "dashboard", steps: [
+{% block guide %}{page: "dashboard", {% if starter %}quiet: true, {% endif %}steps: [
+  {sel: '[data-guide="starter"]', title: "Шу ердан бошланг",
+   text: "<ul><li><b>Сметангизни юкланг</b> — Excel файл, папка ёки архив</li><li><b>Намуна</b> — файлсиз, тайёр натижани кўриш</li></ul>"},
   {sel: '[data-guide="sections"]', title: "Иккита бўлим",
    text: "<ul><li><b>Смета нархлаш</b> — сметаларни жорий нархлар билан нархлаш</li><li><b>Офёрта ва далолатнома</b> — объект офёртаси бўйича бажарилган ишлар</li></ul>" +
          "<div class='tip'>Картани босинг — пастда шу бўлимнинг охирги ишлари тартиб билан чиқади.</div>"},

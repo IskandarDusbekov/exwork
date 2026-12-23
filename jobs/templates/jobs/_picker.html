@@ -10,9 +10,32 @@
      data-sheet="{% url 'batch_sheet' batch.id %}" data-progress="{% url 'batch_progress' batch.id %}"
      data-nf="{% url 'nf_mode' %}" data-batch="{{ batch.id }}" data-pct="{% url 'upload_percents' %}" data-project="{% if batch.project_id %}1{% endif %}"
      data-running="{% if batch.pricing is not None and not batch.project_id %}1{% endif %}"
-     data-base="{{ base_res }}" data-mine="{% if batch.owner_id == user.pk %}1{% endif %}" data-manual="{% if not nf_auto %}1{% endif %}"
+     data-base="{{ base_res }}" data-mine="{% if batch.owner_id == user.pk %}1{% endif %}" data-manual="{% if not nf_auto %}1{% endif %}" data-again="{% if pk_again %}1{% endif %}" data-add="{% if pk_embed and batch.project_id %}{% url 'batch_file_add' batch.id %}{% endif %}"
      data-n-files="{{ pk_found.files }}" data-n-local="{{ pk_found.local }}" data-n-res="{{ pk_found.res }}">
 <form method="post" action="{% url 'batch_confirm' batch.id %}" class="pk-form">{% csrf_token %}
+
+  {% if not pk_embed and nf_auto and not pk_again %}
+  {% comment %} қисқа хулоса: ҳамма жуфтлик аниқ бўлса (ok) ёки ҳали ресурс йўқ бўлса (nores) — листлар жадвали «Батафсил»да.
+     Қайси ҳолат эканини picker.js ҳисоблайди; шубҳали жуфтлик бўлса хулоса чиқмайди — жадвал очиқ туради {% endcomment %}
+  <section class="pk-sum" hidden>
+    <span class="pk-sum-ic"></span>
+    <div class="pk-sum-b">
+      <div data-sum="ok" hidden>
+        <b>Ҳаммаси аниқ — «Бошлаш»ни босинг</b>
+        <ul>
+          {% for r in pk_pair_rows|slice:":5" %}<li><span class="pk-sum-n" title="{{ r.file_name }} · лист «{{ r.sheet }}»">{{ r.file_name }} · {{ r.sheet }}</span><small>нарх: {% if r.res %}{{ r.res.file_name }} · {{ r.res.sheet }}{% else %}ресурс базасидан{% endif %}</small></li>{% endfor %}
+          {% if pk_pair_rows|length > 5 %}<li><small>жами {{ pk_pair_rows|length }} та смета</small></li>{% endif %}
+        </ul>
+        {% if pk_skipped or pk_dropped or pk_skipped_files %}<p>{% if pk_dropped or pk_skipped %}Нархланмайдиган листлар: {{ pk_dropped|add:pk_skipped|length }} та (свод, акт, бўш лист). {% endif %}{% if pk_skipped_files %}Олинмаган файллар: {{ pk_skipped_files|length }} та.{% endif %}</p>{% endif %}
+      </div>
+      <div data-sum="nores" hidden>
+        <b>Нархлар шу файлнинг бошқа листидами?</b>
+        <p>RES листи топилмади. Листларни очиб, нархлар турганини «Ресурс» деб белгиланг.</p>
+      </div>
+    </div>
+    <button type="button" class="pk-sum-go">Листларни кўриш</button>
+  </section>
+  {% endif %}
 
   <section class="pk-step" data-step="1">
     <header class="pk-h">
@@ -138,7 +161,7 @@
   {# ================= бошлаш ================= #}
   <div class="pk-go-wrap" data-step="go">
     <details class="pk-pct">
-      <summary>{% icon "sliders" "h-4 w-4" %} Сводка фоизлари <span class="pk-pct-s">— транспорт, прочие, страхование, НДС</span><span class="pk-pct-go">Ўзгартириш {% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
+      <summary>{% icon "sliders" "h-4 w-4" %} Сводка фоизлари <span class="pk-pct-v">{% for f in pct_form %}<span data-for="pct_{{ f.key }}" class="{% if f.pct != f.default %}is-changed{% endif %}">{{ f.text }} <b>{{ f.pct|pct_input }}</b>%</span>{% endfor %}</span><span class="pk-pct-go">Ўзгартириш {% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
       <div class="pk-pcts">
         {% for f in pct_form %}
         <label><span title="{{ f.text }}">{{ f.text }}</span>

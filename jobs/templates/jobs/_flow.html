@@ -8,7 +8,7 @@
       <span class="grid h-6 w-6 place-items-center rounded-full text-xs font-bold
           {% if n < at or finished %}bg-emerald-600 text-white{% elif n == at %}bg-slate-900 text-white ring-4 ring-slate-900/10{% else %}bg-white text-slate-400 ring-1 ring-slate-300{% endif %}">
         {% if n < at or finished %}{% icon "check" "h-3.5 w-3.5" "3" %}{% else %}{{ n }}{% endif %}</span>
-      <span class="whitespace-nowrap">{{ title }}</span>
+      <span class="whitespace-nowrap{% if n != at %} hidden sm:inline{% endif %}">{{ title }}</span>
     </span>
     {% if not forloop.last %}<span class="mx-3 h-0.5 min-w-[1.5rem] flex-1 rounded-full {% if n < at or finished %}bg-emerald-500{% else %}bg-slate-200{% endif %}" aria-hidden="true"></span>{% endif %}
   </li>

@@ -2,7 +2,7 @@
 {% with many=p.many %}
 <span class="pp-ic{% if many > 1 %} is-multi{% endif %}">{% if many > 1 %}{% icon "layers" "h-4 w-4" "1.9" %}<i class="num">{{ many }}</i>{% else %}{% icon "file" "h-4 w-4" "1.9" %}{% endif %}</span>
 <div class="pp-tt">
-  <b{% if n.path and n.path != n.name %} title="{{ n.path }}"{% endif %}>{{ n.name|default:project.name }}</b>
+  <b{% if n.path and n.path != n.name %} title="{{ n.path }}"{% endif %}>{% if n.parent %}<span class="pp-par">{{ n.parent }} › </span>{% endif %}{{ n.name|default:project.name }}</b>
   <div class="pp-meta">
     {% if p.jobs %}{% if p.jobs|length > 1 %}<span class="num">{{ p.jobs|length }} смета</span>{% endif %}{% if p.rows %}<span class="num" title="Ишлов берилган / жами қатор">{{ p.rows_done|som }} / {{ p.rows|som }} қатор</span>{% endif %}{% endif %}
   </div>
@@ -11,22 +11,27 @@
       {% for x in p.pairs|slice:":3" %}<span class="pp-pair">{{ x.title }}</span>{% endfor %}{% if p.pairs|length > 3 %}<span class="pp-more">+{{ p.pairs|length|add:"-3" }} та</span>{% endif %}
     {% elif p.pairs %}{% for x in p.pairs %}<span class="pp-pair"><i class="t-loc">Л</i> {{ x.title }} <i class="pp-arr">→</i> <i class="t-res">Р</i> {{ x.job.res_sheet|default:_("база") }}</span>{% endfor %}
     {% elif p.planned|length > 3 %}
-      <span class="pp-pair"><i class="t-loc">Л</i> {{ p.planned|length }} локал <i class="pp-arr">→</i> <i class="t-res">Р</i> {{ p.n_res }} ресурс</span>
+      <span class="pp-pair">{{ p.planned|length }} та смета{% if p.n_res %} · {{ p.n_res }} та нарх листи{% endif %}</span>
+      {% if p.n_low %}<span class="pp-pair is-low">{{ p.n_low }} тасида мослик паст</span>{% endif %}
       {% if p.n_miss %}<span class="pp-pair is-miss">{{ p.n_miss }} тасида ресурс танланмаган</span>{% endif %}
-    {% elif p.planned %}{% for x in p.planned %}<span class="pp-pair{% if not x.rk and not x.base %} is-miss{% endif %}"><i class="t-loc">Л</i> {{ x.title }} <i class="pp-arr">→</i> {% if x.rk %}<i class="t-res">Р</i> {{ x.res_sheet }}{% if not x.same_file %} · {{ x.res|file_title }}{% endif %} <i class="pp-ov">{% widthratio x.overlap 1 100 %}%</i>{% elif x.base %}база{% else %}<b>ресурс танланмаган</b>{% endif %}</span>{% endfor %}
+    {% elif p.planned %}{% for x in p.planned %}<span class="pp-pair{% if x.low %} is-low{% elif not x.rk and not x.base %} is-miss{% endif %}"><span class="pp-t" title="{{ x.title }}">{{ x.title }}</span> <i class="pp-arr">→</i> {% if x.rk %}<span class="pp-r">нарх: {% if x.same_file %}шу файлда, «{{ x.res_sheet }}»{% else %}{{ x.res|file_title }}{% endif %}</span>{% if x.low %} <i class="pp-ov">мослик {% widthratio x.overlap 1 100 %}%</i>{% endif %}{% elif x.base %}<span class="pp-r">нарх: ресурс базасидан</span>{% else %}<b>ресурс танланмаган</b>{% endif %}</span>{% endfor %}
     {% else %}{% for f in b.files|slice:":4" %}<span class="pp-file">{{ f.name }}</span>{% endfor %}{% if b.files|length > 4 %}<span class="pp-more">+{{ b.files|length|add:"-4" }}</span>{% endif %}{% endif %}
   </div>
 </div>
 <div class="pp-side">
   <div class="pp-chips">
   {% if p.left %}<span class="pp-chip tone-amber" data-chip>{{ p.left }} та лист белгиланмаган</span>
+  {% elif awaiting and p.need and p.state != "failed" %}<span class="pp-chip tone-amber" data-chip>{% if p.n_miss %}Нарх файли йўқ{% else %}Текширинг{% endif %}</span>
+  {% elif awaiting and p.n_low and p.n_ready %}<span class="pp-chip tone-amber" data-chip>Кўриб қўйинг</span>
+  {% elif awaiting and p.n_ready %}<span class="pp-chip tone-emerald" data-chip>Тайёр</span>
   {% else %}<span class="pp-chip tone-{{ st.1 }}" data-chip>{% if p.state == "warn" %}{{ p.not_priced }} та қатор нархсиз{% else %}{{ st.0 }}{% endif %}</span>{% endif %}
   {% if b.message and p.state != "done" %}<span class="pk-i is-warn" tabindex="0" role="button" aria-label="Изоҳ">!<span class="pk-i-pop is-right">{{ b.message|msg }}</span></span>{% endif %}
   </div>
   {% if p.jobs %}<b class="pp-total num" title="Всего с НДС">{% lk_sum p.total p.jobs %}</b>{% endif %}
   <div class="pp-acts">
     {% if not p.jobs and p.state != "queued" and p.state != "converting" and p.state != "pricing" %}
-    <button type="button" class="pp-open{% if p.state == 'review' or p.state == 'failed' or p.left %} is-need{% endif %}">{% icon "chevron-down" "h-4 w-4" "2.5" %}<span>Очиш</span></button>
+    {% if p.n_miss and b.owner_id == user.pk %}<button type="button" class="pp-btn pp-add" data-fop="add" data-url="{% url 'batch_file_add' b.id %}" data-name="{{ n.name|default:project.name }}" title="Нархлар турган Excel файлни шу папкага қўшиш — бутун папкани қайта юклаш шарт эмас">{% icon "upload" "h-4 w-4" %} Нарх файлини қўшиш</button>{% endif %}
+    <button type="button" class="pp-open{% if p.need or p.left %} is-need{% endif %}">{% icon "chevron-down" "h-4 w-4" "2.5" %}<span class="pp-o1">{% if p.left or p.need and not p.n_miss %}Тўғирлаш{% else %}Кўриш{% endif %}</span><span class="pp-o2">Ёпиш</span></button>
     {% elif p.jobs|length == 1 %}<a href="{% url 'job' p.jobs.0.id %}" class="pp-btn is-main">{% icon "external" "h-4 w-4" %} Сметани очиш</a>
     {% elif p.jobs %}<a href="{% url 'batch' b.id %}" class="pp-btn is-main" title="Шу қисмдаги {{ p.jobs|length }} та смета">{% icon "layers" "h-4 w-4" %} {{ p.jobs|length }} сметани очиш</a>{% endif %}
     {% if p.jobs|length == 1 %}<a href="{% url 'job_download' p.jobs.0.id %}" class="pp-btn" title="Шу сметани юклаб олиш">{% icon "download" "h-4 w-4" %}</a>

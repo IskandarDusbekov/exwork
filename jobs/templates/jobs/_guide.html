@@ -158,12 +158,13 @@
   function skipAll() {  // «Мен олдин фойдаланганман» — бошқа саҳифаларда ҳам ўзи очилмасин
     var fd = new FormData(); fd.append("all", "1"); post(fd);
   }
-  function start(auto) { window.narxTour(guide.steps, {onEnd: markSeen, skipAll: auto ? skipAll : null}); }
+  // guide.quiet — ўзи очилмайди ва «кўрилди» деб белгиланмайди (янги фойдаланувчининг содда иш столи)
+  function start(auto) { window.narxTour(guide.steps, {onEnd: guide.quiet ? null : markSeen, skipAll: auto ? skipAll : null}); }
   if (guide && btn) {
     btn.addEventListener("click", function (e) { e.preventDefault(); start(false); });
     btn.title = "Шу саҳифа қандай ишлатилади — қадамма-қадам";
   }
-  if (guide && seen.indexOf(guide.page) < 0 && !document.body.dataset.inspect) {
+  if (guide && !guide.quiet && seen.indexOf(guide.page) < 0 && !document.body.dataset.inspect) {
     // саҳифа чизилиб бўлгач (жадваллар, Excel кўриниши)
     window.addEventListener("load", function () { setTimeout(function () { start(true); }, 400); });
   }

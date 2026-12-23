@@ -34,6 +34,7 @@ STEPS = {
     "price_start": ("Нархлашни бошлади", "«Бошлаш» / «Ҳисоблаш» босилди"),
     "result": ("Натижани кўрди", "Нархланган смета саҳифаси"),
     "download": ("Юклаб олди", "Натижа Excel файли юклаб олинди"),
+    "sample": ("Намунани очди", "«Намуна билан синаб кўриш» — тайёр ўқув сметаси"),
     "help": ("Ёрдамни очди", "Ёрдам саҳифаси"),
     "settings_open": ("Созламаларни очди", "«Созламалар» саҳифаси"),
     "settings_save": ("Созламани ўзгартирди", "Изоҳда — нима ўзгарди: nf_mode, source, tips, dense, guide"),
@@ -53,6 +54,7 @@ ROUTES = {
     ("batch_confirm", "POST"): "price_start", ("project_price", "POST"): "price_start",
     ("job", "GET"): "result",
     ("job_download", "GET"): "download", ("batch_download", "GET"): "download", ("project_download", "GET"): "download",
+    ("sample_open", "POST"): "sample",
     ("help", "GET"): "help",
     ("user_settings", "GET"): "settings_open", ("user_settings", "POST"): "settings_save",
 }
@@ -110,6 +112,10 @@ class TrackMiddleware:
             return  # 404, рухсат йўқ ёки бошқа саҳифага йўналтирилди (масалан бош саҳифа → иш столи)
         work = getattr(request, "track_work", None) or next(
             (match.kwargs[k] for k in WORK_KWARGS if k in match.kwargs), None)
+        if work and step in FUNNEL:
+            from jobs.sample import is_sample
+            if is_sample(user, work):
+                return  # намуна — ўз иши эмас: асосий йўл (воронка) сонлари бузилмасин
         detail = getattr(request, "track_detail", "") or (request.GET.get("k", "") if step == "mark_open" else "")
         record(user, step, work, detail)
 

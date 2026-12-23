@@ -4,7 +4,7 @@ import re
 import time
 import uuid
 from datetime import timedelta
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
@@ -29,7 +29,7 @@ from panel import conf
 from panel.audit import log as audit
 from panel.models import Event
 
-from . import bulk_price, lo_queue, preview, recalc, xlview
+from . import bulk_price, lo_queue, preview, recalc, sample, xlview
 from .archives import is_archive
 from .guide import FLOW, GUIDE_PAGES, help_groups
 from .folders import (
@@ -41,7 +41,7 @@ from .services import (
     BASE_RES, UploadError, analyze_batch, forget_sheet, remember_sheets, apply_decisions, base_period_of, check_quota, pair_ready, build_combined, confirm_batch, create_batch, create_job, delete_batch, delete_job,
     has_pending, pick_undo_list, pop_pick_undo, push_pick_undo,
     nf_auto_of, batch_auto, job_auto, project_auto, price_memo_of, remember_prices, memo_price, parse_percents, remember_base_period, remember_nf_auto, remember_percents, remembered_percents, unpriced_res,
-    price_source_of, remember_price_source, base_only, sync_source, batch_original, replace_batch_file, open_suggestions,
+    price_source_of, remember_price_source, base_only, sync_source, batch_original, replace_batch_file, add_part_file, open_suggestions,
     can_undo_file, refresh_file_jobs, undo_batch_file,
 )
 from .templatetags.narx import file_title, pct as pct_text, pct_input, readable, som
@@ -178,11 +178,31 @@ def index(request):
         if xhr:
             return JsonResponse({"ok": False, "error": error}, status=400)
     recent = work_items(request.user, limit=6)
+    demo = sample.batch_id(request.user)
     return render(request, "jobs/index.html", {"error": error, "recent": recent, "resume": recent[0] if recent else None,
                                                "nav": "upload", "nf_auto": nf_auto_of(request.user),
+                                               "newcomer": not any(it["id"] != demo for it in recent),
+                                               "has_sample": any(it["id"] == demo for it in recent),
                                                "price_source": price_source_of(request.user),
                                                "pct_form": _pct_form(request.user.pk),
                                                **_base_ctx(base_period_of(request.user))})
+
+
+@require_POST
+def sample_open(request):
+    """«Намуна билан синаб кўриш»: тайёр ўқув сметаси нархланади ва натижаси очилади; бор бўлса — ўшаниси."""
+    from .pricing import result_url
+    batch = sample.find(request.user)
+    if batch is None:
+        try:
+            check_quota(request.user)
+            batch = sample.create(request.user)
+        except UploadError as e:
+            messages.error(request, str(e))
+            return redirect("dashboard")
+        audit(request, Event.Kind.UPLOAD, work=batch, work_kind="object", detail=batch.name)
+    request.track_work = batch.pk
+    return redirect(result_url(batch))
 
 
 def _went(xhr, url, timing=None):
@@ -391,7 +411,7 @@ def work_items(user, limit=None):
         else:
             state = ("stopped" if stopped else "awaiting" if awaiting else "review" if review
                      else "warn" if not_priced else "done")
-        items.append({"kind": "folder", "name": pr.name, "url": reverse("project", args=[pr.id]), "created": pr.created,
+        items.append({"kind": "folder", "id": str(pr.id), "name": pr.name, "url": reverse("project", args=[pr.id]), "created": pr.created,
                       "delete_url": reverse("work_delete", args=["folder", pr.id]),
                       "stop_url": reverse("project_stop", args=[pr.id]) if pr.status == Project.Status.PROCESSING else "",
                       "meta": _("{0} та смета").format(len(parts)), "reason": reason, "working": state == "working",
@@ -404,7 +424,7 @@ def work_items(user, limit=None):
         jobs = list(b.jobs.all())
         total, not_priced = _job_sums(jobs)
         state = _pipe_of_jobs(jobs, "review") if b.status == Batch.Status.DONE else "review" if b.pairs else "empty"
-        items.append({"kind": "object", "name": b.name, "url": reverse("batch", args=[b.id]), "created": b.created,
+        items.append({"kind": "object", "id": str(b.id), "name": b.name, "url": reverse("batch", args=[b.id]), "created": b.created,
                       "delete_url": reverse("work_delete", args=["object", b.id]),
                       "meta": _("{0} та жуфтлик").format(len(b.pairs)), "working": False,
                       "reason": _skip_reason(b.sheets) if state == "empty" else "", "total": total, "not_priced": not_priced,
@@ -413,7 +433,7 @@ def work_items(user, limit=None):
         total, not_priced = _job_sums([j]) if j.status == Job.Status.DONE else (0, 0)
         state = ("failed" if j.status == Job.Status.FAILED else "review" if j.status != Job.Status.DONE
                  else "warn" if not_priced else "done")
-        items.append({"kind": "smeta", "name": j.local_name, "url": reverse("job", args=[j.id]), "created": j.created,
+        items.append({"kind": "smeta", "id": str(j.id), "name": j.local_name, "url": reverse("job", args=[j.id]), "created": j.created,
                       "delete_url": reverse("work_delete", args=["smeta", j.id]),
                       "meta": j.local_sheet, "reason": "", "working": False, "total": total, "not_priced": not_priced,
                       "review": 1 if j.status != Job.Status.DONE else 0, "state": state,
@@ -479,20 +499,25 @@ def _todo(it) -> str:
         return _("Тўхтатилган — давом эттиринг")
     if st == "failed":
         return _("Очиб бўлмади — сабабини кўринг")
+    if st == "empty":
+        return _("Смета топилмади — листни белгиланг")
     if it["kind"] == "folder" and it.get("review"):
         return _("{0} та қисмни текширинг").format(it['review'])
     return _("Ресурсни танланг ёки хатони кўринг")
 
 
-ATTENTION = ("warn", "awaiting", "stopped", "review", "failed")
+ATTENTION = ("warn", "awaiting", "stopped", "review", "failed", "empty")
 
 
 def dashboard(request):
     """Дашборд: нима тайёр ва нима смета­чини кутяпти (нархлаш ҳамда техназор), сметалар босқичлари, барча ишлар."""
     from texnazor.services import object_cards
     items = _rows_info(request.user, work_items(request.user))
-    attention = [dict(it, todo=_todo(it)) for it in items if it["state"] in ATTENTION]
-    pipes = [p for it in items for p in it["pipes"]]
+    demo = sample.batch_id(request.user)
+    real = [it for it in items if it["id"] != demo]  # намуна рўйхатда туради, лекин ҳисобга ва «Эътибор керак»ка кирмайди
+    attention = [dict(it, todo=_todo(it)) for it in real if it["state"] in ATTENTION]
+    # нархланадиган лист топилмаган объект ҳам смета­чини кутяпти («Текширинг»)
+    pipes = ["review" if p == "empty" else p for it in real for p in it["pipes"]]
     pipeline = [{"key": k, "label": label, "color": color, "hint": hint, "count": pipes.count(k),
                  "pct": round(100 * pipes.count(k) / len(pipes), 1) if pipes else 0}
                 for k, label, color, hint in PIPELINE]
@@ -508,7 +533,8 @@ def dashboard(request):
         "latest": items[:2],
         "pipeline": pipeline,
         "by_state": by_state,
-        "not_priced_rows": sum(it["not_priced"] for it in items if it["state"] == "warn"),
+        "count_empty": sum(1 for it in real if it["state"] == "empty"),
+        "not_priced_rows": sum(it["not_priced"] for it in real if it["state"] == "warn"),
         "count_notstarted": pipes.count("pending"),
         "count_check": pipes.count("review"),
         "warn_pct": round(100 * pipes.count("warn") / len(pipes)) if pipes else 0,
@@ -531,7 +557,9 @@ def dashboard(request):
         "pane": "tn" if tn_recent and (not items or tn_recent[0]["when"] > items[0]["created"]) else "smeta",
         "priced_pct": round(100 * (pipes.count("done") + pipes.count("warn")) / len(pipes)) if pipes else 0,
         "any_working": any(it["working"] for it in items),
-        "rows_priced": sum(it["rows_done"] for it in items),
+        "rows_priced": sum(it["rows_done"] for it in real),
+        "starter": not real and not tn_recent,  # ҳали ўз иши йўқ: статистика ўрнига битта савол
+        "has_sample": len(real) < len(items),
     })
 
 
@@ -677,6 +705,17 @@ def _part_nodes(node, out):
     return out
 
 
+def _common_parents(paths) -> int:
+    """Ҳамма қисмга умумий ташқи папкалар сони: улар ҳар бир картада такрорланмайди («1-блок / Электр» қолади)."""
+    parents = [PurePosixPath(p).parts[:-1] for p in paths if p]
+    out = 0
+    for level in zip(*parents):
+        if len(set(level)) > 1:
+            break
+        out += 1
+    return out
+
+
 @self_frame  # Муҳандис AI'дан модалда очилади
 def project_detail(request, project_id):
     project = _get_work(request, Project, id=project_id)
@@ -685,7 +724,8 @@ def project_detail(request, project_id):
     parts = list(project.parts.prefetch_related("jobs").order_by("folder"))
     tree = build_tree(project, parts)
     # нархланадиган лист йўқ қисмлар (масалан «Умумий қиймати») — жадвал охирида
-    nodes = sorted(_part_nodes(tree, []), key=lambda n: n["part"]["state"] == "empty")
+    nodes = _part_nodes(tree, [])
+    common = _common_parents([n["path"] for n in nodes])
     auto = project_auto(project)
     for n in nodes:  # «Қўлда»: листлари белгиланмаган қисм нархланмайди — «тайёр» эмас
         part = n["part"]
@@ -693,7 +733,16 @@ def project_detail(request, project_id):
         plan = part["planned"]
         part["n_miss"] = sum(1 for x in plan if not x["rk"] and not x["base"])
         part["n_res"] = len({x["rk"] for x in plan if x["rk"]})
+        part["n_low"] = sum(1 for x in plan if x["low"])
+        part["n_ready"] = sum(1 for x in plan if x["rk"] or x["base"]) if part["state"] == "ready" and not part["left"] else 0
+        # смета­чи иши керак (тўсиқ) ва шунчаки кўриб қўйиш керак (мослиги паст) — алоҳида
+        part["need"] = bool(part["left"] or part["state"] in ("review", "failed") or part["state"] == "ready" and part["n_miss"])
         part["many"] = len(part["jobs"]) or len(plan)  # бир нечта смета — карта «тахланган» кўринишда
+        n["parent"] = " › ".join(PurePosixPath(n["path"]).parts[common:-1])
+    # диққат талаб қиладигани тепада; нархланадиган лист йўқ қисмлар (масалан «Умумий қиймати») — охирида
+    checking = project.status == Project.Status.READY
+    nodes.sort(key=lambda n: 3 if n["part"]["state"] == "empty" else 0 if checking and n["part"]["need"]
+               else 1 if checking and n["part"]["n_low"] else 2)
     count_mark = sum(1 for n in nodes if n["part"]["left"])
     states = [n["part"]["state"] for n in nodes]
     finished = sum(1 for s in states if s not in ("queued", "converting", "pricing"))
@@ -715,6 +764,10 @@ def project_detail(request, project_id):
                                                        and n["part"]["batch"].message == PAUSED),
         "count_ready": states.count("ready") - count_mark,
         "count_mark": count_mark,
+        "count_need": sum(1 for n in nodes if n["part"]["need"]),
+        "count_fix": sum(1 for n in nodes if n["part"]["need"] and not n["part"]["left"]),
+        "count_low": sum(1 for n in nodes if n["part"]["n_low"] and n["part"]["n_ready"]),
+        "smeta_ready": sum(n["part"]["n_ready"] for n in nodes),
         "count_check": states.count("review") + states.count("failed"),
         "count_opening": states.count("queued") + states.count("converting"),
         "count_pricing": states.count("pricing"),
@@ -746,7 +799,7 @@ def project_detail(request, project_id):
         n = next((n for n in nodes if str(n["part"]["batch"].id) == request.GET.get("id")), None)
         if not n:
             raise Http404
-        return render(request, "jobs/_project_part_head.html",
+        return render(request, "jobs/_project_part_live.html",
                       {**ctx, "n": n, "p": n["part"], "b": n["part"]["batch"], "st": PART_STATES.get(n["part"]["state"])})
     if request.GET.get("partial"):
         return render(request, "jobs/_project_body.html", ctx)
@@ -1569,6 +1622,31 @@ def batch_file_replace(request, batch_id, i):
 
 
 @require_POST
+def batch_file_add(request, batch_id):
+    """Папка қисмига етишмаган файлни (RES) қўшиш — бутун папкани қайта юкламасдан."""
+    batch = _get_work(request, Batch, id=batch_id, project__isnull=False)
+    f = request.FILES.get("file")
+    try:
+        if not f:
+            raise UploadError(_("Файлни танланг"))
+        if batch.stage in (Batch.Stage.QUEUED, Batch.Stage.CONVERTING, Batch.Stage.PRICING):
+            raise UploadError(_("Бу қисм ҳозир ишланяпти — тугагач алмаштиринг"))
+        if batch.jobs.exists():
+            raise UploadError(_("Бу смета нархланган — файлни алмаштириш учун «Папка тузилиши»дан фойдаланинг"))
+        check_quota(request.user)
+        found = add_part_file(batch, f)
+        _after_swap(batch, len(batch.files) - 1)
+        audit(request, Event.Kind.UPLOAD, work=batch, work_kind="object", detail=f"файл қўшилди: {f.name}")  # i18n: ok
+        msg = (_("«{0}» қўшилди.") if found else
+               _("«{0}» қўшилди, лекин ичида нархлар листи топилмади — сметани очиб, листларни белгиланг.")).format(f.name)
+        (messages.success if found else messages.warning)(request, msg)
+    except UploadError as e:
+        messages.error(request, str(e))
+        return _swap_reply(request, batch, error=str(e))
+    return _swap_reply(request, batch, msg=msg)
+
+
+@require_POST
 def batch_file_undo(request, batch_id, i):
     """Битта файлнинг охирги алмаштиришини бекор қилиш — олдинги нусха қайтади, боғлиқ сметалар қайта ҳисобланади."""
     batch = _get_work(request, Batch, id=batch_id)
@@ -1689,6 +1767,7 @@ def job_detail(request, job_id):
     if job.recalc_pending:
         recalc.resume(Job.objects.filter(pk=job.pk))
     ctx = {"job": job, "modes": MODE_LABELS.items(), "crumbs": crumbs_for(job=job),
+           "is_sample": bool(job.batch_id) and str(job.batch_id) == sample.batch_id(job.owner_id),
            "siblings": list(job.batch.jobs.order_by("batch_order")) if job.batch_id else [],
            # база танлови фақат RES'сиз (базадан нархланган) сметада — RES'лисида база ишлатилмайди
            **(_base_ctx(job.base_period) if not job.res_path else {"base_on": False})}
@@ -2004,6 +2083,8 @@ def _as_price(v):
 @require_POST
 def job_prices(request, job_id):
     """JSON: ``{"rows": [...], "action": "accept" | "set" | "clear", "price": "4 600 000"}``.
+    ``prices: {"17": "26 800"}`` — ҳар қаторга ўз нархи (1-босқичда катакнинг ўзида ёзилади); ``live`` — жавобда янги
+    жами ва қолган қаторлар сони (саҳифа қайта юкланмайди).
     accept — taklif narxini qabul qilish; set — bitta narxni hammasiga; clear — qo'lda narxni bekor qilish."""
     job = _get_work(request, Job, id=job_id)
     if job.status != Job.Status.DONE or job.mode != "smart":
@@ -2022,10 +2103,11 @@ def job_prices(request, job_id):
     prices = dict(job.prices or {})
     skipped = []
     if action == "set":
-        price = _as_price(data.get("price"))
-        if price is None or price < 0:
+        own = data["prices"] if isinstance(data.get("prices"), dict) else {}
+        new = {r: _as_price(own.get(str(r)) if own else data.get("price")) for r in rows}
+        if any(p is None or p < 0 for p in new.values()):
             return JsonResponse({"ok": False, "error": _("нарх рақам бўлиши керак (масалан 4 600 000)")}, status=400)
-        for r in rows:
+        for r, price in new.items():
             prices[str(r)] = price
     elif action == "accept":
         memo = price_memo_of(job.owner_id)
@@ -2064,8 +2146,18 @@ def job_prices(request, job_id):
             to_base = len(picks) if it else 0
         except Exception:  # noqa: BLE001 — нарх Excel'га ёзилди; навбат хатоси уни бузмасин
             logger.exception("queue_prices: %s", job.pk)
-    return JsonResponse({"ok": True, "queued": bool(changed) and not patched, "patched": patched,
-                         "changed": changed, "skipped": len(skipped), "to_base": to_base, "remembered": remembered})
+    out = {"ok": True, "queued": bool(changed) and not patched, "patched": patched,
+           "changed": changed, "skipped": len(skipped), "to_base": to_base, "remembered": remembered}
+    if data.get("live"):
+        if action == "set":
+            out["applied"] = {str(r): prices[str(r)] for r in rows}  # фойдаланувчи ўзи ёзган рақам
+        if patched:
+            sv = _svodka_payload(job, request.user)  # очилмаган сметада жами — сохта
+            out["summary"] = {"s_nds": sv["s_nds"], "bez_nds": sv["bez_nds"],
+                              "not_priced": job.result.get("stats", {}).get("NOT_PRICED", 0),
+                              "nf_pending": sum(1 for r in job.result.get("rows", []) if r.get("name")
+                                                and r.get("status") in UNPRICED_STATUSES and not r.get("cleared"))}
+    return JsonResponse(out)
 
 
 def _has_unit(row) -> bool:
@@ -2175,6 +2267,7 @@ def _not_found_stage(rows):
                 work = ""  # мустақил ресурс («70 СЦЕНА …») — аввалги ишга тегишли эмас
             r["ctx_section"], r["ctx_work"] = section, work
         r["nf_kind"] = "unit" if _has_unit(r) else "nounit"
+        r["locked"] = bool(r.get("_lk"))  # очилмаган қисм (billing/lock.py): таклиф нархи сохта — кўрсатилмайди
         if r.get("status") in UNPRICED_STATUSES and not r.get("cleared"):
             if not r.get("near") and r.get("suggested_price") is not None and r.get("picked_name"):
                 # эски натижа (яқин ресурс сақланмаган): LOG'даги таклиф

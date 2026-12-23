@@ -136,6 +136,32 @@
 .pk-pct-i input.is-changed { border-color: rgb(var(--warn-400)); background: rgb(var(--warn-50)); }
 .pk-saved { display: inline-block; margin-top: 6px; font-size: 12px; color: var(--g-d); }
 
+.pk-pct-v { display: flex; flex-wrap: wrap; gap: 4px 12px; flex: 1 1 100%; order: 3; font-size: 13px; font-weight: 400; color: rgb(var(--ink-600)); }
+.pk-pct-v b { color: rgb(var(--ink-900)); }
+.pk-pct-v .is-changed b { color: rgb(var(--warn-800)); }
+.pk-pct[open] .pk-pct-v { display: none; }
+.pk-go-wrap .pk-pct { border-color: rgb(var(--ink-200)); background: #fff; }
+.pk-go-wrap .pk-pct summary { color: rgb(var(--ink-800)); }
+.pk-go-wrap .pk-pct-go, .pk-go-wrap .pk-pct summary:hover .pk-pct-go { background: rgb(var(--ink-100)); color: rgb(var(--ink-800)); }
+
+/* ---- қисқа хулоса: ҳаммаси аниқ бўлса листлар жадвали ўрнида ---- */
+.pk-sum { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgb(var(--ok-300)); background: rgb(var(--ok-50)); font-size: 14px; line-height: 1.45; }
+.pk-sum[hidden], .pk.is-sum .pk-step { display: none; }
+.pk-sum-ic { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 999px; background: var(--g); color: #fff; font-weight: 800; }
+.pk-sum-b { flex: 1; min-width: 0; }
+.pk-sum-b b { font-size: 16px; }
+.pk-sum ul { margin-top: 8px; display: grid; gap: 6px; }
+.pk-sum-n { display: block; overflow-wrap: anywhere; font-weight: 600; }
+.pk-sum small { display: block; font-size: 13px; color: rgb(var(--ink-600)); overflow-wrap: anywhere; }
+.pk-sum p { margin-top: 6px; font-size: 13px; color: rgb(var(--ink-600)); }
+.pk-sum.is-warn { border-color: rgb(var(--ink-200)); background: #fff; }
+.pk-sum.is-warn .pk-sum-ic { background: rgb(var(--warn-500)); }
+.pk-sum-go { flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid rgb(var(--ink-300)); background: #fff; font-size: 13px; font-weight: 600; }
+.pk-sum-go:hover { border-color: rgb(var(--ink-900)); }
+@media (max-width: 640px) { .pk-sum { flex-wrap: wrap; } .pk-sum-go { width: 100%; } }
+/* ресурс умуман йўқ — «0 та»дан танлатадиган тугмалар кўрсатилмайди */
+.pk.is-nores .pk-compare, .pk.is-nores .pk-pair .pk-res .pk-sact { display: none; }
+
 /* ---- Бошлаш ---- */
 .pk-go-wrap { display: grid; gap: 8px; justify-items: center; padding: 6px 0 4px; }
 .pk-go-wrap.is-wait { display: none; }
@@ -552,18 +578,6 @@ button.rs-chip { cursor: pointer; transition: filter .15s; } button.rs-chip:hove
 .pk-toast-act { flex-shrink: 0; height: 32px; padding: 0 12px; border-radius: 9px; background: #fff; color: rgb(var(--ink-900)); font-size: 13px; font-weight: 700; }
 .pk-toast-act:hover { background: rgb(var(--warn-100)); }
 @media (max-width: 640px) { .pk-acts { width: 100%; } .pk-bulk-acts { margin: 0; width: 100%; } .pk-bulk-acts button { flex: 1; } .pk-undo small { display: none; } }
-
-/* «Бошлаш» олдидан: сводка фоизлари ойнанинг ўзида тўғриланади */
-.pctd { display: grid; gap: 6px; }
-.pctd-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 6px 10px; border-radius: 10px; background: rgb(var(--ink-50)); font-size: 14px; color: rgb(var(--ink-700)); }
-.pctd-row.is-changed { background: #fef9c3; }
-.pctd-c { display: inline-flex; align-items: center; gap: 4px; }
-.pctd-c i { font-style: normal; color: rgb(var(--ink-500)); }
-.pctd-in { width: 72px; height: 32px; padding: 0 8px; border: 1px solid rgb(var(--ink-300)); border-radius: 8px; text-align: right; font-size: 14px; background: #fff; color: rgb(var(--ink-900)); }
-.pctd-in:focus { outline: none; border-color: rgb(var(--ink-900)); box-shadow: 0 0 0 3px rgba(15, 23, 42, .1); }
-.pctd-std { grid-column: 1 / -1; font-size: 11px; color: #854d0e; }
-.pctd-std:empty { display: none; }
-.pctd-note { margin-top: 4px; font-size: 12px; color: rgb(var(--ink-500)); }
 
 /* «Белгилаш» — фақат тизим тушунмаганда катта; бошқа ҳолда кичик қалам (камдан-кам керак) */
 .pk-mark.is-mini { width: 32px; height: 32px; padding: 0; justify-content: center; border-color: transparent; background: transparent; color: rgb(var(--ink-400)); }

@@ -1,0 +1,3 @@
+{# «Намуна билан синаб кўриш» тугмаси (jobs/sample.py). cls — тугма синфи; has_sample — намуна аввал очилган #}
+<form method="post" action="{% url 'sample_open' %}" class="contents" data-busy>{% csrf_token %}
+  <button type="submit" class="{{ cls }}">{% if has_sample %}Намунани очиш{% else %}Намуна билан синаб кўринг{% endif %}</button></form>

@@ -111,8 +111,34 @@
       filter();
       guide(left, hasLocal, hasRes, need, ready);
       root.classList.toggle("is-ready", s2);
+      summary(s2, hasLocal, hasRes);
       var c = root.querySelector(".pk-count");
       if (c) c.textContent = ready;
+    }
+    // ---------- қисқа хулоса ----------
+    // ҳар бир локал танланган ва унинг ресурси аниқ мосми (сон паст, номи бошқача ёки нархи йўқ бўлса — йўқ)
+    function certain(row) {
+      var sel = row.querySelector(".pk-select"), opt = sel.options[sel.selectedIndex];
+      if (!row.querySelector("input[type=checkbox]").checked || !sel.value) return false;
+      if (opt.dataset.base) return true;
+      return !opt.dataset.np && !opt.dataset.struct && ovOf(opt) !== null && ovOf(opt) >= 0.7;
+    }
+    // жадвал фақат кераги бўлганда очиқ: ҳаммаси аниқ ёки ресурс умуман йўқ бўлса — ўрнида хулоса.
+    // Жадвал бир марта очилса (шубҳа бор эди ёки «Листларни кўриш» босилди) — ўзи ёпилиб қолмайди
+    function summary(ready, hasLocal, hasRes) {
+      var box = root.querySelector(".pk-sum"), kind = "";
+      root.classList.toggle("is-nores", !hasRes);
+      if (!box) return;
+      if (!view.open) {
+        if (ready && pairs().every(certain) && !root.querySelector(".pk-group.is-mark, .pk-group.is-idle")) kind = "ok";
+        else if (hasLocal && !hasRes && !root.querySelector(".pk-group.is-mark")) kind = "nores";
+        else view.open = true;
+      }
+      box.hidden = !kind;
+      box.classList.toggle("is-warn", kind === "nores");
+      box.querySelector(".pk-sum-ic").textContent = kind === "ok" ? "✓" : "!";
+      box.querySelectorAll("[data-sum]").forEach(function (x) { x.hidden = x.dataset.sum !== kind; });
+      root.classList.toggle("is-sum", !!kind);
     }
     // ---------- йўлбошчи: битта аниқ кейинги қадам ва ўша жойга олиб борувчи тугма ----------
     function guide(left, hasLocal, hasRes, need, ready) {
@@ -131,6 +157,10 @@
       } else if (!hasRes) {
         t = gettext("<b>Ресурс йўқ.</b> Нархлар турган листни (RES) <b>«Ресурс»</b> деб белгиланг ёки RES файлни қўшиб юкланг.");
         go = {text: gettext("Листларни очиш ↓"), el: root.querySelector(".pk-skip"), open: true};
+        if (D.add && D.mine) {  // папка ичида: етишмаган RES файл шу ернинг ўзида қўшилади
+          t = gettext("<b>Нарх файли йўқ.</b> Нархлар турган Excel файлни (RES) шу ерга қўшинг. Агар у юкланган файл ичида бўлса — ўша листни <b>«Ресурс»</b> деб белгиланг.");
+          go = {text: gettext("Нарх файлини қўшиш"), el: box, add: D.add};
+        }
       } else if (need) {
         t = fmt(gettext("<b>%s та локал</b> учун тизим ресурсни топа олмади. Қизил қаторда <b>«Ресурсни танлаш»</b>ни босинг — локал ва ресурслар ёнма-ён очилади, тўғрисини кўриб <b>«Шуни танлаш»</b>ни босасиз."), [need]);
         go = {text: gettext("Ўша қаторга ўтиш ↓"), el: root.querySelector(".pk-pair.is-need")};
@@ -148,7 +178,7 @@
       b.hidden = !(go && go.el);
       if (go && go.el) {
         b.textContent = go.text;
-        b.onclick = function () {
+        b.onclick = go.add ? function () { window.narxFileOps.add({dataset: {url: go.add}}); } : function () {
           if (go.open) go.el.open = true;
           go.el.scrollIntoView({behavior: "smooth", block: "center"});
           go.el.classList.remove("is-flash"); void go.el.offsetWidth; go.el.classList.add("is-flash");
@@ -175,6 +205,12 @@
 
     // ---------- сузгич ва қидирув (кўп файл бўлса — керагини тез топиш) ----------
     var view = opts.view || {f: "", q: ""};
+    var sumGo = root.querySelector(".pk-sum-go");
+    if (sumGo) sumGo.addEventListener("click", function () {
+      view.open = true;
+      update();
+      root.querySelector('[data-step="1"]').scrollIntoView({behavior: "smooth", block: "nearest"});
+    });
     var search = root.querySelector(".pk-search");
     if (search) {
       search.value = view.q;
@@ -463,6 +499,11 @@
     });
     var pctBox = root.querySelector(".pk-pct");
     if (pctBox) pctBox.querySelectorAll("input").forEach(function (inp) {
+      // йиғиқ сатрда ҳам ёзилган қиймат кўринади (алоҳида ойна йўқ)
+      inp.addEventListener("input", function () {
+        var chip = pctBox.querySelector('.pk-pct-v [data-for="' + inp.name + '"]');
+        if (chip) chip.querySelector("b").textContent = inp.value.trim() || "0";
+      });
       inp.addEventListener("change", function () {
         var data = {};
         pctBox.querySelectorAll("input").forEach(function (x) { data[x.name] = x.value; });
@@ -574,6 +615,7 @@
           if (row) { row.classList.add("is-flash"); if (!row.hidden) row.scrollIntoView({behavior: "smooth", block: "nearest"}); }
         }
         if (opts.onReload) opts.onReload(fresh);
+        document.dispatchEvent(new Event("narx:picker"));  // юклаш саҳифаси: «RES топилмади» маслаҳати эскириб қолмасин
       });
     }
 
@@ -583,65 +625,4 @@
   }
 
   window.narxPicker = {mount: mount};
-})();
-
-/* «Бошлаш»дан олдин сводка фоизлари бир марта кўрсатилади (транспорт, прочие, страхование, НДС):
-   улар йиғиқ турганда кўринмай қолмасин. Ойнанинг ўзида катаклар — шу ерда тўғрилаб «Тўғри, бошлаш» босилади:
-   қийматлар формадаги катакларга ёзилади (сақланади) ва нархлаш бошланади. Листлар (_picker.html) ва папка
-   («Ҳаммасини бошлаш») — иккаласида ҳам. */
-(function () {
-  if (window.narxPctCheck) return;
-  window.narxPctCheck = true;
-  var gettext = window.gettext || function (s) { return s; };
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function norm(v) { var n = parseFloat(String(v || "").replace("%", "").replace(/\s/g, "").replace(",", ".")); return isNaN(n) ? 0 : n; }
-  // ойнадаги катаклар: ҳар бир фоиз — номи, катак, стандартдан фарқ қилса — сариқ ва «стандарт: …»
-  function editor(box) {
-    var wrap = el("div", "pctd"), pairs = [];
-    Array.prototype.forEach.call(box.querySelectorAll("label"), function (l) {
-      var name = l.querySelector("span[title]"), src = l.querySelector("input");
-      if (!name || !src) return;
-      var def = (src.title || "").replace(/^[^:]*:\s*/, "");  // «Стандарт: 3» (ҳар тилда) — қиймат
-      var row = el("label", "pctd-row"), inp = el("input", "pctd-in num"), std = el("small", "pctd-std");
-      row.appendChild(el("span", "pctd-n", name.textContent.trim()));
-      var cell = el("span", "pctd-c");
-      inp.type = "text"; inp.inputMode = "decimal"; inp.autocomplete = "off"; inp.value = src.value;
-      cell.appendChild(inp); cell.appendChild(el("i", "", "%"));
-      row.appendChild(cell);
-      row.appendChild(std);
-      function mark() {
-        var changed = def && norm(inp.value) !== norm(def);
-        row.classList.toggle("is-changed", !!changed);
-        std.textContent = changed ? gettext("стандарт:") + " " + def : "";
-      }
-      inp.addEventListener("input", mark);
-      inp.addEventListener("focus", function () { inp.select(); });
-      mark();
-      wrap.appendChild(row);
-      pairs.push([inp, src]);
-    });
-    wrap.appendChild(el("p", "pctd-note", gettext("Нархлашда сводка шу фоизлар билан ҳисобланади. Кейин смета саҳифасида ҳам ўзгартириш мумкин.")));
-    return {node: wrap, pairs: pairs};
-  }
-  document.addEventListener("submit", function (e) {
-    var form = e.target, box = form.querySelector && form.querySelector(".pk-pct");
-    if (!box || form.dataset.pctOk === "1" || !window.narxDialog) return;
-    var ed = editor(box);
-    if (!ed.pairs.length) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    var btn = e.submitter;
-    window.narxDialog.confirm("", {title: gettext("Сводка фоизлари"), ok: gettext("Тўғри, бошлаш"), cancel: gettext("Бекор қилиш"), body: ed.node}).then(function (yes) {
-      if (!yes) return;
-      var changed = false;
-      ed.pairs.forEach(function (p) {
-        var v = p[0].value.trim() || "0";
-        if (v !== p[1].value) { p[1].value = v; changed = true; }
-      });
-      // листлар саҳифасида катак ўзгариши ўзи сақланади (change); папкада — форма билан бирга юборилади
-      if (changed && ed.pairs.length) ed.pairs[0][1].dispatchEvent(new Event("change", {bubbles: true}));
-      form.dataset.pctOk = "1";  // шу формада бир марта сўралади
-      if (form.requestSubmit) form.requestSubmit(btn || undefined); else form.submit();
-    });
-  }, true);
 })();

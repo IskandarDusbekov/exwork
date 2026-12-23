@@ -9,8 +9,9 @@
   try {
     var _w = parseInt(localStorage.getItem("narxlash-tree-w"), 10);
     if (_w) document.documentElement.style.setProperty("--tree-w", _w + "px");
-    if (localStorage.getItem("narxlash-tree-hidden") === "1") document.documentElement.classList.add("tree-hidden");
-  } catch (e) {}
+    // дарахт сметалар рўйхатини такрорлайди — ўзи очилмайди; бир марта очилса, шу танлов эслаб қолинади
+    if (localStorage.getItem("narxlash-tree-hidden") !== "0") document.documentElement.classList.add("tree-hidden");
+  } catch (e) { document.documentElement.classList.add("tree-hidden"); }
 </script>
 <div id="project-body" data-viewer-url="{% url 'project_viewer' project.id '00000000-0000-0000-0000-000000000000' %}">{% include "jobs/_project_body.html" %}</div>
 {% include "jobs/_sheet_viewer.html" %}
@@ -75,11 +76,11 @@
     .tree-resize:hover::after, html.tree-dragging .tree-resize::after { background: #0b74de; }
     html.tree-dragging, html.tree-dragging * { cursor: col-resize !important; user-select: none; }
     html.tree-hidden .proj-grid { grid-template-columns: minmax(0, 1fr); }
-    html.tree-hidden .explorer { display: none; }
-    html.tree-hidden .tree-show { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid rgb(var(--ink-200)); border-radius: .5rem;
-                                  padding: .25rem .625rem; font-size: .75rem; font-weight: 500; color: rgb(var(--ink-600)); background: #fff; }
-    html.tree-hidden .tree-show:hover { background: rgb(var(--ink-50)); color: rgb(var(--ink-900)); }
   }
+  html.tree-hidden .explorer { display: none; }
+  html.tree-hidden .tree-show { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid rgb(var(--ink-200)); border-radius: .5rem;
+                                padding: .25rem .625rem; font-size: .75rem; font-weight: 500; color: rgb(var(--ink-600)); background: #fff; }
+  html.tree-hidden .tree-show:hover { background: rgb(var(--ink-50)); color: rgb(var(--ink-900)); }
 </style>
 <script>
   // дарахт: суриб эни ўзгаради (260 … экран ярми), икки марта босилса — 420; тугма билан яширилади/кўрсатилади.
@@ -235,39 +236,48 @@
       }
       if (open && scroll) setTimeout(function () { card.scrollIntoView({behavior: "smooth", block: "start"}); }, 60);
     }
-    // қисм ичида танлов сақланди — ҳолат белгиси ва «Ҳаммасини бошлаш» сони янгиланади
-    var TONES = ["slate", "sky", "violet", "emerald", "rose", "amber"];
+    // қисм ичида танлов сақланди
     function partSaved(card, d) {
       if (!d || !d.stage) return;
       card = body.querySelector('.pp-part[data-id="' + card.dataset.id + '"]') || card;  // жонли янгиланишдан кейин ҳам
-      var chip = card.querySelector("[data-chip]");
-      var mark = d.stage === "ready" && d.left > 0;  // «Қўлда»: ҳали белгиланмаган листлар бор
-      if (chip && d.state) {
-        chip.textContent = mark ? d.left + " та лист белгиланмаган" : d.state;
-        TONES.forEach(function (t) { chip.classList.remove("tone-" + t); });
-        chip.classList.add("tone-" + (mark ? "amber" : d.tone));
-      }
-      var open = card.querySelector(".pp-open");
-      if (open) open.classList.toggle("is-need", mark || d.stage === "review" || d.stage === "failed");
-      card.dataset.state = d.stage === "failed" || mark ? "review" : d.stage;
-      // картанинг боши (жуфтликлар, «ресурс топилмади» огоҳлантириши) серверда қайта чизилади
-      var head = card.querySelector(".pp-head");
+      // карта боши, тепадаги хулоса ва «Бошлаш» ёнидаги сон серверда қайта чизилади (_project_part_live.html).
+      // Тез-тез босилса — фақат охирги жавоб қўйилади
+      var turn = partSaved.turn = (partSaved.turn || 0) + 1;
       fetch(location.pathname + "?partial=part&id=" + encodeURIComponent(card.dataset.id), {credentials: "same-origin", cache: "no-store"})
         .then(function (r) { return r.ok ? r.text() : null; })
-        .then(function (html) { if (html) head.innerHTML = html; });
-      card.dataset.left = d.left || 0;
-      var ready = body.querySelectorAll('.pp-part[data-state="ready"]').length, n = document.getElementById("pp-ready");
-      if (n) n.textContent = ready;
-      var nt = document.getElementById("pp-ready-top");
-      if (nt) nt.textContent = ready;
-      var go = body.querySelector(".pp-go .pk-go");
-      if (go) go.disabled = !ready;
+        .then(function (html) {
+          if (!html) return;
+          var box = document.createElement("div");
+          box.innerHTML = html;
+          var part = function (k) { return box.querySelector('[data-live="' + k + '"]'); };
+          card.querySelector(".pp-head").innerHTML = part("head").innerHTML;
+          var need = !!card.querySelector(".pp-head .pp-open.is-need");
+          card.classList.toggle("is-need", need);
+          card.dataset.state = need ? "review" : d.stage;
+          if (turn !== partSaved.turn) return;
+          ["todo", "note"].forEach(function (k) {
+            var to = body.querySelector('[data-live-to="' + k + '"]');
+            if (to) to.innerHTML = part(k).innerHTML;
+          });
+          var go = body.querySelector(".pp-go .pk-go"), n = document.getElementById("pp-ready");
+          if (go && n) go.disabled = n.dataset.n === "0";
+        });
     }
     body.addEventListener("click", function (e) {
       var b = e.target.closest(".pp-open, .pp-head");
       if (!b || e.target.closest("a, .pp-body")) return;
       var card = b.closest(".pp-part");
       if (card && card.dataset.picker) openPart(card, false);
+    });
+    // сводка фоизлари: йиғиқ сатрда ҳам ёзилган қиймат кўринади ва шу заҳоти сақланади (саҳифа янгиланса йўқолмайди)
+    body.addEventListener("input", function (e) {
+      var inp = e.target.closest(".pp-start .pk-pct input"), chip = inp && body.querySelector('.pp-start .pk-pct-v [data-for="' + inp.name + '"] b');
+      if (chip) chip.textContent = inp.value.trim() || "0";
+    });
+    body.addEventListener("change", function (e) {
+      if (!e.target.closest(".pp-start .pk-pct input")) return;
+      var f = e.target.form;
+      fetch("{% url 'upload_percents' %}", {method: "POST", body: new FormData(f), credentials: "same-origin", headers: {"X-CSRFToken": f.csrfmiddlewaretoken.value}});
     });
     // дарахтда папка ёки файлни босиш — ўша қисм шу ерда очилади (ичма-ич папкалар ҳам)
     body.addEventListener("click", function (e) {
@@ -402,6 +412,12 @@
             Notification.requestPermission().then(function () { ask.classList.add("hidden"); });
           });
         }
+      } else if (wasWorking && st.dataset.check === "1") {
+        // файллар ўқилди, ҳали ҳеч нарса нархланмаган — «тайёр» дейилмайди; нима қилиш саҳифанинг ўзида ёзилган
+        document.title = baseTitle;
+        if (document.hidden && canNotify() && Notification.permission === "granted") {
+          try { new Notification("mhisobot: файллар ўқилди", {body: baseTitle.split(" · ")[0] + " — текшириб, «Бошлаш»ни босинг", tag: "narx-{{ project.id }}"}); } catch (e) {}
+        }
       } else if (wasWorking) {
         var text = st.dataset.result || "";
         document.title = "✓ Тайёр · " + baseTitle;
@@ -498,14 +514,15 @@
   .pp-part:hover { border-color: rgb(var(--ink-300)); }
   .pp-part.is-open { border-color: rgb(var(--ok-500)); box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
   .pp-part.is-flash { animation: pk-flash 1.2s ease-out; }
-  /* 4-босқич: «ҳозир нима қилиш керак» — икки қадам, усул йиғиқ */
-  .pp-todo { display: grid; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid rgb(var(--ink-200)); background: #fff; }
-  .pp-todo-s { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; background: rgb(var(--ink-50)); }
-  .pp-todo-s b { display: block; font-size: 15px; color: rgb(var(--ink-900)); }
-  .pp-todo-s small { display: block; font-size: 13px; color: rgb(var(--ink-600)); }
-  .pp-todo-s small b { display: inline; font-size: inherit; }
-  .pp-todo-n { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 999px; background: rgb(var(--ink-900)); color: #fff; font-weight: 800; }
-  .pp-todo-s.is-ok .pp-todo-n { background: rgb(var(--ok-600)); }
+  /* нархлашдан олдин: битта хулоса сатри, усул йиғиқ */
+  .pp-todo { display: grid; gap: 6px; }
+  .pp-now { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgb(var(--ok-300)); background: rgb(var(--ok-50)); }
+  .pp-now.is-need { border-color: rgb(var(--warn-300)); background: rgb(var(--warn-50)); }
+  .pp-now b { display: block; font-size: 16px; color: rgb(var(--ink-900)); }
+  .pp-now small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.45; color: rgb(var(--ink-600)); }
+  .pp-now form { display: contents; }
+  .pp-now-ic { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 999px; background: rgb(var(--ok-600)); color: #fff; }
+  .pp-now.is-need .pp-now-ic { background: rgb(var(--warn-500)); }
   .pp-todo-b { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid rgb(var(--ink-300));
                background: #fff; font-size: 13px; font-weight: 600; color: rgb(var(--ink-900)); }
   .pp-todo-b:hover { border-color: rgb(var(--ink-900)); }
@@ -516,7 +533,7 @@
   .pp-set[open] .pp-set-go svg { transform: rotate(180deg); }
   .pp-set-b { display: grid; gap: 8px; padding: 8px 6px 2px; font-size: 13px; line-height: 1.5; color: rgb(var(--ink-600)); }
   .pp-set-b .pk-modebar { margin: 0; justify-self: start; }
-  @media (max-width: 640px) { .pp-todo-s { flex-wrap: wrap; } }
+  @media (max-width: 640px) { .pp-now { flex-wrap: wrap; align-items: flex-start; } .pp-now > .flex-1 { flex-basis: 70%; } }
   .pp-part.is-review, .pp-part.is-failed { border-color: rgb(var(--warn-300)); }
   .pp-part.is-empty { opacity: .7; }
   .pp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; }
@@ -544,7 +561,8 @@
   .pp-open:hover { background: rgb(var(--ok-700)); }
   .pp-open.is-need { background: rgb(var(--warn-500)); box-shadow: 0 4px 12px rgba(245, 158, 11, .35); animation: pk-beat 1.8s ease-in-out infinite; }
   .pp-part.is-open .pp-open svg { transform: rotate(180deg); }
-  .pp-part.is-open .pp-open span::after { content: " — ёпиш"; }
+  .pp-open .pp-o2, .pp-part.is-open .pp-open .pp-o1 { display: none; }
+  .pp-part.is-open .pp-open .pp-o2 { display: inline; }
   .pp-btn { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid rgb(var(--ink-300)); font-weight: 600; font-size: 14px; color: rgb(var(--ink-900)); background: #fff; }
   .pp-btn:hover { border-color: rgb(var(--ink-900)); }
   .pp-btn.is-main { background: rgb(var(--ok-600)); border-color: rgb(var(--ok-600)); color: #fff; }
@@ -601,16 +619,40 @@
   .pp-go .pk-go { height: 54px; font-size: 19px; border-radius: 14px; }
   .pp-go .pk-pct { margin: 0; padding: 8px 12px; }
   .pp-go .pk-pct[open] { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 8px); box-shadow: 0 10px 30px rgba(15, 23, 42, .18); border: 1px solid rgb(var(--ink-200)); background: #fff; }
-  .pp-go .pk-pct-s { display: none; }
-  .pp-go .pk-go-note { max-width: 220px; text-align: left; font-size: 13px; }
+  .pp-go .pk-go-note { text-align: left; }
   @media (max-width: 760px) { .pp-go { grid-template-columns: 1fr; } .pp-go .pk-go-note { max-width: none; text-align: center; } }
   .pp-run { grid-template-columns: auto minmax(0, 1fr) auto; transition: opacity .2s, transform .2s; }
-  .pp-todo-s form { display: contents; }
   .pp-todo-b.pp-auto { background: rgb(var(--ok-600)); border-color: rgb(var(--ok-600)); color: #fff; }
   .pp-todo-b.pp-auto:hover { background: rgb(var(--ok-700)); }
   .pp-run.is-off { opacity: 0; transform: translateY(16px); pointer-events: none; }
-  /* сводка фоизлари «Ҳаммасини бошлаш» босилганда ойнада тўғриланади — пастки панелда очилиб, устига чиқмасин */
-  .pp-go > .pk-pct { display: none; }
+  /* «Бошлаш» панели: тепада фоизлар (қийматлари доим кўринади), пастда тугма ва нечта смета нархланиши */
+  .pp-start { grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; }
+  .pp-start .pk-pct { grid-column: 1 / -1; padding: 4px 6px; border: 0; background: none; }
+  .pp-start .pk-pct summary { flex-wrap: nowrap; white-space: nowrap; color: rgb(var(--ink-800)); }
+  .pp-start .pk-pct-v { flex: 1 1 auto; order: 0; min-width: 0; margin-left: 8px; gap: 2px 12px; font-size: 12.5px; }
+  .pp-start .pk-pct-go, .pp-start .pk-pct summary:hover .pk-pct-go { flex-shrink: 0; background: rgb(var(--ink-100)); color: rgb(var(--ink-800)); }
+  .pp-start .pk-pct[open] { padding: 12px 14px; }
+  .pp-start .pk-go { width: auto; padding: 0 40px; }
+  .pp-start .pk-go-note { max-width: none; font-size: 14px; }
+  @media (max-width: 760px) { .pp-start { grid-template-columns: 1fr; } .pp-start .pk-go { width: 100%; justify-content: center; }
+    .pp-start .pk-pct-v { display: none; } .pp-start .pk-go-note { padding: 0 56px; } }
+  /* текширишда карталар ихчам: тайёрлари — сокин қатор, иш керак бўлгани — ажралиб туради */
+  .is-check .pp-side { flex-direction: row; align-items: center; gap: 14px; }
+  .is-check .pp-open:not(.is-need), .is-check .is-open .pp-open { background: #fff; border: 1px solid rgb(var(--ink-300)); color: rgb(var(--ink-800)); }
+  .is-check .pp-open:not(.is-need):hover, .is-check .is-open .pp-open:hover { border-color: rgb(var(--ink-900)); }
+  .is-check .pp-part.is-need { border-color: rgb(var(--warn-300)); background: rgb(var(--warn-50) / .5); }
+  .is-check .pp-acts { align-items: center; }
+  .pp-par { font-weight: 500; color: rgb(var(--ink-500)); }
+  .pp-add { border-color: rgb(var(--warn-500)); background: rgb(var(--warn-500)); color: #fff; white-space: nowrap; }
+  .pp-part.is-open .pp-add { display: none; }  /* очиқ қисмда шу тугма огоҳлантириш ёнида */
+  .pp-add:hover { background: rgb(var(--warn-600)); border-color: rgb(var(--warn-600)); }
+  .pp-add ~ .pp-open.is-need { background: #fff; border: 1px solid rgb(var(--ink-300)); color: rgb(var(--ink-800)); }
+  .pp-pair .pp-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .pp-pair .pp-r, .pp-pair b, .pp-pair .pp-ov { flex-shrink: 0; }
+  .pp-pair b { display: inline; font-size: inherit; color: inherit; }
+  @media (max-width: 760px) { .pp-pair { flex-wrap: wrap; } .pp-pair .pp-r { flex-shrink: 1; min-width: 0; } }
+  .pp-pair.is-low { background: rgb(var(--warn-50)); border-color: rgb(var(--warn-200)); color: rgb(var(--warn-800)); }
+  .pp-pair.is-low .pp-ov { color: inherit; }
   .pp-run-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgb(var(--brand-100)); color: rgb(var(--brand-600)); }
   .pp-run-ic.is-paused { background: rgb(var(--warn-100)); color: rgb(var(--warn-700)); }
   .pp-run-t { display: grid; gap: 6px; min-width: 0; }
@@ -640,16 +682,15 @@
   @media (max-width: 760px) { .pp-pair { white-space: normal; } .pp-head { grid-template-columns: auto minmax(0, 1fr); } .pp-side { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; } }
 </style>
 {% endblock %}
-{% block guide %}{page: "folder", steps: [
-  {sel: '[data-guide="awaiting"]', title: "1. Қандай ишлаймиз?",
-   text: "<ul><li><b>Автоматик</b> — тизим ҳар бир папкада локал ва ресурсни ўзи ажратади</li><li><b>Қўлда</b> — ҳар бир листни ўзингиз белгилайсиз</li></ul>"},
-  {sel: '[data-guide="parts"]', title: "2. Қисмлар",
-   text: "<p>Ҳар бир ички папка — битта карта. <b>«Очиш»</b>ни босинг: ичидаги файллар ва листлар шу ерда очилади.</p>" +
-         "<div class='tip'>Чапдаги дарахтда папкани ёки файлни боссангиз ҳам — ўша қисм очилади.</div>"},
+{% block guide %}{page: "folder", quiet: true, steps: [
+  {sel: '[data-guide="awaiting"]', title: "Нима қолди",
+   text: "<p>Тизим ҳар бир ички папкани ўзи текширади: смета ва унинг нарх файлини топади. Нима қолгани шу ерда ёзилади.</p>"},
+  {sel: '[data-guide="parts"]', title: "Папкадаги сметалар",
+   text: "<p>Ҳар бир ички папка — битта қатор. Иш керак бўлгани тепада туради. <b>«Кўриш»</b> — қайси лист қайси нарх билан ҳисобланиши.</p>"},
   {sel: '[data-guide="tree"]', title: "Папка тузилиши",
    text: "<p>Юкланган папка — худди компьютердагидек, ичма-ич.</p><ul><li><b class='text-emerald-700'>Л</b> — локал</li><li><b class='text-sky-700'>Р</b> — ресурс</li><li><b class='text-emerald-700'>Н</b> — тайёр натижа</li></ul>"},
-  {sel: '[data-guide="price-start"]', title: "«Ҳаммасини бошлаш»",
-   text: "<p>Тайёр қисмлар фонда нархланади, жараён шу саҳифада кўринади.</p>"},
+  {sel: '[data-guide="price-start"]', title: "«Бошлаш»",
+   text: "<p>Фоизларни кўриб, <b>«Бошлаш»</b>ни босинг. Тайёр сметалар нархланади, жараён шу саҳифада кўринади.</p>"},
   {sel: '[data-guide="download"]', title: "Натижани юклаб олиш",
    text: "<p>Ҳамма натижалар битта ZIP файлда, папкалар тузилиши сақланади.</p>"}
 ]}{% endblock %}

@@ -32,6 +32,7 @@ from .archives import ArchiveError, extract_excel, is_archive, safe_part
 from .models import Batch, Job, Project
 from .services import (
     ALLOWED_EXT, FileClock, UploadError, _save, analyze_batch, apply_decisions, batch_outputs, confirm_batch,
+    link_only_resource,
     pair_ready, save_timings, sheet_names, sync_source, unpriced_res,
 )
 from web.i18n import ui
@@ -606,14 +607,7 @@ def analyze_part(part: Batch):
         analyze_batch(part, timings=seconds,
                       on_file=lambda i, n, name: _step(part, f"{i + 1}/{n} файл таҳлил қилиняпти: {name}"))  # i18n: ok
         clock.analyzed(seconds)
-        # Papkada bitta resurs bo'lsa — juftsiz qolgan lokallar shu bilan narxlanadi
-        # (smetachi har bir smetani o'z papkasiga «…_lokal» + «…_res» qilib qo'yadi)
-        resources = [s for s in part.sheets if s["role"] == "resource" and not s.get("duplicate_of")]
-        if len(resources) == 1:
-            for p in part.pairs:
-                if not p.get("res") and not p.get("base"):  # «ресурс базасидан»: RES (ягона бўлса ҳам) олинмайди
-                    p["res"], p["include"] = resources[0]["key"], True
-                    p.setdefault("reasons", []).append(_noop("папкада ягона ресурс"))
+        link_only_resource(part)
         part.save()
         _set(part, *ready_stage(part))
     except Stopped:
@@ -740,6 +734,9 @@ def build_tree(project: Project, parts):
     return finish(root)
 
 
+SURE_OVERLAP = 0.7
+
+
 def _planned(part: Batch):
     """Narxlashdan oldin: tanlangan juftliklar — «файл · лист → файл · лист» (jadvalda ko'rsatish uchun)."""
     sheets = {s["key"]: s for s in part.sheets}
@@ -752,7 +749,9 @@ def _planned(part: Batch):
                     "title": readable(p.get("label") or loc.get("part") or file_title(loc["file_name"])),
                     "res": res["file_name"] if res else "", "res_sheet": res["sheet"] if res else "",
                     "same_file": bool(res) and loc["file"] == res["file"], "overlap": p.get("overlap", 0),
-                    "lk": p["local"], "rk": p.get("res") or "", "i": i, "base": bool(p.get("base")) and not res})
+                    "lk": p["local"], "rk": p.get("res") or "", "i": i, "base": bool(p.get("base")) and not res,
+                    # мослиги паст ва смета­чи ўзи танламаган — картада огоҳлантирилади (чегара picker.js'даги билан бир хил)
+                    "low": bool(res) and not p.get("picked") and (p.get("overlap") or 0) < SURE_OVERLAP})
     return out
 
 

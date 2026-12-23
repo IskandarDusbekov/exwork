@@ -590,3 +590,14 @@ msgstr "Svodka foizlari"
 msgid "Тўғри, бошлаш"
 msgstr "Toʻgʻri, boshlash"
 
+#: web/static/js/picker.js
+msgid "<b>Нарх файли йўқ.</b> Нархлар турган Excel файлни (RES) шу ерга қўшинг. Агар у юкланган файл ичида бўлса — ўша листни <b>«Ресурс»</b> деб белгиланг."
+msgstr "<b>Narx fayli yoʻq.</b> Narxlar turgan Excel faylni (RES) shu yerga qoʻshing. Agar u yuklangan fayl ichida boʻlsa — oʻsha listni <b>«Resurs»</b> deb belgilang."
+
+#: web/static/js/picker.js
+msgid "Нарх файлини қўшиш"
+msgstr "Narx faylini qoʻshish"
+
+#: web/static/js/fileops.js
+msgid "Файл қўшилмоқда"
+msgstr "Fayl qoʻshilmoqda"

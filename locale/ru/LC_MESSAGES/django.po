@@ -7446,19 +7446,19 @@ msgstr ""
 #: jobs/templates/jobs/_picker.html:75
 msgid ""
 "Ҳеч қайси локалга танланмаган ресурс листлари. Керак бўлса — локалнинг «Ресурсни алмаштириш» рўйхатидан танланг ёки шу ерда очиб турини ўзгартиринг."
-msgstr ""
+msgstr "Листы ресурсов, не выбранные ни для одного локала. Если нужны — выберите в списке «Заменить ресурс» у локала или откройте здесь и измените тип."
 
 #: jobs/templates/jobs/_picker.html:78
 msgid "Ишлатилмаган ресурслар"
-msgstr ""
+msgstr "Неиспользуемые ресурсы"
 
 #: jobs/templates/jobs/_picker.html:80
 msgid "нарх ресурс базасидан олинади — RES листлари керак эмас"
-msgstr ""
+msgstr "цены берутся из ресурсной базы — листы RES не нужны"
 
 #: jobs/templates/jobs/_picker.html:80
 msgid "ҳеч қайси локалга танланмаган"
-msgstr ""
+msgstr "не выбраны ни для одного локала"
 
 #: jobs/templates/jobs/_picker.html:80 jobs/templates/jobs/_picker.html:97
 #: jobs/templates/jobs/bozor_list.html:51 jobs/templates/jobs/job.html:900
@@ -7471,11 +7471,11 @@ msgstr "Скрыть"
 
 #: jobs/templates/jobs/_picker.html:84
 msgid "Жуфтсиз листлар"
-msgstr ""
+msgstr "Листы без пары"
 
 #: jobs/templates/jobs/_picker.html:86
 msgid "Ресурси танланмаган локаллар ва ҳеч қайси локалга танланмаган ресурслар."
-msgstr ""
+msgstr "Локалы без выбранного ресурса и ресурсы, не выбранные ни для одного локала."
 
 #: jobs/templates/jobs/_picker.html:92
 msgid ""
@@ -8221,7 +8221,7 @@ msgstr "Частей в этом состоянии нет."
 
 #: jobs/templates/jobs/_project_body.html:171
 msgid "«{0}» ичидаги сметалар"
-msgstr ""
+msgstr "Сметы в «{0}»"
 
 #: jobs/templates/jobs/_project_body.html:195
 msgid "Тўхтатиляпти — жорий файл тугагач тўхтайди…"
@@ -12051,7 +12051,7 @@ msgstr "Выберите область и год — иначе цена бер
 
 #: jobs/templates/jobs/index.html:181
 msgid "Бошқа созламалар →"
-msgstr ""
+msgstr "Другие настройки →"
 
 #: jobs/templates/jobs/index.html:181
 msgid "Файл ёки папкани танланг"
@@ -12104,7 +12104,7 @@ msgstr ""
 #: jobs/templates/jobs/index.html:196
 msgid ""
 "{\"title\": \"Файллар юкланмоқда\", \"steps\": [\"Файллар юборилмоқда\", \"Excel файллар очилмоқда\", \"Листлар таниб олинмоқда\", \"Локал ва RES жуфтланмоқда\"]}"
-msgstr ""
+msgstr "{\"title\": \"Файлы загружаются\", \"steps\": [\"Файлы отправляются\", \"Файлы Excel открываются\", \"Листы распознаются\", \"Локалы и RES сопоставляются\"]}"
 
 #: jobs/templates/jobs/index.html:210 jobs/templates/jobs/index.html:460
 msgid "Юкланяпти…"
@@ -12121,7 +12121,7 @@ msgstr "Одна смета"
 #: jobs/templates/jobs/index.html:240
 msgid ""
 "— локал (иш ҳажмлари) ва ресурс (нархлар) файли. Иккаласи битта файлнинг икки листида бўлса ҳам бўлади."
-msgstr ""
+msgstr "— файл локала (объёмы работ) и ресурсов (цены). Оба могут быть на двух листах одного файла."
 
 #: jobs/templates/jobs/index.html:240
 msgid "Бутун объект"
@@ -12208,7 +12208,7 @@ msgstr "Некоторые файлы не взяты"
 #: jobs/templates/jobs/index.html:270
 msgid ""
 "Фақат Excel файллар (.xls, .xlsx, .xlsm) ва архив (.zip, .rar, .7z) олинади. Қуйидагилар қўшилмади:\n"
-msgstr ""
+msgstr "Принимаются только файлы Excel (.xls, .xlsx, .xlsm) и архивы (.zip, .rar, .7z). Не добавлены:\n"
 
 #: jobs/templates/jobs/index.html:270
 msgid "Файл олинмади"
@@ -12331,7 +12331,7 @@ msgstr ""
 #: jobs/templates/jobs/index.html:559
 msgid ""
 "<li><b>Папка танлаш</b> ёки <b>ZIP / RAR</b> — бутун объект: кўп смета, ичма-ич папкалар ёки уларнинг архиви.</li></ul>"
-msgstr ""
+msgstr "<li><b>Выбрать папку</b> или <b>ZIP / RAR</b> — целый объект: много смет, вложенные папки или их архив.</li></ul>"
 
 #: jobs/templates/jobs/index.html:559
 msgid ""
@@ -12404,12 +12404,12 @@ msgstr "База не используется"
 #: jobs/templates/jobs/job.html:40
 msgid ""
 "Нарх манбаи: RES топа олмаган (ёки RES йўқ) қаторлар нарх базасидан, номи ва бирлиги мос келса, шу вилоят ва йилнинг танланган нархи (паст, ўрта ёки юқори) билан нархланади."
-msgstr ""
+msgstr "Источник цен: строки, которых нет в RES (или RES нет), оцениваются по базе цен: если совпали название и единица, берётся выбранная цена (низкая, средняя или высокая) по этой области и году."
 
 #: jobs/templates/jobs/job.html:40
 msgid ""
 "Нарх манбаи: RES топа олмаган (ёки RES йўқ) қаторлар ресурс базасидан, коди ва бирлиги мос келса, шу вилоят ва даврнинг ўрта нархи билан нархланади."
-msgstr ""
+msgstr "Источник цен: строки, которых нет в RES (или RES нет), оцениваются по базе ресурсов: если совпали код и единица, берётся средняя цена по этой области и периоду."
 
 #: jobs/templates/jobs/job.html:40
 msgid "Қўлда қўйилган нарх ўзгармайди."
@@ -12541,7 +12541,7 @@ msgstr "Рассчитывается…"
 #: jobs/templates/jobs/job.html:177 jobs/templates/jobs/job.html:1753
 msgid ""
 "Лист алмашса — қўлда киритилган нарх ва устунлар тозаланади. Smart: фақат аниқ мос келган нарх ёзилади, қолгани қизил. «Эски дастур каби» — .pyw дастур билан бир хил натижа (солиштириш учун)."
-msgstr ""
+msgstr "При смене листа введённые вручную цены и колонки очищаются. Smart: записывается только точно совпавшая цена, остальное красным. «Как старая программа» — результат как у программы .pyw (для сравнения)."
 
 #: jobs/templates/jobs/job.html:186
 msgid "Босқичлар"
@@ -12549,7 +12549,7 @@ msgstr "Шаги"
 
 #: jobs/templates/jobs/job.html:194
 msgid "{0}-босқич: {1} — босиб очинг"
-msgstr ""
+msgstr "Этап {0}: {1} — нажмите, чтобы открыть"
 
 #: jobs/templates/jobs/job.html:206
 msgid "Сводка"
@@ -12557,7 +12557,7 @@ msgstr "Сводка"
 
 #: jobs/templates/jobs/job.html:212 texnazor/templates/texnazor/acts.html:62
 msgid "Кейинги қадам"
-msgstr ""
+msgstr "Следующий шаг"
 
 #: jobs/templates/jobs/job.html:215
 msgid "Кўриниш режими"
@@ -13088,7 +13088,7 @@ msgstr "Предложения столбцов"
 #: jobs/templates/jobs/job.html:765
 msgid ""
 "Дастур ўзи ҳеч нарсани кўчирмайди. «Кўриб чиқиш» — қаторлар жадвалда белгиланади: кераксизини олиб ташланг, етишмаганини қўшинг ва пастдаги панелда тасдиқланг."
-msgstr ""
+msgstr "Программа сама ничего не переносит. «Просмотреть» — строки отмечаются в таблице: снимите лишние, добавьте недостающие и подтвердите на панели внизу."
 
 #: jobs/templates/jobs/job.html:776
 msgid "{0} бўлиши мумкин"
@@ -13114,7 +13114,7 @@ msgstr "Посмотреть в результате"
 #: jobs/templates/jobs/job.html:796
 msgid ""
 "Сметани юклашда танланган усул. Автоматикда тизим ишончли кабель/ускунани ўзи ўтказади; Қўлдада — фақат таклиф қилади"
-msgstr ""
+msgstr "Способ, выбранный при загрузке сметы. В автоматическом система сама переносит надёжно распознанные кабель и оборудование; в ручном — только предлагает"
 
 #: jobs/templates/jobs/job.html:796
 msgid "Усул:"
@@ -13207,7 +13207,7 @@ msgstr "· уже в столбце {0}"
 #: jobs/templates/jobs/job.html:842
 msgid ""
 "Ҳозир бу қаторлар бошқа устунда (кўпинча K). {0} устунига ўтади, сводка фоизлари шунга қараб ҳисобланади"
-msgstr ""
+msgstr "Сейчас эти строки в другой колонке (чаще K). Они перейдут в колонку {0}, проценты сводки посчитаются с учётом этого"
 
 #: jobs/templates/jobs/job.html:843
 msgid "Ҳаммасини {0} га ўтказиш"
@@ -13549,11 +13549,11 @@ msgstr "количество"
 
 #: jobs/templates/jobs/job.html:1241
 msgid "Завод каталогидан таклиф"
-msgstr ""
+msgstr "Предложение из заводского каталога"
 
 #: jobs/templates/jobs/job.html:1241
 msgid "Ресурсдаги энг яқини"
-msgstr ""
+msgstr "Самое близкое в ресурсах"
 
 #: jobs/templates/jobs/job.html:1241
 msgid "% ўхшаш"
@@ -13637,7 +13637,7 @@ msgstr "Пересчитать"
 
 #: jobs/templates/jobs/job.html:1553
 msgid "Фоизлар"
-msgstr ""
+msgstr "Проценты"
 
 #: jobs/templates/jobs/job.html:1553
 msgid ": кейинги сметалар шу фоизлар билан бошланади."
@@ -13682,7 +13682,7 @@ msgstr ""
 
 #: jobs/templates/jobs/job.html:1580
 msgid "Сметани очиш · жами ва НДС"
-msgstr ""
+msgstr "Открыть смету · итог и НДС"
 
 #: jobs/templates/jobs/job.html:1583
 msgid "Ведомость объемов работ, Ведомость компонентов, Сводная таблица (ZIP)"
@@ -13826,7 +13826,7 @@ msgstr "— обновите страницу"
 
 #: jobs/templates/jobs/job.html:1999
 msgid "Кейинги:"
-msgstr ""
+msgstr "Далее:"
 
 #: jobs/templates/jobs/job.html:2199
 msgid "ф"
@@ -15260,7 +15260,7 @@ msgstr "Структура папки"
 #: jobs/templates/jobs/project.html:643
 msgid ""
 "<p>Юкланган папка — худди компьютердагидек, ичма-ич.</p><ul><li><b class='text-emerald-700'>Л</b> — локал</li><li><b class='text-sky-700'>Р</b> — ресурс</li><li><b class='text-emerald-700'>Н</b> — тайёр натижа</li></ul>"
-msgstr ""
+msgstr "<p>Загруженная папка — с вложенностью, как на компьютере.</p><ul><li><b class='text-emerald-700'>Л</b> — локал</li><li><b class='text-sky-700'>Р</b> — ресурс</li><li><b class='text-emerald-700'>Н</b> — готовый результат</li></ul>"
 
 #: jobs/templates/jobs/project.html:643
 msgid "«Ҳаммасини бошлаш»"
@@ -20335,3 +20335,671 @@ msgstr ""
 msgid "Натижа сақланган — тасдиқлаб қайтсангиз, давом этасиз."
 msgstr ""
 
+#: jobs/sample.py
+msgid "Смета топилмади — листни белгиланг"
+msgstr "Смета не найдена — отметьте лист"
+
+#: jobs/sample.py
+msgid "Намунани очиш"
+msgstr "Открыть пример"
+
+#: jobs/sample.py
+msgid "Намуна билан синаб кўринг"
+msgstr "Попробовать на примере"
+
+#: jobs/sample.py
+msgid "Сметангизни нархлаймизми?"
+msgstr "Расценим вашу смету?"
+
+#: jobs/sample.py
+msgid "Сиз Excel файл берасиз — тизим нархларни қўйиб, тайёр Excel қайтаради."
+msgstr "Вы загружаете файл Excel — система проставляет цены и возвращает готовый Excel."
+
+#: jobs/sample.py
+msgid "Сметам бор"
+msgstr "У меня есть смета"
+
+#: jobs/sample.py
+msgid "Иш ҳажмлари ёзилган Excel файлни юкланг. Нархлар файли (RES) бўлса — уни ҳам. Бутун объект папкаси ҳам бўлади."
+msgstr "Загрузите Excel с объёмами работ. Если есть файл цен (RES) — и его тоже. Можно и целую папку объекта."
+
+#: jobs/sample.py
+msgid "Аввал кўрмоқчиман"
+msgstr "Сначала хочу посмотреть"
+
+#: jobs/sample.py
+msgid "Кичик тайёр смета нархланади ва натижаси очилади. Файл керак эмас, бепул."
+msgstr "Система расценит небольшую готовую смету и откроет результат. Файл не нужен, бесплатно."
+
+#: jobs/sample.py
+msgid "Офёрта, далолатнома, Ф-2 ёки Ф-3 керакми?"
+msgstr "Нужны оферта, акт, Ф-2 или Ф-3?"
+
+#: jobs/sample.py
+msgid "Офёртадан бошланг →"
+msgstr "Начните с оферты →"
+
+#: jobs/sample.py
+msgid "Ҳали нархланган смета йўқ"
+msgstr "Расценённых смет пока нет"
+
+#: jobs/sample.py
+msgid "лист ёки ресурсни текширинг"
+msgstr "проверьте лист или ресурс"
+
+#: jobs/sample.py
+msgid "Шу ердан бошланг"
+msgstr "Начните отсюда"
+
+#: jobs/sample.py
+msgid "<ul><li><b>Сметангизни юкланг</b> — Excel файл, папка ёки архив</li><li><b>Намуна</b> — файлсиз, тайёр натижани кўриш</li></ul>"
+msgstr "<ul><li><b>Загрузите смету</b> — файл Excel, папку или архив</li><li><b>Пример</b> — посмотреть готовый результат без файла</li></ul>"
+
+#: jobs/sample.py
+msgid "Тайёр файлингиз йўқми?"
+msgstr "Нет готового файла?"
+
+#: jobs/sample.py
+msgid "Бу — намуна смета."
+msgstr "Это пример сметы."
+
+#: jobs/sample.py
+msgid "Нархлар шартли. Битта қаторнинг нархи атайлаб йўқ: пастда нарх ёзиб кўринг, кейин Excel'ни юклаб олинг."
+msgstr "Цены условные. У одной строки цены нет специально: впишите её ниже, затем скачайте Excel."
+
+#: jobs/sample.py
+msgid "Ўз сметамни юклаш"
+msgstr "Загрузить свою смету"
+
+#: jobs/templates/jobs/index.html
+msgid "Excel файлни юкланг — тизим нархлаб, тайёр Excel қайтаради."
+msgstr "Загрузите файл Excel — система расценит и вернёт готовый Excel."
+
+#: jobs/templates/jobs/index.html
+msgid "Битта смета — Excel файл; нархлар файли (RES) бўлса, уни ҳам. Бутун объект — папка ёки архив."
+msgstr "Одна смета — файл Excel; если есть файл цен (RES), то и он. Целый объект — папка или архив."
+
+#: jobs/templates/jobs/index.html
+msgid "Нарх қаердан олинсин?"
+msgstr "Откуда брать цены?"
+
+#: jobs/templates/jobs/index.html
+msgid "Танловингиз эслаб қолинади"
+msgstr "Ваш выбор запоминается"
+
+#: jobs/templates/jobs/index.html
+msgid "Смета билан бирга ресурс (RES) файлини ҳам юклайсиз — нарх шу файлдан олинади."
+msgstr "Вместе со сметой загружаете и файл ресурсов (RES) — цены берутся из него."
+
+#: jobs/templates/jobs/index.html
+msgid "Нарх базасидан"
+msgstr "Из базы цен"
+
+#: jobs/templates/jobs/index.html
+msgid "RES файл йўқми? Нарх танланган вилоят ва йил бўйича тизимнинг ресурс базасидан олинади."
+msgstr "Нет файла RES? Цены берутся из ресурсной базы системы по выбранной области и году."
+
+#: jobs/templates/jobs/index.html
+msgid "Қайси вилоят ва йил нархи:"
+msgstr "Цены какой области и года:"
+
+#: jobs/templates/jobs/index.html
+msgid "<b>Файллар очилди:</b>"
+msgstr "<b>Файлы открыты:</b>"
+
+#: jobs/templates/jobs/index.html
+msgid "локал смета"
+msgstr "локальных смет"
+
+#: jobs/templates/jobs/index.html
+msgid "ресурс (RES)"
+msgstr "ресурсов (RES)"
+
+#: jobs/templates/jobs/index.html
+msgid "<span class='is-miss'>ресурс (RES) топилмади</span>"
+msgstr "<span class='is-miss'>ресурсы (RES) не найдены</span>"
+
+#: jobs/templates/jobs/index.html
+msgid "Нарх RES файлдан олинади."
+msgstr "Цены берутся из файла RES."
+
+#: jobs/templates/jobs/index.html
+msgid "Нарх базадан олинади:"
+msgstr "Цены берутся из базы:"
+
+#: jobs/templates/jobs/index.html
+msgid "Юкланган RES ишлатилмайди."
+msgstr "Загруженный RES не используется."
+
+#: jobs/templates/jobs/index.html
+msgid "<b>Юкланган файлларда ресурс (RES) йўқ</b> — нархни олишга жой йўқ. Икки йўл бор: <b>нархни базадан олинг</b> (вилоят ва йилни танлайсиз) ёки RES файлни ҳам юкланг («Яна файл қўшиш»)."
+msgstr "<b>В загруженных файлах нет ресурсов (RES)</b> — цены взять неоткуда. Есть два пути: <b>взять цены из базы</b> (выберете область и год) или загрузить и файл RES («Добавить ещё файл»)."
+
+#: jobs/templates/jobs/index.html
+msgid "Нарх базадан олинади — қайси <b>вилоят ва йил</b> нархи эканини танланг."
+msgstr "Цены берутся из базы — выберите, цены какой <b>области и года</b> нужны."
+
+#: jobs/templates/jobs/index.html
+msgid "Файлларда RES ҳам бор, лекин нарх <b>базадан</b> олинади. Нархни RES файлдан олмоқчи бўлсангиз — «RES файлдан»ни танланг."
+msgstr "В файлах есть и RES, но цены берутся <b>из базы</b>. Если нужны цены из файла RES, выберите «Из файла RES»."
+
+#: jobs/templates/jobs/index.html
+msgid "Нархни базадан олиш"
+msgstr "Взять цены из базы"
+
+#: jobs/templates/jobs/index.html
+msgid "RES файлдан олиш"
+msgstr "Взять из файла RES"
+
+#: jobs/templates/jobs/index.html
+msgid "Файл ёки папкани юкланг"
+msgstr "Загрузите файл или папку"
+
+#: jobs/templates/jobs/index.html
+msgid "<ul><li><b>Файл танлаш</b> — битта смета: локал ва, бўлса, ресурс (RES) Excel файли (ёки иккаласи битта файлда).</li>"
+msgstr "<ul><li><b>Выбрать файл</b> — одна смета: локал и, если есть, файл ресурсов (RES) в Excel (или оба в одном файле).</li>"
+
+#: jobs/templates/jobs/index.html
+msgid "<div class='tip'>Файлни сичқонча билан шу ерга судраб ташласангиз ҳам бўлади. Юклангач, нечта локал ва ресурс топилгани ёзилади.</div>"
+msgstr "<div class='tip'>Файл можно и перетащить сюда мышью. После загрузки будет написано, сколько найдено локалов и ресурсов.</div>"
+
+#: jobs/templates/jobs/index.html
+msgid "<ul><li><b>RES файлдан</b> — смета билан бирга ресурс файлини ҳам юклайсиз.</li>"
+msgstr "<ul><li><b>Из файла RES</b> — вместе со сметой загружаете и файл ресурсов.</li>"
+
+#: jobs/templates/jobs/index.html
+msgid "<li><b>Нарх базасидан</b> — RES файл бўлмаса: вилоят ва йилни танлайсиз, нарх тизим базасидан олинади.</li></ul>"
+msgstr "<li><b>Из базы цен</b> — если файла RES нет: выбираете область и год, цены берутся из базы системы.</li></ul>"
+
+#: jobs/templates/jobs/index.html
+msgid "<div class='tip'>RES топилмаса, тизим ўзи «базадан олинг» деб маслаҳат беради.</div>"
+msgstr "<div class='tip'>Если RES не найден, система сама посоветует взять цены из базы.</div>"
+
+#: jobs/templates/jobs/index.html
+msgid "Листларни текширинг ва «Бошлаш»"
+msgstr "Проверьте листы и нажмите «Начать»"
+
+#: jobs/templates/jobs/index.html
+msgid "<p>Excel файллар очилгач, пастда битта жадвал чиқади: ҳар бир лист — тури (Локал / Ресурс / Ўтказиш) ва локал бўлса қайси ресурс билан нархланиши. Усул (<b>Автоматик</b> / <b>Қўлда</b>) ҳам шу ерда. Кейин <b>«Бошлаш»</b>.</p>"
+msgstr "<p>После открытия файлов Excel ниже появится таблица: у каждого листа — тип (Локал / Ресурс / Пропустить), а у локала — с каким ресурсом он расценивается. Режим (<b>Автоматически</b> / <b>Вручную</b>) тоже здесь. Затем <b>«Начать»</b>.</p>"
+
+#: jobs/templates/jobs/index.html
+msgid "Ҳаммаси аниқ — «Бошлаш»ни босинг"
+msgstr "Всё понятно — нажмите «Начать»"
+
+#: jobs/templates/jobs/index.html
+msgid "нарх:"
+msgstr "цены:"
+
+#: jobs/templates/jobs/index.html
+msgid "ресурс базасидан"
+msgstr "из ресурсной базы"
+
+#: jobs/templates/jobs/index.html
+msgid "жами {0} та смета"
+msgstr "всего смет: {0}"
+
+#: jobs/templates/jobs/index.html
+msgid "Нархланмайдиган листлар: {0} та (свод, акт, бўш лист)."
+msgstr "Листы без расценки: {0} (свод, акт, пустой лист)."
+
+#: jobs/templates/jobs/index.html
+msgid "Олинмаган файллар: {0} та."
+msgstr "Не принято файлов: {0}."
+
+#: jobs/templates/jobs/index.html
+msgid "Листларни кўриш"
+msgstr "Посмотреть листы"
+
+#: jobs/templates/jobs/index.html
+msgid "<b>Нархни базадан олинг</b> ёки RES файлни «Яна файл қўшиш» билан юкланг."
+msgstr "<b>Возьмите цены из базы</b> или загрузите файл RES кнопкой «Добавить ещё файл»."
+
+#: jobs/templates/jobs/index.html
+msgid "Нархлар шу файлнинг бошқа листидами?"
+msgstr "Цены на другом листе этого файла?"
+
+#: jobs/templates/jobs/index.html
+msgid "RES листи топилмади. Листларни очиб, нархлар турганини «Ресурс» деб белгиланг."
+msgstr "Лист RES не найден. Откройте листы и отметьте тот, где стоят цены, как «Ресурс»."
+
+#: jobs/templates/jobs/_project_body.html
+msgid "Юкланган папкани ҳамма файллари билан кўрсатиш"
+msgstr "Показать загруженную папку со всеми файлами"
+
+#: jobs/templates/jobs/_project_body.html
+msgid "ҳал қиласиз. Белгиланмаган смета нархланмайди."
+msgstr "решаете сами. Неотмеченная смета не расценивается."
+
+#: jobs/templates/jobs/_project_body.html
+msgid "— «Папка тузилиши»ни очиб, файл устига келинг: юклаб олиш, тузатилганини юклаш ёки ортга қайтариш. Фақат шу файлга боғлиқ сметалар қайта ҳисобланади."
+msgstr "— откройте «Структуру папки» и наведите на файл: скачать, загрузить исправленный или вернуть прежний. Пересчитаются только сметы, связанные с этим файлом."
+
+#: jobs/templates/jobs/_project_body.html
+msgid "Папкадаги сметалар"
+msgstr "Сметы в папке"
+
+#: jobs/templates/jobs/_project_todo.html
+#, python-brace-format
+msgid "{0} тасида листларни белгиланг"
+msgstr "Отметьте листы: {0}"
+
+#: jobs/templates/jobs/_project_todo.html
+#, python-brace-format
+msgid "{0} тасини тўғирлаш керак"
+msgstr "Нужно исправить: {0}"
+
+#: jobs/templates/jobs/_project_todo.html
+msgid "Рўйхатнинг тепасида сариқ билан белгиланган."
+msgstr "Они выделены жёлтым в начале списка."
+
+#: jobs/templates/jobs/_project_todo.html
+msgid "Ҳозир «Бошлаш»ни боссангиз, фақат тайёрлари нархланади."
+msgstr "Если нажать «Начать» сейчас, расценятся только готовые."
+
+#: jobs/templates/jobs/_project_todo.html
+#, python-brace-format
+msgid "Бошлаш мумкин, лекин {0} тасини кўриб қўйинг"
+msgstr "Можно начинать, но сначала посмотрите сметы: {0}"
+
+#: jobs/templates/jobs/_project_todo.html
+msgid "Уларда смета билан нарх файли бир-бирига кам мос келди — нарх бошқа файлдан бўлиши мумкин."
+msgstr "В них смета и файл цен плохо совпадают — возможно, цены из другого файла."
+
+#: jobs/templates/jobs/_project_todo.html
+msgid "Ҳаммаси тайёр — «Бошлаш»ни босинг"
+msgstr "Всё готово — нажмите «Начать»"
+
+#: jobs/templates/jobs/_project_todo.html
+msgid "Ҳар бир сметага нарх файли топилди. Хоҳласангиз «Кўриш» билан текширинг."
+msgstr "Для каждой сметы найден файл цен. При желании проверьте кнопкой «Просмотр»."
+
+#: jobs/templates/jobs/_project_todo.html
+msgid "Нархланадиган смета топилмади"
+msgstr "Сметы для расценки не найдены"
+
+#: jobs/templates/jobs/_project_todo.html
+msgid "Папкада иш ҳажмлари ёзилган смета файли (локал) борлигини текширинг."
+msgstr "Проверьте, есть ли в папке файл сметы с объёмами работ (локал)."
+
+#: jobs/templates/jobs/_project_go_note.html
+#, python-brace-format
+msgid "{0} таси қолади — аввал тўғирлаш керак"
+msgstr "Останутся: {0} — их нужно сначала исправить"
+
+#: jobs/templates/jobs/_project_part_head.html
+#, python-brace-format
+msgid "· {0} та нарх листи"
+msgstr "· листов с ценами: {0}"
+
+#: jobs/templates/jobs/_project_part_head.html
+#, python-brace-format
+msgid "{0} тасида мослик паст"
+msgstr "низкое совпадение: {0}"
+
+#: jobs/templates/jobs/_project_part_head.html
+#, python-brace-format
+msgid "шу файлда, «{0}»"
+msgstr "в этом же файле, «{0}»"
+
+#: jobs/templates/jobs/_project_part_head.html
+msgid "мослик"
+msgstr "совпадение"
+
+#: jobs/templates/jobs/_project_part_head.html
+msgid "нарх: ресурс базасидан"
+msgstr "цены: из базы ресурсов"
+
+#: jobs/templates/jobs/_project_part_head.html
+msgid "Нарх файли йўқ"
+msgstr "Нет файла цен"
+
+#: jobs/templates/jobs/_project_part_head.html
+msgid "Кўриб қўйинг"
+msgstr "Посмотрите"
+
+#: jobs/templates/jobs/_project_part_head.html
+msgid "Нархлар турган Excel файлни шу папкага қўшиш — бутун папкани қайта юклаш шарт эмас"
+msgstr "Добавить Excel-файл с ценами в эту папку — заново загружать всю папку не нужно"
+
+#: jobs/templates/jobs/_project_part_head.html
+msgid "Нарх файлини қўшиш"
+msgstr "Добавить файл цен"
+
+#: jobs/templates/jobs/project.html
+msgid "mhisobot: файллар ўқилди"
+msgstr "mhisobot: файлы прочитаны"
+
+#: jobs/templates/jobs/project.html
+msgid "— текшириб, «Бошлаш»ни босинг"
+msgstr "— проверьте и нажмите «Начать»"
+
+#: jobs/templates/jobs/project.html
+msgid "Нима қолди"
+msgstr "Что осталось"
+
+#: jobs/templates/jobs/project.html
+msgid "<p>Тизим ҳар бир ички папкани ўзи текширади: смета ва унинг нарх файлини топади. Нима қолгани шу ерда ёзилади.</p>"
+msgstr "<p>Система сама проверяет каждую вложенную папку: находит смету и её файл цен. Здесь написано, что осталось сделать.</p>"
+
+#: jobs/templates/jobs/project.html
+msgid "<p>Ҳар бир ички папка — битта қатор. Иш керак бўлгани тепада туради. <b>«Кўриш»</b> — қайси лист қайси нарх билан ҳисобланиши.</p>"
+msgstr "<p>Каждая вложенная папка — одна строка. То, что требует внимания, — сверху. <b>«Просмотр»</b> — какой лист с какими ценами считается.</p>"
+
+#: jobs/templates/jobs/project.html
+msgid "<p>Фоизларни кўриб, <b>«Бошлаш»</b>ни босинг. Тайёр сметалар нархланади, жараён шу саҳифада кўринади.</p>"
+msgstr "<p>Проверьте проценты и нажмите <b>«Начать»</b>. Готовые сметы расценятся, ход виден на этой странице.</p>"
+
+#: jobs/views.py
+#, python-brace-format
+msgid "«{0}» қўшилди."
+msgstr "«{0}» добавлен."
+
+#: jobs/views.py
+#, python-brace-format
+msgid "«{0}» қўшилди, лекин ичида нархлар листи топилмади — сметани очиб, листларни белгиланг."
+msgstr "«{0}» добавлен, но лист с ценами в нём не найден — откройте смету и отметьте листы."
+
+#: jobs/views.py
+msgid "Бу смета нархланган — файлни алмаштириш учун «Папка тузилиши»дан фойдаланинг"
+msgstr "Эта смета уже расценена — чтобы заменить файл, используйте «Структуру папки»"
+
+#: jobs/templates/jobs/job.html
+msgid "Нархи йўқ қаторларни очиш — нархни шу ерда ёзасиз"
+msgstr "Открыть строки без цены — цену можно вписать прямо там"
+
+#: jobs/templates/jobs/job.html
+msgid "Папкадаги ҳамма сметалар бўйича, ZIP"
+msgstr "По всем сметам папки, ZIP"
+
+#: jobs/templates/jobs/job.html
+msgid "Тендерга киритиладиган 3 та жадвал, ZIP"
+msgstr "3 таблицы для тендера, ZIP"
+
+#: jobs/templates/jobs/job.html
+msgid "Сметадаги нархлар бозор нархлари билан солиштирилади"
+msgstr "Цены сметы сравниваются с рыночными"
+
+#: jobs/templates/jobs/job.html
+msgid "Бошидан бошланади, қўлда қилинганлар бекор бўлади"
+msgstr "Начнётся с нуля, ручные правки будут отменены"
+
+#: jobs/templates/jobs/job.html
+msgid "Оддий — фақат асосий иш. Тўлиқ — ҳамма имконият: файл кўриниши, қўшимча устунлар, статистика"
+msgstr "Простой — только основная работа. Полный — все возможности: просмотр файлов, дополнительные колонки, статистика"
+
+#: jobs/templates/jobs/job.html
+msgid "та қаторда нарх йўқ. Нархни «Цена» катагига ёзиб,"
+msgstr "стр. без цены. Впишите цену в ячейку «Цена» и нажмите"
+
+#: jobs/templates/jobs/job.html
+msgid "босинг — ўзи сақланади. Ҳаммасига ёзиш шарт эмас: нархсизи Excel'да қизил бўлиб туради."
+msgstr "— сохранится само. Заполнять всё не обязательно: строки без цены в Excel останутся красными."
+
+#: jobs/templates/jobs/job.html
+msgid "Номи ёки шифри бўйича излаш"
+msgstr "Поиск по названию или шифру"
+
+#: jobs/templates/jobs/job.html
+msgid "Ёзган нархингиз фақат сиз учун эслаб қолинади: кейинги сметаларда шу ресурсга таклиф бўлиб чиқади."
+msgstr "Введённая цена запоминается только для вас: в следующих сметах она появится как предложение для этого ресурса."
+
+#: jobs/templates/jobs/job.html
+msgid "нархни эслаб қолиш"
+msgstr "запоминать цену"
+
+#: jobs/templates/jobs/job.html
+msgid "Таклифи бор ҳамма қаторга ўз таклиф нархини қўйиш"
+msgstr "Поставить предложенную цену во все строки, где она есть"
+
+#: jobs/templates/jobs/job.html
+msgid "Ҳамма таклифларни қабул қилиш"
+msgstr "Принять все предложения"
+
+#: jobs/templates/jobs/job.html
+msgid "та танланди"
+msgstr "выбрано"
+
+#: jobs/templates/jobs/job.html
+msgid "Кўринган ҳамма қаторни танлаш (Ctrl+A)"
+msgstr "Выбрать все видимые строки (Ctrl+A)"
+
+#: jobs/templates/jobs/job.html
+msgid "Ҳаммасини танлаш"
+msgstr "Выбрать все"
+
+#: jobs/templates/jobs/job.html
+msgid "Танланганларнинг номи ва бирлиги бир хил қаторларини ҳам танлаш"
+msgstr "Выбрать также строки с тем же названием и единицей"
+
+#: jobs/templates/jobs/job.html
+msgid "Бир хилларини қўшиш"
+msgstr "Добавить одинаковые"
+
+#: jobs/templates/jobs/job.html
+msgid "Танланганларга нарх"
+msgstr "Цена для выбранных"
+
+#: jobs/templates/jobs/job.html
+msgid "Танланганлардан таклифи борларига таклиф нархини қўйиш"
+msgstr "Поставить предложенную цену выбранным строкам, где она есть"
+
+#: jobs/templates/jobs/job.html
+msgid "Таклифни қўйиш"
+msgstr "Поставить предложенную"
+
+#: jobs/templates/jobs/job.html
+msgid "Кўриб чиқилди, нарх кейин — G сариқ бўлади"
+msgstr "Просмотрено, цена позже — G станет жёлтой"
+
+#: jobs/templates/jobs/job.html
+msgid "Сариққа бўяш"
+msgstr "Закрасить жёлтым"
+
+#: jobs/templates/jobs/job.html
+msgid "«ТОПИЛМАДИ» ёзуви олинади, G қизил қолади"
+msgstr "Надпись «ТОПИЛМАДИ» убирается, G остаётся красной"
+
+#: jobs/templates/jobs/job.html
+msgid "Қизилга бўяш"
+msgstr "Закрасить красным"
+
+#: jobs/templates/jobs/job.html
+msgid "Танловни олиш (Esc)"
+msgstr "Снять выделение (Esc)"
+
+#: jobs/templates/jobs/job.html
+msgid "Бир нечта қаторга битта нарх керакми? Қаторларни сичқонча билан судраб танланг."
+msgstr "Нужна одна цена на несколько строк? Выделите строки, протянув мышью."
+
+#: jobs/templates/jobs/job.html
+msgid "Excel'даги қатор рақами — боссангиз файлнинг ўзида очилади"
+msgstr "Номер строки в Excel — нажмите, чтобы открыть её в самом файле"
+
+#: jobs/templates/jobs/job.html
+msgid "Наименование"
+msgstr "Наименование"
+
+#: jobs/templates/jobs/job.html
+msgid "Локал сметанинг F устуни (бўш бўлса E) — сумма шуни олади"
+msgstr "Колонка F локальной сметы (если пусто — E): сумма считается по ней"
+
+#: jobs/templates/jobs/job.html
+#, python-brace-format
+msgid "Нархланган файлда {0}-қаторни очиш"
+msgstr "Открыть строку {0} в расценённом файле"
+
+#: jobs/templates/jobs/job.html
+#, python-brace-format
+msgid "Шу ресурс сметада {0} та қаторда: {1}"
+msgstr "Этот ресурс есть в {0} строках сметы: {1}"
+
+#: jobs/templates/jobs/job.html
+msgid "таклиф:"
+msgstr "предложение:"
+
+#: jobs/templates/jobs/job.html
+msgid "Шу таклиф нархини қаторга қўйиш"
+msgstr "Поставить в строку предложенную цену"
+
+#: jobs/templates/jobs/job.html
+msgid "таклиф нархини қўйиш"
+msgstr "поставить предложенную цену"
+
+#: jobs/templates/jobs/job.html
+#, python-brace-format
+msgid "{0} — шуни қўйиш"
+msgstr "{0} — поставить"
+
+#: jobs/templates/jobs/job.html
+msgid "Ресурс файлида кўриш"
+msgstr "Посмотреть в файле ресурсов"
+
+#: jobs/templates/jobs/job.html
+msgid "ресурсда ↗"
+msgstr "в ресурсах ↗"
+
+#: jobs/templates/jobs/job.html
+#, python-brace-format
+msgid "Батафсил · яна {0} та"
+msgstr "Подробнее · ещё {0}"
+
+#: jobs/templates/jobs/job.html
+msgid "шуни қўйиш"
+msgstr "поставить эту"
+
+#: jobs/templates/jobs/job.html
+msgid "бўлим номи — нарх керак эмас"
+msgstr "название раздела — цена не нужна"
+
+#: jobs/templates/jobs/job.html
+msgid "бирлиги йўқ"
+msgstr "нет единицы"
+
+#: jobs/templates/jobs/job.html
+msgid "нарх ёзинг"
+msgstr "впишите цену"
+
+#: jobs/templates/jobs/job.html
+msgid "сақланяпти…"
+msgstr "сохраняется…"
+
+#: jobs/templates/jobs/job.html
+msgid "-қаторга"
+msgstr "-й строке"
+
+#: jobs/templates/jobs/job.html
+msgid "қўйилди"
+msgstr "назначено"
+
+#: jobs/templates/jobs/job.html
+msgid "«ТОПИЛМАДИ» олинмоқда"
+msgstr "Убирается «ТОПИЛМАДИ»"
+
+#: jobs/templates/jobs/job.html
+msgid "сариқ бўялди"
+msgstr "закрашено жёлтым"
+
+#: jobs/templates/jobs/job.html
+msgid "қизил қолдирилди"
+msgstr "оставлено красным"
+
+#: jobs/templates/jobs/job.html
+msgid "<b class=\"text-rose-700\">Сақланмади</b>"
+msgstr "<b class=\"text-rose-700\">Не сохранено</b>"
+
+#: jobs/templates/jobs/job.html
+msgid "↶ бекор қилинди"
+msgstr "↶ отменено"
+
+#: jobs/templates/jobs/job.html
+msgid "нарх қўйилди"
+msgstr "цена поставлена"
+
+#: jobs/templates/jobs/job.html
+msgid "<button type=\"button\" class=\"nf2-link\" id=\"nf-back\">Бекор қилиш</button>"
+msgstr "<button type=\"button\" class=\"nf2-link\" id=\"nf-back\">Отменить</button>"
+
+#: jobs/templates/jobs/job.html
+msgid "Худди шу ресурс яна"
+msgstr "Этот же ресурс ещё в"
+
+#: jobs/templates/jobs/job.html
+msgid "та қаторда — уларга ҳам қўйиш"
+msgstr "строках — поставить и там"
+
+#: jobs/templates/jobs/job.html
+msgid "танланганларнинг бирлиги йўқ — уларга нарх ёзилмайди"
+msgstr "у выбранных строк нет единицы — цена им не ставится"
+
+#: jobs/templates/jobs/job.html
+msgid "Таклиф қўйилмоқда"
+msgstr "Ставится предложенная цена"
+
+#: jobs/templates/jobs/job.html
+msgid "таклиф нархи қўйилди"
+msgstr "поставлена предложенная цена"
+
+#: jobs/templates/jobs/job.html
+msgid "Таклифлар қўйилмоқда"
+msgstr "Ставятся предложенные цены"
+
+#: jobs/templates/jobs/job.html
+msgid "та қаторга таклиф нархи қўйилди"
+msgstr "строкам поставлена предложенная цена"
+
+#: jobs/templates/jobs/job.html
+msgid "· эслаб қолинди"
+msgstr "· запомнено"
+
+#: jobs/templates/jobs/job.html
+msgid "<button type=\"button\" id=\"nf-undo\" class=\"nf2-link\">Бекор қилиш</button>"
+msgstr "<button type=\"button\" id=\"nf-undo\" class=\"nf2-link\">Отменить</button>"
+
+#: jobs/templates/jobs/job.html
+msgid "Бекор қилинмоқда"
+msgstr "Отменяется"
+
+#: jobs/templates/jobs/job.html
+msgid "Кейинги: Жадвал"
+msgstr "Далее: Таблица"
+
+#: jobs/templates/jobs/job.html
+msgid "Кейинги: Сводка ва фоизлар"
+msgstr "Далее: Сводка и проценты"
+
+#: jobs/templates/jobs/job.html
+msgid "Текширдим, сводкага ўтиш"
+msgstr "Проверено, перейти к сводке"
+
+#: jobs/templates/jobs/job.html
+msgid "<p>Чапда смета номи, ўнгда жами сумма ва <b>Юклаб олиш</b>. Тендер жадваллари ва қайта нархлаш «Яна» менюсида.</p>"
+msgstr "<p>Слева название сметы, справа итоговая сумма и <b>Скачать</b>. Тендерные таблицы и повторная расценка — в меню «Ещё».</p>"
+
+#: jobs/templates/jobs/job.html
+msgid "1. Нархи йўқ қаторлар"
+msgstr "1. Строки без цены"
+
+#: jobs/templates/jobs/job.html
+msgid "<p>Нархни «Цена» катагига ёзиб, <b>Enter</b> босинг: сақланади ва кейинги қаторга ўтади.</p>"
+msgstr "<p>Впишите цену в ячейку «Цена» и нажмите <b>Enter</b>: она сохранится, курсор перейдёт к следующей строке.</p>"
+
+#: jobs/templates/jobs/job.html
+msgid "<ul><li><b>шуни қўйиш</b> — таклиф нархи тўғри бўлса, бир босишда</li><li>бир нечта қаторга битта нарх керак бўлса, қаторларни судраб танланг</li></ul>"
+msgstr "<ul><li><b>поставить</b> — одним нажатием, если предложенная цена верна</li><li>если нужна одна цена на несколько строк, выделите их, протянув мышью</li></ul>"
+
+#: jobs/templates/jobs/job.html
+msgid "2. Жадвал"
+msgstr "2. Таблица"
+
+#: jobs/templates/jobs/job.html
+msgid "<p>Натижани кўриб чиқинг. Кабель (L) ва ускуна (M) бўлиши мумкин бўлган қаторлар тепада таклиф бўлиб туради.</p>"
+msgstr "<p>Просмотрите результат. Строки, которые могут быть кабелем (L) или оборудованием (M), предлагаются сверху.</p>"
+
+#: jobs/templates/jobs/job.html
+msgid "3. Сводка ва фоизлар"
+msgstr "3. Сводка и проценты"
+
+#: jobs/templates/jobs/job.html
+msgid "<p>Фоизларни керак бўлса ўзгартиринг ва «Қайта ҳисоблаш»ни босинг. Кейин Excel'ни юклаб олинг.</p>"
+msgstr "<p>При необходимости измените проценты и нажмите «Пересчитать». Затем скачайте Excel.</p>"

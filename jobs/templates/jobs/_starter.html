@@ -1,0 +1,37 @@
+{% load narx %}{# Иш столи — ҳали ўз иши йўқ фойдаланувчига: статистика ва бошқа бўлимлар ўрнига битта савол, иккита йўл #}
+<style>
+  .st-w { max-width: 860px; margin: 4vh auto 0; }
+  .st-w h1 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; color: rgb(var(--ink-900)); }
+  .st-w > p { margin-top: 6px; font-size: 16px; color: rgb(var(--ink-600)); }
+  .st-g { margin-top: 24px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .st-g { grid-template-columns: 1fr; } }
+  .st-c { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; border: 1.5px solid rgb(var(--ink-200)); border-radius: 18px; background: #fff; }
+  .st-c.is-main { border-color: rgb(var(--ok-600)); }
+  .st-c h2 { font-size: 18px; font-weight: 700; color: rgb(var(--ink-900)); }
+  .st-c p { flex: 1; font-size: 15px; line-height: 1.5; color: rgb(var(--ink-600)); }
+  .st-b { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 12px; border: 1.5px solid rgb(var(--ink-300)); background: #fff; font-weight: 600; color: rgb(var(--ink-900)); }
+  .st-b:hover { border-color: rgb(var(--ink-900)); }
+  .st-b.is-main { border-color: rgb(var(--ok-600)); background: rgb(var(--ok-600)); color: #fff; }
+  .st-b.is-main:hover { background: rgb(var(--ok-700)); }
+  .st-w > .st-o { margin-top: 20px; font-size: 14px; color: rgb(var(--ink-600)); }
+  .st-o a { font-weight: 600; color: rgb(var(--brand-700)); }
+  .st-o a:hover { text-decoration: underline; }
+</style>
+<div class="st-w">
+  {% for m in messages %}<div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{{ m }}</div>{% endfor %}
+  <h1>Сметангизни нархлаймизми?</h1>
+  <p>Сиз Excel файл берасиз — тизим нархларни қўйиб, тайёр Excel қайтаради.</p>
+  <div class="st-g" data-guide="starter">
+    <div class="st-c is-main">
+      <h2>Сметам бор</h2>
+      <p>Иш ҳажмлари ёзилган Excel файлни юкланг. Нархлар файли (RES) бўлса — уни ҳам. Бутун объект папкаси ҳам бўлади.</p>
+      <a href="{% url 'index' %}" class="st-b is-main">{% icon "upload" "h-5 w-5" %} Смета юклаш</a>
+    </div>
+    <div class="st-c">
+      <h2>Аввал кўрмоқчиман</h2>
+      <p>Кичик тайёр смета нархланади ва натижаси очилади. Файл керак эмас, бепул.</p>
+      {% include "jobs/_sample_btn.html" with cls="st-b" %}
+    </div>
+  </div>
+  <p class="st-o">Офёрта, далолатнома, Ф-2 ёки Ф-3 керакми? <a href="{% url 'texnazor:create' %}">Офёртадан бошланг →</a></p>
+</div>

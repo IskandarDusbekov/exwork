@@ -86,6 +86,12 @@
     replace: function (b) {
       pick(function (file) { ops.replaceFile(b.dataset.url, b.dataset.name, file); });
     },
+    // папка қисмига етишмаган (RES) файлни қўшиш — мавжуд файлларга тегилмайди, шунинг учун тасдиқ сўралмайди
+    add: function (b) {
+      pick(function (file) {
+        send(b.dataset.url, file, {title: gettext("Файл қўшилмоқда"), steps: [gettext("Файл юкланмоқда"), gettext("Листлар ўқилмоқда"), gettext("Саҳифа янгиланмоқда")]});
+      });
+    },
     // батч саҳифаси ҳам шуни ишлатади (objFile.replace)
     replaceFile: function (url, name, file, note) {
       ask(note || gettext("Фақат шу файл ўзгаради. Нархланган бўлса — фақат шу файлга боғлиқ сметалар қайта ҳисобланади, қўлда ўзгаришлар сақланади. Кейин «Ортга» билан қайтариш мумкин."),

@@ -1,17 +1,17 @@
 {% load narx billing_tags %}
 <div id="project-state" data-working="{% if working or count_recalc %}1{% else %}0{% endif %}" data-finished="{{ finished }}" data-total="{{ nodes|length }}"
-     data-opening="{{ count_opening }}" data-pricing="{{ count_pricing }}" data-ready="{{ count_ready }}" data-progress="{{ progress }}"
+     data-check="{% if awaiting %}1{% endif %}" data-opening="{{ count_opening }}" data-pricing="{{ count_pricing }}" data-ready="{{ count_ready }}" data-progress="{{ progress }}"
      data-live="{% if live %}{{ current.name|default:project.name }}: {{ live.what|lower }}{% if live.of %} {{ live.at }}/{{ live.of }} {{ live.unit }}{% endif %}{% if live.rows %}, {% if live.rows_done %}{{ live.rows_done|som }} / {% endif %}{{ live.rows|som }} қатор{% endif %}{% endif %}"
      data-result="{% if count_review or count_warn %}{{ count_review|add:count_warn }} та қисмни тўғирлаш керак{% else %}ҳаммаси тайёр{% endif %}" class="proj-grid lg:grid lg:min-h-[calc(100vh-7.5rem)]">
 
 {# ================= Explorer (VS Code каби) ================= #}
 <aside data-guide="tree" class="explorer relative border-b border-slate-200 bg-[#f8f8f8] lg:border-b-0 lg:border-r">
   <div class="flex items-center justify-between px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-    <span>Папка</span>
+    <span>Папка тузилиши</span>
     <span class="flex items-center gap-1">
       <button type="button" class="tree-btn" data-tree="open" title="Ҳаммасини очиш">{% icon "plus" "h-3.5 w-3.5" %}</button>
       <button type="button" class="tree-btn" data-tree="close" title="Ҳаммасини йиғиш">{% icon "minus" "h-3.5 w-3.5" %}</button>
-      <button type="button" class="tree-btn hidden lg:inline-flex" data-tree-toggle title="Дарахтни яшириш (жадвалга кўпроқ жой)">{% icon "sidebar" "h-3.5 w-3.5" %}</button>
+      <button type="button" class="tree-btn inline-flex" data-tree-toggle title="Яшириш">{% icon "sidebar" "h-3.5 w-3.5" %}</button>
     </span>
   </div>
   <div class="tree-resize" title="Суриб кенгайтиринг ёки торайтиринг · икки марта босилса — асл ҳолига"></div>
@@ -32,7 +32,7 @@
 {# ================= асосий қисм ================= #}
 <section class="proj-main min-w-0 space-y-5 p-4 lg:p-6">
   <div class="flex flex-wrap items-start gap-4">
-    <button type="button" class="tree-show mt-0.5 shrink-0" data-tree-toggle title="Папка дарахтини кўрсатиш">{% icon "sidebar" "h-4 w-4" %} Дарахт</button>
+    <button type="button" class="tree-show mt-0.5 shrink-0" data-tree-toggle title="Юкланган папкани ҳамма файллари билан кўрсатиш">{% icon "sidebar" "h-4 w-4" %} Папка тузилиши</button>
     <div class="min-w-0 flex-1 basis-72">
       <div class="flex items-center gap-2 text-xs text-slate-500">{% icon "folder" "h-3.5 w-3.5" %} Папка · {{ project.created|date:"d.m.Y H:i" }}</div>
       <div class="mt-0.5 flex items-start gap-2"><h1 class="min-w-0 break-words text-xl font-semibold text-slate-900">{{ project.name }}</h1>
@@ -49,34 +49,18 @@
 
   {% for m in messages %}<div class="pp-msg{% if m.level_tag == 'error' or m.level_tag == 'warning' %} is-warn{% endif %}" role="status">{{ m }}</div>{% endfor %}
 
-  {# ---- текшириш: 1 усул → 2 ҳар бир қисмни очиб текшириш → «Ҳаммасини бошлаш» (ҳисоблаш смета­чи босгандагина) ---- #}
+  {# ---- текшириш: битта хулоса сатри (қолган иш ёки «ҳаммаси тайёр»); усул — йиғиқ сатр ---- #}
   {% if awaiting %}
-  {# 4-босқич: ҳозир нима қилиш керак — икки қадам; усул ва изоҳ йиғиқ «Созламалар»да #}
   <div class="pp-todo" data-guide="awaiting">
-    {% with need=count_mark|add:count_check %}
-    <div class="pp-todo-s{% if not need %} is-ok{% endif %}">
-      <span class="pp-todo-n">{% if need %}1{% else %}{% icon "check" "h-4 w-4" "3" %}{% endif %}</span>
-      <div class="min-w-0 flex-1"><b>Қисмларни текширинг</b>
-        <small>{% if need %}{% if count_mark %}<b class="t-warn">{{ count_mark }}</b> тасида листларни белгиланг{% endif %}{% if count_mark and count_check %} · {% endif %}{% if count_check %}<b class="t-warn">{{ count_check }}</b> тасида ресурсни танланг{% endif %}{% else %}Тизим ҳаммасини ажратди — хоҳласангиз «Очиш» билан қараб чиқинг{% endif %}</small></div>
-      {% if count_mark %}<form method="post" action="{% url 'project_auto_split' project.id %}" data-busy>{% csrf_token %}
-        <button type="submit" class="pp-todo-b pp-auto" title="Белгиланмаган ҳамма листни тизим ўзи ажратади: локал, ресурс ёки керак эмас. Сиз танлаганлар ўзгармайди; кейин ҳар бирини бир босишда тўғрилайсиз.">{% icon "grid" "h-4 w-4" %} Ҳаммасини автоматик ажратиш</button></form>{% endif %}
-      {% if need %}<button type="button" class="pp-todo-b" data-first-need>Биринчисини очиш {% icon "chevron-down" "h-4 w-4" "2.5" %}</button>{% endif %}
-    </div>
-    <div class="pp-todo-s">
-      <span class="pp-todo-n">2</span>
-      <div class="min-w-0 flex-1"><b>Пастдаги «Ҳаммасини бошлаш»ни босинг</b><small><span id="pp-ready-top">{{ count_ready }}</span> та қисм нархланади · сводка фоизлари бошлашда сўралади</small></div>
-    </div>
-    {% endwith %}
+    <div data-live-to="todo">{% include "jobs/_project_todo.html" %}</div>
     <details class="pp-set">
-      <summary>{% icon "sliders" "h-4 w-4" %} Созламалар <span class="pp-set-s">· Усул: {% if nf_auto %}Автоматик{% else %}Қўлда{% endif %}</span><span class="pp-set-go">Ўзгартириш {% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
+      <summary>{% icon "sliders" "h-4 w-4" %} <span class="pp-set-s">Усул: {% if nf_auto %}Автоматик{% else %}Қўлда{% endif %}</span><span class="pp-set-go">Ўзгартириш {% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
       <div class="pp-set-b">
         <form id="pp-mode" class="pk-modebar">{% csrf_token %}<input type="hidden" name="project" value="{{ project.id }}">
           <label class="pk-mode{% if nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="auto" {% if nf_auto %}checked{% endif %}>Автоматик</label>
           <label class="pk-mode{% if not nf_auto %} is-on{% endif %}"><input type="radio" name="nf_mode" value="manual" {% if not nf_auto %}checked{% endif %}>Қўлда</label>
         </form>
-        <p>{% if nf_auto %}Тизим локал ва ресурсни <b>ўзи ажратди</b>; нархлагач ишончли таклифларни (90%+) қабул қилади, кабель/ускунани L/M га ўтказади. Сиз текширасиз.{% else %}Листларни, нарх таклифларини ва кабель/ускунани <b>ўзингиз</b> ҳал қиласиз. Белгиланмаган қисм нархланмайди.{% endif %}</p>
-        <p>Ҳар бир қатор — битта ички папка (ичма-ичлари ҳам). <b>«Очиш»</b> — ичидаги ҳамма лист битта жадвалда: тури ва қайси ресурс билан нархланиши.
-          Чапдаги дарахтдан папка ёки файлни боссангиз ҳам шу қисм очилади.</p>
+        <p>{% if nf_auto %}Тизим локал ва ресурсни <b>ўзи ажратди</b>; нархлагач ишончли таклифларни (90%+) қабул қилади, кабель/ускунани L/M га ўтказади. Сиз текширасиз.{% else %}Листларни, нарх таклифларини ва кабель/ускунани <b>ўзингиз</b> ҳал қиласиз. Белгиланмаган смета нархланмайди.{% endif %}</p>
       </div>
     </details>
   </div>
@@ -144,25 +128,25 @@
   {% endif %}
 
   {# ---- қисмлар: ҳар бир ички папка — карта; «Очиш» — листлар ва жуфтликлар шу ерда (_picker.html) ---- #}
-  <div data-guide="parts" class="pp-list" id="parts">
+  <div data-guide="parts" class="pp-list{% if awaiting %} is-check{% endif %}" id="parts">
     <div class="pp-list-h">
       {% if done_view %}<h2 class="is-done">{% icon "check-circle" "h-5 w-5 text-emerald-600" %} Нархланган сметалар <span class="num">{{ nodes|length }} қисм · {{ count_smeta }} смета</span>
-        <span class="pk-i" tabindex="0" role="button" aria-label="Изоҳ">i<span class="pk-i-pop">Ҳар бир қатор — битта ички папка. «Очиш» — Excel кўринишида, у ерда қаторларни тўғирлаш мумкин.<br><b>Сводка фоизлари</b> — сметани очиб, «Сводка» бўлимида ўзгартирилади, натижа дарров қайта ҳисобланади.<br><b>Хато файл</b> — чапдаги дарахтда файл устига келинг: юклаб олиш, тузатилганини юклаш ёки ортга қайтариш. Фақат шу файлга боғлиқ сметалар қайта ҳисобланади.</span></span></h2>
-      {% else %}<h2>{% icon "folder" "h-5 w-5 text-amber-500" %} Қисмлар <span class="num">{{ nodes|length }}</span></h2>{% endif %}
-      <div class="pp-chips" role="group" aria-label="Ҳолат бўйича">
+        <span class="pk-i" tabindex="0" role="button" aria-label="Изоҳ">i<span class="pk-i-pop">Ҳар бир қатор — битта ички папка. «Очиш» — Excel кўринишида, у ерда қаторларни тўғирлаш мумкин.<br><b>Сводка фоизлари</b> — сметани очиб, «Сводка» бўлимида ўзгартирилади, натижа дарров қайта ҳисобланади.<br><b>Хато файл</b> — «Папка тузилиши»ни очиб, файл устига келинг: юклаб олиш, тузатилганини юклаш ёки ортга қайтариш. Фақат шу файлга боғлиқ сметалар қайта ҳисобланади.</span></span></h2>
+      {% else %}<h2>{% icon "folder" "h-5 w-5 text-amber-500" %} Папкадаги сметалар <span class="num">{{ nodes|length }}</span></h2>{% endif %}
+      {% if not awaiting or nodes|length > 6 %}<div class="pp-chips" role="group" aria-label="Ҳолат бўйича">
         <button type="button" data-part-filter="" class="part-chip is-on">Ҳаммаси <span class="num">{{ nodes|length }}</span></button>
         {% if count_ready %}<button type="button" data-part-filter="ready" class="part-chip">Тайёр <span class="num">{{ count_ready }}</span></button>{% endif %}
         {% if count_review %}<button type="button" data-part-filter="review" class="part-chip">Текширинг <span class="num">{{ count_review }}</span></button>{% endif %}
         {% if count_warn %}<button type="button" data-part-filter="warn" class="part-chip">Нархланмаган <span class="num">{{ count_warn }}</span></button>{% endif %}
         {% if count_done %}<button type="button" data-part-filter="done" class="part-chip">Нархланди <span class="num">{{ count_done }}</span></button>{% endif %}
-      </div>
+      </div>{% endif %}
       {% if count_skipped %}<span class="pp-skipped">{{ count_skipped }} та олдинги натижа олинмади {% help "skipped" %}</span>{% endif %}
     </div>
     <div id="part-empty" class="hidden pp-none">Бу ҳолатда қисм йўқ.</div>
     {% for n in nodes %}
     {% with p=n.part b=n.part.batch %}
     {% with st=states|get_item:p.state %}
-    <div class="pp-part is-{{ p.state }}{% if p.many > 1 %} is-multi{% endif %}" data-state="{% if p.state == 'failed' or p.left %}review{% else %}{{ p.state }}{% endif %}" data-path="{{ n.path }}" data-id="{{ b.id }}"
+    <div class="pp-part is-{{ p.state }}{% if p.many > 1 %} is-multi{% endif %}{% if awaiting and p.need %} is-need{% endif %}" data-state="{% if p.state == 'failed' or p.left or awaiting and p.need %}review{% else %}{{ p.state }}{% endif %}" data-path="{{ n.path }}" data-id="{{ b.id }}"
          {% if not p.jobs and p.state != "queued" and p.state != "converting" and p.state != "pricing" %}data-picker="{% url 'batch' b.id %}?partial=picker&amp;embed=1"{% endif %}>
       <div class="pp-head">{% include "jobs/_project_part_head.html" %}</div>
       <div class="pp-body" hidden></div>
@@ -210,9 +194,9 @@
   {% elif done_view %}
   {% if nodes|length > 1 %}<button type="button" class="ph-down" data-go="#parts" hidden>{% icon "chevron-down" "h-5 w-5" "2.5" %} Пастда: {{ count_smeta }} та нархланган смета</button>{% endif %}
   {% elif awaiting %}
-  <form method="post" action="{% url 'project_price' project.id %}" class="pp-go" data-guide="price-start">{% csrf_token %}
+  <form method="post" action="{% url 'project_price' project.id %}" class="pp-go pp-start" data-guide="price-start">{% csrf_token %}
     <details class="pk-pct">
-      <summary>{% icon "sliders" "h-4 w-4" %} Сводка фоизлари <span class="pk-pct-s">— транспорт, прочие, страхование, НДС</span><span class="pk-pct-go">Ўзгартириш {% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
+      <summary>{% icon "sliders" "h-4 w-4" %} Сводка фоизлари <span class="pk-pct-v">{% for f in pct_form %}<span data-for="pct_{{ f.key }}" class="{% if f.pct != f.default %}is-changed{% endif %}">{{ f.text }} <b>{{ f.pct|pct_input }}</b>%</span>{% endfor %}</span><span class="pk-pct-go">Ўзгартириш {% icon "chevron-down" "h-4 w-4" "2.5" %}</span></summary>
       <div class="pk-pcts">
         {% for f in pct_form %}
         <label><span title="{{ f.text }}">{{ f.text }}</span>
@@ -221,8 +205,8 @@
         {% endfor %}
       </div>
     </details>
-    <button type="submit" class="pk-go"{% if not count_ready %} disabled{% endif %}>{% icon "play" "h-6 w-6" %}<span>Ҳаммасини бошлаш</span></button>
-    <p class="pk-go-note"><b id="pp-ready">{{ count_ready }}</b> та қисм нархланади · фоизлар бошлашда сўралади{% if count_mark %} · <b class="t-warn">{{ count_mark }}</b> тасида листларни белгиланг{% endif %}{% if count_check %} · <b class="t-warn">{{ count_check }}</b> тасида ресурсни танланг{% endif %}</p>
+    <button type="submit" class="pk-go"{% if not smeta_ready %} disabled{% endif %}>{% icon "play" "h-6 w-6" %}<span>Бошлаш</span></button>
+    <p class="pk-go-note" data-live-to="note">{% include "jobs/_project_go_note.html" %}</p>
   </form>
   {% endif %}
 </section>

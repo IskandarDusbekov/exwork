@@ -1,0 +1,17 @@
+{% load narx %}{# папка саҳифаси, нархлашдан олдин: битта хулоса сатри — нима қолган ёки ҳаммаси тайёр #}
+<div class="pp-now{% if count_need %} is-need{% else %} is-ok{% endif %}">
+  <span class="pp-now-ic">{% if count_need %}{% icon "alert" "h-5 w-5" %}{% else %}{% icon "check" "h-5 w-5" "3" %}{% endif %}</span>
+  <div class="min-w-0 flex-1">
+    {% if count_need %}<b>{% if count_mark %}{{ count_mark }} тасида листларни белгиланг{% endif %}{% if count_mark and count_fix %} · {% endif %}{% if count_fix %}{{ count_fix }} тасини тўғирлаш керак{% endif %}</b>
+    <small>Рўйхатнинг тепасида сариқ билан белгиланган.{% if smeta_ready %} Ҳозир «Бошлаш»ни боссангиз, фақат тайёрлари нархланади.{% endif %}</small>
+    {% elif count_low %}<b>Бошлаш мумкин, лекин {{ count_low }} тасини кўриб қўйинг</b>
+    <small>Уларда смета билан нарх файли бир-бирига кам мос келди — нарх бошқа файлдан бўлиши мумкин.</small>
+    {% elif smeta_ready %}<b>Ҳаммаси тайёр — «Бошлаш»ни босинг</b>
+    <small>Ҳар бир сметага нарх файли топилди. Хоҳласангиз «Кўриш» билан текширинг.</small>
+    {% else %}<b>Нархланадиган смета топилмади</b>
+    <small>Папкада иш ҳажмлари ёзилган смета файли (локал) борлигини текширинг.</small>{% endif %}
+  </div>
+  {% if count_mark %}<form method="post" action="{% url 'project_auto_split' project.id %}" data-busy>{% csrf_token %}
+    <button type="submit" class="pp-todo-b pp-auto" title="Белгиланмаган ҳамма листни тизим ўзи ажратади: локал, ресурс ёки керак эмас. Сиз танлаганлар ўзгармайди; кейин ҳар бирини бир босишда тўғрилайсиз.">{% icon "grid" "h-4 w-4" %} Ҳаммасини автоматик ажратиш</button></form>{% endif %}
+  {% if count_need > 1 %}<button type="button" class="pp-todo-b" data-first-need>Биринчисини очиш {% icon "chevron-down" "h-4 w-4" "2.5" %}</button>{% endif %}
+</div>

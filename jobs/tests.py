@@ -52,12 +52,11 @@ class FlowTests(LoggedInTestCase):
         self.assertContains(r, 'name="files"')
         self.assertContains(r, "Файл танлаш")
         self.assertContains(r, "Папка танлаш")
-        html = r.content.decode()  # кетма-кет: 1 — файл, 2 — нарх манбаи (база ёқилган бўлса), 3 — листлар ва «Бошлаш»
-        self.assertLess(html.index('id="drop"'), html.index('id="step3-wait"'))
-        self.assertLess(html.index('id="step3-wait"'), html.index('id="pk-slot"'))
+        html = r.content.decode()  # юклагунча битта савол — файл; нарх манбаи яширин (керак бўлса JS очади)
+        self.assertLess(html.index('id="drop"'), html.index('id="pk-slot"'))
+        self.assertNotIn('id="step3-wait"', html)
         if 'id="price-source"' in html:
-            self.assertLess(html.index('id="drop"'), html.index('id="price-source"'))
-            self.assertLess(html.index('id="price-source"'), html.index('id="step3-wait"'))
+            self.assertRegex(html, r'<section class="up-price"[^>]* hidden>')
         self.assertNotIn('name="nf_mode"', html)  # усул — листлар блокида (_picker.html), юклашдан кейин
         self.assertIn('id="up-got"', html)  # юклангач: нечта локал ва RES топилди
 
@@ -674,7 +673,7 @@ class FlowTests(LoggedInTestCase):
 
         r = self.client.post(reverse("work_delete", args=["smeta", job.id]))
         self.assertRedirects(r, reverse("index"), fetch_redirect_response=False)
-        self.assertContains(self.client.get(reverse("dashboard")), "Ҳали ҳеч нарса юкланмаган")
+        self.assertContains(self.client.get(reverse("dashboard")), "Сметангизни нархлаймизми?")  # иши йўқ — содда иш столи
         self.assertFalse(Job.objects.exists())
         self.assertFalse(job.dir.exists())
         self.assertEqual(self.client.get(reverse("work_delete", args=["smeta", job.id])).status_code, 405)  # фақат POST

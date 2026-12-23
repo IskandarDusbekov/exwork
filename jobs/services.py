@@ -583,8 +583,9 @@ def object_name(batch: "Batch", names: list) -> str:
     return first if len(local_files) == 1 else f"{first} + {len(local_files) - 1} та локал"  # i18n: ok
 
 
-def create_batch(owner, files) -> "Batch":
-    """Fayllarni saqlaydi, .xlsx ga o'giradi, har bir listni tahlil qilib juftliklarni taklif qiladi."""
+def create_batch(owner, files, auto: Optional[bool] = None) -> "Batch":
+    """Fayllarni saqlaydi, .xlsx ga o'giradi, har bir listni tahlil qilib juftliklarni taklif qiladi.
+    ``auto`` — usul (``None`` — smetachi sozlamasi)."""
     if not files:
         raise UploadError(_("Камида битта файл танланг"))
     from panel import conf
@@ -593,7 +594,7 @@ def create_batch(owner, files) -> "Batch":
         raise UploadError(_("Бир марта кўпи билан {0} та файл юкланг").format(limit))
     names = [Path(f.name).name for f in files]
     batch = Batch(owner=owner, name=names[0] if len(names) == 1 else f"{names[0]} + {len(names) - 1} та файл",  # i18n: ok
-                  auto=nf_auto_of(owner))
+                  auto=nf_auto_of(owner) if auto is None else auto)
     clock, seconds = FileClock(), {}
     try:
         for i, f in enumerate(files):
@@ -1000,6 +1001,64 @@ def _swap_file(batch: "Batch", i: int, new: dict, push: bool) -> "Batch":
     batch.status = Batch.Status.REVIEW
     batch.save()
     return batch
+
+
+def link_only_resource(batch: "Batch"):
+    """Папкада ягона ресурс бўлса — жуфтсиз қолган локаллар шу билан нархланади (смета­чи ҳар бир сметани ўз
+    папкасига «…_lokal» + «…_res» қилиб қўяди). Мослик фоизи ўзгармайди — паст бўлса карта огоҳлантиради."""
+    resources = [s for s in batch.sheets if s["role"] == "resource" and not s.get("duplicate_of")]
+    if len(resources) != 1:
+        return
+    for p in batch.pairs:
+        if not p.get("res") and not p.get("base"):  # «ресурс базасидан»: RES (ягона бўлса ҳам) олинмайди
+            p["res"], p["include"] = resources[0]["key"], True
+            p.setdefault("reasons", []).append(_noop("папкада ягона ресурс"))
+
+
+def add_part_file(batch: "Batch", upload) -> bool:
+    """Папка қисмига етишмаган файлни (одатда RES) қўшиш: файл шу ички папкага тушади, листлар қайта жуфтланади.
+    Аввал жуфтланганлари тегилмайди. ``True`` — янги файлда ресурс (нарх) листи топилди."""
+    project, i = batch.project, len(batch.files)
+    ext = _check_upload(upload, upload.name)
+    stem, n = Path(upload.name).stem, 1
+    folder = f"{batch.folder}/" if batch.folder else ""
+    taken = {f["path"].lower() for f in project.files} | {f["src"].lower() for f in batch.files if f.get("src")}
+    rel = f"{folder}{stem}{ext}"
+    while rel.lower() in taken:  # шу номли файл бор — устига ёзилмайди
+        n += 1
+        rel = f"{folder}{stem} ({n}){ext}"
+    src, clock = project.abs(f"src/{rel}"), FileClock()
+    old = {k: getattr(batch, k) for k in ("files", "sheets", "pairs", "roles")}
+    keep = {p["local"]: dict(p) for p in batch.pairs if p.get("res") and p.get("include")}
+    try:
+        _save(upload, src)
+        xlsx = clock.open(src, batch.abs(f"conv/{i}"), Path(rel).name, i)
+        if not xlsx.is_relative_to(batch.dir):  # .xlsx ўзи қолади — қисм папкасига нусха
+            dst = batch.abs(f"conv/{i}{ext}")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(xlsx, dst)
+            xlsx = dst
+        batch.files = list(batch.files) + [{"name": Path(rel).name, "src": rel, "path": str(xlsx.relative_to(batch.dir)),
+                                            "sheets": clock.read(xlsx, i)}]
+        analyze_batch(batch)
+    except Exception as e:
+        src.unlink(missing_ok=True)
+        for k, v in old.items():
+            setattr(batch, k, v)
+        raise UploadError(str(e) if isinstance(e, (UploadError, convert.ConversionError))
+                          else _("Файлни очиб бўлмади: {0}").format(e)) from e
+    finally:
+        save_timings(clock, batch.owner_id, project_id=batch.project_id, batch=batch)
+    resources = {s["key"] for s in batch.sheets if s["role"] == "resource" and not s.get("duplicate_of")}
+    for p in batch.pairs:
+        was = keep.get(p["local"])
+        if was and was["res"] in resources:
+            p.update(res=was["res"], include=True, base=False, overlap=was.get("overlap", p.get("overlap")))
+    link_only_resource(batch)
+    batch.save()
+    project.files = sorted(project.files + [{"path": rel, "size": upload.size, "skip": ""}], key=lambda e: e["path"].lower())
+    project.save(update_fields=["files"])
+    return any(k.startswith(f"{i}:") for k in resources)
 
 
 def can_undo_file(batch: "Batch", i: int) -> bool:
