@@ -4939,6 +4939,10 @@ msgstr "RES'dagi oʻxshash «{0}» — «{1}» boʻlimida"
 msgid "номида «{0}…»"
 msgstr "nomida «{0}…»"
 
+#: core/pipeline.py
+msgid "RES'да шу ном {0} марта ҳар хил нархда: {1} — «{2}» қисмининг ўз рўйхатидан олинди: {3}"
+msgstr "RES'da shu nom {0} marta har xil narxda: {1} — «{2}» qismining oʻz roʻyxatidan olindi: {3}"
+
 #: core/pipeline.py:1109
 msgid ""
 "RES'да шу ном {0} марта ҳар хил нархда: {1} — смета қаторлари миқдори бўйича тақсимланди, бу қаторга {2}"

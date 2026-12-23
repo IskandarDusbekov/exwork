@@ -41,6 +41,7 @@ from .matcher import AMBIGUOUS, EXACT, FUZZY, NOT_FOUND, Match, ResourceIndex
 from .normalize import name_unit_key, norm_cipher, norm_code, norm_name, norm_unit, unit_key
 from .tender import tender_prices
 from .baselookup import BaseLookup
+from .blocks import find_blocks, pick_by_block
 from .svodka import (
     DEFAULT_PERCENTS, XlError, make_evaluator, parse_text_number, resolve_percents, write_svodka,
 )
@@ -340,7 +341,8 @@ def _run_xlsx(local_xlsx: Path, res_xlsx: Path, out_path: Path, opts: Options) -
                                       layout=local_cols.as_layout() if local_cols else None,
                                       base=opts.base_prices, base_label=opts.base_label,
                                       base_loose=opts.base_loose, base_near_min=opts.base_near_min,
-                                      progress=progress)
+                                      progress=progress,
+                                      res_blocks=find_blocks(ws_res, res_layout) if index.alts else None)
     else:
         ln, lu = LOCAL_NAME_COL, LOCAL_NAME_COL + 1
         priced = _price_compat(ws, index, threshold, opts.ambiguity_delta)
@@ -997,7 +999,8 @@ def _by_code(index: ResourceIndex, ws, r: int, ln: int, local_unit: str, real_un
 def _price_smart(ws, index: ResourceIndex, threshold: float, delta: float, warnings: List[str],
                  prices: Optional[Dict[int, float]] = None, cleared=None, layout=None,
                  base: Optional[Dict[str, dict]] = None, base_label: str = "", auto_clear: bool = False,
-                 base_loose: bool = True, base_near_min: float = 0.0, progress=None):
+                 base_loose: bool = True, base_near_min: float = 0.0, progress=None,
+                 res_blocks=None):
     """``base`` — ресурс базаси narxlari (kod bo'yicha): RES aniq narxlay olmagan qator (topilmadi, o'xshash,
     birlik boshqa, narxsiz) kodi va birligi mos kelsa, shu narx bilan BASE bo'ladi; qo'lda narx baribir ustun.
     ``cleared`` — smetachi «ТОПИЛМАДИ» so'zini olib tashlagan qatorlar: birligi borida G bo'sh
@@ -1048,7 +1051,10 @@ def _price_smart(ws, index: ResourceIndex, threshold: float, delta: float, warni
     # вариантларга тақсимланади (йиғиндилари RES'даги миқдорларга тенг бўлса). Ягона тақсимот — нарх ёзилади;
     # бўлмаса — ТЕКШИРИНГ, иккала нарх таклиф.
     variant_pick: Dict[int, object] = {}
+    block_pick: Dict[int, tuple] = {}  # қатор -> (нарх, қисм номи): нарх шу қисмнинг ўз рўйхатидан (core.blocks)
+    block_used: set = set()  # ўша қисмлар ишлатган RES қаторлари — бошқа қисмга берилмайди
     if index.alts:
+        local_blocks = find_blocks(ws, layout, [b.key for b in res_blocks]) if res_blocks else []
         groups: Dict[tuple, List[int]] = {}
         for r in range(start, stop):
             nm = norm_name(_peek(ws, r, ln))
@@ -1058,14 +1064,33 @@ def _price_smart(ws, index: ResourceIndex, threshold: float, delta: float, warni
             if mm.status == EXACT and index.alts_of(mm.unit, mm.name):
                 groups.setdefault((mm.unit, mm.name), []).append(r)
         for key, rows_ in groups.items():
+            variants = index.alts_of(*key)
+            if local_blocks and all(_as_price(vp) is not None and _num(vq) for vp, vq, _vr in variants):
+                with_qty = [(r, _local_qty(ws, r)) for r in rows_]
+                if all(_num(q) for _r, q in with_qty):
+                    picked, used = pick_by_block(with_qty, [(_as_price(vp), vq, vr) for vp, vq, vr in variants],
+                                                 local_blocks, res_blocks)
+                    block_pick.update(picked)
+                    block_used |= used
+                    # қисми аниқланганлари чиқади: пастда фақат қолган қаторлар қолган вариантларга тақсимланади
+                    rows_ = [r for r in rows_ if r not in picked]
+                    variants = [v for v in variants if v[2] not in used]
             merged: Dict[object, float] = {}
-            for vp, vq, _vr in index.alts_of(*key):
+            for vp, vq, _vr in variants:
                 if _as_price(vp) is None or not _num(vq):
                     merged = {}
                     break
                 merged[_as_price(vp)] = merged.get(_as_price(vp), 0) + vq
             qtys = [_local_qty(ws, r) for r in rows_]
-            if len(merged) < 2 or not all(_num(q) for q in qtys):
+            if not rows_ or not all(_num(q) for q in qtys):
+                continue
+            if len(merged) == 1:
+                # бошқа қисмлар чиқарилгач битта нарх қолди: миқдорлар йиғиндиси ҳам тенг бўлса — шу нарх
+                (only, goal), = merged.items()
+                if abs(sum(qtys) - goal) <= 6e-5 * len(qtys) + 1e-6 * max(1.0, abs(goal)):
+                    variant_pick.update(dict.fromkeys(rows_, only))
+                continue
+            if len(merged) < 2:
                 continue
             targets = list(merged.items())
             split = _split_by_quantity(qtys, targets)
@@ -1103,8 +1128,11 @@ def _price_smart(ws, index: ResourceIndex, threshold: float, delta: float, warni
         if variants:
             listed = ", ".join(f"{vp} ({vq if vq is not None else '?'} {unit_raw})" for vp, vq, _vr in variants)
             q = _local_qty(ws, r)
-            same = {_as_price(vp) for vp, vq, _vr in variants if _same_qty(vq, q)} - {None}
-            if r in variant_pick:
+            same = {_as_price(vp) for vp, vq, vr in variants if vr not in block_used and _same_qty(vq, q)} - {None}
+            if r in block_pick:
+                price, block_title = block_pick[r]
+                variant_note = (_noop("RES'да шу ном {0} марта ҳар хил нархда: {1} — «{2}» қисмининг ўз рўйхатидан олинди: {3}").format(len(variants), listed, block_title, price))
+            elif r in variant_pick:
                 price = variant_pick[r]
                 variant_note = (_noop("RES'да шу ном {0} марта ҳар хил нархда: {1} — смета қаторлари миқдори бўйича тақсимланди, бу қаторга {2}").format(len(variants), listed, price))
             elif len(same) == 1:  # гуруҳ тақсимланмади, лекин шу қатор миқдори битта RES қаторига айнан тенг
