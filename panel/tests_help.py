@@ -84,3 +84,21 @@ class HelpTextsTests(TestCase):
         files = [SimpleUploadedFile(f"{i}.xlsx", b"x") for i in range(4)]
         with self.assertRaisesMessage(UploadError, "кўпи билан 3 та файл"):
             create_batch(self.ali, files)
+
+    def test_lessons_migration_keeps_panel_videos(self):
+        """YouTube дарслари миграция билан қўшилади: такрорланмайди, панелда қўйилганига тегмайди."""
+        from importlib import import_module
+
+        from django.apps import apps
+        add = import_module("panel.migrations.0020_lesson_videos").add_lessons
+        own = {"title": "Меники", "id": "qmUno3GrDz0", "page": "smeta", "note": "", "added": "2026-12-01"}
+        conf.put("videos", [own], self.boss)
+        add(apps, None)
+        add(apps, None)
+        cache.clear()
+        got = videos()
+        self.assertEqual([v["id"] for v in got], ["fySGZlIpZII", "1F3xIV50QzA", "pQ8Bnx5bfbY", "36qsK2o3d9g", "qmUno3GrDz0"])
+        self.assertEqual(got[-1], own)
+        self.client.force_login(self.ali)
+        self.assertContains(self.client.get(reverse("index"), HTTP_REFERER="http://testserver/"), "Битта Excel файлни нархлаш")
+        self.assertContains(self.client.get(reverse("blog_video", args=["36qsK2o3d9g"])), "Сметадаги хатоларни тўғрилаш")
