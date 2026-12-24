@@ -21536,3 +21536,57 @@ msgstr ""
 
 msgid "Тарифдаги қаторлар"
 msgstr "Tarifdagi qatorlar"
+
+msgid "Намунада кўриш"
+msgstr "Namunada koʻrish"
+
+msgid "Смета нархлашдан олдин ва кейин"
+msgstr "Smeta narxlashdan oldin va keyin"
+
+msgid "Олдин"
+msgstr "Oldin"
+
+msgid "нархлар бўш"
+msgstr "narxlar boʻsh"
+
+msgid "Кейин"
+msgstr "Keyin"
+
+msgid "нарх ва сумма тайёр"
+msgstr "narx va summa tayyor"
+
+msgid "Топилмади — сиз танлайсиз"
+msgstr "Topilmadi — siz tanlaysiz"
+
+msgid "Намуна, нархлар шартли (сўм)"
+msgstr "Namuna, narxlar shartli (soʻm)"
+
+msgid "Excel сметани юкланг — нархлари қўйилган тайёр файлни оласиз. Нархи топилмаган қаторни ўзингиз танлайсиз."
+msgstr "Excel smetani yuklang — narxlari qoʻyilgan tayyor faylni olasiz. Narxi topilmagan qatorni oʻzingiz tanlaysiz."
+
+msgid "Битта ҳақиқий объект сметасида ўлчанган: 198 та иш, 1 520 та ресурс"
+msgstr "Bitta haqiqiy obʼyekt smetasida oʻlchangan: 198 ta ish, 1 520 ta resurs"
+
+msgid "нарх ёзиш ва йиғма смета"
+msgstr "narx yozish va yigʻma smeta"
+
+msgid "120 чел.-ч"
+msgstr "120 chel.-ch"
+
+msgid "18 маш.-ч"
+msgstr "18 mash.-ch"
+
+msgid "4 маш.-ч"
+msgstr "4 mash.-ch"
+
+msgid "350 м"
+msgstr "350 m"
+
+msgid "0,04 т"
+msgstr "0,04 t"
+
+msgid "Бош қисмдаги тугмалар остидаги рақамлар: ҳақиқий объектда ўлчанган."
+msgstr "Bosh qismdagi tugmalar ostidagi raqamlar: haqiqiy obʼyektda oʻlchangan."
+
+msgid "ресурс аниқ топилди (1 520 тадан)"
+msgstr "resurs aniq topildi (1 520 tadan)"

@@ -1,7 +1,7 @@
 {% extends "jobs/_public.html" %}
 {% load narx katalog_tags %}
 {% comment %} Бош саҳифа (кирмаган одамга). Ҳамма матнлар — jobs/site.py (панел «Бош саҳифа матнлари»), L[блок][майдон].
-Тартиб: сарлавҳа → смета расми (ҳошия изоҳлари билан) ва ўлчанган рақамлар → қадамлар → икки бўлим → хавфсизлик → саволлар → якун.
+Тартиб: сарлавҳа, тугмалар, ўлчанган рақамлар ва «олдин → кейин» расми (битта экранда) → қадамлар → икки бўлим → хавфсизлик → саволлар → якун.
 Батафсил (кимлар учун, қатор ҳолатлари, видеолар) — блог ва йўриқномада, бу ерда такрорланмайди. {% endcomment %}
 {% block css %}
     /* ===== нархлар каталоги блоки ===== */
@@ -31,71 +31,49 @@
     .kpill svg { flex: none; width: 16px !important; height: 16px !important; color: var(--acc-ink); transition: transform .15s; }
     .kpill:hover svg { transform: translateX(3px); }
     @media (max-width: 560px) { .kpill { font-size: 13px; } .kpill .x { display: none; } }
-    /* ===== бош қисм: тепада сарлавҳа ва тушунтириш, пастда — смета «расми» ҳошия изоҳлари билан ===== */
+    /* ===== бош қисм: чапда нима олиши ва тугмалар, ўнгда «олдин → кейин» (телефонда — пастда) ===== */
+    .kband-in > div { min-width: 0; }
     .hero { position: relative; isolation: isolate; overflow-x: clip; border-bottom: 1px solid var(--line); }
-    .hero::before { content: ""; position: absolute; inset: 280px 0 0; z-index: -1;
+    .hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
       background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px;
-      -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 25%, #000 70%, transparent); }
-    .hero-top { display: grid; gap: 24px; padding-top: clamp(40px, 6vw, 88px); }
-    @media (min-width: 1100px) { .hero-top { grid-template-columns: minmax(0, 13fr) minmax(0, 9fr); gap: 72px; align-items: end; } }
-    .hero h1 { font-size: clamp(2.3rem, 1.1rem + 3.4vw, 4.5rem); line-height: .98; font-weight: 650; letter-spacing: -.038em; text-wrap: balance; }
+      -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000); mask-image: linear-gradient(90deg, transparent 35%, #000); }
+    .hero-top { display: grid; gap: 36px; padding-block: clamp(28px, 4vw, 56px) clamp(44px, 5vw, 80px); }
+    .hero-top > * { min-width: 0; }
+    @media (min-width: 1100px) { .hero-top { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 4vw, 64px); align-items: center; } }
+    .hero h1 { font-size: clamp(2.3rem, 1.3rem + 2.5vw, 3.6rem); line-height: 1.02; font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }
     .hero h1 em { font-style: normal; color: var(--acc); }
-    .hero-side { display: grid; gap: 22px; padding-bottom: 6px; }
-    .hero .lead { font-size: 16.5px; line-height: 1.6; color: var(--ink-2); max-width: 34em; }
-    .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-    .hero-note { font: 500 12px/1.5 var(--fm); color: var(--mute); }
+    .hero .lead { margin-top: 20px; font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 30em; }
+    .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .hero .cta { margin-top: 26px; }
+    .hero-note { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--mute); }
+    .final .cta { gap: 12px 24px; }
+    @media (max-width: 560px) { .hero .cta > * { width: 100%; } .hero .cta .btn { width: 100%; height: 52px; } }
+    .measure { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--ink); }
+    .measure b { display: block; font: 600 clamp(1.25rem, 1rem + .7vw, 1.6rem)/1 var(--fm); letter-spacing: -.04em; white-space: nowrap; }
+    .measure span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+    .facts-k { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--mute); }
 
-    .shot { position: relative; margin-top: clamp(40px, 5vw, 72px); display: grid; gap: 22px; }
-    @media (min-width: 1100px) { .shot { grid-template-columns: minmax(0, 1fr) 248px; gap: 0; } }
-    .sheet { min-width: 0; background: #fff; border: 1px solid var(--line-2); box-shadow: 0 30px 60px -36px rgba(13, 21, 34, .35); }
-    .sheet-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font: 500 12px var(--fm); color: var(--ink-2); }
-    .sheet-bar .xl { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 3px; background: #1d6f42; color: #fff; font: 700 10px var(--ff); }
-    .sheet-bar .fn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sheet-bar .st { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--acc); }
-    .sheet-bar .st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-    .sheet-scroll { overflow-x: auto; }
-    .xt { width: 100%; min-width: 600px; border-collapse: collapse; font: 13px/1.35 var(--ff); color: var(--ink); }
-    .xt th, .xt td { border: 1px solid #e6e9ed; padding: 7px 10px; white-space: nowrap; }
-    .xt thead th { background: #f5f6f8; color: #6a7380; font: 500 11px var(--fm); text-align: center; }
-    .xt thead th.l { text-align: left; }
-    .xt td.rn { background: #f5f6f8; color: #8a929d; font: 500 11px var(--fm); text-align: center; width: 36px; }
-    .xt td.n { text-align: right; font-family: var(--fm); font-size: 12.5px; }
-    .xt tr.w td:not(.rn) { font-weight: 600; background: #fafbfc; }
-    .xt td.pr { background: var(--acc-soft); color: var(--acc-ink); font-weight: 600; }
-    .xt td.nf { background: var(--bad-soft); color: var(--bad); font: 600 11.5px var(--fm); text-align: center; }
-    .xt td.dim { color: #9aa2ad; }
-    /* белги: катакдаги ва ҳошиядаги рақам бир хил — кўз уларни дарҳол боғлайди */
-    .mk { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 7px; border-radius: 2px; background: var(--ink); color: #fff;
-          font: 600 10px/1 var(--fm); font-style: normal; vertical-align: 1px; }
-    .nf .mk { background: var(--bad); }
-    .sheet-foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-    .sheet-foot div { padding: 11px 14px; font-size: 12px; color: var(--mute); min-width: 0; }
-    .sheet-foot div + div { border-left: 1px solid var(--line); }
-    .sheet-foot b { display: block; font: 600 16px var(--fm); color: var(--ink); }
-    .sheet-foot .bad { color: var(--bad); }
-
-    .notes { position: relative; display: grid; gap: 14px; list-style: none; }
-    @media (min-width: 640px) { .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
-    .notes li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
-    .notes li b { color: var(--ink); font-weight: 600; }
-    .notes .mk { margin-top: 2px; }
-    .notes li:nth-child(2) .mk { background: var(--bad); }
-    /* катта экранда изоҳ ўз қаторининг рўпарасида туради (JS жойлайди), сметагача узуқ чизиқ */
-    @media (min-width: 1100px) {
-      .notes { display: block; padding-left: 40px; }
-      .notes li { position: relative; margin-bottom: 18px; }
-      .notes.is-placed li { position: absolute; left: 40px; right: 0; margin: 0; }
-      .notes li::before { content: ""; position: absolute; left: -40px; top: 10px; width: 32px; border-top: 1px solid var(--line-2); }
-    }
-
-    .facts { display: grid; gap: 14px; padding-block: 28px clamp(44px, 5vw, 72px); }
-    @media (min-width: 1100px) { .facts { grid-template-columns: minmax(0, 1fr) 248px; } .facts-k { order: 2; padding: 14px 0 0 40px; } }
-    .facts-k { font: 500 12px/1.6 var(--fm); color: var(--mute); }
-    .measure { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--ink); }
-    @media (min-width: 800px) { .measure { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-    .measure div { padding: 14px 16px 0 0; min-width: 0; }
-    .measure b { display: block; font: 600 clamp(1.5rem, 1.1rem + 1vw, 2.1rem)/1 var(--fm); letter-spacing: -.03em; }
-    .measure span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+    .ba { display: grid; gap: 10px; }
+    @media (min-width: 720px) { .ba { grid-template-columns: minmax(0, 4fr) 34px minmax(0, 6fr); align-items: center; } }
+    .ba-s { min-width: 0; background: #fff; border: 1px solid var(--line-2); }
+    .ba-s.is-after { border-color: var(--acc); box-shadow: 0 30px 60px -36px rgba(13, 21, 34, .4); }
+    .ba-h { display: flex; align-items: baseline; gap: 8px; padding: 11px 12px; font-size: 13px; color: var(--mute); border-bottom: 1px solid var(--line); }
+    .ba-h b { font-size: 15px; font-weight: 650; color: var(--ink); }
+    .is-after .ba-h { background: var(--acc); border-color: var(--acc); color: #d7efe3; }
+    .is-after .ba-h b { color: #fff; }
+    .ba table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.3; }
+    .ba th { padding: 7px 12px; background: #f5f6f8; color: #5d6775; font-size: 12px; font-weight: 500; text-align: right; }
+    .ba td { height: 53px; padding: 6px 12px; border-top: 1px solid #e6e9ed; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ba th:first-child, .ba td:first-child { text-align: left; white-space: normal; }
+    .ba td small { display: block; margin-top: 2px; font-size: 12px; color: var(--mute); }
+    .ba td.pr { background: var(--acc-soft); color: var(--acc-ink); font-weight: 650; }
+    .ba td.nf { background: var(--bad-soft); color: var(--bad); font-weight: 600; white-space: normal; text-align: center; }
+    .ba td.no::before { content: ""; display: block; width: 58px; height: 24px; margin-left: auto; border: 1.5px dashed var(--line-2); }
+    .ba tfoot td { border-top: 1px solid var(--ink); font-size: 15px; font-weight: 700; }
+    .ba-a { display: grid; place-items: center; width: 34px; height: 34px; margin-inline: auto; border-radius: 50%; background: var(--acc); color: #fff; }
+    .ba-a svg { width: 18px; height: 18px; }
+    @media (max-width: 719px) { .ba-a svg { transform: rotate(90deg); } .ba .m-x { display: none; } .ba th, .ba td { padding-inline: 10px; } }
+    .ba-c { grid-column: 1 / -1; font-size: 12.5px; color: var(--mute); }
 
     /* ===== қадамлар ===== */
     .chain { display: grid; gap: 28px; counter-reset: st; }
@@ -178,55 +156,54 @@
   <div class="wrap">
     {% if katalog %}<a class="kpill" href="{% url 'katalog_public' %}?from=home"><i>БЕПУЛ</i><span><b>Қурилиш материаллари нархлари</b> <span class="x">· {{ katalog.ed.year }} йил {{ katalog.ed.quarter }}-чорак, ҳамма вилоятлар</span></span>{% icon "arrow-right" %}</a>{% endif %}
     <div class="hero-top">
-      <h1 id="hero-h">{{ h.title_a }} <em>{{ h.title_em }}</em> {{ h.title_b }}</h1>
-      <div class="hero-side">
+      <div>
+        <h1 id="hero-h">{{ h.title_a }} <em>{{ h.title_em }}</em> {{ h.title_b }}</h1>
         <p class="lead">{{ h.lead }}</p>
         <div class="cta">
           {% if user.is_authenticated %}
           <a class="btn btn-p" href="{% url 'index' %}">Смета юклаш {% icon "arrow-right" "h-4 w-4" %}</a>
-          <a class="btn btn-o2" href="{% url 'texnazor:index' %}">Техназор: Ф-2 / Ф-3</a>
-          {% else %}
+          <form method="post" action="{% url 'sample_open' %}">{% csrf_token %}<button type="submit" class="btn btn-o2">Намунада кўриш</button></form>
+          {% else %}{# намуна (jobs/sample.py) ҳисобга ёзилади — меҳмонни рўйхатга олиб борамиз, у ердан «Иш столи»да намуна кутади #}
           <a class="btn btn-p" href="{% if signup_open %}{% url 'register' %}{% else %}{% url 'login' %}{% endif %}">Смета юклаш {% icon "arrow-right" "h-4 w-4" %}</a>
-          <a class="btn btn-o2" href="#modules">Техназор: Ф-2 / Ф-3</a>
+          <a class="btn btn-o2" href="{% if signup_open %}{% url 'register' %}{% else %}{% url 'login' %}{% endif %}">Намунада кўриш</a>
           {% endif %}
         </div>
         <p class="hero-note">{{ h.note }}</p>
+        <div class="measure">{% for n, t in p.rows %}<div><b>{{ n }}</b><span>{{ t }}</span></div>{% endfor %}</div>
+        <p class="facts-k">{{ p.label }}</p>
       </div>
-    </div>
 
-    <figure class="shot" aria-label="Нархланган смета намунаси">
-      <div class="sheet">
-        <div class="sheet-bar"><span class="xl" aria-hidden="true">X</span><span class="fn">Локал_смета_2-1_narxlandi.xlsx</span><span class="st">нархланди</span></div>
-        <div class="sheet-scroll">
-          <table class="xt">
-            <thead><tr><th></th><th>A</th><th class="l">C · Наименование</th><th>D · Ед.</th><th>F · Кол-во</th><th>G · Цена</th><th>H · Сумма</th></tr></thead>
+      <figure class="ba" aria-label="Смета нархлашдан олдин ва кейин">
+        <div class="ba-s">
+          <p class="ba-h"><b>Олдин</b> нархлар бўш</p>
+          <table>
+            <thead><tr><th>Наименование</th><th>Цена</th></tr></thead>
             <tbody>
-              <tr class="w"><td class="rn">22</td><td>12</td><td>Разработка грунта экскаватором</td><td>1000 м3</td><td class="n">0,84</td><td class="dim n">0</td><td class="dim n">—</td></tr>
-              <tr id="mk-1"><td class="rn">23</td><td>12.1</td><td>Затраты труда рабочих</td><td>чел.-ч</td><td class="n">11,59</td><td class="pr n"><i class="mk">1</i>28 500</td><td class="n">330 372</td></tr>
-              <tr><td class="rn">24</td><td>12.2</td><td>Экскаваторы 0,65 м3</td><td>маш.-ч</td><td class="n">17,98</td><td class="pr n">410 000</td><td class="n">7 370 160</td></tr>
-              <tr><td class="rn">25</td><td>12.3</td><td>Бульдозеры 79 кВт</td><td>маш.-ч</td><td class="n">3,53</td><td class="pr n">365 000</td><td class="n">1 287 720</td></tr>
-              <tr class="w"><td class="rn">26</td><td>13</td><td>Укладка трубопроводов 219 мм</td><td>км</td><td class="n">0,35</td><td class="dim n">0</td><td class="dim n">—</td></tr>
-              <tr><td class="rn">27</td><td>13.1</td><td>Трубы стальные 219х6</td><td>м</td><td class="n">350</td><td class="pr n">685 000</td><td class="n">239 750 000</td></tr>
-              <tr id="mk-2"><td class="rn">28</td><td>13.2</td><td>Электроды Э46</td><td>т</td><td class="n">0,04</td><td class="nf"><i class="mk">2</i>ТОПИЛМАДИ</td><td class="dim n">0</td></tr>
+            <tr><td>Затраты труда рабочих<small>120 чел.-ч</small></td><td class="no"></td></tr>
+            <tr><td>Экскаваторы 0,65 м3<small>18 маш.-ч</small></td><td class="no"></td></tr>
+            <tr class="m-x"><td>Бульдозеры 79 кВт<small>4 маш.-ч</small></td><td class="no"></td></tr>
+            <tr><td>Трубы стальные 219х6<small>350 м</small></td><td class="no"></td></tr>
+            <tr class="m-x"><td>Электроды Э46<small>0,04 т</small></td><td class="no"></td></tr>
             </tbody>
           </table>
         </div>
-        <div class="sheet-foot" id="mk-3">
-          <div><b>10</b>аниқ нархланди</div>
-          <div><b class="bad">1</b>сиз кўрасиз</div>
-          <div><b><i class="mk">3</i>423,0 млн</b>Всего с НДС</div>
+        <span class="ba-a" aria-hidden="true">{% icon "arrow-right" %}</span>
+        <div class="ba-s is-after">
+          <p class="ba-h"><b>Кейин</b> нарх ва сумма тайёр</p>
+          <table>
+            <thead><tr><th>Наименование</th><th>Цена</th><th>Сумма</th></tr></thead>
+            <tbody>
+            <tr><td>Затраты труда рабочих<small>120 чел.-ч</small></td><td class="pr">28&nbsp;500</td><td>3&nbsp;420&nbsp;000</td></tr>
+            <tr><td>Экскаваторы 0,65 м3<small>18 маш.-ч</small></td><td class="pr">410&nbsp;000</td><td>7&nbsp;380&nbsp;000</td></tr>
+            <tr><td>Бульдозеры 79 кВт<small>4 маш.-ч</small></td><td class="pr">365&nbsp;000</td><td>1&nbsp;460&nbsp;000</td></tr>
+            <tr><td>Трубы стальные 219х6<small>350 м</small></td><td class="pr">685&nbsp;000</td><td>239&nbsp;750&nbsp;000</td></tr>
+            <tr><td>Электроды Э46<small>0,04 т</small></td><td class="nf" colspan="2">Топилмади — сиз танлайсиз</td></tr>
+            </tbody>
+            <tfoot><tr><td>Жами</td><td colspan="2">252&nbsp;010&nbsp;000</td></tr></tfoot>
+          </table>
         </div>
-      </div>
-      <ol class="notes" data-notes>
-        <li data-for="mk-1"><i class="mk">1</i><span><b>Нарх ёзилди</b> — номи ва бирлиги ресурс файли билан аниқ мос.</span></li>
-        <li data-for="mk-2"><i class="mk">2</i><span><b>Тахмин йўқ</b> — файлда топилмади, сиз танлайсиз.</span></li>
-        <li data-for="mk-3"><i class="mk">3</i><span><b>Йиғма смета</b> — транспорт, устама, суғурта ва ҚҚС билан.</span></li>
-      </ol>
-    </figure>
-
-    <div class="facts" aria-label="Ҳақиқий объектда ўлчанган натижа">
-      <p class="facts-k">{{ p.label }}</p>
-      <div class="measure">{% for n, t in p.rows %}<div><b>{{ n }}</b><span>{{ t }}</span></div>{% endfor %}</div>
+        <figcaption class="ba-c">Намуна, нархлар шартли (сўм)</figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -365,33 +342,4 @@
 </section>
 {% endwith %}
 
-<script>
-/* Ҳошия изоҳлари: катта экранда ҳар бири ўз қаторининг рўпарасига тушади ва бир-бирини босмайди. */
-(function () {
-  var box = document.querySelector("[data-notes]");
-  if (!box) return;
-  var wide = window.matchMedia("(min-width: 1100px)");
-  function place() {
-    var items = box.querySelectorAll("li");
-    if (!wide.matches) {
-      box.classList.remove("is-placed"); box.style.minHeight = "";
-      items.forEach(function (li) { li.style.top = ""; });
-      return;
-    }
-    box.classList.add("is-placed");
-    var b = box.getBoundingClientRect(), z = b.width / (box.offsetWidth || 1) || 1, low = 0;
-    items.forEach(function (li) {
-      var t = document.getElementById(li.dataset.for);
-      if (!t) return;
-      var r = t.getBoundingClientRect(), y = Math.max((r.top + r.height / 2 - b.top) / z - 11, low);
-      li.style.top = y + "px";
-      low = y + li.offsetHeight + 14;
-    });
-    box.style.minHeight = low + "px";
-  }
-  place();
-  window.addEventListener("resize", place);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
-})();
-</script>
 {% endblock %}

@@ -105,6 +105,16 @@ class SampleTests(TestCase):
         self.assertContains(page, "Намунани очиш")
         self.assertContains(self.client.get(reverse("index"), **INSIDE), "Тайёр файлингиз йўқми?")
 
+    def test_landing_has_sample_button(self):
+        """Бош саҳифа: кирганга — намунани очадиган форма, меҳмонга — рўйхатдан ўтиш."""
+        form = f'action="{reverse("sample_open")}"'
+        r = self.client.get(reverse("landing"))
+        self.assertContains(r, form)
+        self.client.logout()
+        r = self.client.get(reverse("landing"))
+        self.assertContains(r, "Намунада кўриш")
+        self.assertNotContains(r, form)
+
     def test_stuck_upload_waits_for_user(self):
         """Тизим листни танимади: иш «Эътибор керак»да ва «Сизни кутяпти»да; намуна эса ҳисобга кирмайди."""
         self._open()
