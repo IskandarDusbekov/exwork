@@ -81,6 +81,11 @@ class SiteTests(TestCase):
         self.assertContains(r, 'id="v-upload"')
         self.assertContains(r, 'id="v-texnazor"')
         self.assertNotContains(r, 'id="v-smeta"')  # видеоси йўқ бўлим кўрсатилмайди
+        # дарслар битта рўйхатда, панелдаги тартибда рақамланади (бўлим ичида қайтадан эмас)
+        conf.put("videos", VIDEOS[::-1], self.boss)
+        body = self.client.get(reverse("guide")).content.decode()
+        self.assertLess(body.index("<b>Далолатнома</b>"), body.index("2-дарс"))
+        self.assertLess(body.index("2-дарс"), body.index("<b>Юклаш дарси</b>"))
         r = self.client.get(reverse("blog_video", args=["dQw4w9WgXcQ"]))
         self.assertContains(r, '"@type": "VideoObject"')
         self.assertContains(r, "youtube-nocookie.com/embed/dQw4w9WgXcQ")

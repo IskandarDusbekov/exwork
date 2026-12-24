@@ -28,15 +28,34 @@
                                 .gcta .side-cta b { grid-column: 1; } .gcta .side-cta p { grid-column: 1; } .gcta .side-cta .btn-p { grid-row: 1 / 3; grid-column: 2; }
                                 .gcta .side-cta .lnk { grid-row: 1 / 3; grid-column: 3; } }
 
-    .gsec { scroll-margin-top: 96px; }
+    .gsec { scroll-margin-top: 150px; }
     .gsec-h { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid var(--ink); }
     .gsec-h .gn { font: 600 13px var(--fm); color: var(--acc); padding-top: 8px; }
     .gsec-h h2 { font-size: clamp(1.5rem, 1.15rem + 1vw, 2.1rem); line-height: 1.15; font-weight: 600; letter-spacing: -.018em; }
     .gsec-h p { margin-top: 8px; max-width: 46em; color: var(--ink-2); line-height: 1.6; }
-    .vsec + .vsec, .tgroup + .tgroup { margin-top: 40px; }
-    .vsec, .tgroup, .term { scroll-margin-top: 96px; }
-    .vsec-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; font-size: 1.08rem; font-weight: 600; }
-    .vsec-h span { font: 500 12px var(--fm); color: var(--mute); }
+    .gsec-h.is-plain { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; margin-bottom: 20px; border-bottom: 0; }
+    .tgroup + .tgroup { margin-top: 40px; }
+    .vlist li, .tgroup, .term { scroll-margin-top: 150px; }
+    /* видео қўлланма: 1-дарс катта, қолгани кетма-кет рўйхат. «Play» расм устида эмас — муқовадаги ёзувни ёпмасин */
+    @media (min-width: 1000px) { .ghead-in.has-v { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; } }
+    .gstart { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 24px; }
+    .vfirst, .vrow { color: inherit; text-decoration: none; min-width: 0; }
+    .vfirst { display: block; border: 1px solid var(--line-2); background: #fff; }
+    .vfirst .vthumb { display: block; border: 0; }
+    .vfirst-t { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+    .vfirst-t .vplay { position: static; flex: none; }
+    .vfirst:hover .vplay { background: var(--acc); }
+    .vfirst b, .vrow b { display: block; margin-top: 3px; font-size: 1.1rem; line-height: 1.35; font-weight: 600; }
+    .vfirst small, .vrow small { display: block; font-size: 13px; font-weight: 500; color: var(--mute); }
+    .vfirst:hover b, .vrow:hover b { color: var(--acc); }
+    .vh { margin-bottom: 20px; font-size: clamp(1.5rem, 1.15rem + 1vw, 2.1rem); line-height: 1.15; font-weight: 600; letter-spacing: -.018em; }
+    .vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px 40px; }
+    @media (min-width: 1100px) { .vlist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; } }
+    .vrow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px 20px; align-items: start; }
+    @media (max-width: 560px) { .vrow { grid-template-columns: 132px minmax(0, 1fr); gap: 12px; } .vrow b { font-size: 1rem; } .vrow .vrow-n { display: none; } }
+    .vrow:hover .vthumb img { transform: scale(1.03); }
+    .vrow-n { display: -webkit-box; margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .vhint { margin-top: 28px; font-size: 14.5px; color: var(--mute); }
     @media (min-width: 1000px) { .gmain .vgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
     .steps { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
@@ -84,7 +103,6 @@
     .player button:hover .vplay { background: var(--acc); }
     .yt-alt { margin-top: 10px; font-size: 13px; color: var(--mute); }
     .yt-alt a { color: var(--ink-2); font-weight: 500; }
-    .vsec-h a { text-decoration: none; } .vsec-h a:hover { color: var(--acc); }
     .side { display: grid; gap: 20px; align-content: start; min-width: 0; }
     .side h2 { font: 500 12.5px var(--fm); letter-spacing: .05em; text-transform: uppercase; color: var(--mute); padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
     .side .vgrid { grid-template-columns: minmax(0, 1fr); gap: 22px; }

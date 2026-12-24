@@ -1,22 +1,24 @@
 {% extends "jobs/_public.html" %}
 {% load narx seo %}
-{% comment %} Видео қўлланма (/qollanma/): тепада — видеолар бўлимлари бўйича (панел «Блог» → «Видео»), кейин қисқа
-иш тартиби ва смета ёзувлари изоҳи (йиғиладиган). Мақолалар — алоҳида «Блог» саҳифасида. {% endcomment %}
+{% comment %} Видео қўлланма (/qollanma/): тепада — 1-дарс (катта), кейин қолган дарслар кетма-кет (тартиби — панел «Блог» →
+«Видео»), сўнг қисқа иш тартиби ва смета ёзувлари изоҳи (йиғиладиган). Мақолалар — алоҳида «Блог» саҳифасида. {% endcomment %}
 {% block seo %}{% url 'guide' as here %}{% seo_head title=_("Видео қўлланма — mhisobot") canonical=here description=description %}{% endblock %}
 {% block css %}{% include "jobs/_blog_css.html" %}{% endblock %}
 {% block content %}
 <header class="ghead">
-  <div class="wrap ghead-in">
+  <div class="wrap ghead-in{% if first %} has-v{% endif %}">
     <div>
       <nav class="crumbs" aria-label="Йўл"><a href="{% url 'index' %}">Бош саҳифа</a><span aria-hidden="true">/</span><span>Видео қўлланма</span></nav>
       <h1>Видео қўлланма</h1>
-      <p class="lead">Тизимни қисқа видеоларда ўрганинг: смета юклашдан тайёр Excel файлни олишгача — ҳар бир қадам ҳақиқий смета мисолида.</p>
+      <p class="lead">Сметани юклашдан тайёр Excel’гача — қисқа видеоларда, ҳақиқий смета мисолида.</p>
+      {% if first %}<div class="gstart"><a class="btn btn-p" href="{% url 'blog_video' first.id %}">{% icon "play" %} 1-дарсдан бошланг</a><a class="lnk" href="#start">Ўқиб ўрганаман</a></div>{% endif %}
     </div>
-    <dl class="gstat">
-      <div><dt>Видео</dt><dd>{{ video_count }}</dd></div>
-      <div><dt>Қадам</dt><dd>{{ flow|length }}</dd></div>
-      <div><dt>Изоҳ</dt><dd>{{ term_count }}</dd></div>
-    </dl>
+    {% if first %}
+    <a class="vfirst" id="{{ first.anchor }}" href="{% url 'blog_video' first.id %}">
+      <span class="vthumb"><img src="https://i.ytimg.com/vi/{{ first.id }}/maxresdefault.jpg" data-small="https://i.ytimg.com/vi/{{ first.id }}/hqdefault.jpg" alt="" width="1280" height="720"></span>
+      <span class="vfirst-t"><span class="vplay">{% icon "play" %}</span><span><small>1-дарс{% if first.views %} · {{ first.views }} марта кўрилди{% endif %}</small><b>{{ first.title }}</b></span></span>
+    </a>
+    {% endif %}
   </div>
 </header>
 
@@ -31,28 +33,29 @@
 
 <div class="wrap gpage">
   <section class="gsec" id="videos" aria-labelledby="h-videos">
-    <div class="gsec-h"><span class="gn">01</span><div><h2 id="h-videos">Видеолар</h2><p>Видеони босинг — у ўз саҳифасида очилади. Тизим ичида ҳам ҳар саҳифанинг тепасидаги «▶ Видео» тугмаси шу саҳифага оид дарсни кўрсатади.</p></div></div>
-    {% for s in sections %}
-    <div class="vsec" id="v-{{ s.slug }}">
-      <h3 class="vsec-h">{{ s.label }} <span>{{ s.videos|length }} та видео</span></h3>
-      <div class="vgrid">
-        {% for v in s.videos %}
-        <a class="vcard" href="{% url 'blog_video' v.id %}">
-          <span class="vthumb"><img src="https://i.ytimg.com/vi/{{ v.id }}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="vplay">{% icon "play" "h-4 w-4" %}</span></span>
-          <span class="vk">{{ forloop.counter }}-видео{% if v.views %} · {{ v.views }} марта кўрилди{% endif %}</span>
-          <h3>{{ v.title }}</h3>
-          {% if v.note %}<p>{{ v.note }}</p>{% endif %}
-        </a>
-        {% endfor %}
-      </div>
-    </div>
-    {% empty %}
-    <p class="soon">Видеолар тайёрланмоқда — қўшилиши билан шу ерда бўлимлари бўйича чиқади.</p>
-    {% endfor %}
+    {% if rest %}
+    <h2 class="vh" id="h-videos">Кейинги дарслар</h2>
+    <ol class="vlist">
+      {% for v in rest %}
+      <li{% if v.anchor %} id="{{ v.anchor }}"{% endif %}><a class="vrow" href="{% url 'blog_video' v.id %}">
+        <span class="vthumb"><img src="https://i.ytimg.com/vi/{{ v.id }}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"></span>
+        <span class="vrow-t">
+          <small>{{ v.n }}-дарс{% if v.label %} · {{ v.label }}{% endif %}{% if v.views %} · {{ v.views }} марта кўрилди{% endif %}</small>
+          <b>{{ v.title }}</b>
+          {% if v.note %}<span class="vrow-n">{{ v.note }}</span>{% endif %}
+        </span>
+      </a></li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <h2 class="vh" id="h-videos">Видеолар</h2>
+    {% endif %}
+    {% if not first %}<p class="soon">Видеолар тайёрланмоқда — қўшилиши билан шу ерда чиқади.</p>
+    {% else %}<p class="vhint">Тизим ичида ҳам ҳар саҳифанинг тепасидаги «▶ Видео» тугмаси шу саҳифанинг дарсини очади.</p>{% endif %}
   </section>
 
   <section class="gsec" id="start" aria-labelledby="h-start">
-    <div class="gsec-h"><span class="gn">02</span><div><h2 id="h-start">Иш тартиби</h2><p>Биринчи сметангизни нархлаш учун шу қадамлар етарли.</p></div></div>
+    <div class="gsec-h is-plain"><div><h2 id="h-start">Иш тартиби</h2><p>Биринчи сметангизни нархлаш учун шу қадамлар етарли.</p></div></div>
     <ol class="steps">
       {% for n, title, text, tip in flow %}
       <li class="step">
@@ -68,7 +71,7 @@
   </section>
 
   <section class="gsec" id="terms" aria-labelledby="h-terms">
-    <div class="gsec-h"><span class="gn">03</span><div><h2 id="h-terms">Ёзувлар изоҳи</h2><p>Смета қаторларида чиқадиган ёзувлар: нимани билдиради ва нима қилиш керак. Бўлимни босиб очинг.</p></div></div>
+    <div class="gsec-h is-plain"><div><h2 id="h-terms">Ёзувлар изоҳи</h2><p>Смета қаторларида чиқадиган ёзувлар: нимани билдиради ва нима қилиш керак. Бўлимни босиб очинг.</p></div></div>
     <div class="tfold">
       {% for g in groups %}
       <details class="tgroup" id="{{ g.slug }}"{% if forloop.first %} open{% endif %}>
@@ -89,6 +92,13 @@
   <div class="gcta">{% include "jobs/_blog_cta.html" %}</div>
 </div>
 <script>
+  /* YouTube'да катта муқова бўлмаса 120 px кулранг расм келади — ўрнига кичигини қўямиз */
+  (function () {
+    var im = document.querySelector(".vfirst img");
+    if (!im) return;
+    function check() { if (im.dataset.small && im.naturalWidth <= 120) { im.src = im.dataset.small; im.removeAttribute("data-small"); } }
+    if (im.complete) check(); else { im.addEventListener("load", check); im.addEventListener("error", check); }
+  })();
   /* #h-калит билан келса — ўша изоҳ ёпиқ бўлимда бўлса ҳам очилади */
   (function () {
     function openHash() {

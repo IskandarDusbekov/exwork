@@ -93,15 +93,15 @@ def blog_index(request):
 @login_not_required
 @require_safe
 def guide_page(request):
-    """Видео қўлланма: видеолар бўлимлари бўйича, кейин иш тартиби ва смета ёзувлари изоҳи."""
-    sections = site.video_sections()
-    _video_views(sections)
+    """Видео қўлланма: дарслар кетма-кет (панелдаги тартибда), кейин иш тартиби ва смета ёзувлари изоҳи."""
+    lessons = site.lessons()
+    _video_views([{"videos": lessons}])
     from .guide import FLOW, help_groups
     groups = [{"title": t, "slug": f"t{i + 1}", "items": items} for i, (t, items) in enumerate(help_groups())]
     ld = [_crumbs(request, (_("Бош саҳифа"), reverse("index")), (_("Видео қўлланма"), reverse("guide")))]
     return render(request, "jobs/guide.html", {
-        "sections": sections, "video_count": sum(len(s["videos"]) for s in sections), "ld": ld,
-        "flow": FLOW, "groups": groups, "term_count": sum(len(g["items"]) for g in groups),
+        "first": lessons[0] if lessons else None, "rest": lessons[1:], "video_count": len(lessons), "ld": ld,
+        "flow": FLOW, "groups": groups,
         "post_count": _posts().count(),
         "description": _("mhisobot видео қўлланмаси: смета нархлаш ва техник назоратни қисқа видеоларда ўрганинг.")})
 

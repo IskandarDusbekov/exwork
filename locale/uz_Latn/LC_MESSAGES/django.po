@@ -21590,3 +21590,27 @@ msgstr "Bosh qismdagi tugmalar ostidagi raqamlar: haqiqiy obʼyektda oʻlchangan
 
 msgid "ресурс аниқ топилди (1 520 тадан)"
 msgstr "resurs aniq topildi (1 520 tadan)"
+
+msgid "Сметани юклашдан тайёр Excel’гача — қисқа видеоларда, ҳақиқий смета мисолида."
+msgstr "Smetani yuklashdan tayyor Excel’gacha — qisqa videolarda, haqiqiy smeta misolida."
+
+msgid "1-дарсдан бошланг"
+msgstr "1-darsdan boshlang"
+
+msgid "Ўқиб ўрганаман"
+msgstr "Oʻqib oʻrganaman"
+
+msgid "1-дарс"
+msgstr "1-dars"
+
+msgid "{0}-дарс"
+msgstr "{0}-dars"
+
+msgid "Кейинги дарслар"
+msgstr "Keyingi darslar"
+
+msgid "Видеолар тайёрланмоқда — қўшилиши билан шу ерда чиқади."
+msgstr "Videolar tayyorlanmoqda — qoʻshilishi bilan shu yerda chiqadi."
+
+msgid "Тизим ичида ҳам ҳар саҳифанинг тепасидаги «▶ Видео» тугмаси шу саҳифанинг дарсини очади."
+msgstr "Tizim ichida ham har sahifaning tepasidagi «▶ Video» tugmasi shu sahifaning darsini ochadi."

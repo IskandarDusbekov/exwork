@@ -228,6 +228,20 @@ def video_sections() -> list:
             for k, label in VIDEO_PAGES if by_page.get(k)]
 
 
+def lessons() -> list:
+    """Видео қўлланма учун: ҳамма видео битта рўйхатда, панелдаги тартибда — [{n, label, anchor, …видео}].
+    ``anchor`` — бўлимнинг биринчи видеосида («#v-<бўлим>» ҳаволалари шунга тушади), қолганида бўш."""
+    from .guide import VIDEO_PAGES, videos
+    labels, seen, out = dict(VIDEO_PAGES), set(), []
+    for v in videos():
+        k = v["page"]
+        if k not in labels:
+            continue
+        out.append(dict(v, n=len(out) + 1, label=_(labels[k]) if k else "", anchor="" if k in seen else f"v-{k or 'umumiy'}"))
+        seen.add(k)
+    return out
+
+
 def find_video(video_id: str):
     """(видео, бўлим) ёки (None, None)."""
     for sec in video_sections():
